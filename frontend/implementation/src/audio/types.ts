@@ -19,7 +19,7 @@ export interface AudioPrefsState {
   readonly muted: boolean;
 }
 
-export const DEFAULT_PREFS: AudioPrefsState = { master: 0.8, music: 0.6, sfx: 0.9, muted: false };
+export const DEFAULT_PREFS: AudioPrefsState = { master: 0.9, music: 0.8, sfx: 0.9, muted: false };
 
 export type DropReason =
   | "locked"

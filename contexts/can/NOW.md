@@ -1,5 +1,9 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-11-28 — Audio game (mandat M-047, 0.33.0-alpha, branch `claude-monorepo`, belum di `main`, belum deploy)
+- Sistem audio imersif selesai di source: mesin tunggal, SFX untuk event nyata, musik adaptif per scene dari satu motif, ambience, kontrol audio lokal, Audio Lab developer. Momo tanpa suara; HITL netral; tidak ada suara per-frame/hover. Ringkasan bukti dan batas: `NOW.md` (root) dan `frontend/implementation/docs/audio/AUDIO_QA_REPORT.md`.
+- Draf untuk Owner (bukan DECISIONS.md): `frontend/implementation/docs/audio/OWNER_PROPOSAL_AUDIO.md`. Git: hanya `claude-monorepo`; dilarang ke `main` tanpa izin eksplisit Owner.
+
 ## 2026-11-26 — Migrasi UI r8.3 (0.32.1-alpha, di-push ke `main` 2026-11-26)
 - Tampilan bawaan: r8.3 (nama panggilan diketik di DreamLoader, tanpa penggaris/STT). "Lewati" mengikuti sandbox, Alt+Q, saklar admin/skrip.
 - Keputusan D-20261126-03 s.d. -06 disetujui Owner: identitas tanpa STT, onboarding/tutorial, pemisahan NUI produk/lab, tiga tingkat interaksi. Revisi mekanisme ring berbasis kursor belum terbukti dikerjakan; tools kanvas tetap. Source main yang diaudit `4c71664`, versi 0.32.1-alpha; tidak ada pengujian ulang atau deploy dalam rekonsiliasi dokumentasi ini.

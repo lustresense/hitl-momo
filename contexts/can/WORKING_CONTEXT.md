@@ -1,5 +1,10 @@
 # Working Context
 
+### 2026-11-28 — Audio (0.33.0-alpha, branch `claude-monorepo`)
+- Mesin: `src/audio/index.ts` (`audio.emit/loop/scene/duck`), registry `src/audio/registry/{events,scenes}.ts`, aset `public/audio` (dibuat `tools/audio-gen/build_all.py`, jangan edit tangan `assets.generated.ts`). Scene diatur satu tempat: `src/audio/bindings/useShellAudio.ts`. Cincin NUI: `src/audio/bindings/nui-bridge.ts` (membaca class `nui-*`, tidak mengubah NUI). Konteks audio KAPLAY ditutup di `src/game/kaplay-runtime.ts`.
+- Aturan keras: Momo tanpa suara (menguap senyap); `hitl.decide` dan `hitl.reveal` satu aset untuk semua keputusan/confidence; tanpa suara hover/per-frame; suara sukses hanya setelah sukses nyata. Perintah QA: `OUT_DIR=<out dev-tools> node e2e/audio/audio-e2e.mjs`.
+- Git: hanya `claude-monorepo`; jangan ke `main` tanpa izin eksplisit.
+
 ### 2026-11-26 — UI r8.3 (baseline 0.32.1-alpha; main 4c71664)
 - Nama: `DreamLoader.tsx` → `useR83AppState.ts` → `R83SketchbookShell.tsx` dengan `skipNameStep`. STT provider lama masih stub `unavailable`, route DEV tersisa; eksperimen eksternal bukan dependency/backlog produk (D-20261126-03).
 - Desain D-20261126-04/-05/-06 mengunci onboarding, pemisahan lab dan tiga tingkat interaksi; revisi ring kursor belum terbukti dikerjakan. Tools kanvas tetap. Bagian lama merupakan riwayat, bukan mapping aktif game.

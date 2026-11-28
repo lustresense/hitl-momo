@@ -1,5 +1,5 @@
 {
- "when": "2026-11-28T07:28:34.631Z",
+ "when": "2026-11-28T13:51:35.875Z",
  "outDir": "/tmp/claude-0/audio-work/out_after",
  "evidence": "BROWSER_E2E headless null sink; listening NOT_TESTED",
  "total": 37,
@@ -32,7 +32,7 @@
     "track": "bgm.dream",
     "scene": "dream",
     "slots": 1,
-    "positionS": 0.2
+    "positionS": 0.1
    }
   },
   {
@@ -51,8 +51,8 @@
    "name": "preferences persisted locally",
    "ok": true,
    "detail": {
-    "master": 0.8,
-    "music": 0.6,
+    "master": 0.9,
+    "music": 0.8,
     "sfx": 0.9,
     "muted": false
    }
@@ -121,7 +121,7 @@
     "track": "bgm.levels",
     "scene": "levels",
     "slots": 1,
-    "positionS": 1.6
+    "positionS": 1.5
    }
   },
   {
@@ -131,7 +131,7 @@
     "track": "bgm.story",
     "scene": "story",
     "slots": 1,
-    "positionS": 1.9
+    "positionS": 1.8
    }
   },
   {
@@ -163,7 +163,7 @@
     "track": "bgm.focus",
     "scene": "canvas",
     "slots": 1,
-    "positionS": 12.3
+    "positionS": 12.2
    }
   },
   {
@@ -173,7 +173,7 @@
     "track": "bgm.l1",
     "scene": "world1",
     "slots": 1,
-    "positionS": 2.2
+    "positionS": 2.6
    }
   },
   {
@@ -259,12 +259,12 @@
    "ok": true,
    "detail": [
     {
-     "id": "ui.tap_a",
+     "id": "ui.tap_b",
      "error": "HTTP 404",
      "attempts": 1
     },
     {
-     "id": "ui.tap_b",
+     "id": "ui.tap_a",
      "error": "HTTP 404",
      "attempts": 1
     },
@@ -280,12 +280,12 @@
    "ok": true,
    "detail": [
     {
-     "id": "ui.tap_a",
+     "id": "ui.tap_b",
      "error": "HTTP 404",
      "attempts": 1
     },
     {
-     "id": "ui.tap_b",
+     "id": "ui.tap_a",
      "error": "HTTP 404",
      "attempts": 1
     },
@@ -423,19 +423,19 @@
    },
    "loadedBuffers": [
     {
-     "id": "ui.tap_a",
-     "bytesEstimate": 13160,
-     "seconds": 0.06854166666666667
-    },
-    {
-     "id": "bubble.show_b",
-     "bytesEstimate": 28308,
-     "seconds": 0.1474375
+     "id": "ui.tap_b",
+     "bytesEstimate": 13440,
+     "seconds": 0.07
     },
     {
      "id": "bubble.show_a",
      "bytesEstimate": 28216,
      "seconds": 0.14695833333333333
+    },
+    {
+     "id": "bubble.show_b",
+     "bytesEstimate": 28308,
+     "seconds": 0.1474375
     },
     {
      "id": "jingle.fail_soft",
@@ -458,7 +458,7 @@
      "seconds": 3.554
     },
     {
-     "id": "momo.flap_c",
+     "id": "momo.flap_b",
      "bytesEstimate": 44160,
      "seconds": 0.23
     },
@@ -468,7 +468,7 @@
      "seconds": 0.15
     },
     {
-     "id": "momo.flap_b",
+     "id": "momo.flap_c",
      "bytesEstimate": 44160,
      "seconds": 0.23
     },
@@ -553,14 +553,14 @@
      "seconds": 0.1668125
     },
     {
+     "id": "ui.tap_a",
+     "bytesEstimate": 13160,
+     "seconds": 0.06854166666666667
+    },
+    {
      "id": "ui.skip",
      "bytesEstimate": 20084,
      "seconds": 0.10460416666666666
-    },
-    {
-     "id": "ui.tap_b",
-     "bytesEstimate": 13440,
-     "seconds": 0.07
     },
     {
      "id": "ui.toggle_off",
@@ -633,7 +633,12 @@
      "seconds": 0.13
     },
     {
-     "id": "thinman.step_b",
+     "id": "thinman.step_a",
+     "bytesEstimate": 14400,
+     "seconds": 0.075
+    },
+    {
+     "id": "thinman.step_d",
      "bytesEstimate": 14400,
      "seconds": 0.075
     },
@@ -643,7 +648,7 @@
      "seconds": 0.074625
     },
     {
-     "id": "thinman.step_d",
+     "id": "thinman.step_b",
      "bytesEstimate": 14400,
      "seconds": 0.075
     },
@@ -668,12 +673,12 @@
      "seconds": 0.8
     },
     {
-     "id": "tool.undo",
+     "id": "tool.redo",
      "bytesEstimate": 32640,
      "seconds": 0.17
     },
     {
-     "id": "tool.redo",
+     "id": "tool.undo",
      "bytesEstimate": 32640,
      "seconds": 0.17
     },
@@ -733,6 +738,11 @@
      "seconds": 2.1957916666666666
     },
     {
+     "id": "hitl.decide",
+     "bytesEstimate": 53760,
+     "seconds": 0.28
+    },
+    {
      "id": "hitl.submit",
      "bytesEstimate": 80640,
      "seconds": 0.42
@@ -741,11 +751,6 @@
      "id": "hitl.reveal",
      "bytesEstimate": 193888,
      "seconds": 0.5049166666666667
-    },
-    {
-     "id": "hitl.decide",
-     "bytesEstimate": 53760,
-     "seconds": 0.28
     },
     {
      "id": "page.flick",
@@ -788,11 +793,6 @@
      "seconds": 0.8431458333333334
     },
     {
-     "id": "world.land",
-     "bytesEstimate": 187536,
-     "seconds": 0.488375
-    },
-    {
      "id": "hazard.hit",
      "bytesEstimate": 79148,
      "seconds": 0.41222916666666665
@@ -813,19 +813,19 @@
      "seconds": 0.08
     },
     {
-     "id": "place.set",
-     "bytesEstimate": 68036,
-     "seconds": 0.3543541666666667
-    },
-    {
      "id": "thinman.jump",
      "bytesEstimate": 40320,
      "seconds": 0.21
     },
     {
-     "id": "thinman.step_a",
-     "bytesEstimate": 14400,
-     "seconds": 0.075
+     "id": "place.set",
+     "bytesEstimate": 68036,
+     "seconds": 0.3543541666666667
+    },
+    {
+     "id": "world.land",
+     "bytesEstimate": 187536,
+     "seconds": 0.488375
     },
     {
      "id": "thinman.land_hard",
@@ -848,14 +848,14 @@
     "track": "bgm.l1",
     "scene": "world1",
     "slots": 1,
-    "positionS": 4.9
+    "positionS": 5.2
    },
    "ambience": {
     "track": "amb.world_air"
    },
    "prefs": {
-    "master": 0.8,
-    "music": 0.6,
+    "master": 0.9,
+    "music": 0.8,
     "sfx": 0.9,
     "muted": false
    },

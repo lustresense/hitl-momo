@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.33.0-alpha | 2026-11-28 | Fitur | `(0.33.0-alpha)` |
 | 0.32.1-alpha | 2026-11-26 | Dokumen | `(0.32.1-alpha)` |
 | 0.32.0-alpha | 2026-11-26 | Fitur | `(0.32.0-alpha)` |
 | 0.31.0-alpha | 2026-11-26 | Fitur | `(0.31.0-alpha)` |
@@ -143,6 +144,23 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.33.0-alpha — 2026-11-28 — Fitur
+
+**Sumber:** Mandat Owner M-047 (audio imersif), 2026-11-28
+
+**Perubahan:**
+- Mesin audio tunggal (src/audio): mixer, SFX pool, musik adaptif per scene dengan crossfade, ambience, preferensi lokal, diagnostik, adapter React dan KAPLAY (konteks audio KAPLAY ditutup).
+- 104 aset audio ORIGINAL hasil sintesis (tools/audio-gen, numpy/scipy, tanpa sampel pihak ketiga, tanpa model AI): 10 musik, 4 stinger, 3 ambience, 87 SFX; manifest, THIRD_PARTY_NOTICES bagian 4.
+- Event audio untuk alur nyata: onboarding, kartu tutorial, pilih level, intro, kanvas dan gambar, prediksi/HITL netral, stiker, penempatan, gameplay Thinman, penutup; jembatan audio cincin NUI dengan debounce.
+- Momo tanpa suara (tidak ada suara, TTS, STT, gumaman; menguap sengaja senyap). Kontrol audio kecil (data-nui-off) dan halaman developer /dev/audio (hanya DEV_TOOLS).
+- Dokumen: docs/audio (arsitektur, matriks cakupan, manifest, benchmark, laporan QA, video demo, proposal Owner).
+
+**Commit:** commit berjudul `(0.33.0-alpha)`
+
+**Bukti:** tsc bersih; lint bersih; vitest penuh 2887 lulus / 38 gagal (37 sama persis dengan baseline main 901e3c9, 1 flaky tak terkait: stage-input-chip); build NEXT_PUBLIC_TEST_HOOKS=0 exit 0; E2E audio browser 37/37; build_all 104 aset QA 0 isu; benchmark A/B: CPU/FPS/long task dalam noise, RSS +~120 MB (lihat docs/audio/AUDIO_BENCHMARK.md). Mendengarkan, webcam, headphone, perangkat sekolah, Safari: NOT_TESTED.
 
 ---
 

@@ -7,7 +7,7 @@ import { audio } from "@/src/audio";
 
 afterEach(() => {
   cleanup();
-  audio.setPrefs({ master: 0.8, music: 0.6, sfx: 0.9, muted: false });
+  audio.setPrefs({ master: 0.9, music: 0.8, sfx: 0.9, muted: false });
 });
 
 describe("/dev/audio gating", () => {

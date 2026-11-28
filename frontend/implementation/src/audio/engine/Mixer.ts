@@ -1,7 +1,7 @@
 import type { AudioPrefsState, BusId } from "../types";
 
-/** Base gain of every bus before user preferences. SFX sit above music; ambience is a quiet bed. */
-export const BUS_BASE: Readonly<Record<BusId, number>> = { music: 0.55, sfx: 0.9, ui: 0.75, amb: 0.5 };
+/** Base gain of every bus before user preferences. SFX sit above music; ambience is a quiet bed. Calibrated so music alone lands near -30 LUFS at the default sliders (measured in the demo capture; was -39 LUFS with the first values). */
+export const BUS_BASE: Readonly<Record<BusId, number>> = { music: 0.9, sfx: 1.0, ui: 0.9, amb: 0.8 };
 
 /** Perceptual volume curve: slider position -> linear gain. */
 export const curve = (v: number): number => v * v;

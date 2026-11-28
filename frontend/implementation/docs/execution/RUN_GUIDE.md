@@ -1,5 +1,10 @@
 # Run guide
 
+## Audio (0.33.0-alpha)
+- Suara baru menyala setelah klik/ketik pertama (aturan browser). Kontrol di pojok kiri atas, tombol `M` = bisu. Preferensi disimpan lokal.
+- Halaman developer `/dev/audio`: butuh build dengan `NEXT_PUBLIC_DEV_TOOLS=1`. Bangun ulang aset: `python3 -m venv v && v/bin/pip install -r tools/audio-gen/requirements.txt && v/bin/python tools/audio-gen/build_all.py` (butuh `ffmpeg` dengan libopus).
+- QA audio di browser: `NEXT_PUBLIC_DEV_TOOLS=1 NEXT_PUBLIC_PREDICTION_MODE=mock npm run build && OUT_DIR=out node e2e/audio/audio-e2e.mjs`; benchmark `e2e/audio/audio-bench.mjs`; video demo `e2e/audio/record-demo.mjs` + `mux-demo.py` (butuh Xvfb dan ffmpeg).
+
 ## UI r8.3 (baseline 0.32.1-alpha)
 Nama panggilan diketik di DreamLoader; tidak memerlukan STT Lab atau penggaris. Uji tiga kartu dan NUI produk sesuai D-20261126-01/-03/-04/-05; uji ring sesuai -06 setelah revisi source tersedia, tanpa mengubah tools kanvas. Bagian run lama di bawah hanya untuk legacy/lab atau komponen bersama yang masih relevan.
 ```bash

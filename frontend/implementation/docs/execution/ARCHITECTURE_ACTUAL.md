@@ -1,5 +1,8 @@
 # Actual architecture (derived from source, not from proposals)
 
+## Audio (0.33.0-alpha, branch `claude-monorepo`, mandat M-047)
+Satu `AudioContext` untuk seluruh app (lazy, dibuka oleh gesture pertama). Modul: `src/audio/engine` (AudioEngine, Mixer, BufferStore, CrossfadeLoopPlayer, MusicDirector), `sfx/SfxPlayer`, `registry` (event + scene + katalog aset hasil generator), `prefs`, `diag`, `react`, `bindings` (shell, jembatan NUI), `ui/AudioControl`, `lab/AudioLab`. Aset dibuat oleh `tools/audio-gen` (sintesis numpy/scipy). Detail: `docs/audio/AUDIO_ARCHITECTURE.md`.
+
 ## UI r8.3 (baseline 0.32.1-alpha) — tampilan bawaan
 
 Identitas aktif: `src/components/onboarding/DreamLoader.tsx` → `src/app/hooks/useR83AppState.ts` → `R83SketchbookShell.tsx` (`skipNameStep`). Provider STT di `src/features/cover/name/providers/stt-lab.ts` masih stub; route eksternal DEV bukan dependency produk (D-20261126-03). Keputusan -04/-05/-06 membedakan onboarding aktif, lab/legacy dan tiga tingkat interaksi. Perilaku ring baru adalah desain disetujui, bukan klaim implementasi. Tools kanvas tetap; webcam fisik NOT_TESTED.

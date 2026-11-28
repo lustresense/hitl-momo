@@ -1,0 +1,49 @@
+{
+ "when": "2026-11-28T13:51:39.906Z",
+ "outDir": "/tmp/claude-0/audio-work/out_after",
+ "evidence": "BROWSER headless null sink",
+ "preGesture": {
+  "totalBytes": 19367320,
+  "oggBytes": 0,
+  "oggCount": 0
+ },
+ "unlockMs": 203,
+ "firstMusicAfterUnlockMs": 168,
+ "afterGesture": {
+  "totalBytes": 19935786,
+  "oggBytes": 568066,
+  "oggCount": 2
+ },
+ "emitCostMicros": {
+  "p50": 0,
+  "p95": 0,
+  "max": 700
+ },
+ "engine": {
+  "baseLatencyMs": 10,
+  "outputLatencyMs": 32,
+  "sampleRate": 48000,
+  "bufferMemoryMB": 48.6,
+  "buffers": 33,
+  "counters": {
+   "emit": 402,
+   "loaded": 33,
+   "music-switch": 2,
+   "played": 7
+  },
+  "dropped": {
+   "locked": 2,
+   "cooldown": 392
+  }
+ },
+ "longTasksDuringSceneBurst": {
+  "count": 1,
+  "maxMs": 86
+ },
+ "musicAfterBurst": {
+  "track": "bgm.cover",
+  "scene": "cover",
+  "slots": 1,
+  "positionS": 3.2
+ }
+}

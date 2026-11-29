@@ -1,7 +1,7 @@
 # Working Context
 
-### 2026-11-28 — Audio (0.33.0-alpha, branch `claude-monorepo`)
-- Mesin: `src/audio/index.ts` (`audio.emit/loop/scene/duck`), registry `src/audio/registry/{events,scenes}.ts`, aset `public/audio` (dibuat `tools/audio-gen/build_all.py`, jangan edit tangan `assets.generated.ts`). Scene diatur satu tempat: `src/audio/bindings/useShellAudio.ts`. Cincin NUI: `src/audio/bindings/nui-bridge.ts` (membaca class `nui-*`, tidak mengubah NUI). Konteks audio KAPLAY ditutup di `src/game/kaplay-runtime.ts`.
+### 2026-11-28 — Audio (0.33.1-alpha, branch `claude-monorepo`)
+- Mesin: `src/audio/index.ts` (`audio.emit/loop/scene/duck`), registry `src/audio/registry/{events,scenes}.ts`, aset `public/audio` (dibuat `tools/audio-foley/build_foley.py`, jangan edit tangan `assets.generated.ts`). Scene diatur satu tempat: `src/audio/bindings/useShellAudio.ts`. Cincin NUI: `src/audio/bindings/nui-bridge.ts` (membaca class `nui-*`, tidak mengubah NUI). Konteks audio KAPLAY ditutup di `src/game/kaplay-runtime.ts`.
 - Aturan keras: Momo tanpa suara (menguap senyap); `hitl.decide` dan `hitl.reveal` satu aset untuk semua keputusan/confidence; tanpa suara hover/per-frame; suara sukses hanya setelah sukses nyata. Perintah QA: `OUT_DIR=<out dev-tools> node e2e/audio/audio-e2e.mjs`.
 - Git: hanya `claude-monorepo`; jangan ke `main` tanpa izin eksplisit.
 

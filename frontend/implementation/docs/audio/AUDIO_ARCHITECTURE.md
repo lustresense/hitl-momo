@@ -19,8 +19,8 @@ Status: v2 (redesigned after Owner feedback, see `AUDIO_DESIGN.md`) on branch `c
 | `engine/BufferStore.ts` | fetch + `decodeAudioData` cache, in-flight de-duplication, bounded retries, never throws |
 | `sfx/SfxPlayer.ts` | one-shots and loops: variant round-robin (never the same twice in a row), cooldown, per-event voice cap, global polyphony cap with priority stealing, pitch jitter, scene-bound fade-outs, stale-load drop |
 | `engine/CrossfadeLoopPlayer.ts` | seamless loops (`loop=true`), equal-power crossfade, token-guarded rapid scene changes, separate fade/trim gain nodes |
-| `engine/MusicDirector.ts` | scene -> track + ambience, keep-playing for same track, resume offset (90 s), at most 2 music buffers decoded, ducking, adaptive state patch, idle warm-up. It also owns the ambience player (second `CrossfadeLoopPlayer` on the `amb` bus) |
-| `registry/events.ts`, `scenes.ts` | typed event ids with rules; scene map. `assets.generated.ts` is produced by `tools/audio-gen/build_all.py` |
+| `engine/MusicDirector.ts` | scene -> ambience bed (v2 sets no music track), ducking, adaptive state patch, idle warm-up; it owns the ambience player (second `CrossfadeLoopPlayer` on the `amb` bus) |
+| `registry/events.ts`, `scenes.ts` | typed event ids with rules; scene map. `assets.generated.ts` is produced by `tools/audio-foley/build_foley.py` |
 | `prefs/AudioPrefs.ts` | master/music/sfx/mute in `localStorage` (`sketchbook.audio.prefs.v1`), safe when storage throws |
 | `diag/Diagnostics.ts` | always-on counters and drop reasons; event ring log only in dev / Audio Lab |
 | `react/hooks.ts`, `index.ts` | typed facade `audio`, `useAudioPrefs/State/Scene/Unlock` (`useSyncExternalStore`), SSR/unsupported no-op |

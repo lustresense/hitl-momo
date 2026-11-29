@@ -1,7 +1,7 @@
 # Actual architecture (derived from source, not from proposals)
 
-## Audio (0.33.0-alpha, branch `claude-monorepo`, mandat M-047)
-Satu `AudioContext` untuk seluruh app (lazy, dibuka oleh gesture pertama). Modul: `src/audio/engine` (AudioEngine, Mixer, BufferStore, CrossfadeLoopPlayer, MusicDirector), `sfx/SfxPlayer`, `registry` (event + scene + katalog aset hasil generator), `prefs`, `diag`, `react`, `bindings` (shell, jembatan NUI), `ui/AudioControl`, `lab/AudioLab`. Aset dibuat oleh `tools/audio-gen` (sintesis numpy/scipy). Detail: `docs/audio/AUDIO_ARCHITECTURE.md`.
+## Audio (0.33.1-alpha, branch `claude-monorepo`, mandat M-047)
+Satu `AudioContext` untuk seluruh app (lazy, dibuka oleh gesture pertama). Modul: `src/audio/engine` (AudioEngine, Mixer, BufferStore, CrossfadeLoopPlayer, MusicDirector), `sfx/SfxPlayer`, `registry` (event + scene + katalog aset hasil generator), `prefs`, `diag`, `react`, `bindings` (shell, jembatan NUI), `ui/AudioControl`, `lab/AudioLab`. Aset dibuat oleh `tools/audio-foley` (memotong rekaman asli CC0; tanpa sintesis, tanpa musik; sebagian besar event senyap, anggaran 12 suara/menit). Detail: `docs/audio/AUDIO_ARCHITECTURE.md`.
 
 ## UI r8.3 (baseline 0.32.1-alpha) — tampilan bawaan
 

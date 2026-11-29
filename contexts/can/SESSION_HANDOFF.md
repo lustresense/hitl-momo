@@ -2,7 +2,7 @@
 
 - Branch kerja: `claude-monorepo` (upstream `origin/claude-monorepo`). Dasar: `main` `901e3c9`. Force push ke `claude-monorepo` diperintahkan Owner satu kali pada 2026-11-28 (tip lama `8276abf`), dengan `--force-with-lease`.
 - **Izin Git:** commit dan push checkpoint hanya ke `claude-monorepo`. **Jangan push, merge, atau promosikan ke `main`**, dan jangan deploy, sampai Owner memberi izin eksplisit (M-047). Perintah lama yang mengizinkan push `main` adalah sejarah.
-- Tugas: sistem audio (SFX, musik adaptif, kontrol volume, Audio Lab). Momo tidak bersuara. Rincian dan bukti: `frontend/implementation/docs/audio/` (arsitektur, matriks cakupan, manifest, benchmark, laporan QA, video demo, proposal Owner). Status: 0.33.0-alpha selesai di source dan di-push ke `claude-monorepo`; belum di `main`; belum deploy; didengarkan/webcam/headphone/perangkat sekolah/Safari NOT_TESTED. Menunggu keputusan Owner (D-ID audio, posisi/ikon kontrol, default volume).
+- Tugas: sistem audio (SFX, musik adaptif, kontrol volume, Audio Lab). Momo tidak bersuara. Rincian dan bukti: `frontend/implementation/docs/audio/` (arsitektur, matriks cakupan, manifest, benchmark, laporan QA, video demo, proposal Owner). Status: 0.33.1-alpha selesai di source dan di-push ke `claude-monorepo`; belum di `main`; belum deploy; didengarkan/webcam/headphone/perangkat sekolah/Safari NOT_TESTED. Menunggu keputusan Owner (D-ID audio, posisi/ikon kontrol, default volume).
 
 # CAN Agent Session Checkpoint — 2026-11-26
 

@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.33.1-alpha | 2026-11-29 | Perbaikan | `(0.33.1-alpha)` |
 | 0.33.0-alpha | 2026-11-28 | Fitur | `(0.33.0-alpha)` |
 | 0.32.1-alpha | 2026-11-26 | Dokumen | `(0.32.1-alpha)` |
 | 0.32.0-alpha | 2026-11-26 | Fitur | `(0.32.0-alpha)` |
@@ -144,6 +145,21 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.33.1-alpha — 2026-11-29 — Perbaikan
+
+**Sumber:** Umpan balik Owner 2026-11-29 (audio v1 terlalu mengganggu dan tidak sesuai sketchbook)
+
+**Perubahan:**
+- Audio didesain ulang dari riset (docs/audio/AUDIO_DESIGN_RESEARCH.md, AUDIO_DESIGN.md): hanya 27 rekaman asli CC0 (pensil, penghapus, halaman, kartu, stempel, ketukan kayu, room tone, angin), tanpa musik, tanpa suara sintetis bernada.
+- Sebagian besar event dibuat senyap (silent) dan mesin membatasi 12 suara per menit; terukur 8,4 per menit pada alur uji (sebelumnya 33).
+- Aset sintetis, musik, dan generator lama dihapus; tools/audio-foley memotong rekaman CC0 dengan provenance dan checksum; THIRD_PARTY_NOTICES bagian 4 diganti.
+
+**Commit:** commit berjudul `(0.33.1-alpha)`
+
+**Bukti:** tsc bersih; lint bersih; vitest penuh 2893 lulus / 37 gagal identik dengan baseline main 901e3c9; build NEXT_PUBLIC_TEST_HOOKS=0 exit 0; E2E audio browser 39/39; 8,4 suara/menit (v1: 33); RSS +30..+90 MB (v1 +120); didengarkan manusia, webcam, headphone, perangkat sekolah, Safari: NOT_TESTED
 
 ---
 

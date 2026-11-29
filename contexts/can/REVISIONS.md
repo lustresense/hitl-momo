@@ -1,13 +1,13 @@
 # REVISIONS — daftar revisi Owner dan progresnya
 
-## R-AUDIO — 2026-11-28 — Audio imersif (mandat M-047) · Versi: 0.33.0-alpha
+## R-AUDIO — 2026-11-28 — Audio imersif (mandat M-047) · Versi: 0.33.1-alpha
 | ID | Pekerjaan | Status | Bukti / next step |
 |---|---|---|---|
 | R-AUDIO-01 | Mesin audio tunggal, bus, limiter, preferensi lokal, diagnostik | SELESAI di source; didengarkan NOT_TESTED | `src/audio`, `tests/audio` (49 tes), E2E 37/37 |
-| R-AUDIO-02 | 104 aset original (musik, stinger, ambience, SFX) + manifest + lisensi | SELESAI; kualitas subjektif NOT_TESTED | `docs/audio/AUDIO_ASSET_MANIFEST.md`, `THIRD_PARTY_NOTICES.md` bagian 4 |
+| R-AUDIO-02 | 27 rekaman asli CC0 (foley, tanpa musik) + manifest + lisensi | SELESAI; kualitas subjektif NOT_TESTED | `docs/audio/AUDIO_ASSET_MANIFEST.md`, `THIRD_PARTY_NOTICES.md` bagian 4 |
 | R-AUDIO-03 | Event audio per layar, jembatan cincin NUI, Momo tanpa suara, HITL netral | SELESAI di source; webcam NOT_TESTED | `docs/audio/AUDIO_COVERAGE_MATRIX.md` |
 | R-AUDIO-04 | Kontrol audio + `/dev/audio` | SELESAI; posisi/ikon menunggu persetujuan Owner | `docs/audio/OWNER_PROPOSAL_AUDIO.md` |
-| R-AUDIO-05 | Benchmark sebelum/sesudah, video demo | SELESAI; RAM +~120 MB RSS dicatat | `docs/audio/AUDIO_BENCHMARK.md`, `DEMO_VIDEO.md` |
+| R-AUDIO-05 | Benchmark sebelum/sesudah, video demo | SELESAI; RSS +30..+90 MB dicatat | `docs/audio/AUDIO_BENCHMARK.md`, `DEMO_VIDEO.md` |
 
 
 ## R-R83 — 2026-11-26 — Migrasi UI r8.3 · Versi: 0.32.1-alpha

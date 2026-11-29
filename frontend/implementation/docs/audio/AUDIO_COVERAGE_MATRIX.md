@@ -1,18 +1,19 @@
-# Audio coverage matrix (v2: restraint)
+# Audio coverage matrix (v3: every interaction has a sound)
 
-v2 sounds only where the student touches the sketchbook; everything else is a registered event with `silent: true` (docs: [`AUDIO_DESIGN.md`](AUDIO_DESIGN.md)). Evidence classes: UNIT_ONLY, BROWSER_E2E (headless, null sink), STATIC_ONLY, NOT_TESTED. Per-event trigger locations (file:line) remain in [`coverage/int1-onboarding.md`](coverage/int1-onboarding.md), [`coverage/int2-canvas.md`](coverage/int2-canvas.md), [`coverage/int3-world-ending.md`](coverage/int3-world-ending.md); those tables describe where events are EMITTED; whether an event is audible is decided only by `src/audio/registry/events.ts`.
+All 84 registered events have a sound (`tests/audio/registry.test.ts` fails if any event is empty or muted). Hover and per-frame signals have no event on purpose. Per-event trigger locations (file:line) are in [`coverage/int1-onboarding.md`](coverage/int1-onboarding.md), [`coverage/int2-canvas.md`](coverage/int2-canvas.md), [`coverage/int3-world-ending.md`](coverage/int3-world-ending.md); what each event sounds like is decided in `src/audio/registry/events.ts` (summary table in [`AUDIO_DESIGN.md`](AUDIO_DESIGN.md)). Evidence: UNIT_ONLY + BROWSER_E2E (headless, null sink); NOT_TESTED: listening, webcam, headphones, school devices, Safari.
 
-| Screen | Bed | Audible (real foley) | Deliberately silent (event still emitted) |
+| Scene | Music (soft acoustic CC0) | Bed | Interactions covered |
 |---|---|---|---|
-| Dream loader | room tone | nickname submit: wooden tap | model ready/failed, bubbles, blast, iris |
-| Cover | room tone | Lanjut/fallback: wooden tap; refused camera toggle: cardboard knock; wake: one paper flutter; book curl: real page turn | checkbox, camera status, Momo moods/flaps/hops/waves, ring appearance, greeting lines |
-| Tutorial | none | cards laid on wood; each card done: small stamp; leaving: page turn; pencil/eraser loops while drawing; tool click; clear: crumple | card flips/folds, walk steps and jumps, undo/redo, tool tick, rings |
-| Level select | room tone | opening a level: page turn; locked ribbon: knock | ribbon drop, notches, armed, rebound, unlock, hover |
-| Story intro | room tone | none | spotlight, Momo fly-in, camera rise, intro jingle |
-| Canvas, prediction, HITL, sticker | none | pencil/eraser loops (valid strokes only); tool click; clear; submit: pencil put down; reveal: paper slide; decision: card on wood (identical for all three); sticker: peel; empty drawing: knock | mission toggle, rings, undo/redo, "other" and redraw, sticker throw/shrink, provider error shows one knock |
-| World | soft breeze | object lands: soft thud; placed: card snap (only on success); refused: knock; fail: dull knock; WIN: rubber-stamp thud | fall, rise, grab, rotate, steps, jumps, land variants, abyss, goal contact, sparkle, jingles |
-| Ending | room tone | chute opens: flutter; touchdown: soft thud; recap card: laid (first of a burst); closing: book closes | pond sounds, descent bed, poke, wave |
-| Rings (NUI) everywhere | n/a | none | hold, lit, commit, release, tracking cues (the ring itself is the feedback) |
+| Dream loader | `bgm.dream` | none | nickname tap, model ready/failed, bubbles, blast, iris, Momo rise |
+| Cover | `bgm.cover` | room tone | checkbox toggle, Lanjut tap, refused camera toggle, camera status, wake flutter, Momo moods/flaps/hops/waves, ring appears, book curl |
+| Tutorial | `bgm.tutorial` | room tone | cards dealt, flip, unfold, fold, stamp, exit page turn, walk steps/jump/goal, tool select, drawing loops, clear, tool tick, rings |
+| Level select | `bgm.levels` | none | ribbons drop, pull notches, armed, launch page turn, rebound, locked knock, unlock |
+| Story intro | `bgm.story` | breeze | level-intro jingle, Momo fly-in, spotlight, camera rise, ring |
+| Canvas, prediction, HITL, sticker | `bgm.focus` (sparsest) | room tone | tool select, undo/redo/clear, pencil/eraser loops, mission, finish ring, empty-drawing knock, submit, reveal, decide (identical), other/redraw, provider error, sticker peel/throw/shrink |
+| World | `bgm.l1/l2/l3` | breeze | fall, land, grab, rotate, place, refused, rise, Thinman steps/jump/land, hazard, abyss, goal stamp, win chimes + jingle, fail sting, fail panel |
+| Ending | `bgm.ending` (studio piano) | breeze | chute, descent wind, touchdown, pond jump/splash/sink/glints/exit, recap cards, poke twang, closing book + jingle |
+| Rings everywhere (NUI) | n/a | n/a | lit tick (rate-limited), hold scratch, commit tap, release rustle, tracking-lost/found (rate-limited) |
+| Chrome | n/a | n/a | skip bar click, audio control feedback, route notice knock |
 
-## Honest limits
-Real hand tracking with audio, headphones, school devices, Safari and any listening judgement: NOT_TESTED. Event timing was checked in headless Chromium only.
+## Limits
+Real hand tracking with sound, headphones, school devices, Safari, and any listening judgement: NOT_TESTED.

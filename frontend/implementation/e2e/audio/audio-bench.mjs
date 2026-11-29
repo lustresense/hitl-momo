@@ -40,8 +40,8 @@ await page.keyboard.type("B", { delay: 10 });
 await page.waitForFunction(() => window.__audioDiag?.state() === "running", null, { timeout: 8000 });
 res.unlockMs = Date.now() - t0;
 const sceneT = Date.now();
-await page.waitForFunction(() => window.__audioDiag.snapshot().ambience.track === "amb.room", null, { timeout: 15000 });
-res.firstBedAfterUnlockMs = Date.now() - sceneT;
+await page.waitForFunction(() => window.__audioDiag.snapshot().music.track === "bgm.dream", null, { timeout: 15000 });
+res.firstMusicAfterUnlockMs = Date.now() - sceneT;
 res.afterGesture = { totalBytes: bytes, oggBytes, oggCount };
 
 // emit() cost with warmed buffers (distinct events, cooldown drops included: the realistic worst case is the hot path)

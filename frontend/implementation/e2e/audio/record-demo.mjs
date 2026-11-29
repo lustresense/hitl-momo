@@ -152,17 +152,18 @@ if (CLIP === "lab") {
   await page.waitForFunction(() => window.__audioDiag?.state() === "running", null, { timeout: 8000 });
   if (!(await page.evaluate(() => window.__rec.start()))) throw new Error("recording tap not available");
   recStartedAt = Date.now(); await sleep(400); markerRealMs = Date.now(); await page.evaluate(() => window.__rec.marker());
-  note("lab: marker fired; room-tone bed (cover scene)");
-  await sleep(5000);
+  note("lab: marker fired; cover music + room tone");
+  await sleep(7000);
   const toggleLoop = async (id, ms) => { const b = page.getByRole("button", { name: new RegExp("^" + id) }).first(); await b.click(); note("lab: loop " + id + " on"); await sleep(ms); await b.click(); await sleep(600); };
-  await toggleLoop("draw.pencil", 5000);
-  await toggleLoop("draw.eraser", 4000);
-  for (const [id, wait2] of [["ui.tap", 1500], ["tool.clear", 1800], ["hitl.submit", 1500], ["hitl.decide", 1800], ["page.curl", 2600], ["card.deal", 1800], ["card.stamp", 1500], ["sticker.pop", 2200], ["place.set", 1500], ["ui.denied", 1800], ["hazard.hit", 1800], ["jingle.level_complete", 3000], ["jingle.ending_close", 3000]]) {
-    await page.getByRole("button", { name: id, exact: true }).click();
-    note("lab: " + id);
-    await sleep(wait2);
-  }
-  await page.locator(T("lab-scene-world1")).click(); note("lab: world scene (soft breeze bed)"); await sleep(6000);
+  await toggleLoop("draw.pencil", 4500);
+  await toggleLoop("draw.eraser", 3500);
+  const ev = async (id, ms) => { await page.getByRole("button", { name: id, exact: true }).first().click(); note("lab: " + id); await sleep(ms); };
+  for (const [id, w] of [["ui.tap", 900], ["ui.denied", 1200], ["tool.pencil", 900], ["tool.clear", 1300], ["bubble.show", 900], ["nui.commit", 900], ["hitl.submit", 1100], ["hitl.reveal", 1200], ["hitl.decide", 1300], ["page.curl", 2200], ["card.deal", 1500], ["card.stamp", 1300], ["sticker.pop", 2000], ["place.set", 1300]]) await ev(id, w);
+  await page.locator(T("lab-scene-canvas")).click(); note("lab: canvas scene (sparse focus music)"); await sleep(6000);
+  await page.locator(T("lab-scene-world1")).click(); note("lab: world scene music + breeze"); await sleep(4000);
+  for (const [id, w] of [["momo.flap", 900], ["momo.whoosh", 1100], ["momo.hop", 900], ["thinman.step", 600], ["thinman.step", 600], ["thinman.jump", 1000], ["thinman.land", 1000], ["world.fall", 1800], ["world.land", 1300], ["ribbon.rebound", 1100], ["thinman.poke", 1100], ["hazard.hit", 1400], ["jingle.fail_soft", 3200], ["goal.reach", 2000], ["win.sparkle", 2500], ["jingle.level_complete", 4000], ["pond.splash", 1800], ["pond.sink", 1200]]) await ev(id, w);
+  await page.locator(T("lab-scene-ending")).click(); note("lab: ending music"); await sleep(7000);
+  await ev("jingle.ending_close", 4000);
 } else if (CLIP === "ending") {
   // the closing screen opened directly by its route (a real, shipped route): chute, pond, dive, talk, recap
   await page.goto(base + "/ending", { waitUntil: "domcontentloaded" });

@@ -28,14 +28,6 @@
       "hp": 140
     },
     {
-      "id": "tool.click",
-      "src": 669920,
-      "kind": "sfx",
-      "len": 0.3,
-      "peak_db": -9,
-      "lp": 6500
-    },
-    {
       "id": "tool.clear",
       "src": 334200,
       "kind": "sfx",
@@ -240,6 +232,528 @@
       "lp": 5000,
       "hp": 120,
       "xfade": 2.0
+    },
+    {
+      "id": "step_a",
+      "src": 575315,
+      "kind": "sfx",
+      "onset": 0,
+      "len": 0.16,
+      "peak_db": -16,
+      "lp": 3500,
+      "hp": 150
+    },
+    {
+      "id": "step_b",
+      "src": 575315,
+      "kind": "sfx",
+      "onset": 2,
+      "len": 0.16,
+      "peak_db": -16,
+      "lp": 3500,
+      "hp": 150
+    },
+    {
+      "id": "step_c",
+      "src": 575315,
+      "kind": "sfx",
+      "onset": 4,
+      "len": 0.16,
+      "peak_db": -16,
+      "lp": 3500,
+      "hp": 150
+    },
+    {
+      "id": "step_d",
+      "src": 575315,
+      "kind": "sfx",
+      "onset": 6,
+      "len": 0.16,
+      "peak_db": -16,
+      "lp": 3500,
+      "hp": 150
+    },
+    {
+      "id": "finger.tap_a",
+      "src": 741616,
+      "kind": "sfx",
+      "onset": 0,
+      "len": 0.12,
+      "peak_db": -12,
+      "lp": 3500,
+      "hp": 200
+    },
+    {
+      "id": "finger.tap_b",
+      "src": 741616,
+      "kind": "sfx",
+      "onset": 3,
+      "len": 0.12,
+      "peak_db": -12,
+      "lp": 3500,
+      "hp": 200
+    },
+    {
+      "id": "paper.rustle_a",
+      "src": 731484,
+      "kind": "sfx",
+      "start": 0.0,
+      "len": 0.5,
+      "peak_db": -13,
+      "lp": 7000,
+      "fade_out": 0.15
+    },
+    {
+      "id": "paper.rustle_b",
+      "src": 731484,
+      "kind": "sfx",
+      "start": 2.0,
+      "len": 0.5,
+      "peak_db": -13,
+      "lp": 7000,
+      "fade_out": 0.15
+    },
+    {
+      "id": "paper.rustle_c",
+      "src": 731484,
+      "kind": "sfx",
+      "start": 4.5,
+      "len": 0.7,
+      "peak_db": -14,
+      "lp": 7000,
+      "fade_out": 0.2
+    },
+    {
+      "id": "paper.slide_a",
+      "src": 154403,
+      "kind": "sfx",
+      "len": 1.1,
+      "peak_db": -12,
+      "lp": 6000,
+      "fade_out": 0.25
+    },
+    {
+      "id": "paper.slide_b",
+      "src": 470189,
+      "kind": "sfx",
+      "len": 0.37,
+      "peak_db": -13,
+      "lp": 5000
+    },
+    {
+      "id": "crumple.a",
+      "src": 461694,
+      "kind": "sfx",
+      "len": 0.9,
+      "peak_db": -14,
+      "lp": 6500,
+      "fade_out": 0.2
+    },
+    {
+      "id": "crumple.b",
+      "src": 508598,
+      "kind": "sfx",
+      "len": 0.55,
+      "peak_db": -12,
+      "lp": 6500
+    },
+    {
+      "id": "card.tap_a",
+      "src": 447918,
+      "kind": "sfx",
+      "onset": 0,
+      "len": 0.18,
+      "peak_db": -12,
+      "lp": 4000
+    },
+    {
+      "id": "card.tap_b",
+      "src": 787405,
+      "kind": "sfx",
+      "len": 0.3,
+      "peak_db": -12,
+      "lp": 4000
+    },
+    {
+      "id": "card.shuffle",
+      "src": 447918,
+      "kind": "sfx",
+      "len": 0.63,
+      "peak_db": -12,
+      "lp": 5000
+    },
+    {
+      "id": "click.a",
+      "src": 669920,
+      "kind": "sfx",
+      "len": 0.25,
+      "peak_db": -12,
+      "lp": 6500
+    },
+    {
+      "id": "click.b",
+      "src": 235616,
+      "kind": "sfx",
+      "len": 0.25,
+      "peak_db": -12,
+      "lp": 6500
+    },
+    {
+      "id": "click.tiny",
+      "src": 180443,
+      "kind": "sfx",
+      "len": 0.2,
+      "peak_db": -18,
+      "lp": 5000
+    },
+    {
+      "id": "pencil.tick_a",
+      "src": 180443,
+      "kind": "sfx",
+      "len": 0.2,
+      "peak_db": -14,
+      "lp": 5000
+    },
+    {
+      "id": "pencil.tick_b",
+      "src": 553028,
+      "kind": "sfx",
+      "len": 0.22,
+      "peak_db": -14,
+      "lp": 6000
+    },
+    {
+      "id": "page.flick",
+      "src": 215743,
+      "kind": "sfx",
+      "len": 0.62,
+      "peak_db": -9,
+      "lp": 7000,
+      "fade_out": 0.12
+    },
+    {
+      "id": "tape.peel",
+      "src": 742620,
+      "kind": "sfx",
+      "len": 0.8,
+      "peak_db": -14,
+      "lp": 7000,
+      "fade_out": 0.2
+    },
+    {
+      "id": "wood.knock",
+      "src": 774658,
+      "kind": "sfx",
+      "len": 0.3,
+      "peak_db": -13,
+      "lp": 4500
+    },
+    {
+      "id": "thud.land",
+      "src": 485238,
+      "kind": "sfx",
+      "len": 0.45,
+      "peak_db": -10,
+      "lp": 2200,
+      "hp": 90
+    },
+    {
+      "id": "swish.light_a",
+      "src": 496188,
+      "kind": "sfx",
+      "len": 0.52,
+      "peak_db": -11,
+      "lp": 6000,
+      "hp": 120,
+      "fade_out": 0.12
+    },
+    {
+      "id": "swish.light_b",
+      "src": 389170,
+      "kind": "sfx",
+      "len": 0.6,
+      "peak_db": -11,
+      "lp": 6000,
+      "hp": 120,
+      "fade_out": 0.14
+    },
+    {
+      "id": "swish.mid_a",
+      "src": 618772,
+      "kind": "sfx",
+      "len": 1.3,
+      "peak_db": -11,
+      "lp": 6000,
+      "hp": 120,
+      "fade_out": 0.3
+    },
+    {
+      "id": "swish.mid_b",
+      "src": 173272,
+      "kind": "sfx",
+      "len": 1.6,
+      "peak_db": -11,
+      "lp": 6500,
+      "hp": 120,
+      "fade_out": 0.35
+    },
+    {
+      "id": "wind.swell",
+      "src": 555246,
+      "kind": "sfx",
+      "start": 1.8,
+      "len": 3.2,
+      "peak_db": -12,
+      "lp": 5000,
+      "hp": 150,
+      "fade_out": 0.7
+    },
+    {
+      "id": "wind.fall",
+      "src": 555246,
+      "kind": "sfx",
+      "start": 5.8,
+      "len": 3.0,
+      "peak_db": -12,
+      "lp": 5000,
+      "hp": 150,
+      "fade_out": 0.7
+    },
+    {
+      "id": "flap.a",
+      "src": 391945,
+      "kind": "sfx",
+      "len": 0.45,
+      "peak_db": -13,
+      "lp": 6000,
+      "hp": 150,
+      "fade_out": 0.1
+    },
+    {
+      "id": "flap.b",
+      "src": 389633,
+      "kind": "sfx",
+      "len": 0.45,
+      "peak_db": -13,
+      "lp": 6000,
+      "hp": 150,
+      "fade_out": 0.1
+    },
+    {
+      "id": "water.splash",
+      "src": 841834,
+      "kind": "sfx",
+      "len": 1.3,
+      "peak_db": -11,
+      "lp": 8000,
+      "hp": 150,
+      "fade_out": 0.3
+    },
+    {
+      "id": "water.plop",
+      "src": 853279,
+      "kind": "sfx",
+      "len": 0.5,
+      "peak_db": -12,
+      "lp": 7000,
+      "hp": 150,
+      "fade_out": 0.15
+    },
+    {
+      "id": "water.bloop",
+      "src": 611642,
+      "kind": "sfx",
+      "len": 0.5,
+      "peak_db": -13,
+      "lp": 7000,
+      "hp": 150,
+      "fade_out": 0.15
+    },
+    {
+      "id": "bell.kalimba_g",
+      "src": 441143,
+      "kind": "sfx",
+      "len": 1.6,
+      "peak_db": -13,
+      "lp": 9000,
+      "hp": 200,
+      "fade_out": 0.5
+    },
+    {
+      "id": "bell.kalimba_c",
+      "src": 536550,
+      "kind": "sfx",
+      "len": 1.6,
+      "peak_db": -13,
+      "lp": 9000,
+      "hp": 200,
+      "fade_out": 0.5
+    },
+    {
+      "id": "bell.celesta",
+      "src": 420498,
+      "kind": "sfx",
+      "len": 1.8,
+      "peak_db": -13,
+      "lp": 9000,
+      "hp": 200,
+      "fade_out": 0.6
+    },
+    {
+      "id": "bell.glock",
+      "src": 348923,
+      "kind": "sfx",
+      "len": 1.5,
+      "peak_db": -13,
+      "lp": 9000,
+      "hp": 200,
+      "fade_out": 0.5
+    },
+    {
+      "id": "chimes.soft",
+      "src": 708025,
+      "kind": "sfx",
+      "len": 2.5,
+      "peak_db": -15,
+      "lp": 8500,
+      "hp": 300,
+      "fade_out": 0.9
+    },
+    {
+      "id": "twang.ruler_a",
+      "src": 148980,
+      "kind": "sfx",
+      "len": 0.8,
+      "peak_db": -12,
+      "lp": 6000,
+      "hp": 120,
+      "fade_out": 0.25
+    },
+    {
+      "id": "twang.ruler_b",
+      "src": 119793,
+      "kind": "sfx",
+      "len": 0.8,
+      "peak_db": -12,
+      "lp": 6000,
+      "hp": 120,
+      "fade_out": 0.25
+    },
+    {
+      "id": "twang.rubber",
+      "src": 718596,
+      "kind": "sfx",
+      "len": 0.6,
+      "peak_db": -12,
+      "lp": 6500,
+      "hp": 120,
+      "fade_out": 0.2
+    },
+    {
+      "id": "land.pack",
+      "src": 467118,
+      "kind": "sfx",
+      "len": 0.5,
+      "peak_db": -9,
+      "lp": 2500,
+      "hp": 90,
+      "fade_out": 0.15
+    },
+    {
+      "id": "land.pillow",
+      "src": 872227,
+      "kind": "sfx",
+      "len": 0.6,
+      "peak_db": -10,
+      "lp": 2500,
+      "hp": 90,
+      "fade_out": 0.2
+    },
+    {
+      "id": "step_e",
+      "src": 421153,
+      "kind": "sfx",
+      "onset": 0,
+      "len": 0.16,
+      "peak_db": -16,
+      "lp": 3500,
+      "hp": 150
+    },
+    {
+      "id": "step_f",
+      "src": 504020,
+      "kind": "sfx",
+      "onset": 0,
+      "len": 0.16,
+      "peak_db": -16,
+      "lp": 3500,
+      "hp": 150
+    },
+    {
+      "id": "pop.wrap",
+      "src": 399334,
+      "kind": "sfx",
+      "len": 0.15,
+      "peak_db": -14,
+      "lp": 5000,
+      "hp": 200
+    },
+    {
+      "id": "pop.cork",
+      "src": 757257,
+      "kind": "sfx",
+      "len": 0.25,
+      "peak_db": -12,
+      "lp": 5000,
+      "hp": 150
+    },
+    {
+      "id": "tick.clock",
+      "src": 534094,
+      "kind": "sfx",
+      "len": 0.12,
+      "peak_db": -16,
+      "lp": 5000,
+      "hp": 200
+    },
+    {
+      "id": "tick.metro",
+      "src": 250552,
+      "kind": "sfx",
+      "len": 0.15,
+      "peak_db": -16,
+      "lp": 5000,
+      "hp": 200
+    },
+    {
+      "id": "paper.unfold",
+      "src": 447931,
+      "kind": "sfx",
+      "len": 0.8,
+      "peak_db": -12,
+      "lp": 7000,
+      "hp": 150,
+      "fade_out": 0.2
+    },
+    {
+      "id": "cardboard.fold",
+      "src": 364740,
+      "kind": "sfx",
+      "len": 0.5,
+      "peak_db": -12,
+      "lp": 6000,
+      "hp": 150,
+      "fade_out": 0.12
+    },
+    {
+      "id": "paper.tear",
+      "src": 489968,
+      "kind": "sfx",
+      "len": 0.6,
+      "peak_db": -13,
+      "lp": 7000,
+      "hp": 150,
+      "fade_out": 0.15
     }
   ]
 }

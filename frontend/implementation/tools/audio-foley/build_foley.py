@@ -141,7 +141,10 @@ for a in spec:
     x = decode(raw, mono=not stereo)
     x = auto_trim(x)
     if a["kind"] == "sfx":
-        s0 = onset_start(x, a.get("onset", 0)) if a.get("onset") is not None and (a.get("onset", 0) > 0 or a["id"] in ("thud.hit", "ui.denied")) else 0
+        if "start" in a:
+            s0 = int(a["start"] * SR)
+        else:
+            s0 = onset_start(x, a.get("onset", 0)) if a.get("onset") is not None and (a.get("onset", 0) > 0 or a["id"] in ("thud.hit", "ui.denied") or a["id"].startswith(("step_", "finger.", "card.tap_a")) or a["id"] in ("step_e", "step_f")) else 0
         x = x[s0 : s0 + int(a["len"] * SR)]
     else:
         s0 = stable_window(x, a["win"] + a["xfade"])
@@ -174,6 +177,59 @@ for a in spec:
                  "source": {"freesoundId": a["src"], "page": meta["page"], "author": meta["author"], "title": meta["title"], "licence": meta["licence"], "licenceUrl": meta["licenceUrl"], "rawFile": f"tools/audio-foley/raw/{meta['file']}", "rawSha256": sha(raw)},
                  "processing": {k: v for k, v in a.items() if k not in ("id", "src", "kind")}, "created": date.today().isoformat()})
     print(f"ok {a['id']:<16} {recs[-1]['duration']:>6.2f}s {recs[-1]['bytes']:>7}B LUFS {lufs} tp {tp}  <- fs{a['src']} ({meta['author']})")
+
+
+# ---------------------------------------------------------------- music beds and stingers (human-made CC0 music)
+mspec = json.loads((HERE / "foley_music_spec.json").read_text())["assets"]
+msrc = json.loads((HERE / "music_sources.json").read_text())
+
+
+def lufs_of(x):
+    with tempfile.TemporaryDirectory() as d:
+        w = Path(d) / "m.wav"; write_wav(w, x)
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(w), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+        import re
+        v = re.findall(r"I:\s+(-?[\d.]+)\s+LUFS", r)
+        return float(v[-1]) if v else -40.0
+
+
+for a in mspec:
+    meta = msrc[a["src"]]
+    raw = HERE / "raw_music" / meta["file"]
+    x = decode(raw, mono=False)
+    s0 = int(a.get("start", 0) * SR)
+    if a["kind"] == "music":
+        n = int((a["win"] + a["xfade"]) * SR)
+        x = x[s0 : s0 + n]
+        x = filt(x, 60, 12000)
+        x = x - np.mean(x, axis=0)
+        x = fades(x, 0.01, 0.0)
+        x = xfade_loop(x, a["xfade"])
+        g = 10 ** ((a["lufs"] - lufs_of(x)) / 20)
+        x = x * g
+        pk = np.max(np.abs(x))
+        if pk > 0.89:
+            x = x * (0.89 / pk)
+        sub, kbps, group, bus, loop = "music", 44, "music", "music", True
+    else:
+        x = x[s0 : s0 + int(a["len"] * SR)]
+        x = filt(x, 80, 12000)
+        x = x - np.mean(x, axis=0)
+        x = fades(x, 0.004, a.get("fade_out", 0.5))
+        x = x * (10 ** (a["peak_db"] / 20) / max(np.max(np.abs(x)), 1e-9))
+        sub, kbps, group, bus, loop = "music", 64, "music", "music", False
+    file = a["id"].replace(".", "_")
+    ogg = IMPL / "public" / "audio" / sub / f"{file}.ogg"
+    ogg.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as d:
+        w = Path(d) / "a.wav"; write_wav(w, x)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(w), "-c:a", "libopus", "-b:a", f"{kbps}k", "-vbr", "on", "-application", "audio", str(ogg)], check=True)
+    lufs, tp = ebur(ogg)
+    recs.append({"id": a["id"], "file": f"audio/{sub}/{file}.ogg", "kind": a["kind"], "group": group, "bus": bus, "loop": loop, "channels": 2, "sampleRate": SR,
+                 "duration": round(x.shape[0] / SR, 3), "bytes": ogg.stat().st_size, "sha256": sha(ogg), "lufsI": lufs, "truePeakDb": tp, "peakDecoded": round(float(np.max(np.abs(x))), 4),
+                 "source": {"freesoundId": a["src"], "page": meta["page"], "author": meta["author"], "title": meta["title"], "licence": meta["licence"], "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "rawFile": f"(not in Git, re-download from page) {meta['file']}", "rawSha256": sha(raw)},
+                 "processing": {k: v for k, v in a.items() if k not in ("id", "src", "kind")}, "created": date.today().isoformat()})
+    print(f"ok {a['id']:<22} {recs[-1]['duration']:>7.2f}s {recs[-1]['bytes']:>8}B LUFS {lufs} tp {tp}  <- {a['src']} ({meta['author']})")
 
 recs.sort(key=lambda r: r["id"])
 out = IMPL / "public" / "audio"

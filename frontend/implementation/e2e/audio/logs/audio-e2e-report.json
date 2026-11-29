@@ -1,8 +1,8 @@
 {
- "when": "2026-11-28T13:51:35.875Z",
+ "when": "2026-11-29T08:51:29.637Z",
  "outDir": "/tmp/claude-0/audio-work/out_after",
  "evidence": "BROWSER_E2E headless null sink; listening NOT_TESTED",
- "total": 37,
+ "total": 39,
  "failed": 0,
  "checks": [
   {
@@ -17,7 +17,7 @@
    "name": "sound requested before unlock is dropped as locked (never queued)",
    "ok": true,
    "detail": {
-    "locked": 3
+    "locked": 1
    }
   },
   {
@@ -26,17 +26,14 @@
    "detail": "running"
   },
   {
-   "name": "dream scene music starts (bgm.dream)",
+   "name": "dream scene starts with a real room-tone bed and NO music track",
    "ok": true,
    "detail": {
-    "track": "bgm.dream",
-    "scene": "dream",
-    "slots": 1,
-    "positionS": 0.1
+    "track": "amb.room"
    }
   },
   {
-   "name": "dream ambience starts",
+   "name": "no music is ever scheduled",
    "ok": true,
    "detail": null
   },
@@ -95,53 +92,48 @@
    }
   },
   {
-   "name": "cover: scene cover, music bgm.cover",
+   "name": "cover: scene cover, bed amb.room, no music",
    "ok": true,
    "detail": {
-    "track": "bgm.cover",
     "scene": "cover",
-    "slots": 2,
-    "positionS": 0.4
+    "music": null,
+    "bed": "amb.room"
    }
   },
   {
-   "name": "tutorial: scene tutorial, music bgm.tutorial",
+   "name": "tutorial: scene tutorial, bed none, no music",
    "ok": true,
    "detail": {
-    "track": "bgm.tutorial",
     "scene": "tutorial",
-    "slots": 1,
-    "positionS": 8.4
+    "music": null,
+    "bed": null
    }
   },
   {
-   "name": "level select: scene levels, music bgm.levels",
+   "name": "level select: scene levels, bed amb.room, no music",
    "ok": true,
    "detail": {
-    "track": "bgm.levels",
     "scene": "levels",
-    "slots": 1,
-    "positionS": 1.5
+    "music": null,
+    "bed": "amb.room"
    }
   },
   {
-   "name": "story intro: scene story, music bgm.story",
+   "name": "story intro: scene story, bed amb.room, no music",
    "ok": true,
    "detail": {
-    "track": "bgm.story",
     "scene": "story",
-    "slots": 1,
-    "positionS": 1.8
+    "music": null,
+    "bed": "amb.room"
    }
   },
   {
-   "name": "canvas: scene canvas, music bgm.focus",
+   "name": "canvas: scene canvas, bed none, no music",
    "ok": true,
    "detail": {
-    "track": "bgm.focus",
     "scene": "canvas",
-    "slots": 2,
-    "positionS": 1
+    "music": null,
+    "bed": null
    }
   },
   {
@@ -157,39 +149,51 @@
    "detail": null
   },
   {
-   "name": "prediction/HITL keeps the same focus track (no restart, no tension change)",
+   "name": "prediction/HITL stays in the silent canvas scene (no bed, no music)",
    "ok": true,
    "detail": {
-    "track": "bgm.focus",
+    "track": null,
     "scene": "canvas",
-    "slots": 1,
-    "positionS": 12.2
+    "slots": 0,
+    "positionS": 0
    }
   },
   {
-   "name": "world level 1: scene world1, music bgm.l1",
+   "name": "world level 1: scene world1, bed amb.breeze, no music",
    "ok": true,
    "detail": {
-    "track": "bgm.l1",
     "scene": "world1",
-    "slots": 1,
-    "positionS": 2.6
+    "music": null,
+    "bed": "amb.breeze"
    }
   },
   {
-   "name": "never more than 2 music tracks at once (no duplicate BGM)",
+   "name": "never more than 2 bed slots at once during crossfades",
    "ok": true,
    "detail": {
-    "maxSlots": 2
+    "maxSlots": 0
    }
+  },
+  {
+   "name": "restraint: audible one-shots stay inside the budget (<= 12 per minute on average)",
+   "ok": true,
+   "detail": {
+    "audible": 19,
+    "journeySeconds": 136,
+    "perMinute": 8.4,
+    "peakWindow": 8
+   }
+  },
+  {
+   "name": "deliberately silent events produced nothing (bubbles, momo, rings, steps)",
+   "ok": true,
+   "detail": null
   },
   {
    "name": "no unknown events / missing assets / load failures",
    "ok": true,
    "detail": {
-    "locked": 2,
-    "cooldown": 10,
-    "stale": 2
+    "cooldown": 1
    }
   },
   {
@@ -215,9 +219,11 @@
    }
   },
   {
-   "name": "ring commits sounded (nui.commit) for the holds performed",
+   "name": "ring commits were registered as events but stay silent",
    "ok": true,
-   "detail": 8
+   "detail": {
+    "emitted": 8
+   }
   },
   {
    "name": "world.fall then world.land for the thrown object",
@@ -228,7 +234,7 @@
    }
   },
   {
-   "name": "level intro jingle once",
+   "name": "level intro event fired once (silent by design)",
    "ok": true,
    "detail": 1
   },
@@ -236,7 +242,7 @@
    "name": "memory: decoded buffers stay modest",
    "ok": true,
    "detail": {
-    "MB": 64.3
+    "MB": 23.4
    }
   },
   {
@@ -255,13 +261,13 @@
    }
   },
   {
-   "name": "blocked music file: failure recorded, game still on the cover",
+   "name": "blocked bed file: failure recorded, game still on the cover",
    "ok": true,
    "detail": [
     {
-     "id": "ui.tap_b",
+     "id": "amb.room",
      "error": "HTTP 404",
-     "attempts": 1
+     "attempts": 2
     },
     {
      "id": "ui.tap_a",
@@ -269,9 +275,9 @@
      "attempts": 1
     },
     {
-     "id": "bgm.cover",
+     "id": "ui.tap_b",
      "error": "HTTP 404",
-     "attempts": 2
+     "attempts": 1
     }
    ]
   },
@@ -280,9 +286,9 @@
    "ok": true,
    "detail": [
     {
-     "id": "ui.tap_b",
+     "id": "amb.room",
      "error": "HTTP 404",
-     "attempts": 1
+     "attempts": 2
     },
     {
      "id": "ui.tap_a",
@@ -290,9 +296,9 @@
      "attempts": 1
     },
     {
-     "id": "bgm.cover",
+     "id": "ui.tap_b",
      "error": "HTTP 404",
-     "attempts": 2
+     "attempts": 1
     }
    ]
   },
@@ -302,20 +308,25 @@
    "detail": []
   },
   {
-   "name": "rapid scene stress: exactly one music track audible afterwards",
+   "name": "rapid scene stress: settles on the last requested scene with at most one bed slot",
    "ok": true,
    "detail": {
-    "track": "bgm.focus",
-    "scene": "canvas",
-    "slots": 1,
-    "positionS": 4.2
+    "music": {
+     "track": null,
+     "scene": "canvas",
+     "slots": 0,
+     "positionS": 0
+    },
+    "amb": {
+     "track": null
+    }
    }
   },
   {
    "name": "rapid scene stress: never more than 3 track slots (live + one fading + one being cut)",
    "ok": true,
    "detail": {
-    "maxSlots": 2
+    "maxSlots": 0
    }
   },
   {
@@ -329,32 +340,32 @@
    {
     "label": "cover",
     "scene": "cover",
-    "track": "bgm.cover"
+    "bed": "amb.room"
    },
    {
     "label": "tutorial",
     "scene": "tutorial",
-    "track": "bgm.tutorial"
+    "bed": null
    },
    {
     "label": "level select",
     "scene": "levels",
-    "track": "bgm.levels"
+    "bed": "amb.room"
    },
    {
     "label": "story intro",
     "scene": "story",
-    "track": "bgm.story"
+    "bed": "amb.room"
    },
    {
     "label": "canvas",
     "scene": "canvas",
-    "track": "bgm.focus"
+    "bed": null
    },
    {
     "label": "world level 1",
     "scene": "world1",
-    "track": "bgm.l1"
+    "bed": "amb.breeze"
    }
   ],
   "tracks": [],
@@ -412,446 +423,159 @@
    "activeLoops": 0,
    "counters": {
     "emit": 101,
-    "loaded": 90,
-    "played": 87,
-    "music-switch": 12
+    "loaded": 27,
+    "played": 19,
+    "music-switch": 3
    },
    "dropped": {
-    "locked": 2,
-    "cooldown": 10,
-    "stale": 2
+    "cooldown": 1
    },
    "loadedBuffers": [
     {
      "id": "ui.tap_b",
-     "bytesEstimate": 13440,
-     "seconds": 0.07
+     "bytesEstimate": 57600,
+     "seconds": 0.3
     },
     {
-     "id": "bubble.show_a",
-     "bytesEstimate": 28216,
-     "seconds": 0.14695833333333333
-    },
-    {
-     "id": "bubble.show_b",
-     "bytesEstimate": 28308,
-     "seconds": 0.1474375
-    },
-    {
-     "id": "jingle.fail_soft",
-     "bytesEstimate": 876152,
-     "seconds": 2.281645833333333
-    },
-    {
-     "id": "momo.flap_a",
-     "bytesEstimate": 44160,
-     "seconds": 0.23
-    },
-    {
-     "id": "jingle.level_intro",
-     "bytesEstimate": 838728,
-     "seconds": 2.1841875
-    },
-    {
-     "id": "jingle.level_complete",
-     "bytesEstimate": 1364736,
-     "seconds": 3.554
-    },
-    {
-     "id": "momo.flap_b",
-     "bytesEstimate": 44160,
-     "seconds": 0.23
-    },
-    {
-     "id": "momo.hop",
-     "bytesEstimate": 28800,
-     "seconds": 0.15
-    },
-    {
-     "id": "momo.flap_c",
-     "bytesEstimate": 44160,
-     "seconds": 0.23
-    },
-    {
-     "id": "momo.land",
-     "bytesEstimate": 32640,
-     "seconds": 0.17
-    },
-    {
-     "id": "momo.wave",
-     "bytesEstimate": 60472,
-     "seconds": 0.31495833333333334
-    },
-    {
-     "id": "momo.whoosh_a",
-     "bytesEstimate": 198200,
-     "seconds": 0.5161458333333333
-    },
-    {
-     "id": "nui.commit",
-     "bytesEstimate": 48976,
-     "seconds": 0.25508333333333333
-    },
-    {
-     "id": "momo.whoosh_b",
-     "bytesEstimate": 198264,
-     "seconds": 0.5163125
-    },
-    {
-     "id": "nui.hold",
-     "bytesEstimate": 345600,
-     "seconds": 0.9
-    },
-    {
-     "id": "nui.lit",
-     "bytesEstimate": 11520,
-     "seconds": 0.06
-    },
-    {
-     "id": "nui.release",
-     "bytesEstimate": 28212,
-     "seconds": 0.1469375
-    },
-    {
-     "id": "nui.track_found",
-     "bytesEstimate": 71564,
-     "seconds": 0.37272916666666667
-    },
-    {
-     "id": "nui.track_lost",
-     "bytesEstimate": 71520,
-     "seconds": 0.3725
-    },
-    {
-     "id": "sys.hiccup",
-     "bytesEstimate": 97340,
-     "seconds": 0.5069791666666666
-    },
-    {
-     "id": "sys.ready",
-     "bytesEstimate": 121324,
-     "seconds": 0.6318958333333333
-    },
-    {
-     "id": "ui.denied",
-     "bytesEstimate": 43372,
-     "seconds": 0.22589583333333332
-    },
-    {
-     "id": "ui.notice",
-     "bytesEstimate": 37840,
-     "seconds": 0.19708333333333333
-    },
-    {
-     "id": "ui.morph",
-     "bytesEstimate": 166872,
-     "seconds": 0.4345625
-    },
-    {
-     "id": "ui.ring_in",
-     "bytesEstimate": 32028,
-     "seconds": 0.1668125
-    },
-    {
-     "id": "ui.tap_a",
-     "bytesEstimate": 13160,
-     "seconds": 0.06854166666666667
-    },
-    {
-     "id": "ui.skip",
-     "bytesEstimate": 20084,
-     "seconds": 0.10460416666666666
-    },
-    {
-     "id": "ui.toggle_off",
-     "bytesEstimate": 18872,
-     "seconds": 0.09829166666666667
-    },
-    {
-     "id": "ui.toggle_on",
-     "bytesEstimate": 24892,
-     "seconds": 0.12964583333333332
-    },
-    {
-     "id": "dream.blast",
-     "bytesEstimate": 570584,
-     "seconds": 1.4858958333333334
-    },
-    {
-     "id": "dream.iris",
-     "bytesEstimate": 713536,
-     "seconds": 1.8581666666666667
-    },
-    {
-     "id": "amb.paper_room",
-     "bytesEstimate": 6144000,
-     "seconds": 16
-    },
-    {
-     "id": "momo.startle",
-     "bytesEstimate": 62012,
-     "seconds": 0.32297916666666665
-    },
-    {
-     "id": "page.curl",
-     "bytesEstimate": 712376,
-     "seconds": 1.8551458333333333
-    },
-    {
-     "id": "card.close",
-     "bytesEstimate": 68480,
-     "seconds": 0.3566666666666667
-    },
-    {
-     "id": "card.bifold",
-     "bytesEstimate": 120120,
-     "seconds": 0.625625
-    },
-    {
-     "id": "card.deal",
-     "bytesEstimate": 246600,
-     "seconds": 0.6421875
-    },
-    {
-     "id": "card.exit",
-     "bytesEstimate": 84388,
-     "seconds": 0.43952083333333336
-    },
-    {
-     "id": "card.flip",
-     "bytesEstimate": 85640,
-     "seconds": 0.44604166666666667
-    },
-    {
-     "id": "card.stamp",
-     "bytesEstimate": 70572,
-     "seconds": 0.3675625
-    },
-    {
-     "id": "tool.tick",
-     "bytesEstimate": 24960,
-     "seconds": 0.13
-    },
-    {
-     "id": "thinman.step_a",
-     "bytesEstimate": 14400,
-     "seconds": 0.075
-    },
-    {
-     "id": "thinman.step_d",
-     "bytesEstimate": 14400,
-     "seconds": 0.075
-    },
-    {
-     "id": "thinman.step_c",
-     "bytesEstimate": 14328,
-     "seconds": 0.074625
-    },
-    {
-     "id": "thinman.step_b",
-     "bytesEstimate": 14400,
-     "seconds": 0.075
-    },
-    {
-     "id": "goal.reach",
-     "bytesEstimate": 132108,
-     "seconds": 0.6880625
-    },
-    {
-     "id": "draw.pencil",
-     "bytesEstimate": 307200,
-     "seconds": 0.8
-    },
-    {
-     "id": "tool.eraser",
-     "bytesEstimate": 19200,
-     "seconds": 0.1
-    },
-    {
-     "id": "draw.eraser",
-     "bytesEstimate": 307200,
-     "seconds": 0.8
-    },
-    {
-     "id": "tool.redo",
-     "bytesEstimate": 32640,
-     "seconds": 0.17
-    },
-    {
-     "id": "tool.undo",
-     "bytesEstimate": 32640,
-     "seconds": 0.17
-    },
-    {
-     "id": "tool.clear",
-     "bytesEstimate": 199680,
-     "seconds": 0.52
-    },
-    {
-     "id": "ribbon.drop",
-     "bytesEstimate": 333568,
-     "seconds": 0.8686666666666667
-    },
-    {
-     "id": "ribbon.armed",
-     "bytesEstimate": 46088,
-     "seconds": 0.24004166666666665
-    },
-    {
-     "id": "ribbon.launch",
-     "bytesEstimate": 268800,
-     "seconds": 0.7
-    },
-    {
-     "id": "ribbon.notch",
-     "bytesEstimate": 17280,
-     "seconds": 0.09
-    },
-    {
-     "id": "ribbon.rebound",
-     "bytesEstimate": 96000,
-     "seconds": 0.5
-    },
-    {
-     "id": "ribbon.unlock",
-     "bytesEstimate": 364024,
-     "seconds": 0.9479791666666667
-    },
-    {
-     "id": "amb.world_air",
+     "id": "amb.room",
      "bytesEstimate": 6912000,
      "seconds": 18
     },
     {
-     "id": "bgm.focus",
-     "bytesEstimate": 24576000,
-     "seconds": 64
+     "id": "book.close",
+     "bytesEstimate": 105192,
+     "seconds": 0.547875
     },
     {
-     "id": "intro.spotlight",
-     "bytesEstimate": 170184,
-     "seconds": 0.886375
+     "id": "card.stamp",
+     "bytesEstimate": 96000,
+     "seconds": 0.5
     },
     {
-     "id": "world.rise",
-     "bytesEstimate": 843184,
-     "seconds": 2.1957916666666666
+     "id": "card.deal",
+     "bytesEstimate": 111512,
+     "seconds": 0.5807916666666667
+    },
+    {
+     "id": "draw.pencil_b",
+     "bytesEstimate": 1152000,
+     "seconds": 6
+    },
+    {
+     "id": "draw.eraser",
+     "bytesEstimate": 960000,
+     "seconds": 5
+    },
+    {
+     "id": "draw.pencil_a",
+     "bytesEstimate": 1152000,
+     "seconds": 6
+    },
+    {
+     "id": "flutter.short",
+     "bytesEstimate": 153600,
+     "seconds": 0.8
     },
     {
      "id": "hitl.decide",
-     "bytesEstimate": 53760,
-     "seconds": 0.28
+     "bytesEstimate": 115200,
+     "seconds": 0.6
     },
     {
-     "id": "hitl.submit",
-     "bytesEstimate": 80640,
-     "seconds": 0.42
+     "id": "flutter.long",
+     "bytesEstimate": 249600,
+     "seconds": 1.3
     },
     {
      "id": "hitl.reveal",
-     "bytesEstimate": 193888,
-     "seconds": 0.5049166666666667
+     "bytesEstimate": 70636,
+     "seconds": 0.3678958333333333
     },
     {
-     "id": "page.flick",
-     "bytesEstimate": 48048,
-     "seconds": 0.25025
+     "id": "hitl.submit",
+     "bytesEstimate": 69344,
+     "seconds": 0.3611666666666667
     },
     {
-     "id": "mission.open",
+     "id": "page.turn_a",
+     "bytesEstimate": 288000,
+     "seconds": 1.5
+    },
+    {
+     "id": "page.turn_d",
+     "bytesEstimate": 192000,
+     "seconds": 1
+    },
+    {
+     "id": "page.turn_c",
+     "bytesEstimate": 124736,
+     "seconds": 0.6496666666666666
+    },
+    {
+     "id": "page.turn_b",
+     "bytesEstimate": 288000,
+     "seconds": 1.5
+    },
+    {
+     "id": "place.set",
+     "bytesEstimate": 47188,
+     "seconds": 0.24577083333333333
+    },
+    {
+     "id": "thud.hit",
      "bytesEstimate": 61440,
      "seconds": 0.32
     },
     {
-     "id": "sticker.pop",
-     "bytesEstimate": 214152,
-     "seconds": 0.5576875
+     "id": "sticker.peel",
+     "bytesEstimate": 288000,
+     "seconds": 1.5
     },
     {
-     "id": "sticker.shrink",
-     "bytesEstimate": 80640,
-     "seconds": 0.42
+     "id": "thud.soft",
+     "bytesEstimate": 115200,
+     "seconds": 0.6
     },
     {
-     "id": "tool.pencil",
-     "bytesEstimate": 17280,
-     "seconds": 0.09
+     "id": "tool.clear",
+     "bytesEstimate": 81624,
+     "seconds": 0.425125
     },
     {
-     "id": "sticker.throw",
-     "bytesEstimate": 345600,
+     "id": "tool.click",
+     "bytesEstimate": 57600,
+     "seconds": 0.3
+    },
+    {
+     "id": "ui.denied",
+     "bytesEstimate": 67200,
+     "seconds": 0.35
+    },
+    {
+     "id": "ui.tap_a",
+     "bytesEstimate": 32404,
+     "seconds": 0.16877083333333334
+    },
+    {
+     "id": "win.stamp",
+     "bytesEstimate": 172800,
      "seconds": 0.9
     },
     {
-     "id": "bgm.l1",
-     "bytesEstimate": 16457144,
-     "seconds": 42.857145833333334
-    },
-    {
-     "id": "world.fall",
-     "bytesEstimate": 161884,
-     "seconds": 0.8431458333333334
-    },
-    {
-     "id": "hazard.hit",
-     "bytesEstimate": 79148,
-     "seconds": 0.41222916666666665
-    },
-    {
-     "id": "place.grab",
-     "bytesEstimate": 17280,
-     "seconds": 0.09
-    },
-    {
-     "id": "fall.abyss",
-     "bytesEstimate": 189240,
-     "seconds": 0.985625
-    },
-    {
-     "id": "place.rotate",
-     "bytesEstimate": 15360,
-     "seconds": 0.08
-    },
-    {
-     "id": "thinman.jump",
-     "bytesEstimate": 40320,
-     "seconds": 0.21
-    },
-    {
-     "id": "place.set",
-     "bytesEstimate": 68036,
-     "seconds": 0.3543541666666667
-    },
-    {
-     "id": "world.land",
-     "bytesEstimate": 187536,
-     "seconds": 0.488375
-    },
-    {
-     "id": "thinman.land_hard",
-     "bytesEstimate": 53760,
-     "seconds": 0.28
-    },
-    {
-     "id": "thinman.land_soft",
-     "bytesEstimate": 28800,
-     "seconds": 0.15
-    },
-    {
-     "id": "win.sparkle",
-     "bytesEstimate": 451904,
-     "seconds": 1.1768333333333334
+     "id": "amb.breeze",
+     "bytesEstimate": 11520000,
+     "seconds": 30
     }
    ],
    "failedLoads": [],
    "music": {
-    "track": "bgm.l1",
+    "track": null,
     "scene": "world1",
-    "slots": 1,
-    "positionS": 5.2
+    "slots": 0,
+    "positionS": 0
    },
    "ambience": {
-    "track": "amb.world_air"
+    "track": "amb.breeze"
    },
    "prefs": {
     "master": 0.9,
@@ -859,8 +583,9 @@
     "sfx": 0.9,
     "muted": false
    },
-   "bufferMemoryMB": 64.3
+   "bufferMemoryMB": 23.4,
+   "audiblePerMinute": 8
   },
-  "maxSlots": 2
+  "maxSlots": 0
  }
 }

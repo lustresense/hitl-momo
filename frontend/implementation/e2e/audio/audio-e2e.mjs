@@ -80,14 +80,14 @@ const real = (list, fr) => (fr.every((r) => /\/api\/settings\/skip-button$/.test
   await page.locator(T("r83-entry-name-input")).click();
   await page.keyboard.type("Uji Audio", { delay: 30 });
   check("typing the nickname (a real gesture) unlocks audio", await waitFor(page, () => window.__audioDiag.state() === "running", 5000), (await snap(page)).state);
-  check("dream scene music starts (bgm.dream)", await waitFor(page, () => window.__audioDiag.snapshot().music.track === "bgm.dream", 15000), (await snap(page)).music);
-  check("dream ambience starts", await waitFor(page, () => window.__audioDiag.snapshot().ambience.track === "amb.dream_wind", 15000));
+  check("dream scene starts with a real room-tone bed and NO music track", await waitFor(page, () => window.__audioDiag.snapshot().ambience.track === "amb.room", 15000), (await snap(page)).ambience);
+  check("no music is ever scheduled", (await snap(page)).music.track === null);
 
   // mute: nothing new plays, drops are counted as muted
   const before = (await snap(page)).counters.played ?? 0;
   await page.keyboard.press("Escape");
   await page.evaluate(() => window.__audioDiag.setPrefs({ muted: true }));
-  await page.evaluate(() => { for (let i = 0; i < 5; i++) window.__audioDiag.emit("momo.hop"); });
+  await page.evaluate(() => { for (let i = 0; i < 5; i++) window.__audioDiag.emit("ui.tap"); });
   const m = await snap(page);
   check("muted: no voice starts, drops counted as muted", (m.counters.played ?? 0) === before && (m.dropped.muted ?? 0) >= 5, { played: m.counters.played, muted: m.dropped.muted });
   await page.evaluate(() => window.__audioDiag.setPrefs({ muted: false }));
@@ -105,7 +105,7 @@ const real = (list, fr) => (fr.every((r) => /\/api\/settings\/skip-button$/.test
   await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); });
   const hid = await snap(page);
   check("hidden tab: engine reports suspended", hid.state === "suspended", hid.state);
-  await page.evaluate(() => window.__audioDiag.emit("momo.hop"));
+  await page.evaluate(() => window.__audioDiag.emit("ui.tap"));
   check("sounds requested while hidden are dropped", ((await snap(page)).dropped.hidden ?? 0) >= 1);
   await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange")); });
   check("tab visible again: audio running", await waitFor(page, () => window.__audioDiag.state() === "running", 5000));
@@ -117,29 +117,32 @@ const real = (list, fr) => (fr.every((r) => /\/api\/settings\/skip-button$/.test
 /* ---------------------------------------------------------------- 2. full journey */
 const seen = { scenes: [], tracks: [] };
 {
+  const journeyT0 = Date.now();
   const jr = await newSession();
   const { page, errors, browser } = jr;
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
   await wait(page, T("r83-entry-name-input"), 40000);
   const sceneNow = async () => (await snap(page)).music;
-  const expectTrack = async (label, scene, track) => {
-    const ok = await waitFor(page, ([t]) => window.__audioDiag.snapshot().music.track === t, 20000, [track]);
+  const expectTrack = async (label, scene, bed) => {
+    const ok = await waitFor(page, ([sc]) => window.__audioDiag.snapshot().music.scene === sc, 20000, [scene]);
+    await sleep(600);
     const m = await sceneNow();
-    seen.scenes.push({ label, scene: m.scene, track: m.track });
-    check(`${label}: scene ${scene}, music ${track}`, ok && m.scene === scene, m);
+    const amb = (await snap(page)).ambience.track;
+    seen.scenes.push({ label, scene: m.scene, bed: amb });
+    check(`${label}: scene ${scene}, bed ${bed ?? "none"}, no music`, ok && m.scene === scene && m.track === null && amb === bed, { scene: m.scene, music: m.track, bed: amb });
   };
   await page.locator(T("r83-entry-name-input")).fill("Uji Audio");
   await page.locator(T("r83-entry-submit")).click();
   await page.locator(T("dream-loader")).waitFor({ state: "detached", timeout: 60000 });
   await wait(page, T("r83-cover-screen")); await wait(page, T("r83-gate-go"));
-  await expectTrack("cover", "cover", "bgm.cover");
+  await expectTrack("cover", "cover", "amb.room");
   await page.locator(T("r83-gate-checkbox")).click(); await page.locator(T("r83-gate-go")).click(); await sleep(400);
   await wait(page, T("r83-camera-toggle")); await page.locator(T("r83-camera-toggle")).click();
   await wait(page, T("r83-camera-fallback-btn")); await page.locator(T("r83-camera-fallback-btn")).click();
   await wait(page, T("r83-ayo-ring"), 60000); await sleep(500);
   let [x, y] = await centre(page, T("r83-ayo-ring")); await hold(page, x, y, 1300);
   await wait(page, T("r83-tutorial-screen"), 40000); await wait(page, T("r83-tut-walk"), 40000);
-  await expectTrack("tutorial", "tutorial", "bgm.tutorial");
+  await expectTrack("tutorial", "tutorial", null);
   for (let i = 0; i < 40; i++) { await page.keyboard.press("ArrowRight"); await sleep(30); }
   await wait(page, '[data-testid="r83-tut-thumb"]:not(.tut-thumb--locked)', 40000); await sleep(400); await hold(page, 640, 360, 1400);
   await wait(page, T("r83-tut-safety"), 30000); await wait(page, '.tut-card[data-i="1"] [data-testid="r83-tut-thumb"]:not(.tut-thumb--locked)', 40000); await sleep(400); await hold(page, 640, 360, 1400);
@@ -152,12 +155,12 @@ const seen = { scenes: [], tracks: [] };
   [x, y] = await centre(page, T("r83-tool-clear")); await hold(page, x, y, 1300);
   await wait(page, '.tut-card[data-i="2"] [data-testid="r83-tut-thumb"]:not(.tut-thumb--locked)', 40000); await sleep(400); await hold(page, 640, 360, 1400);
   await wait(page, T("r83-level-select-screen"), 30000); await sleep(1400);
-  await expectTrack("level select", "levels", "bgm.levels");
+  await expectTrack("level select", "levels", "amb.room");
   await page.locator(T("r83-level-card-1")).click(); await wait(page, T("r83-world-intro"), 20000); await sleep(1500);
-  await expectTrack("story intro", "story", "bgm.story");
+  await expectTrack("story intro", "story", "amb.room");
   await wait(page, T("r83-intro-understand"), 45000); await sleep(400); await hold(page, 640, 360, 1400);
   await wait(page, T("r83-canvas-screen"), 30000); await sleep(800);
-  await expectTrack("canvas", "canvas", "bgm.focus");
+  await expectTrack("canvas", "canvas", null);
   await sleep(2000);
   const b = await page.locator(T("r83-draw-canvas")).boundingBox();
   const X = (u) => b.x + b.width * (0.2 + 0.6 * u), Y = (v) => b.y + b.height * (0.1 + 0.8 * v);
@@ -180,27 +183,31 @@ const seen = { scenes: [], tracks: [] };
   [x, y] = await centre(page, T("r83-guess-ring")); await hold(page, x, y, 2450);
   await wait(page, T("r83-guess-panel"), 30000); await sleep(1500);
   const mid = await sceneNow();
-  check("prediction/HITL keeps the same focus track (no restart, no tension change)", mid.track === "bgm.focus" && mid.scene === "canvas", mid);
+  check("prediction/HITL stays in the silent canvas scene (no bed, no music)", mid.track === null && mid.scene === "canvas", mid);
   await wait(page, T("r83-guess-accept"), 15000); await sleep(500);
   [x, y] = await centre(page, T("r83-guess-accept")); await hold(page, x, y, 2400);
   await wait(page, T("r83-sticker"), 20000); await sleep(800); await wait(page, T("r83-sticker-throw"), 15000); await sleep(500);
   [x, y] = await centre(page, T("r83-sticker-throw")); await hold(page, x, y, 2100);
   await wait(page, T("r83-world-screen"), 25000);
-  await expectTrack("world level 1", "world1", "bgm.l1");
+  await expectTrack("world level 1", "world1", "amb.breeze");
   await sleep(2500);
 
   const entries = await log(page);
   const s = await snap(page);
   const maxSlots = await page.evaluate(() => window.__maxSlots);
   const emits = (id) => count(entries, "emit", id);
-  check("never more than 2 music tracks at once (no duplicate BGM)", maxSlots <= 2, { maxSlots });
+  check("never more than 2 bed slots at once during crossfades", maxSlots <= 2, { maxSlots });
+  const journeySeconds = (Date.now() - journeyT0) / 1000;
+  const audible = s.counters.played ?? 0;
+  check("restraint: audible one-shots stay inside the budget (<= 12 per minute on average)", audible / (journeySeconds / 60) <= 12, { audible, journeySeconds: Math.round(journeySeconds), perMinute: +(audible / (journeySeconds / 60)).toFixed(1), peakWindow: s.audiblePerMinute });
+  check("deliberately silent events produced nothing (bubbles, momo, rings, steps)", !entries.some((e) => e.kind === "play" && /^(bubble|momo\.(flap|hop|whoosh|wave)|nui\.|thinman\.step|ui\.ring_in)/.test(e.id)), null);
   check("no unknown events / missing assets / load failures", !(s.dropped["unknown-event"] || s.dropped["missing-asset"] || s.dropped["load-failed"]), s.dropped);
   check("no failed asset loads", s.failedLoads.length === 0, s.failedLoads);
   check("one hitl.submit, one hitl.reveal, one hitl.decide for one decision", emits("hitl.submit") === 1 && emits("hitl.reveal") === 1 && emits("hitl.decide") === 1, { submit: emits("hitl.submit"), reveal: emits("hitl.reveal"), decide: emits("hitl.decide") });
   check("sticker pop and throw once each", emits("sticker.pop") === 1 && emits("sticker.throw") === 1, { pop: emits("sticker.pop"), throw: emits("sticker.throw") });
-  check("ring commits sounded (nui.commit) for the holds performed", emits("nui.commit") >= 6, emits("nui.commit"));
+  check("ring commits were registered as events but stay silent", emits("nui.commit") >= 6 && count(entries, "play", "nui.commit") === 0, { emitted: emits("nui.commit") });
   check("world.fall then world.land for the thrown object", emits("world.fall") >= 1 && emits("world.land") >= 1, { fall: emits("world.fall"), land: emits("world.land") });
-  check("level intro jingle once", emits("jingle.level_intro") === 1, emits("jingle.level_intro"));
+  check("level intro event fired once (silent by design)", emits("jingle.level_intro") === 1, emits("jingle.level_intro"));
   check("memory: decoded buffers stay modest", s.bufferMemoryMB < 120, { MB: s.bufferMemoryMB });
   const top = {};
   for (const e of entries) if (e.kind === "emit") top[e.id] = (top[e.id] ?? 0) + 1;
@@ -211,7 +218,7 @@ const seen = { scenes: [], tracks: [] };
 
 /* ---------------------------------------------------------------- 3. asset failure */
 {
-  const { page, errors, browser } = await newSession({ block: /\/audio\/(sfx\/ui_tap_|music\/bgm_cover)/ });
+  const { page, errors, browser } = await newSession({ block: /\/audio\/(sfx\/ui_tap_|amb\/amb_room)/ });
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
   await wait(page, T("r83-entry-name-input"), 40000);
   await page.locator(T("r83-entry-name-input")).fill("Uji Gagal");
@@ -220,7 +227,7 @@ const seen = { scenes: [], tracks: [] };
   await wait(page, T("r83-cover-screen"));
   await sleep(3000);
   const s = await snap(page);
-  check("blocked music file: failure recorded, game still on the cover", s.failedLoads.some((f) => f.id === "bgm.cover") && (await page.locator(T("r83-cover-screen")).count()) === 1, s.failedLoads);
+  check("blocked bed file: failure recorded, game still on the cover", s.failedLoads.some((f) => f.id === "amb.room") && (await page.locator(T("r83-cover-screen")).count()) === 1, s.failedLoads);
   check("failed loads are bounded (<= 3 attempts)", s.failedLoads.every((f) => f.attempts <= 3), s.failedLoads);
   const pageErrors = errors.filter((e) => e.type === "pageerror");
   check("asset failure raises no uncaught page errors", pageErrors.length === 0, pageErrors.slice(0, 3));
@@ -238,7 +245,7 @@ const seen = { scenes: [], tracks: [] };
   await sleep(4500);
   const s = await snap(page);
   const maxSlots = await page.evaluate(() => window.__maxSlots);
-  check("rapid scene stress: exactly one music track audible afterwards", s.music.slots <= 2 && s.music.track !== null, s.music);
+  check("rapid scene stress: settles on the last requested scene with at most one bed slot", s.music.slots <= 2 && s.music.scene === "canvas" && s.music.track === null, { music: s.music, amb: s.ambience });
   check("rapid scene stress: never more than 3 track slots (live + one fading + one being cut)", maxSlots <= 3, { maxSlots });
   await page.locator(T("lab-spam")).click();
   check("lab spam test did not throw", errors.length === 0, errors.slice(0, 3));

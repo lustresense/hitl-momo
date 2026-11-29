@@ -23,6 +23,9 @@ import { Mixer } from "./Mixer";
 /** A context that is still waking up from the unlock gesture may queue sounds for this long. */
 const UNLOCK_GRACE_MS = 300;
 const HIDE_SUSPEND_MS = 450;
+/** Design budget: audible one-shots per minute. Research (docs/audio/AUDIO_DESIGN.md): target 4-10, hard cap ~15. Above this, ordinary sounds are dropped. */
+const BUDGET_WINDOW_MS = 60_000;
+const BUDGET_MAX = 12;
 
 interface DocLike {
   readonly hidden: boolean;
@@ -101,6 +104,8 @@ export class AudioEngine implements AudioApi {
   private unlockedAtMs = -Infinity;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly warned = new Set<string>();
+  private readonly plays: number[] = [];
+  private readonly lastLoopAsset = new Map<string, string>();
   private readonly cleanups: Array<() => void> = [];
   private readonly doc: DocLike | null;
   private readonly idle: (fn: () => void) => void;
@@ -277,6 +282,12 @@ export class AudioEngine implements AudioApi {
     return null;
   }
 
+  private budgetFull(rule: EventRule): boolean {
+    const t = this.now();
+    while (this.plays.length && t - (this.plays[0] ?? t) > BUDGET_WINDOW_MS) this.plays.shift();
+    return (rule.priority ?? 5) < 9 && this.plays.length >= BUDGET_MAX;
+  }
+
   // ------------------------------------------------------------------ SFX
   emit(id: string, params?: EmitParams): VoiceHandle | null {
     this.diag.count("emit");
@@ -290,13 +301,20 @@ export class AudioEngine implements AudioApi {
       }
       return null;
     }
+    if (rule.silent || rule.assets.length === 0) return null; // deliberate silence (not a drop, not an error)
     const why = this.gate(rule);
     if (why) {
       this.diag.drop(why, id);
       return null;
     }
+    if (this.budgetFull(rule)) {
+      this.diag.drop("budget", id);
+      return null;
+    }
     try {
-      return this.sfx?.play(id, rule, params) ?? null;
+      const h = this.sfx?.play(id, rule, params) ?? null;
+      if (h || this.sfx) this.plays.push(this.now());
+      return h;
     } catch (e) {
       this.diag.drop("no-context", id, e instanceof Error ? e.message : String(e));
       return null;
@@ -305,11 +323,16 @@ export class AudioEngine implements AudioApi {
 
   loop(id: string, params: LoopParams = {}): LoopHandle {
     const rule = this.opts.events[id];
-    const asset = rule?.assets[0];
+    if (rule?.silent) return NULL_LOOP;
+    const list = rule?.assets ?? [];
+    const last = this.lastLoopAsset.get(id);
+    const pool = list.length > 1 ? list.filter((a) => a !== last) : list;
+    const asset = pool[Math.floor((this.opts.random ?? Math.random)() * pool.length)];
     if (!rule || !asset) {
       this.diag.drop("unknown-event", id);
       return NULL_LOOP;
     }
+    this.lastLoopAsset.set(id, asset);
     const why = this.gate(rule);
     if (why || !this.sfx) {
       this.diag.drop(why ?? "locked", id);
@@ -417,6 +440,7 @@ export class AudioEngine implements AudioApi {
       ambience: { track: this.music?.ambience() ?? null },
       prefs: this.prefs.get(),
       bufferMemoryMB: Math.round(((store?.memoryBytes() ?? 0) / 1048576) * 10) / 10,
+      audiblePerMinute: this.plays.filter((t) => this.now() - t <= BUDGET_WINDOW_MS).length,
     };
   }
 

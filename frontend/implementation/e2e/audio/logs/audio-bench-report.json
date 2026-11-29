@@ -1,49 +1,49 @@
 {
- "when": "2026-11-28T13:51:39.906Z",
+ "when": "2026-11-29T08:52:59.302Z",
  "outDir": "/tmp/claude-0/audio-work/out_after",
  "evidence": "BROWSER headless null sink",
  "preGesture": {
-  "totalBytes": 19367320,
+  "totalBytes": 19353485,
   "oggBytes": 0,
   "oggCount": 0
  },
- "unlockMs": 203,
- "firstMusicAfterUnlockMs": 168,
+ "unlockMs": 170,
+ "firstBedAfterUnlockMs": 73,
  "afterGesture": {
-  "totalBytes": 19935786,
-  "oggBytes": 568066,
-  "oggCount": 2
+  "totalBytes": 19432224,
+  "oggBytes": 78739,
+  "oggCount": 1
  },
  "emitCostMicros": {
   "p50": 0,
   "p95": 0,
-  "max": 700
+  "max": 500
  },
  "engine": {
   "baseLatencyMs": 10,
   "outputLatencyMs": 32,
   "sampleRate": 48000,
-  "bufferMemoryMB": 48.6,
-  "buffers": 33,
+  "bufferMemoryMB": 12.4,
+  "buffers": 26,
   "counters": {
    "emit": 402,
-   "loaded": 33,
-   "music-switch": 2,
-   "played": 7
+   "loaded": 26,
+   "music-switch": 1,
+   "played": 1
   },
   "dropped": {
-   "locked": 2,
-   "cooldown": 392
+   "cooldown": 11,
+   "budget": 38
   }
  },
  "longTasksDuringSceneBurst": {
-  "count": 1,
-  "maxMs": 86
+  "count": 0,
+  "maxMs": 0
  },
  "musicAfterBurst": {
-  "track": "bgm.cover",
+  "track": null,
   "scene": "cover",
-  "slots": 1,
-  "positionS": 3.2
+  "slots": 0,
+  "positionS": 0
  }
 }

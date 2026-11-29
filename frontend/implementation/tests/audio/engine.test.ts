@@ -10,12 +10,13 @@ const catalog = {
   "sfx.broken": { url: "/broken.ogg", kind: "sfx" },
   "sfx.missing": { url: "/missing.ogg", kind: "sfx" },
   "loop.scratch": { url: "/scratch.ogg", kind: "sfxloop" },
+  "loop.scratch_b": { url: "/scratch_b.ogg", kind: "sfxloop" },
   "m.one": { url: "/m1.ogg", kind: "music" },
   "m.two": { url: "/m2.ogg", kind: "music" },
   "m.three": { url: "/m3.ogg", kind: "music" },
   "amb.x": { url: "/amb.ogg", kind: "amb" },
 };
-const durations = { "/a.ogg": 0.2, "/b.ogg": 0.3, "/broken.ogg": -1, "/scratch.ogg": 0.8, "/m1.ogg": 40, "/m2.ogg": 50, "/m3.ogg": 60, "/amb.ogg": 12 };
+const durations = { "/a.ogg": 0.2, "/b.ogg": 0.3, "/broken.ogg": -1, "/scratch.ogg": 0.8, "/scratch_b.ogg": 1.4, "/m1.ogg": 40, "/m2.ogg": 50, "/m3.ogg": 60, "/amb.ogg": 12 };
 
 const events: Record<string, EventRule> = {
   tap: { assets: ["sfx.a", "sfx.b"], cooldownMs: 100 },
@@ -23,6 +24,8 @@ const events: Record<string, EventRule> = {
   nope: { assets: ["sfx.missing"] },
   bad: { assets: ["sfx.broken"] },
   scratch: { assets: ["loop.scratch"] },
+  scratch2: { assets: ["loop.scratch", "loop.scratch_b"] },
+  quiet: { assets: [], silent: true },
   duckme: { assets: ["sfx.a"], duckMusicDb: -12, duckMs: 500 },
   musicbus: { assets: ["sfx.a"], bus: "music" },
 };
@@ -299,6 +302,40 @@ describe("sound effects", () => {
     expect(h.engine.snapshot().activeLoops).toBe(1);
     h.engine.scene("s2");
     expect(loop.active).toBe(false);
+  });
+
+  it("a deliberately silent event neither plays nor counts as a drop", async () => {
+    const h = await running();
+    expect(h.engine.emit("quiet")).toBeNull();
+    expect(h.engine.snapshot().dropped).toEqual({});
+    expect(h.ctx.sources.filter((src) => !src.loop)).toHaveLength(0);
+  });
+
+  it("stays inside the per-minute budget: the 13th ordinary sound in a minute is dropped, a sound is allowed again after the window", async () => {
+    const h = await running();
+    h.engine.warm(["group:core"]);
+    await flush(20);
+    for (let i = 0; i < 14; i++) {
+      h.advance(2000); // 14 sounds in 28 s, each past its cooldown
+      h.engine.emit("tap");
+    }
+    expect(h.engine.snapshot().audiblePerMinute).toBeLessThanOrEqual(12);
+    expect(h.engine.snapshot().dropped.budget).toBeGreaterThanOrEqual(2);
+    h.advance(61_000);
+    expect(h.engine.emit("tap")).not.toBeNull();
+  });
+
+  it("alternates the loop variant between two strokes", async () => {
+    const h = await running();
+    const seen = new Set<string>();
+    for (let i = 0; i < 4; i++) {
+      const l = h.engine.loop("scratch2");
+      await flush(20);
+      seen.add(String(h.ctx.sources.filter((src) => src.loop).at(-1)?.buffer?.duration));
+      l.stop(10);
+      h.advance(200);
+    }
+    expect(seen.size).toBe(2);
   });
 
   it("reports unknown events once and never throws", async () => {

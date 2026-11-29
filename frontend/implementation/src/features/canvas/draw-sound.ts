@@ -36,8 +36,8 @@ export const DRAW_SOUND = {
   FULL_SPEED_PX_S: 1200,
   GAIN_MIN: 0.25,
   GAIN_MAX: 1,
-  RATE_MIN: 0.9,
-  RATE_MAX: 1.2,
+  RATE_MIN: 0.96,
+  RATE_MAX: 1.06,
   /** <= 20 loop updates per second. */
   UPDATE_MIN_GAP_MS: 50,
   RAMP_MS: 70,

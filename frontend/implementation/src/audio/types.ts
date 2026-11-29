@@ -31,7 +31,8 @@ export type DropReason =
   | "unknown-event"
   | "no-context"
   | "hidden"
-  | "stale";
+  | "stale"
+  | "budget";
 
 /** Playback rule for one audio event. Several `assets` are variants (round-robin, never the same twice in a row). */
 export interface EventRule {
@@ -48,6 +49,8 @@ export interface EventRule {
   readonly delayMs?: number;
   readonly pan?: number; // -1..1
   readonly note?: string; // documentation only
+  /** deliberately silent: the call site stays (it marks a real event) but nothing plays. Silence is a design decision (docs/audio/AUDIO_DESIGN.md). */
+  readonly silent?: boolean;
 }
 
 export interface EmitParams {
@@ -117,6 +120,8 @@ export interface DiagSnapshot {
   readonly ambience: { track: string | null };
   readonly prefs: AudioPrefsState;
   readonly bufferMemoryMB: number;
+  /** audible one-shots started in the last 60 s (design target 4-10, hard cap 12) */
+  readonly audiblePerMinute: number;
 }
 
 /** Public facade used by the app (React, GSAP, KAPLAY callbacks). The server/unsupported implementation is a silent no-op. */

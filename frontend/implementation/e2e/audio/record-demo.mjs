@@ -8,7 +8,7 @@
  *
  * Writes DEMO_DIR/<clip>.webm (video), <clip>.audio.webm (game audio), <clip>.json (marker timing + steps).
  * Muxing and verification: e2e/audio/mux-demo.py. Nothing here is committed to Git (large binaries).
- * The marker: a white flash AND a game sound (`ui.notice`) fired in the same tick, so the offset between picture and sound
+ * The marker: a white flash AND a game sound (`ui.tap`) fired in the same tick, so the offset between picture and sound
  * can be measured from the files afterwards.
  */
 import fs from "node:fs";
@@ -86,7 +86,7 @@ await page.addInitScript(() => {
       const d = document.createElement("div");
       d.style.cssText = "position:fixed;inset:0;background:#fff;z-index:2147483647;pointer-events:none";
       document.body.appendChild(d);
-      window.__audioDiag.emit("ui.notice");
+      window.__audioDiag.emit("ui.tap");
       window.__markerAt = performance.now() - this.tStart;
       setTimeout(() => d.remove(), 350);
     },
@@ -148,19 +148,21 @@ if (CLIP === "lab") {
   // developer Audio Lab: the sounds a level WIN would trigger (the journey clip ends in the fail path; a forced win is silent by design)
   await page.goto(base + "/dev/audio", { waitUntil: "domcontentloaded" });
   await wait(T("audio-lab"), 60000); await sleep(1500);
-  await page.locator(T("lab-scene-world1")).click();
+  await page.locator(T("lab-scene-cover")).click();
   await page.waitForFunction(() => window.__audioDiag?.state() === "running", null, { timeout: 8000 });
   if (!(await page.evaluate(() => window.__rec.start()))) throw new Error("recording tap not available");
   recStartedAt = Date.now(); await sleep(400); markerRealMs = Date.now(); await page.evaluate(() => window.__rec.marker());
-  note("lab: marker fired; world 1 music");
+  note("lab: marker fired; room-tone bed (cover scene)");
   await sleep(5000);
-  for (const [id, wait2] of [["goal.reach", 1800], ["win.sparkle", 2200], ["jingle.level_complete", 6000], ["hitl.decide", 1500], ["ui.denied", 1500], ["momo.flap", 1200], ["ribbon.unlock", 2200], ["card.stamp", 1500]]) {
+  const toggleLoop = async (id, ms) => { const b = page.getByRole("button", { name: new RegExp("^" + id) }).first(); await b.click(); note("lab: loop " + id + " on"); await sleep(ms); await b.click(); await sleep(600); };
+  await toggleLoop("draw.pencil", 5000);
+  await toggleLoop("draw.eraser", 4000);
+  for (const [id, wait2] of [["ui.tap", 1500], ["tool.clear", 1800], ["hitl.submit", 1500], ["hitl.decide", 1800], ["page.curl", 2600], ["card.deal", 1800], ["card.stamp", 1500], ["sticker.pop", 2200], ["place.set", 1500], ["ui.denied", 1800], ["hazard.hit", 1800], ["jingle.level_complete", 3000], ["jingle.ending_close", 3000]]) {
     await page.getByRole("button", { name: id, exact: true }).click();
     note("lab: " + id);
     await sleep(wait2);
   }
-  await page.locator(T("lab-scene-ending")).click(); note("lab: ending music"); await sleep(7000);
-  await page.getByRole("button", { name: "jingle.ending_close", exact: true }).click(); note("lab: jingle.ending_close"); await sleep(7000);
+  await page.locator(T("lab-scene-world1")).click(); note("lab: world scene (soft breeze bed)"); await sleep(6000);
 } else if (CLIP === "ending") {
   // the closing screen opened directly by its route (a real, shipped route): chute, pond, dive, talk, recap
   await page.goto(base + "/ending", { waitUntil: "domcontentloaded" });

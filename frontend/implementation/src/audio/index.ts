@@ -50,6 +50,7 @@ const NULL_AUDIO: AudioApi = {
     ambience: { track: null },
     prefs: DEFAULT_PREFS,
     bufferMemoryMB: 0,
+    audiblePerMinute: 0,
   }),
   setLogging: () => undefined,
   events: () => [],

@@ -1,12 +1,13 @@
 # Audio architecture (M-047)
 
-Status: implemented on branch `claude-monorepo`. Evidence classes are stated per claim (`UNIT_ONLY`, `STATIC_ONLY`, `BROWSER_E2E`, `NOT_TESTED`). Nothing here is claimed final, perfect, production-ready or suitable for SMP students: that needs listening tests on real devices, which have **not** been done.
+Status: v2 (redesigned after Owner feedback, see `AUDIO_DESIGN.md`) on branch `claude-monorepo`. Evidence classes are stated per claim (`UNIT_ONLY`, `STATIC_ONLY`, `BROWSER_E2E`, `NOT_TESTED`). Nothing here is claimed final, perfect, production-ready or suitable for SMP students: that needs listening tests on real devices, which have **not** been done.
 
 ## Principles
+0. **v2 design:** real CC0 foley only, no music, most events deliberately silent (`silent: true`), engine budget of 12 audible one-shots per minute (`audiblePerMinute` in diagnostics). The music director is kept (it also drives the ambience bed) but no scene sets a music track.
 1. **One engine.** A single `AudioContext` for the whole app. React, GSAP callbacks and KAPLAY outcome callbacks all call `audio.emit(...)`. Nothing else creates an `AudioContext` or `Audio` element; KAPLAY's own context is closed right after `kaplay()` creates it (`src/game/kaplay-runtime.ts`).
 2. **Sound is never the only feedback.** Every sound mirrors a visual state change that already exists. The game is fully playable muted. Nothing visual was removed or changed.
 3. **Momo has no voice.** No speech, TTS, STT, gibberish, humming, breathing or yawn. `momo.*` are wing/air/paper sounds. Enforced by name in `tests/audio/registry.test.ts` and by design review (`SFX_SPEC.md`).
-4. **Neutral HITL.** `hitl.reveal` and `hitl.decide` are single shared assets: identical for any confidence and for accept/correct/override. `bgm.focus` stays on through drawing, prediction and the decision (no tension build-up, no resolution that could bias a choice).
+4. **Neutral HITL.** `hitl.reveal` and `hitl.decide` are single shared assets: identical for any confidence and for accept/correct/override. The canvas, prediction and decision screens have no bed and no music at all (nothing that could build tension or bias a choice).
 5. **No per-frame, hover or jitter sounds.** Every trigger is an edge or a discrete action; cooldowns/voice caps live in the event rules.
 6. **Truthful sounds.** Success sounds only after the success was really reported.
 
@@ -43,7 +44,7 @@ Per-feature emits live next to the real events (see `coverage/*.md` and `AUDIO_C
 
 ## Performance design
 - Lazy: the audio chunk only creates a context on first gesture; per-scene warm-up decodes the next scene's assets in idle time (batches of 3).
-- Memory: <= 2 music buffers (+ <= 2 ambience) decoded; SFX are small (see `AUDIO_ASSET_MANIFEST.md`). Measured numbers: see `AUDIO_BENCHMARK.md`.
+- Memory: the whole library is 27 files, about 380 KiB on the wire, a few MB decoded (see `AUDIO_ASSET_MANIFEST.md`); v1's two decoded music loops (about 40 MB) are gone.
 - No React work per frame: the NUI bridge is driven by class mutations on ring elements (edges), the hold loop's rate is read from `aria-valuenow` on a 100 ms interval only while a ring is held.
 - Diagnostics counters are cheap and always on; the event log only records in developer builds.
 

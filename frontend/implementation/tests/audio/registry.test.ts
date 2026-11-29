@@ -56,6 +56,20 @@ describe("audio registries", () => {
     expect([...Object.keys(assets), ...Object.keys(events)].filter((k) => re.test(k))).toEqual([]);
   });
 
+  it("restraint by design: most events are deliberately silent and only a small foley set can sound", () => {
+    const all = Object.values(events) as Array<{ assets: readonly string[]; silent?: boolean }>;
+    const sounding = all.filter((r) => !r.silent && r.assets.length > 0);
+    expect(sounding.length).toBeLessThanOrEqual(26);
+    expect(all.filter((r) => r.silent).length).toBeGreaterThan(sounding.length);
+    // no continuous music and nothing synthetic-tonal: only recorded foley kinds exist in the catalog
+    expect(Object.values(assets).every((a) => a.kind === "sfx" || a.kind === "sfxloop" || a.kind === "amb")).toBe(true);
+  });
+
+  it("no scene plays a music track; drawing, tutorial and decision scenes have no bed either", () => {
+    for (const s of Object.values(scenes)) expect(s.track).toBeNull();
+    for (const id of ["canvas", "tutorial"]) expect(scenes[id]?.amb ?? null).toBeNull();
+  });
+
   it("HITL decision and reveal sounds are single shared assets (neutral by construction)", () => {
     expect(events["hitl.decide"]?.assets).toEqual(["hitl.decide"]);
     expect(events["hitl.reveal"]?.assets).toEqual(["hitl.reveal"]);

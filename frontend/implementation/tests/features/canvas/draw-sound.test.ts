@@ -47,10 +47,10 @@ const begin = (x: number, y: number, t: number, tool: "pencil" | "eraser" = "pen
 const move = (x: number, y: number, t: number, tool: "pencil" | "eraser" = "pencil", effective = true): InkEvent => ({ kind: "move", tool, x, y, t, effective });
 
 describe("mapPenSpeed", () => {
-  it("maps speed to gain 0.25..1 and rate 0.9..1.2, clamped and monotonic", () => {
-    expect(mapPenSpeed(0)).toEqual({ gain: 0.25, rate: 0.9 });
+  it("maps speed to gain 0.25..1 and rate 0.96..1.06, clamped and monotonic", () => {
+    expect(mapPenSpeed(0)).toEqual({ gain: 0.25, rate: 0.96 });
     expect(mapPenSpeed(1e9).gain).toBeCloseTo(1);
-    expect(mapPenSpeed(1e9).rate).toBeCloseTo(1.2);
+    expect(mapPenSpeed(1e9).rate).toBeCloseTo(1.06);
     expect(mapPenSpeed(-5).gain).toBe(0.25);
     expect(mapPenSpeed(Number.NaN).gain).toBe(0.25);
     expect(mapPenSpeed(300).gain).toBeLessThan(mapPenSpeed(600).gain);
@@ -96,8 +96,8 @@ describe("DrawSoundDriver", () => {
     for (const u of [rec.params!, ...rec.updates]) {
       expect(u.gain!).toBeGreaterThanOrEqual(0.25);
       expect(u.gain!).toBeLessThanOrEqual(1);
-      expect(u.rate!).toBeGreaterThanOrEqual(0.9);
-      expect(u.rate!).toBeLessThanOrEqual(1.2);
+      expect(u.rate!).toBeGreaterThanOrEqual(0.96);
+      expect(u.rate!).toBeLessThanOrEqual(1.06);
     }
     r.driver.handle({ kind: "end" });
   });

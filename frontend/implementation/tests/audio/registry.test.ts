@@ -56,18 +56,18 @@ describe("audio registries", () => {
     expect([...Object.keys(assets), ...Object.keys(events)].filter((k) => re.test(k))).toEqual([]);
   });
 
-  it("restraint by design: most events are deliberately silent and only a small foley set can sound", () => {
-    const all = Object.values(events) as Array<{ assets: readonly string[]; silent?: boolean }>;
-    const sounding = all.filter((r) => !r.silent && r.assets.length > 0);
-    expect(sounding.length).toBeLessThanOrEqual(26);
-    expect(all.filter((r) => r.silent).length).toBeGreaterThan(sounding.length);
-    // no continuous music and nothing synthetic-tonal: only recorded foley kinds exist in the catalog
-    expect(Object.values(assets).every((a) => a.kind === "sfx" || a.kind === "sfxloop" || a.kind === "amb")).toBe(true);
+  it("full coverage: every event has at least one sound (mandate M-047), none is silent", () => {
+    const empty = Object.entries(events).filter(([, r]) => !(r.assets.length > 0) || (r as { silent?: boolean }).silent).map(([k]) => k);
+    expect(empty).toEqual([]);
   });
 
-  it("no scene plays a music track; drawing, tutorial and decision scenes have no bed either", () => {
-    for (const s of Object.values(scenes)) expect(s.track).toBeNull();
-    for (const id of ["canvas", "tutorial"]) expect(scenes[id]?.amb ?? null).toBeNull();
+  it("every scene has a music track (soft acoustic) and the drawing scene uses the sparsest one", () => {
+    for (const [id, s] of Object.entries(scenes)) if (id !== "silence") expect(s.track, id).toBeTruthy();
+    expect(scenes.canvas?.track).toBe("bgm.focus");
+  });
+
+  it("no hover or per-frame events exist in the registry", () => {
+    expect(Object.keys(events).filter((k) => /hover|frame|move/.test(k))).toEqual([]);
   });
 
   it("HITL decision and reveal sounds are single shared assets (neutral by construction)", () => {

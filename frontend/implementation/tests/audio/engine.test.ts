@@ -311,16 +311,16 @@ describe("sound effects", () => {
     expect(h.ctx.sources.filter((src) => !src.loop)).toHaveLength(0);
   });
 
-  it("stays inside the per-minute budget: the 13th ordinary sound in a minute is dropped, a sound is allowed again after the window", async () => {
+  it("safety valve: ordinary sounds beyond 60 per minute are dropped, then allowed again after the window", async () => {
     const h = await running();
     h.engine.warm(["group:core"]);
     await flush(20);
-    for (let i = 0; i < 14; i++) {
-      h.advance(2000); // 14 sounds in 28 s, each past its cooldown
+    for (let i = 0; i < 70; i++) {
+      h.advance(300); // 70 sounds in 21 s, each past its cooldown
       h.engine.emit("tap");
     }
-    expect(h.engine.snapshot().audiblePerMinute).toBeLessThanOrEqual(12);
-    expect(h.engine.snapshot().dropped.budget).toBeGreaterThanOrEqual(2);
+    expect(h.engine.snapshot().audiblePerMinute).toBeLessThanOrEqual(60);
+    expect(h.engine.snapshot().dropped.budget).toBeGreaterThanOrEqual(5);
     h.advance(61_000);
     expect(h.engine.emit("tap")).not.toBeNull();
   });

@@ -23,9 +23,9 @@ import { Mixer } from "./Mixer";
 /** A context that is still waking up from the unlock gesture may queue sounds for this long. */
 const UNLOCK_GRACE_MS = 300;
 const HIDE_SUSPEND_MS = 450;
-/** Design budget: audible one-shots per minute. Research (docs/audio/AUDIO_DESIGN.md): target 4-10, hard cap ~15. Above this, ordinary sounds are dropped. */
+/** Safety valve only (Owner mandate: every interaction has a sound): above this many one-shots per minute, ordinary sounds are dropped. Normal play never gets near it; per-event cooldowns do the real work. */
 const BUDGET_WINDOW_MS = 60_000;
-const BUDGET_MAX = 12;
+const BUDGET_MAX = 60;
 
 interface DocLike {
   readonly hidden: boolean;

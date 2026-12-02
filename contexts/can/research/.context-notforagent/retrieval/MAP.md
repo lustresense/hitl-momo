@@ -1,14 +1,56 @@
-# Peta retrieval NUI Lab (baca ini lebih dulu)
+# Peta retrieval arsip diskusi, topik utama NUI Lab (baca ini lebih dulu)
 
 Ini peta pendek berbasis kata dari pesan pengguna. Kata kunci adalah petunjuk otomatis, bukan ringkasan fakta.
 Cari topik/frasa, pilih 1-2 chunk, kemudian cek chunk tetangga bila percakapan terpotong.
 Baris bertanda duplikat mengacu ke kemunculan lebih baru; jangan memuat ulang tanpa alasan.
 Setiap Lx-Myyy adalah ID pesan historis, bukan otoritas keputusan. TOON hanya untuk verifikasi verbatim.
 
-5 sesi / 696 pesan / 65 chunk.
+6 sesi / 1163 pesan / 107 chunk.
 
 | Sesi | Pesan | Chunk | Topik otomatis | Duplikasi pesan |
 |---|---|---|---|---|
+| 6 | 1-14 | [L6-M001](chunks/s6/nui-lab-6-001.md) | udh, anti, fine, akurat, antiglare, bantu, beda, bego | 0/14 |
+| 6 | 15-22 | [L6-M015](chunks/s6/nui-lab-6-002.md) | bagus, bantu, bias, biasa, burik, case, classifier, cobain | 0/8 |
+| 6 | 23-31 | [L6-M023](chunks/s6/nui-lab-6-003.md) | obrolan, cokkkk, gpt, kontolllllllllllllllllllll, r22, riset, solusinya, aman | 0/9 |
+| 6 | 32-36 | [L6-M032](chunks/s6/nui-lab-6-004.md) | tambahan, bacanya, bawaan, belum, benchmark, dokumentasi, download, emas | 0/5 |
+| 6 | 37-50 | [L6-M037](chunks/s6/nui-lab-6-005.md) | gpt, sesuai, claude, masalahnya, model, orch, adalah, agy | 0/14 |
+| 6 | 51-57 | [L6-M051](chunks/s6/nui-lab-6-006.md) | commit, laporan, r22, r22-nui-lab, telah, a33-4, a7117c, antigravity-cli | 0/7 |
+| 6 | 58-69 | [L6-M058](chunks/s6/nui-lab-6-007.md) | deploy, dia, oke, tinggal, ujang, agi, buka, nui-lab | 0/12 |
+| 6 | 70-81 | [L6-M070](chunks/s6/nui-lab-6-008.md) | r22, belum, berhasil, cloudflare, data, deploy, dev, json | 0/12 |
+| 6 | 82-87 | [L6-M082](chunks/s6/nui-lab-6-009.md) | r22b, research-can, suruh, ujang, agi, agy, aman, and | 0/6 |
+| 6 | 88-92 | [L6-M088](chunks/s6/nui-lab-6-010.md) | application, approach, baseline, belum, build, candidate, cokkkk, data | 0/5 |
+| 6 | 93-98 | [L6-M093](chunks/s6/nui-lab-6-011.md) | yolo, hasil, model, pengalaman, r22b, riset, train, apapun | 0/6 |
+| 6 | 99-110 | [L6-M099](chunks/s6/nui-lab-6-012.md) | lowlight, oke, angkanya, belum, model, nanti, r22b, r24 | 0/12 |
+| 6 | 111-122 | [L6-M111](chunks/s6/nui-lab-6-013.md) | dataset, hagrid, monui, nih, plan, abaikan, agak, agy | 0/12 |
+| 6 | 123-135 | [L6-M123](chunks/s6/nui-lab-6-014.md) | hasil, lanjut, lapor, wsl, access, akses, alasan, berhasil | 0/13 |
+| 6 | 136-136 | [L6-M136](chunks/s6/nui-lab-6-015.md) | a612, akhir, artefak, bwip, commit, di-commit, di-push, dieksekusi | 0/1 |
+| 6 | 137-143 | [L6-M137](chunks/s6/nui-lab-6-016.md) | one, r23, a612, about, agy, akhir, already, artefak | 0/7 |
+| 6 | 144-155 | [L6-M144](chunks/s6/nui-lab-6-017.md) | agy, image, images, webp, beda, datanya, dataset, datasetnya | 0/12 |
+| 6 | 156-164 | [L6-M156](chunks/s6/nui-lab-6-018.md) | model, ujang, bb6d, belum, build, deploy, gambar, gate | 0/9 |
+| 6 | 165-171 | [L6-M165](chunks/s6/nui-lab-6-019.md) | data, image, images, webp, angka, asli, aturan, audit | 0/7 |
+| 6 | 172-181 | [L6-M172](chunks/s6/nui-lab-6-020.md) | aktif, research-can, sketchbook, srv, adalah, agy, anti, apapun | 0/10 |
+| 6 | 182-193 | [L6-M182](chunks/s6/nui-lab-6-021.md) | dijalankan, dikerjakan, hf1, hf2, kata, model, patch, r23-hf2 | 0/12 |
+| 6 | 194-200 | [L6-M194](chunks/s6/nui-lab-6-022.md) | akurat, belum, bener, cobain, data, gajelas, gelap, jancokkkkkk | 0/7 |
+| 6 | 201-207 | [L6-M201](chunks/s6/nui-lab-6-023.md) | a0d7c, agak, agiut, app, aturan, bakal, baris, bedain | 0/7 |
+| 6 | 208-219 | [L6-M208](chunks/s6/nui-lab-6-024.md) | ring, confirm, pinch, tools, jadiin, jari, kanan, maksud | 0/12 |
+| 6 | 220-229 | [L6-M220](chunks/s6/nui-lab-6-025.md) | academic, adalah, admin, again, antara, asli, belum, berkaitan | 0/10 |
+| 6 | 230-245 | [L6-M230](chunks/s6/nui-lab-6-026.md) | dev, belum, hf3, tetap, ujang, kandidat, nov, research-can | 0/16 |
+| 6 | 246-261 | [L6-M246](chunks/s6/nui-lab-6-027.md) | belum, berhasil, browser, dev, hf3, uji, video, backend | 0/16 |
+| 6 | 262-277 | [L6-M262](chunks/s6/nui-lab-6-028.md) | belum, prompt, ujang, hasil, berhasil, dias, hf3, kirim | 0/16 |
+| 6 | 278-293 | [L6-M278](chunks/s6/nui-lab-6-029.md) | belum, admin, berhasil, dev, hf3, join, kelas, lokal | 0/16 |
+| 6 | 294-309 | [L6-M294](chunks/s6/nui-lab-6-030.md) | jadinya, metaquest, tombol, anjay, berubah, butuh, cursor, dosen | 0/16 |
+| 6 | 310-325 | [L6-M310](chunks/s6/nui-lab-6-031.md) | masa, cukup, migrasi, momo, sesuai, user, agy, ajing | 0/16 |
+| 6 | 326-341 | [L6-M326](chunks/s6/nui-lab-6-032.md) | buku, visual, aman, bab, bingung, dia, masuk, migrasi | 0/16 |
+| 6 | 342-357 | [L6-M342](chunks/s6/nui-lab-6-033.md) | nanti, anjay, berlogika, bilang, meskipun, outline, punya, sampe | 0/16 |
+| 6 | 358-373 | [L6-M358](chunks/s6/nui-lab-6-034.md) | fishbone, bilang, cursor, entar, gambar, generate, hasil, interaksi | 0/16 |
+| 6 | 374-387 | [L6-M374](chunks/s6/nui-lab-6-035.md) | zip, behavior, doang, partner, semuanya, sini, visual, agak | 0/14 |
+| 6 | 388-392 | [L6-M388](chunks/s6/nui-lab-6-036.md) | stylenya, asuuuuuu, awwwards, behavior, bilang, boring, developers, elemen2nya | 0/5 |
+| 6 | 393-393 | [L6-M393](chunks/s6/nui-lab-6-037.md) | (lihat chunk) | 0/1 |
+| 6 | 394-409 | [L6-M394](chunks/s6/nui-lab-6-038.md) | nanti, pengembangan, awwwards, berbasis, berlevel, buatan, cantumin, dibuat | 0/16 |
+| 6 | 410-425 | [L6-M410](chunks/s6/nui-lab-6-039.md) | bener, dosen, anjay, arsitektur, benahin, gini, langsung, mana | 0/16 |
+| 6 | 426-441 | [L6-M426](chunks/s6/nui-lab-6-040.md) | benahin, bukunya, demo, sidang, ujang, video, agents, archi | 0/16 |
+| 6 | 442-457 | [L6-M442](chunks/s6/nui-lab-6-041.md) | implementer, benchmark, hasil, kah, langsung, lengkap, mana, nanti | 0/16 |
+| 6 | 458-467 | [L6-M458](chunks/s6/nui-lab-6-042.md) | image, images, webp, benahin, keseluruhan, meskipun, nih, adalah | 0/10 |
 | 5 | 1-13 | [L5-M001](chunks/s5/nui-lab-5-001.md) | agy, nanti, pokoknya, readme, research-can, terakhir, tinggal, actions | 0/13 |
 | 5 | 14-28 | [L5-M014](chunks/s5/nui-lab-5-002.md) | agy, benahin, cobain, image, images, isi, langsung, research | 0/15 |
 | 5 | 29-38 | [L5-M029](chunks/s5/nui-lab-5-003.md) | eepis, nui-lab, prompt, r18, ujang, ambil, arsitektur, belum | 0/10 |

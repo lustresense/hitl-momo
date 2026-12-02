@@ -1,8 +1,10 @@
-# Arsip NUI Lab, satu TOON dan retrieval hemat token
+# Arsip diskusi dan obrolan (topik utama NUI Lab), satu TOON dan retrieval hemat token
+
+**Cakupan:** ini database obrolan dan diskusi Owner dengan AI, bukan arsip khusus fitur NUI Lab. Topik utamanya NUI Lab, tetapi sesi juga memuat pembahasan sekitarnya: riset dan arsitektur R21-R23, deploy DEV/HF, integrasi dengan Dias, bab laporan, gaya visual, dan latihan tanya-jawab teknis. Nama folder, file `NUI_LAB_HISTORY.toon`, dan chunk `nui-lab-*` dipertahankan supaya path lama tetap valid. Sesi 1-5 berasal dari ChatGPT; sesi 6 berasal dari claude.ai (termasuk beberapa cuplikan Google AI mode di awalnya).
 
 **Alur tunggal:** export chat baru → `NUI_LAB_HISTORY.toon` sebagai arsip induk → generator → `retrieval/MAP.md`, `retrieval/INDEX.md`, dan `retrieval/chunks/` → dipakai ChatGPT Web saat Owner menyebut riwayat NUI Lab.
 
-Tidak ada dua arsip yang perlu dipelihara. **TOON untuk ingest dan audit sumber, retrieval untuk baca saat chat.** Arsip saat ini memuat sesi 5 → 4 → 3 → 2 → 1, dengan 696 pesan historis, 65 chunk, dan 17 PNG. Riwayat lengkap tidak didedup atau dihapus.
+Tidak ada dua arsip yang perlu dipelihara. **TOON untuk ingest dan audit sumber, retrieval untuk baca saat chat.** Arsip saat ini memuat sesi 6 → 5 → 4 → 3 → 2 → 1, dengan 1163 pesan historis, 107 chunk, dan 42 gambar (17 PNG dari sesi lama, 25 gambar sesi 6 berformat webp, jpg dan png). Riwayat lengkap tidak didedup atau dihapus.
 
 ## Kalau di chat baru atau sedang membahas riset lama
 
@@ -15,18 +17,18 @@ Duplikasi terukur pada arsip awal saat menghitung kesamaan teks pesan persis ant
 
 **Tidak ada retrieval otomatis dari chat yang belum diimpor.** Chat berjalan memakai konteks dalam percakapan aktif ditambah retrieval yang sudah ada di GitHub. TOON bukan mesin RAG, dan folder ini tidak menggunakan embeddings, vector DB, ataupun layanan semantic search.
 
-## Import sesi NUI Lab 6 dan seterusnya
+## Import sesi 7 dan seterusnya
 
-Siapkan export Markdown asli dari ChatGPT Exporter yang berisi heading `# you asked` dan `# chatgpt response`, beserta direktori gambar PNG export bila ada. Jalankan pada clone lokal.
+Siapkan export Markdown asli. Dua format dikenali: ChatGPT Exporter (heading `# you asked` dan `# chatgpt response`, gambar PNG di direktori terpisah) dan export claude.ai (heading `# you asked`, `# claude response`, dan `# googlesearch response`; gambar sudah tertanam base64 di dalam Markdown). Gambar base64 diekstrak otomatis ke `images/nui-lab-N-image-NNN.(png|webp|jpg)` dengan format aslinya, dan tautannya diganti relatif; `--images-dir` tidak diperlukan. Jalankan pada clone lokal.
 
 ```bash
 cd contexts/can/research/.context-notforagent
 
 # Satu operasi import menambah sesi ke TOON dan membangkitkan retrieval
 python3 scripts/update_archive.py \
-  --session 6 \
-  --md /lokasi/ChatGPT_NUI-Lab-6.md \
-  --images-dir /lokasi/images
+  --session 7 \
+  --md /lokasi/Export_Chat-7.md \
+  --images-dir /lokasi/images   # hanya untuk export ChatGPT dengan PNG terpisah
 
 # Gate wajib setelah import: read-only, tidak memperbaiki diam-diam
 python3 scripts/update_archive.py --check
@@ -36,7 +38,7 @@ git diff --stat
 git diff --check
 ```
 
-Tanpa gambar, hilangkan `--images-dir`. Nomor sesi wajib lebih tinggi daripada yang telah ada. File PNG akan disalin sebagai `images/nui-lab-6-image-001.png` dan link pada chunk diubah relatif. Sumber export dari luar repo tidak otomatis di-commit; metadata `source_blob_sha` di TOON adalah fingerprint Git blob dari export asli dan `source_path` memakai `imported://` untuk import baru.
+Tanpa gambar, hilangkan `--images-dir`. Nomor sesi wajib lebih tinggi daripada yang telah ada. File gambar akan disalin sebagai `images/nui-lab-7-image-001.png` dan link pada chunk diubah relatif. Sumber export dari luar repo tidak otomatis di-commit; metadata `source_blob_sha` di TOON adalah fingerprint Git blob dari export asli (sebelum gambar base64 diekstrak) dan `source_path` memakai `imported://` untuk import baru.
 
 Untuk membangun ulang hasil retrieval dari TOON tanpa menambah sesi baru, jalankan **`python3 scripts/update_archive.py --rebuild`**, lalu **`python3 scripts/update_archive.py --check`** dalam perintah terpisah. `--check` sendiri tidak mengubah file apa pun dan akan gagal jika MAP, INDEX, atau chunk tidak sinkron dengan TOON atau ada dangling image.
 

@@ -85,6 +85,69 @@ class ArchivePipelineTests(unittest.TestCase):
         self.assertEqual(data["number"], 3)
         self.assertIn("imported://", data["source_path"])
 
+    def _export(self, body):
+        md = self.root / "claude-export.md"
+        md.write_text(body, encoding="utf-8")
+        return md
+
+    def test_import_accepts_claude_and_google_search_headings(self):
+        md = self._export(
+            "> From: https://claude.ai/chat/test\n\n"
+            "# you asked\nmessage time: 2026-11-19 18:22:00\n\nHalo\n\n---\n\n"
+            "# googlesearch response\n\nJawaban search\n\n---\n\n"
+            "# you asked\n\nLanjut\n\n---\n\n"
+            "# claude response\n\nJawaban claude\n"
+        )
+        data, images = archive.get_import(md, 6, None)
+        self.assertEqual([m["speaker"] for m in data["messages"]], ["user", "assistant", "user", "assistant"])
+        self.assertEqual(data["source_chat"], "https://claude.ai/chat/test")
+        self.assertEqual(images, [])
+
+    def test_import_extracts_inline_images_and_fingerprints_original(self):
+        import base64, hashlib
+        png = b"\x89PNG\r\n\x1a\n" + b"x" * 8
+        webp = b"RIFF\x10\x00\x00\x00WEBPVP8 "
+        jpg = b"\xff\xd8\xff\xe0" + b"y" * 8
+        enc = lambda b: base64.b64encode(b).decode()
+        body = (
+            "# you asked\n\n![image](data:image/webp;base64," + enc(webp) + ")\n\n---\n\n"
+            "# claude response\n\n![image](data:image/jpeg;base64," + enc(jpg) + ")\n"
+            "dan ![image](data:image/png;base64," + enc(png) + ")\n"
+        )
+        md = self._export(body)
+        data, images = archive.get_import(md, 6, None)
+        names = [n for n, _ in images]
+        self.assertEqual(names, ["image-001.webp", "image-002.jpg", "image-003.png"])
+        self.assertEqual(dict(images)["image-002.jpg"], jpg)
+        text = data["messages"][0]["text"] + data["messages"][1]["text"]
+        self.assertNotIn("base64", text)
+        self.assertIn("![image](images/nui-lab-6-image-001.webp)", text)
+        self.assertIn("images/nui-lab-6-image-003.png", text)
+        self.assertEqual(data["images"], [f"images/nui-lab-6-{n}" for n in names])
+        raw = body.encode("utf-8")
+        self.assertEqual(data["source_blob_sha"],
+                         hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest())
+
+    def test_inline_image_with_wrong_magic_or_unsupported_type_rejected(self):
+        import base64
+        bad = base64.b64encode(b"not an image at all").decode()
+        md = self._export("# you asked\n\n![i](data:image/webp;base64," + bad + ")\n")
+        with self.assertRaisesRegex(ValueError, "not a valid webp"):
+            archive.get_import(md, 6, None)
+        md = self._export("# you asked\n\n![i](data:image/svg+xml;base64," + bad + ")\n")
+        with self.assertRaisesRegex(ValueError, "Unsupported inline image"):
+            archive.get_import(md, 6, None)
+
+    def test_check_images_accepts_webp_and_jpg_references(self):
+        (self.root / "images" / "nui-lab-1-image-001.webp").write_bytes(b"RIFF....WEBP")
+        (self.root / "images" / "nui-lab-1-image-002.jpg").write_bytes(b"\xff\xd8\xff")
+        data = [session(1, "a images/nui-lab-1-image-001.webp b images/nui-lab-1-image-002.jpg")]
+        data[0]["images"] = ["images/nui-lab-1-image-001.webp", "images/nui-lab-1-image-002.jpg"]
+        archive.check_images(data)
+        data[0]["messages"][0]["text"] = "images/nui-lab-1-image-009.webp"
+        with self.assertRaisesRegex(ValueError, "Dangling image"):
+            archive.check_images(data)
+
     def test_missing_image_ref_rejected(self):
         data = [session(1, "See images/nui-lab-1-image-002.png")]
         with self.assertRaisesRegex(ValueError, "Dangling image"):

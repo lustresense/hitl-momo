@@ -137,8 +137,8 @@ for a in spec:
     sid = str(a["src"])
     meta = src_meta[sid]
     raw = HERE / "raw" / meta["file"]
-    stereo = a["kind"] == "amb"
-    x = decode(raw, mono=not stereo)
+    stereo = False  # everything is mono: classroom laptop speakers are mono-ish and it halves decoded RAM
+    x = decode(raw, mono=True)
     x = auto_trim(x)
     if a["kind"] == "sfx":
         if "start" in a:
@@ -196,7 +196,7 @@ def lufs_of(x):
 for a in mspec:
     meta = msrc[a["src"]]
     raw = HERE / "raw_music" / meta["file"]
-    x = decode(raw, mono=False)
+    x = decode(raw, mono=True)  # mono: halves decoded RAM (a 75 s track = 14 MB instead of 29 MB)
     s0 = int(a.get("start", 0) * SR)
     if a["kind"] == "music":
         n = int((a["win"] + a["xfade"]) * SR)
@@ -225,7 +225,7 @@ for a in mspec:
         w = Path(d) / "a.wav"; write_wav(w, x)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(w), "-c:a", "libopus", "-b:a", f"{kbps}k", "-vbr", "on", "-application", "audio", str(ogg)], check=True)
     lufs, tp = ebur(ogg)
-    recs.append({"id": a["id"], "file": f"audio/{sub}/{file}.ogg", "kind": a["kind"], "group": group, "bus": bus, "loop": loop, "channels": 2, "sampleRate": SR,
+    recs.append({"id": a["id"], "file": f"audio/{sub}/{file}.ogg", "kind": a["kind"], "group": group, "bus": bus, "loop": loop, "channels": 1, "sampleRate": SR,
                  "duration": round(x.shape[0] / SR, 3), "bytes": ogg.stat().st_size, "sha256": sha(ogg), "lufsI": lufs, "truePeakDb": tp, "peakDecoded": round(float(np.max(np.abs(x))), 4),
                  "source": {"freesoundId": a["src"], "page": meta["page"], "author": meta["author"], "title": meta["title"], "licence": meta["licence"], "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "rawFile": f"(not in Git, re-download from page) {meta['file']}", "rawSha256": sha(raw)},
                  "processing": {k: v for k, v in a.items() if k not in ("id", "src", "kind")}, "created": date.today().isoformat()})

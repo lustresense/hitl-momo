@@ -1,19 +1,131 @@
 {
   "_note": "Human-made CC0 music (OpenGameArt, Freesound, Internet Archive) cut into scene beds and stingers. Loops use an equal-power crossfade of the tail into the head. Level = integrated LUFS of the asset before the engine's bus gains.",
   "assets": [
-    {"id": "bgm.dream", "src": "oga-pale-season", "kind": "music", "start": 12, "win": 90, "xfade": 6, "lufs": -27},
-    {"id": "bgm.cover", "src": "oga-etirwer", "kind": "music", "start": 0, "win": 100, "xfade": 3, "lufs": -25},
-    {"id": "bgm.tutorial", "src": "oga-small-fire", "kind": "music", "start": 0, "win": 60, "xfade": 3, "lufs": -26},
-    {"id": "bgm.levels", "src": "oga-short-kalimba-loop", "kind": "music", "start": 0, "win": 43, "xfade": 3, "lufs": -26},
-    {"id": "bgm.story", "src": "oga-forget-me-not", "kind": "music", "start": 0, "win": 100, "xfade": 3, "lufs": -26},
-    {"id": "bgm.focus", "src": "oga-afternoon-nap", "kind": "music", "start": 10, "win": 100, "xfade": 6, "lufs": -31},
-    {"id": "bgm.l1", "src": "oga-bluebonnet", "kind": "music", "start": 0, "win": 100, "xfade": 3, "lufs": -26},
-    {"id": "bgm.l2", "src": "oga-balance-komiku", "kind": "music", "start": 8, "win": 100, "xfade": 5, "lufs": -26},
-    {"id": "bgm.l3", "src": "fs-862467", "kind": "music", "start": 0, "win": 19, "xfade": 3, "lufs": -26},
-    {"id": "bgm.ending", "src": "ia-goldberg-aria", "kind": "music", "start": 6, "win": 110, "xfade": 8, "lufs": -28},
-    {"id": "jingle.level_complete", "src": "fs-349201", "kind": "stinger", "start": 0, "len": 3.2, "peak_db": -6, "fade_out": 1.2},
-    {"id": "jingle.fail_soft", "src": "fs-578406", "kind": "stinger", "start": 0, "len": 2.6, "peak_db": -9, "fade_out": 1.0},
-    {"id": "jingle.ending_close", "src": "oga-ukulele-forest", "kind": "stinger", "start": 0, "len": 2.1, "peak_db": -8, "fade_out": 0.6},
-    {"id": "jingle.level_intro", "src": "fs-743132", "kind": "stinger", "start": 0, "len": 2.4, "peak_db": -9, "fade_out": 0.6}
+    {
+      "id": "bgm.dream",
+      "src": "oga-pale-season",
+      "kind": "music",
+      "start": 12,
+      "win": 75,
+      "xfade": 6,
+      "lufs": -27
+    },
+    {
+      "id": "bgm.cover",
+      "src": "oga-etirwer",
+      "kind": "music",
+      "start": 0,
+      "win": 75,
+      "xfade": 3,
+      "lufs": -25
+    },
+    {
+      "id": "bgm.tutorial",
+      "src": "oga-small-fire",
+      "kind": "music",
+      "start": 0,
+      "win": 60,
+      "xfade": 3,
+      "lufs": -26
+    },
+    {
+      "id": "bgm.levels",
+      "src": "oga-short-kalimba-loop",
+      "kind": "music",
+      "start": 0,
+      "win": 43,
+      "xfade": 3,
+      "lufs": -26
+    },
+    {
+      "id": "bgm.story",
+      "src": "oga-forget-me-not",
+      "kind": "music",
+      "start": 0,
+      "win": 75,
+      "xfade": 3,
+      "lufs": -26
+    },
+    {
+      "id": "bgm.focus",
+      "src": "oga-afternoon-nap",
+      "kind": "music",
+      "start": 10,
+      "win": 75,
+      "xfade": 6,
+      "lufs": -31
+    },
+    {
+      "id": "bgm.l1",
+      "src": "oga-bluebonnet",
+      "kind": "music",
+      "start": 0,
+      "win": 75,
+      "xfade": 3,
+      "lufs": -26
+    },
+    {
+      "id": "bgm.l2",
+      "src": "oga-balance-komiku",
+      "kind": "music",
+      "start": 8,
+      "win": 75,
+      "xfade": 5,
+      "lufs": -26
+    },
+    {
+      "id": "bgm.l3",
+      "src": "fs-862467",
+      "kind": "music",
+      "start": 0,
+      "win": 19,
+      "xfade": 3,
+      "lufs": -26
+    },
+    {
+      "id": "bgm.ending",
+      "src": "ia-goldberg-aria",
+      "kind": "music",
+      "start": 6,
+      "win": 75,
+      "xfade": 8,
+      "lufs": -28
+    },
+    {
+      "id": "jingle.level_complete",
+      "src": "fs-349201",
+      "kind": "stinger",
+      "start": 0,
+      "len": 3.2,
+      "peak_db": -6,
+      "fade_out": 1.2
+    },
+    {
+      "id": "jingle.fail_soft",
+      "src": "fs-578406",
+      "kind": "stinger",
+      "start": 0,
+      "len": 2.6,
+      "peak_db": -9,
+      "fade_out": 1.0
+    },
+    {
+      "id": "jingle.ending_close",
+      "src": "oga-ukulele-forest",
+      "kind": "stinger",
+      "start": 0,
+      "len": 2.1,
+      "peak_db": -8,
+      "fade_out": 0.6
+    },
+    {
+      "id": "jingle.level_intro",
+      "src": "fs-743132",
+      "kind": "stinger",
+      "start": 0,
+      "len": 2.4,
+      "peak_db": -9,
+      "fade_out": 0.6
+    }
   ]
 }

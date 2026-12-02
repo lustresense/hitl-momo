@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.32.2-alpha | 2026-12-02 | Dokumen | `(0.32.2-alpha)` |
 | 0.32.1-alpha | 2026-11-26 | Dokumen | `(0.32.1-alpha)` |
 | 0.32.0-alpha | 2026-11-26 | Fitur | `(0.32.0-alpha)` |
 | 0.31.0-alpha | 2026-11-26 | Fitur | `(0.31.0-alpha)` |
@@ -143,6 +144,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.32.2-alpha — 2026-12-02 — Dokumen
+
+**Sumber:** M-047 / sidang progres 2026-12-02
+
+**Perubahan:**
+- Arsip sidang progres: transkrip dan catatan revisi di contexts/can/meetings/sidang-progres/; tugas R-SP-01..06 di REVISIONS; mandat M-047.
+
+**Commit:** commit berjudul `(0.32.2-alpha)`
+
+**Bukti:** STATIC_ONLY (docs only)
 
 ---
 

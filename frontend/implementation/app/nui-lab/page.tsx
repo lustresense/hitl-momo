@@ -81,6 +81,15 @@ export default function NuiLabLanding() {
             </span>
             <span className="nui-lab__landing-open">Buka Coba Canvas →</span>
           </Link>
+          <Link className="nui-lab__landing-card nui-lab__cta-card" href="/nui-lab/tasks" data-testid="cta-task-bench">
+            <span className="nui-lab__landing-count">03 / UJI TUGAS</span>
+            <strong>Uji Tugas (benchmark)</strong>
+            <span>
+              Layar memberi perintah untuk tiga tingkat interaksi, lalu sistem mencatat sendiri berhasil atau tidak.
+              Hasilnya diunduh sebagai CSV dan JSON.
+            </span>
+            <span className="nui-lab__landing-open">Buka Uji Tugas →</span>
+          </Link>
         </section>
 
         <section

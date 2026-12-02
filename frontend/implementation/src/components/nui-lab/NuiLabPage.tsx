@@ -2065,6 +2065,7 @@ export function NuiLabPage({ variant = "gesture" }: { variant?: "gesture" | "can
           <Link href="/nui-lab/canvas" aria-current={isCanvas ? "page" : undefined}>
             Coba Canvas
           </Link>
+          <Link href="/nui-lab/tasks">Uji Tugas (benchmark)</Link>
           <a href="/LICENSE.md" target="_blank" rel="noreferrer" className="nui-lab__nav-link">
             Kode sumber (AGPL-3.0)
           </a>

@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.33.0-alpha | 2026-12-02 | Fitur | `(0.33.0-alpha)` |
 | 0.32.2-alpha | 2026-12-02 | Dokumen | `(0.32.2-alpha)` |
 | 0.32.1-alpha | 2026-11-26 | Dokumen | `(0.32.1-alpha)` |
 | 0.32.0-alpha | 2026-11-26 | Fitur | `(0.32.0-alpha)` |
@@ -144,6 +145,20 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.33.0-alpha — 2026-12-02 — Fitur
+
+**Sumber:** M-048 / R-SP-01, R-SP-03 / sidang progres 2026-12-02
+
+**Perubahan:**
+- NUI Lab: rute /nui-lab/tasks untuk uji tugas berperintah tiga tingkat interaksi dengan ground truth per percobaan, memakai MonuiHandDetector dan NuiEngine yang sama dengan game; ekspor CSV/JSON.
+- scripts/benchmark/analyze_nui_tasks.py: tabel dan grafik tingkat keberhasilan untuk buku PA.
+
+**Commit:** commit berjudul `(0.33.0-alpha)`
+
+**Bukti:** tsc 0; lint 0; vitest nui-lab 327/328 (1 bawaan: ONNX tidak ada); py 2/2; build PASS; Chrome kamera palsu; webcam fisik NOT_TESTED
 
 ---
 

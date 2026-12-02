@@ -1,5 +1,16 @@
 # REVISIONS — daftar revisi Owner dan progresnya
 
+## R-SP — 2026-12-02 — Revisi sidang progres (2 dari 4 sidang)
+Sumber: `contexts/can/meetings/sidang-progres/` (transkrip + catatan revisi). Sidang berikutnya: evaluasi (April 2027), lalu seminar hasil (Juni 2027).
+| ID | Pekerjaan | Status | Bukti / next step |
+|---|---|---|---|
+| R-SP-01 | Benchmark performa dan akurasi gestur NUI masuk buku (Penguji 1) | BELUM | Rancangan 8 metrik di catatan revisi bagian 3; butuh sesi webcam fisik + log CSV |
+| R-SP-02 | Foto asli setup pengujian menggantikan ilustrasi Gambar 4.6 (Penguji 2) | BELUM | Ambil pada sesi benchmark |
+| R-SP-03 | Data hasil uji dan tingkat keberhasilan masuk buku (Penguji 2) | BELUM | Data uji kamera nyata belum ada (R-R83-05 NOT_TESTED); jangan isi dari perkiraan |
+| R-SP-04 | Selaraskan klaim YOLO: di sidang disebut aktif; di main mati bawaan (`NEXT_PUBLIC_MONUI_YOLO`, ONNX tidak ada di `public/models`) | KEPUTUSAN OWNER | Aktifkan di build uji dan ukur, atau tulis "ada di kode, mati bawaan" |
+| R-SP-05 | Masukkan DreamLoader (cold start MediaPipe + nama panggilan) ke alur layar buku | BELUM | `components/onboarding/DreamLoader.tsx` |
+| R-SP-06 | Optimasi lag gameplay | BELUM | Disebut di sidang; belum ada profil kinerja |
+
 ## R-R83 — 2026-11-26 — Migrasi UI r8.3 · Versi: 0.32.1-alpha
 | ID | Pekerjaan | Status | Bukti / next step |
 |---|---|---|---|

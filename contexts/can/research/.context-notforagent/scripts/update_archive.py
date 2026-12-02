@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Add a ChatGPT Exporter Markdown session and rebuild derived NUI Lab retrieval chunks.
+"""Add an exported chat session (ChatGPT Exporter or claude.ai export Markdown) and rebuild derived retrieval chunks.
 Repository-specific TOON serializer/reader; not a full TOON specification validator.
 """
 import argparse
+import base64
 import hashlib
 import os
 import tempfile
@@ -14,9 +15,44 @@ ROOT = Path(__file__).resolve().parent.parent
 TOON = ROOT / "NUI_LAB_HISTORY.toon"
 OUT = ROOT / "retrieval" / "chunks"
 INDEX = ROOT / "retrieval" / "INDEX.md"
-HEAD = re.compile(r"^# (you asked|chatgpt response)\r?$", re.M)
+# "you asked" is the user; every other heading is an assistant/search answer (ChatGPT, Claude, Google AI mode).
+HEAD = re.compile(r"^# (you asked|chatgpt response|claude response|googlesearch response)\r?$", re.M)
 OLD_IMG = re.compile(r"images/(image-\d+\.png)")
-LOCAL_IMG = re.compile(r"images/(nui-lab-\d+-image-\d+\.png)")
+IMG_EXT = "png|webp|jpg"
+LOCAL_IMG = re.compile(rf"images/(nui-lab-\d+-image-\d+\.(?:{IMG_EXT}))")
+INLINE_IMG = re.compile(r"!\[([^\]]*)\]\(data:image/([a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)\)")
+INLINE_ANY = re.compile(r"data:image/")
+INLINE_TYPES = {"png": ("png", lambda b: b[:8] == b"\x89PNG\r\n\x1a\n"),
+                "jpeg": ("jpg", lambda b: b[:3] == b"\xff\xd8\xff"),
+                "webp": ("webp", lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP")}
+
+
+def extract_inline_images(raw):
+    """Move base64 data-URI images out of the Markdown so chunks stay small and readable.
+
+    Returns (markdown with relative placeholders, [(name, bytes)]). Final names get the session prefix later.
+    """
+    found = []
+
+    def move(match):
+        alt, kind, payload = match.groups()
+        if kind not in INLINE_TYPES:
+            raise ValueError(f"Unsupported inline image type: {kind}")
+        ext, valid = INLINE_TYPES[kind]
+        try:
+            blob = base64.b64decode(re.sub(r"\s", "", payload), validate=True)
+        except ValueError as error:
+            raise ValueError(f"Inline image is not valid base64: {error}") from error
+        if not valid(blob):
+            raise ValueError(f"Inline image is not a valid {kind}")
+        name = f"image-{len(found) + 1:03d}.{ext}"
+        found.append((name, blob))
+        return f"![{alt}](images/@SESSION@-{name})"
+
+    out = INLINE_IMG.sub(move, raw)
+    if INLINE_ANY.search(out):
+        raise ValueError("Unsupported inline image: data:image reference not in ![alt](data:image/...;base64,...) form")
+    return out, found
 
 
 def quote(value):
@@ -72,21 +108,30 @@ def read_toon():
 
 
 def get_import(md_path, n, img_dir):
-    raw = md_path.read_text(encoding="utf-8")
+    original = md_path.read_text(encoding="utf-8")
+    raw, inline = extract_inline_images(original)
+    raw = raw.replace("images/@SESSION@-", f"images/nui-lab-{n}-")
     markers = list(HEAD.finditer(raw))
     if not markers:
-        raise ValueError("Expected ChatGPT Exporter headings # you asked / # chatgpt response")
+        raise ValueError("Expected export headings # you asked / # chatgpt response (or claude response / googlesearch response)")
     preamble = raw[:markers[0].start()]
     origin = re.search(r"^> From:\s*(https?://\S+)", preamble, flags=re.M)
-    imgs = sorted(img_dir.glob("image-*.png")) if img_dir else []
+    files = sorted(img_dir.glob("image-*.png")) if img_dir else []
     required = set(OLD_IMG.findall(raw))
-    if required - {p.name for p in imgs}:
-        raise ValueError(f"Export references missing images: {sorted(required - {p.name for p in imgs})}")
-    for img in imgs:
-        if img.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+    if required - {p.name for p in files}:
+        raise ValueError(f"Export references missing images: {sorted(required - {p.name for p in files})}")
+    imgs = []
+    for img in files:
+        data = img.read_bytes()
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
             raise ValueError(f"Image is not PNG: {img}")
-        if (ROOT / "images" / f"nui-lab-{n}-{img.name}").exists():
-            raise ValueError(f"Refusing to overwrite existing image: {img.name}")
+        imgs.append((img.name, data))
+    if inline and any(name == other for name, _ in inline for other, _ in imgs):
+        raise ValueError("Inline images collide with --images-dir names; use only one source of images")
+    imgs += inline
+    for name, _ in imgs:
+        if (ROOT / "images" / f"nui-lab-{n}-{name}").exists():
+            raise ValueError(f"Refusing to overwrite existing image: {name}")
     messages = []
     for i, hit in enumerate(markers):
         end = markers[i + 1].start() if i + 1 < len(markers) else len(raw)
@@ -95,17 +140,17 @@ def get_import(md_path, n, img_dir):
         body = OLD_IMG.sub(lambda m: f"images/nui-lab-{n}-{m[1]}", body)
         messages.append({"speaker": "user" if hit[1] == "you asked" else "assistant",
                          "timestamp": stamp[1] if stamp else None, "text": body})
-    data = raw.encode("utf-8")
+    data = original.encode("utf-8")  # fingerprint of the original export, before images were moved out
     blob_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
     new = {"number": n, "title": f"NUI Lab {n}", "source_path": f"imported://{md_path.name}",
            "source_chat": origin[1] if origin else "", "source_blob_sha": blob_sha,
-           "preamble": preamble, "images": [f"images/nui-lab-{n}-{p.name}" for p in imgs],
+           "preamble": preamble, "images": [f"images/nui-lab-{n}-{name}" for name, _ in imgs],
            "messages": messages}
     return new, imgs
 
 
 def make_toon(sessions):
-    lines = ["# NUI Lab history, newest first, no deduplication.",
+    lines = ["# Discussion/chat history database (main topic: NUI Lab), newest first, no deduplication.",
              "format: TOON", "version: 1", "order: newest-first",
              f"session_count: {len(sessions)}", "source_repository: lustresense/hitl-momo",
              "images_directory: images", "original_transcripts_preserved: true",
@@ -179,7 +224,7 @@ def render_outputs(sessions):
     """Deterministic, in-memory derivatives. TOON is the single canonical archive."""
     records = list(batches(sessions))
     expected = {}
-    index = ["# Indeks lengkap retrieval NUI Lab", "",
+    index = ["# Indeks lengkap retrieval arsip diskusi (topik utama NUI Lab)", "",
              "Turunan otomatis dari NUI_LAB_HISTORY.toon. Bukan keputusan PA.",
              "Untuk routing hemat token, mulai dari [MAP.md](MAP.md), lalu buka chunk terpilih.",
              "Jangan memuat TOON untuk pertanyaan biasa; TOON hanya untuk ingest, recovery, atau audit verbatim.", "",
@@ -188,7 +233,7 @@ def render_outputs(sessions):
              f"- Chunk: {len(records)}", "",
              "| Sesi | ID pesan | Chunk | Cuplikan pesan pengguna |",
              "|---|---|---|---|"]
-    lookup = ["# Peta retrieval NUI Lab (baca ini lebih dulu)", "",
+    lookup = ["# Peta retrieval arsip diskusi, topik utama NUI Lab (baca ini lebih dulu)", "",
               "Ini peta pendek berbasis kata dari pesan pengguna. Kata kunci adalah petunjuk otomatis, bukan ringkasan fakta.",
               "Cari topik/frasa, pilih 1-2 chunk, kemudian cek chunk tetangga bila percakapan terpotong.",
               "Baris bertanda duplikat mengacu ke kemunculan lebih baru; jangan memuat ulang tanpa alasan.",
@@ -226,7 +271,8 @@ def render_outputs(sessions):
 
 
 def check_images(sessions, added=()):
-    available = {p.name for p in (ROOT / "images").glob("*.png")} | set(added)
+    available = {p.name for p in (ROOT / "images").iterdir()
+                 if p.suffix in {".png", ".webp", ".jpg"}} | set(added) if (ROOT / "images").is_dir() else set(added)
     for s in sessions:
         for img in s["images"]:
             if Path(img).name not in available:
@@ -301,7 +347,7 @@ def stale_chunks(expected):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--md", type=Path, help="ChatGPT Exporter Markdown to ingest")
+    p.add_argument("--md", type=Path, help="Exported chat Markdown to ingest (ChatGPT Exporter or claude.ai)")
     p.add_argument("--session", type=int)
     p.add_argument("--images-dir", type=Path)
     p.add_argument("--check", action="store_true", help="Read-only integrity gate")
@@ -321,9 +367,8 @@ def main():
             p.error("New --session must be greater than every existing session number")
         new, imported = get_import(opt.md, opt.session, opt.images_dir)
         sessions.insert(0, new)
-        for src in imported:
-            filename = f"nui-lab-{opt.session}-{src.name}"
-            extras[Path("images") / filename] = src.read_bytes()
+        for name, blob in imported:
+            extras[Path("images") / f"nui-lab-{opt.session}-{name}"] = blob
     check_images(sessions, added=(p.name for p in extras))
     expected = render_outputs(sessions)
     if opt.md:

@@ -1,15 +1,57 @@
-# Indeks lengkap retrieval NUI Lab
+# Indeks lengkap retrieval arsip diskusi (topik utama NUI Lab)
 
 Turunan otomatis dari NUI_LAB_HISTORY.toon. Bukan keputusan PA.
 Untuk routing hemat token, mulai dari [MAP.md](MAP.md), lalu buka chunk terpilih.
 Jangan memuat TOON untuk pertanyaan biasa; TOON hanya untuk ingest, recovery, atau audit verbatim.
 
-- Sesi: 5
-- Pesan historis: 696
-- Chunk: 65
+- Sesi: 6
+- Pesan historis: 1163
+- Chunk: 107
 
 | Sesi | ID pesan | Chunk | Cuplikan pesan pengguna |
 |---|---|---|---|
+| 6 | 1-14 | [L6-M001..014](chunks/s6/nui-lab-6-001.md) | message time: 2026-11-19 18:22:00 > From: https://www.google.com/search?authuser=2&atvm=2&source=hp& / message time: 17.49 beda fine tuning dan retrain --- |
+| 6 | 15-22 | [L6-M015..022](chunks/s6/nui-lab-6-002.md) | message time: 17.57 pantesan tolol anjing kalo pake cv jadinya gimana --- / message time: 17.58 YAUDAH SOLUSINYA GIMANA JANCOKKKK GWBUDAH COBAIN JSONN2DLL UDH GW KELUHIN KE GPT |
+| 6 | 23-31 | [L6-M023..031](chunks/s6/nui-lab-6-003.md) | message time: 18.01 SOLUSI LU GIMANA TADI JANCOKKKKK GW UDH OPTIMIS SAMA SOLUSI LU SANGAT REALISTIS  / message time: 18.02 YAUDAH DARI OBROLAN GW TADI DAN REPO GW II SOLUSINYA APA COKKKK BIAR GW KASIH KE |
+| 6 | 32-36 | [L6-M032..036](chunks/s6/nui-lab-6-004.md) | Gw udah riset langsung spek dokumentasi terbaru @mediapipe/tasks-vision dan onnxruntime-web, dan ini / message time: 2026-11-19 18:24:06 nih konteks benchmark. urutannya lu tau lah ya bacanya dari gpt ke |
+| 6 | 37-50 | [L6-M037..050](chunks/s6/nui-lab-6-005.md) | message time: 2026-11-19 18:32:04 lu udah cek repo mendalam juga? --- / message time: 2026-11-19 18:34:55 ini udah? 'https://github.com/lustresense/hitl-momo/tree/main/cont |
+| 6 | 51-57 | [L6-M051..057](chunks/s6/nui-lab-6-006.md) | message time: 2026-11-20 05:22:01 Laporan detail lengkap telah dibuat di artifact: .gemini/antigravi / message time: 2026-11-20 05:55:14 Seluruh 9 temuan audit independen atas laporan QA R22 Rev 1 telah  |
+| 6 | 58-69 | [L6-M058..069](chunks/s6/nui-lab-6-007.md) | message time: 2026-11-20 06:18:08 Oke, sembari nunggu si Agi, gue mau lo bikin draft MD lah untuk PA / message time: 2026-11-20 06:31:17 Seluruh 6 keputusan Owner R22 telah diimplementasikan, diaudit di  |
+| 6 | 70-81 | [L6-M070..081](chunks/s6/nui-lab-6-008.md) | message time: 2026-11-20 07:07:51 Kalau ngeprom ke Ujang kasih konteks yang bener goblok, sampai bra / message time: 2026-11-20 07:13:40 Belum merge atau deploy R22. Blocker: auto-deploy production dari  |
+| 6 | 82-87 | [L6-M082..087](chunks/s6/nui-lab-6-009.md) | message time: 2026-11-20 12:26:46 Paket mandat **/srv/sketchbook/mediapipe-optimize/research-can/doc / message time: 2026-11-20 12:33:51 gimana bjir? belum layak gw cobain kah ini?? --- |
+| 6 | 88-92 | [L6-M088..092](chunks/s6/nui-lab-6-010.md) | message time: 2026-11-20 13:05:53 Thought for 11s, 224 tokens I'm thinking through how to approach t / message time: 2026-11-20 13:25:55 Training dan perbaikan low-light belum jalan lah kenapa sih cokkkk |
+| 6 | 93-98 | [L6-M093..098](chunks/s6/nui-lab-6-011.md) | message time: 2026-11-20 13:32:36 **BISA, COK. YOLO bisa dipakai untuk mendeteksi sekaligus melacak  / message time: 2026-11-20 13:43:34 gw belum minta prompt buat siapapun. itu lu udah nyesuaiin kan mak |
+| 6 | 99-110 | [L6-M099..110](chunks/s6/nui-lab-6-012.md) | message time: 2026-11-20 13:56:40 keanya oke sih tapi ya itu tadi ya jadiin ini satu model bisa ga?  / message time: 2026-11-20 13:58:41 oke gini, di r22b ini apa aja yang dah dipake, terus plan r24 nant |
+| 6 | 111-122 | [L6-M111..122](chunks/s6/nui-lab-6-013.md) | message time: 2026-11-20 14:36:29 nah dataset yang lagi gw kumpulin ini buat ngelatih siapa? --- / message time: 2026-11-20 14:38:23 jadi yolo sama classifier nih yang ditrain ulang? kenapa ga langsu |
+| 6 | 123-135 | [L6-M123..135](chunks/s6/nui-lab-6-014.md) | message time: 2026-11-20 15:45:17 itu termasuk training kan? --- / message time: 2026-11-20 16:07:21 buset 'Alasan & Bukti Error 1. File NUI_R23-01 tidak ada (Syarat T |
+| 6 | 136-136 | [L6-M136..136](chunks/s6/nui-lab-6-015.md) | message time: 2026-11-21 05:03:14 Laporan Akhir Eksekusi MoNUI-7 R23 Wave 0 (T00–T29) Semua task Wav |
+| 6 | 137-143 | [L6-M137..143](chunks/s6/nui-lab-6-016.md) | message time: 2026-11-21 05:04:14 Laporan Akhir Eksekusi MoNUI-7 R23 Wave 0 (T00–T29) Semua task Wav / message time: 2026-11-21 05:07:07 gas --- |
+| 6 | 144-155 | [L6-M144..155](chunks/s6/nui-lab-6-017.md) | message time: 2026-11-21 09:56:20 ![image](images/nui-lab-6-image-004.webp) Iya, semuanya tetap low  / message time: 2026-11-21 09:58:26 Berarti biar datasetnya bisa dilatih buat YOLO dan classifier haru |
+| 6 | 156-164 | [L6-M156..164](chunks/s6/nui-lab-6-018.md) | message time: 2026-11-21 15:24:14 LAPORAN AKHIR MANDAT v1.2.0: REMEDIASI GELOMBANG 0 (FX00–FX15) Lap / message time: 2026-11-21 15:27:47 mana prompt ke ujang --- |
+| 6 | 165-171 | [L6-M165..171](chunks/s6/nui-lab-6-019.md) | message time: 2026-11-21 15:55:39 ![image](images/nui-lab-6-image-008.webp) wait, emang data itu uda / message time: 2026-11-21 15:56:50 HOTFIX R23-HF1 untuk kandidat MoNUI-7 (patch 2721117). Hasil uji O |
+| 6 | 172-181 | [L6-M172..181](chunks/s6/nui-lab-6-020.md) | message time: 2026-11-21 17:00:44 Laporan penyelesaian HOTFIX R23-HF1 dan pembersihan repositori (Ba / message time: 2026-11-21 17:18:48 [] r23-hf1-nui.log STOP: gate NUI gagal 1 tes, jadi HF1 belum di-d |
+| 6 | 182-193 | [L6-M182..193](chunks/s6/nui-lab-6-021.md) | message time: 2026-11-21 19:38:08 Laporan Eksekusi HOTFIX R23-HF2 MoNUI-7 Hotfix R23-HF2 berbasis ka / message time: 2026-11-21 19:44:14 ini kata ujang 'STOP: HF2 belum di-deploy karena TypeScript gagal  |
+| 6 | 194-200 | [L6-M194..200](chunks/s6/nui-lab-6-022.md) | message time: 2026-11-22 23:46:25 nih gw kasih data json, gajelas anjing sama aja cok. gw belum kiri / message time: 2026-11-22 23:48:15 Masalah utamanya ternyata bukan model, tapi webcam lu sendiri di t |
+| 6 | 201-207 | [L6-M201..207](chunks/s6/nui-lab-6-023.md) | message time: 2026-11-23 05:30:21 HOTFIX R23B-HF3 + Training Paralel W-TRAIN (hf3_v2pre) — SELESAI & / message time: 2026-11-23 05:32:40 udah cek yang dia push2 itu juga? cek datanya jg lah cok --- |
+| 6 | 208-219 | [L6-M208..219](chunks/s6/nui-lab-6-024.md) | message time: 2026-11-23 10:03:12 OH PAHAM, IYA BETTER JADIIN TOOLS YANG HARUS ADA RING CONFIRM JG T / message time: 2026-11-23 10:17:14 750ms aja biar enak, buruan bikin mdnya. jadiin plannya lengkap sa |
+| 6 | 220-229 | [L6-M220..229](chunks/s6/nui-lab-6-025.md) | message time: 2026-11-23 17:07:44 Try again --- / message time: 2026-11-23 17:13:13 oke ini kan masih dalam tahap riset ya, bisa ga yang ada di nui la |
+| 6 | 230-245 | [L6-M230..245](chunks/s6/nui-lab-6-026.md) | message time: 2026-11-23 17:55:32 [application/json] model_4_mobilenetv2.labels.json nih modelnya, g / message time: 2026-11-23 19:02:16 Ujang, [23, 2026 Nov di 18:37] Belum deploy. Kandidat tersimpan di |
+| 6 | 246-261 | [L6-M246..261](chunks/s6/nui-lab-6-027.md) | message time: 2026-11-23 22:04:23 Push berhasil tanpa force. - research-can: 00539e14524a199a985bde4 / message time: 2026-11-24 08:13:06 [11/23/2026 21:16] Ujang: Push berhasil tanpa force. - `research-c |
+| 6 | 262-277 | [L6-M262..277](chunks/s6/nui-lab-6-028.md) | message time: 2026-11-24 09:44:05 ini hasil video ujang anjing, gimana? fixkan lagi dah prompt lu re / message time: 2026-11-24 09:45:38 gw belum kirim prompt sama sekali daritadi kontol --- |
+| 6 | 278-293 | [L6-M278..293](chunks/s6/nui-lab-6-029.md) | message time: 2026-11-24 11:55:08 Gate belum lulus: tiga percobaan Thinman ke bendera gagal. DEV sud / message time: 2026-11-24 12:07:42 'Thinman masih jatuh meski sisi atas tangga hampir rata dengan pla |
+| 6 | 294-309 | [L6-M294..309](chunks/s6/nui-lab-6-030.md) | message time: 2026-11-24 19:20:37 gapaham, jadi interaksinya gimana yang intuitive. kasih jelasin pe / message time: 2026-11-24 19:50:57 nah gaada nomor absen, jadinya pake stt dan lagi diriset sama dias |
+| 6 | 310-325 | [L6-M310..325](chunks/s6/nui-lab-6-031.md) | message time: 2026-11-25 03:00:57 [text/html] koleksi_ikon_pure_svg.html nih udah gw jadiin html, gi / message time: 2026-11-25 03:20:18 kenapa malah lu suruh tebel anjing padahal kan emang ok cok kalo g |
+| 6 | 326-341 | [L6-M326..341](chunks/s6/nui-lab-6-032.md) | message time: 2026-11-25 04:37:10 berarti yang b atau dua opsi itu deteksi pinchnya biar bisa dipili / message time: 2026-11-25 06:35:33 Oke, jadi gue udah bikin R8.3 sendiri Dan ini udah ada HTML-nya. K |
+| 6 | 342-357 | [L6-M342..357](chunks/s6/nui-lab-6-033.md) | message time: 2026-11-26 20:53:20 dan pastiin semua ada gambarnya ya, yang ada gambarnya aja gausah  / message time: 2026-11-26 20:54:44 nah sama penyusunan meskipun sesuai format, prioritasin urutannya  |
+| 6 | 358-373 | [L6-M358..373](chunks/s6/nui-lab-6-034.md) | message time: 2026-11-26 21:38:41 sebelum gw suruh lu generate gambar2nya, gw mau lu kasih gw apa aj / message time: 2026-11-26 21:41:28 yang jelas jancok pls lah, yang nui lab terutama. terus gw cuma te |
+| 6 | 374-387 | [L6-M374..387](chunks/s6/nui-lab-6-035.md) | message time: 2026-11-26 23:09:53 kenapa gameplay masih progress? kan udah selesai? apa belum? ai ap / message time: 2026-11-26 23:21:24 mana animasi dari momo dan thinmannya, jangan static doang cok sin |
+| 6 | 388-392 | [L6-M388..392](chunks/s6/nui-lab-6-036.md) | message time: 2026-11-28 13:28:47 sbnernya visual stylenya kea gini 'https://members-play.lacoste.co / message time: 2026-11-28 19:15:07 tolong unzip terus record jadi video bisa ga? gw lagi di luar --- |
+| 6 | 393-393 | [L6-M393..393](chunks/s6/nui-lab-6-037.md) |  |
+| 6 | 394-409 | [L6-M394..409](chunks/s6/nui-lab-6-038.md) | message time: 2026-11-29 05:54:33 cringe jancok lu bisa liat webnya lacoste ga sih asu stylenya gitu / message time: 2026-11-29 07:19:03 ada cok reponya nanti bikin user tinggal /awwwards ke agent --- |
+| 6 | 410-425 | [L6-M410..425](chunks/s6/nui-lab-6-039.md) | message time: 2026-12-01 20:24:00 Oh ya, tambahin sedikit. Jadi kayaknya lo ubah sedikit dari segi p / message time: 2026-12-01 20:26:07 bukan progres hari ini ya, sidang progres ini. Gini, gue ada 4 sid |
+| 6 | 426-441 | [L6-M426..441](chunks/s6/nui-lab-6-040.md) | message time: 2026-12-02 09:18:42 arsitektur monuinya mana jancok yang fallback2 kea sebelumnya itul / message time: 2026-12-02 09:21:19 terus speaker notes ssamain kea md yang tadi lu buat gitu lah dise |
+| 6 | 442-457 | [L6-M442..457](chunks/s6/nui-lab-6-041.md) | message time: 2026-12-02 14:21:04 hitung manual ini apa cok? bisa ga lu langsung tambahin aja? lu bu / message time: 2026-12-02 14:29:57 kalo udah jadi sekalian lu zip ya masukin dua file tadi yang md da |
+| 6 | 458-467 | [L6-M458..467](chunks/s6/nui-lab-6-042.md) | message time: 2026-12-02 17:57:38 ![image](images/nui-lab-6-image-020.webp) ![image](images/nui-lab- / message time: 2026-12-02 17:58:46 ya gimana gw mau liatnya jancok skeletonnya ada atau engganya dll  |
 | 5 | 1-13 | [L5-M001..013](chunks/s5/nui-lab-5-001.md) | message time: 2026-11-18 09:07:44 baca ini dulu, lu chat ke 5, jadi gw mau lanjutin yang terakhir ya / message time: 2026-11-18 09:10:06 Jadi ini respon lu terakhir. Berarti keputusan gue buat bikin bran |
 | 5 | 14-28 | [L5-M014..028](chunks/s5/nui-lab-5-002.md) | message time: 2026-11-18 10:02:36 Kalau itu semua udah, gue nggak perlu benahin lagi. Kan itu dia ta / message time: 2026-11-18 10:08:36 ya anjing di main itu ada routing /nui-lab jancok maksud gw layak  |
 | 5 | 29-38 | [L5-M029..038](chunks/s5/nui-lab-5-003.md) | message time: 2026-11-18 10:36:02 gw ngisinya EEPIS, terus tulisnya pake '[https://github.com/miqdad / message time: 2026-11-18 10:37:41 bener nih? last call, gaada gap???? terus gw mau ksih singkatannya |

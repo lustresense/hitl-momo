@@ -11,13 +11,13 @@ Sumber: `contexts/can/meetings/sidang-progres/` (transkrip + catatan revisi). Si
 | R-SP-05 | Masukkan DreamLoader (cold start MediaPipe + nama panggilan) ke alur layar buku | BELUM | `components/onboarding/DreamLoader.tsx` |
 | R-SP-06 | Optimasi lag gameplay | BELUM | Disebut di sidang; belum ada profil kinerja |
 
-## R-R83 — 2026-11-26 — Migrasi UI r8.3 · Versi: 0.32.1-alpha
+## R-R83 — 2026-11-26 s.d. 2026-12-09 — Migrasi & Pembersihan UI r8.3 · Versi: 0.34.0-alpha (`ujang-monorepo`)
 | ID | Pekerjaan | Status | Bukti / next step |
 |---|---|---|---|
-| R-R83-01 | UI r8.3 jadi tampilan bawaan, nama panggilan diketik di DreamLoader tanpa penggaris/STT | Source main tersedia; webcam fisik NOT_TESTED | D-20261126-01/-03/-04 |
+| R-R83-01 | UI r8.3 jadi UI tunggal (hapus shell/CSS lama & `NEXT_PUBLIC_UI_R83`); nama panggilan diketik di DreamLoader tanpa `NameStep`/penggaris/`stt-lab` (`0.34.0-alpha`) | SELESAI-BELUM-KAMERA | Pembersihan `r83-cleanup` + hapus total `NameStep`/`stt-lab` dari sampul (`/onboarding/cam` -> `/onboarding/card`), `typecheck`/`lint`/`next build` 28/28 & Edge headless PASS; webcam fisik `NOT_TESTED` (D-20261126-01/-03/-04) |
 | R-R83-02 | "Lewati" per adegan seperti sandbox + Alt+Q; hasil tidak disimpan | SELESAI | D-20261126-02 |
 | R-R83-03 | Saklar tampil/sembunyi (admin, skrip, panduan) | SELESAI; klik halaman admin NOT_TESTED | `docs/SKIP_BUTTON.md`; sisi Dias perlu review |
-| R-R83-04 | Revisi lanjutan Owner (Momo, Thinman HD, taruh benda, kontrol, ring ending) | DICATAT, belum dikerjakan | dikumpulkan di luar repo |
+| R-R83-04 | Revisi lanjutan Owner (batch 2026-12-09: balik posisi gate TNC hijau ke kiri & kartu kamera oranye + Momo ke kanan tanpa timpa CSS; batch lain seperti Thinman HD, taruh benda, kontrol, ring ending) | SEBAGIAN (`2026-12-09` sampul selesai di kode; revisi gameplay lain tetap terbuka) | Layout sampul terverifikasi di `typecheck`/`lint`/Vitest/build + Edge headless desktop; item revisi gameplay lain tetap terbuka & webcam fisik `NOT_TESTED` |
 | R-R83-05 | Uji webcam dan gestur fisik | NOT_TESTED | wajib sebelum uji siswa |
 | R-R83-06 | Selaraskan mekanisme, ikon dan petunjuk ring dengan tiga tingkat interaksi; kursor diarahkan dan ditahan pada target ring; tools kanvas dikecualikan | Desain disetujui; implementasi belum terbukti | D-20261126-06 |
 

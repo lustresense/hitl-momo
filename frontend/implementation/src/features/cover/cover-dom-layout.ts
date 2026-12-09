@@ -27,8 +27,6 @@ export interface CoverTimelineRefs {
   readonly confirm: RefObject<HTMLDivElement>;
   readonly bookCurl: RefObject<BookCurlHandle>;
   readonly rulerPage: RefObject<HTMLDivElement>;
-  readonly bookInsideBubble: RefObject<HTMLDivElement>;
-  readonly nameCard: RefObject<HTMLDivElement>;
 }
 
 export function useCoverTimelineRefs(): CoverTimelineRefs {
@@ -48,11 +46,9 @@ export function useCoverTimelineRefs(): CoverTimelineRefs {
   const confirm = useRef<HTMLDivElement>(null);
   const bookCurl = useRef<BookCurlHandle>(null);
   const rulerPage = useRef<HTMLDivElement>(null);
-  const bookInsideBubble = useRef<HTMLDivElement>(null);
-  const nameCard = useRef<HTMLDivElement>(null);
   const bundle = useRef<CoverTimelineRefs>({
     root, hero, logoSlot, doodles, doodleBook, doodlePencil, momo, shadow, camera,
-    gate, shade, spot, bubble, confirm, bookCurl, rulerPage, bookInsideBubble, nameCard,
+    gate, shade, spot, bubble, confirm, bookCurl, rulerPage,
   });
   return bundle.current;
 }
@@ -74,28 +70,6 @@ export function setMomoCenterPose(
   el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) translate(-50%,-50%) rotate(${r.toFixed(2)}deg) scale(${Math.max(0.015, s).toFixed(4)})`;
 }
 
-export function positionInsideBubble(
-  bubbleEl: HTMLElement | null,
-  momoEl: HTMLElement | null,
-  vpW: number,
-  vpH: number,
-  dy = 0,
-): void {
-  if (!bubbleEl || !momoEl) return;
-  const head = momoEl.getBoundingClientRect();
-  if (head.width <= 0 || head.height <= 0) return;
-  const bw = bubbleEl.getBoundingClientRect().width || Math.min(300, Math.max(190, vpW * 0.24));
-  const left = Math.max(12, head.left - bw - 18);
-  const bh = bubbleEl.offsetHeight || 68;
-  const top = Math.max(16, Math.min(vpH - bh - 16, head.top - 15 + dy));
-  bubbleEl.style.left = `${Math.round(left)}px`;
-  bubbleEl.style.top = `${Math.round(top)}px`;
-  bubbleEl.style.setProperty(
-    "--tail-y",
-    `${Math.round(clampCover(head.top + head.height * 0.35 - top, 18, Math.max(19, bh - 18)))}px`,
-  );
-}
-
 /** Menyelaraskan visibilitas spotlight & gelembung sampul secara langsung (aman dari cleanup `ctx.revert()`). */
 export function applySpotlightState(
   refs: CoverTimelineRefs,
@@ -113,18 +87,7 @@ export function applySpotlightState(
   }
 }
 
-/** Mengumpulkan target DOM yang meluncur keluar saat fase `name-exit`. */
-export function collectNameExitTargets(refs: CoverTimelineRefs): Element[] {
-  return [
-    refs.rulerPage.current?.querySelector(".ruler-heading"),
-    refs.rulerPage.current?.querySelector(".ruler-sub"),
-    refs.nameCard.current,
-    refs.bookInsideBubble.current,
-    refs.root.current?.querySelector("#replay"),
-  ].filter((el): el is Element => Boolean(el));
-}
-
-/** Memposisikan elemen sampul secara deterministik berdasarkan viewport (`index.html:556-578, 863-884, 1207-1240`). */
+/** Mengatur tampilan awal/resize elemen sampul berdasarkan viewport. */
 export function applyCoverDomLayout(
   refs: CoverTimelineRefs,
   ph: CoverPhase,
@@ -168,11 +131,10 @@ export function applyCoverDomLayout(
   } else if ((ph === "intro" || ph === "ayo") && refs.momo.current) {
     refs.momo.current.style.zIndex = "8";
     setMomoCenterPose(refs.momo.current, layout.midCX, layout.midCY, layout.finalScale, 0, layout);
-  } else if ((ph === "name" || ph === "name-confirm") && refs.momo.current) {
+  } else if (ph === "handoff" && refs.momo.current) {
     refs.momo.current.style.zIndex = "38";
     const park = computeNameParkingPose(layout);
     setMomoCenterPose(refs.momo.current, park.x, park.y, park.s, 0, layout);
-    positionInsideBubble(refs.bookInsideBubble.current, refs.momo.current, w, h, 0);
   }
 
   const heroEl = refs.hero.current;

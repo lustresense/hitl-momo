@@ -473,39 +473,6 @@ html.hand-live [data-ui="r83"] .sk-cursor.erase.down::before,
   font-weight: 800;
 }
 
-/* ---------- hand.css:69-74 (nama di sampul) ---------- */
-[data-ui="r83"] .name-card {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-
-[data-ui="r83"] .name-type {
-  display: none;
-  gap: 8px;
-  align-items: center;
-}
-
-[data-ui="r83"] .name-type.on {
-  display: flex;
-}
-
-[data-ui="r83"] .name-type input {
-  font: 700 18px/1 "Hanken Grotesk", system-ui, sans-serif;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 2px solid var(--nb-ink, #1d1d1b);
-  width: 220px;
-  background: #fff;
-}
-
-[data-ui="r83"] .name-sim {
-  font: 700 12px/1.3 "Hanken Grotesk", system-ui, sans-serif;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--nb-yellow, #f6c945);
-}
-
 /* ---------- hand.css:76-88 (kanvas, reduced-motion, pilih level, kartu 3, tebakan) ---------- */
 [data-ui="r83"] .nb-tool[data-t="clear"] .g {
   color: var(--nb-ink, #1d1d1b);

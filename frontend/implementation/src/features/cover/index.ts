@@ -16,7 +16,6 @@ export {
 export {
   clampCover,
   computeCoverLayout,
-  computeFocusPose,
   computeGatePlacement,
   computeNameParkingPose,
   computeSpiralCount,
@@ -39,28 +38,12 @@ export { AyoRing, type AyoRingProps } from "./AyoRing";
 export { BookCurlTransition, type BookCurlHandle, type BookCurlTransitionProps } from "./BookCurlTransition";
 export {
   applyCoverDomLayout,
-  positionInsideBubble,
   setMomoCenterPose,
   useCoverTimelineRefs,
 } from "./cover-dom-layout";
 export { useCoverCamera, type CoverScreenCameraState, type UseCoverCameraOptions } from "./useCoverCamera";
 export { useCoverTimeline, type CoverTimelineRefs, type CoverTimelineState, type UseCoverTimelineOptions } from "./useCoverTimeline";
-export { NameStep, type NameStepProps } from "./name/NameStep";
-export { NameConfirm, type NameConfirmProps } from "./name/NameConfirm";
 export { normalizeName } from "./name/normalize-name";
-export {
-  createDefaultNameProviders,
-  listenWithFallback,
-  type DefaultNameProvidersOptions,
-  type ListenFallbackCallbacks,
-  type NameOutcome,
-  type NameProvider,
-  type NameProviderKind,
-  type NameResult,
-} from "./name/name-provider";
-export { createSttLabProvider } from "./name/providers/stt-lab";
-export { createTypedNameProvider, type TypedNameProvider } from "./name/providers/typed";
-export { createSimNameProvider, SIM_SAMPLE_NAME, type SimNameProviderOptions } from "./name/providers/sim";
 export {
   NotSupportedError,
   getActiveJoinStrategy,

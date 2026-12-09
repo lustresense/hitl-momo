@@ -2,14 +2,12 @@
 
 import gsap from "gsap";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
-import { COVER_NAME_COPY } from "@/src/domain/copy/cover";
 import {
   applySpotlightState,
-  positionInsideBubble,
   setMomoCenterPose,
   type CoverTimelineRefs,
 } from "./cover-dom-layout";
-import { computeFocusPose, computeNameParkingPose, type CoverLayout } from "./cover-layout";
+import { computeNameParkingPose, type CoverLayout } from "./cover-layout";
 import type { CoverAction } from "./cover-machine";
 
 const smooth01 = (t: number): number => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
@@ -24,16 +22,12 @@ const bzd = (a: number, b: number, c: number, d: number, u: number): number => {
 
 export interface CoverPhaseTimelineCallbacks {
   readonly reduced: boolean;
-  readonly skipNameStep: boolean;
   readonly dispatch: (action: CoverAction) => void;
   readonly onMomoMood: (mood: MomoExpression, opts?: { flap?: boolean; wave?: boolean }) => void;
-  readonly onBookBubble: (text: string) => void;
   readonly setPipMode: (pip: boolean) => void;
   readonly setMorphing: (morphing: boolean) => void;
-  readonly setNameReady: (ready: boolean) => void;
   readonly setBookRevealed: (revealed: boolean) => void;
   readonly curlObj: { progress: number };
-  readonly markCameFromCurl: (cameFromCurl: boolean) => void;
 }
 
 function addCameraLaunchToTimeline(
@@ -163,7 +157,7 @@ export function runWakePhaseTimeline(
   }
 }
 
-/** Animasi memudar spotlight + buka lipatan buku (`fase book-curl`). */
+/** Animasi memudar spotlight + buka lipatan buku (`fase book-curl`) langsung menuju Tutorial. */
 export function runBookCurlPhaseTimeline(
   refs: CoverTimelineRefs,
   layout: CoverLayout,
@@ -172,10 +166,9 @@ export function runBookCurlPhaseTimeline(
   cb.setPipMode(true);
   const momoPose = { x: layout.midCX, y: layout.midCY, s: layout.finalScale, r: 0 };
   const syncMomo = () => setMomoCenterPose(refs.momo.current, momoPose.x, momoPose.y, momoPose.s, momoPose.r, layout);
-  const cardTop = refs.nameCard.current?.getBoundingClientRect().top || layout.h * 0.45;
-  const targetPose = cb.skipNameStep ? computeNameParkingPose(layout) : computeFocusPose(cardTop, layout);
-  const inDuration = cb.skipNameStep ? 1.15 : 1.7;
-  const inPosition = cb.skipNameStep ? "<+0.55" : "<+0.9";
+  const targetPose = computeNameParkingPose(layout);
+  const inDuration = 1.15;
+  const inPosition = "<+0.55";
   if (cb.reduced) {
     applySpotlightState(refs, 0, 0, 0);
     [refs.confirm.current, refs.hero.current, refs.shadow.current].forEach((el) => { if (el) gsap.set(el, { opacity: 0 }); });
@@ -184,7 +177,6 @@ export function runBookCurlPhaseTimeline(
     refs.bookCurl.current?.resize();
     refs.bookCurl.current?.applyProgress(1);
     setMomoCenterPose(refs.momo.current, targetPose.x, targetPose.y, targetPose.s, 0, layout);
-    cb.markCameFromCurl(true);
     cb.dispatch({ type: "BOOK_CURL_DONE" });
     return;
   }
@@ -193,7 +185,7 @@ export function runBookCurlPhaseTimeline(
   syncMomo();
   applySpotlightState(refs, 0.92, 1, 1);
   if (refs.confirm.current) gsap.set(refs.confirm.current, { opacity: 1, y: 0, scale: 1 });
-  const tl = gsap.timeline({ onComplete: () => { cb.markCameFromCurl(true); cb.dispatch({ type: "BOOK_CURL_DONE" }); } });
+  const tl = gsap.timeline({ onComplete: () => cb.dispatch({ type: "BOOK_CURL_DONE" }) });
   if (refs.bubble.current) tl.to(refs.bubble.current, { opacity: 0, y: 6, duration: 0.22 }, 0);
   if (refs.confirm.current) tl.to(refs.confirm.current, { opacity: 0, duration: 0.26 }, 0);
   if (refs.hero.current) tl.to(refs.hero.current, { opacity: 0, duration: 0.32 }, 0.22);
@@ -256,44 +248,4 @@ export function runBookCurlPhaseTimeline(
       },
     }, inPosition)
     .call(() => cb.onMomoMood("Senang", { flap: true }), undefined, "<+0.17");
-}
-
-/** Animasi kedatangan Momo ke halaman dalam buku dan parkir ke pojok kanan atas (`fase name`). */
-export function runNamePhaseTimeline(
-  refs: CoverTimelineRefs,
-  layout: CoverLayout,
-  cameFromCurl: boolean,
-  cb: CoverPhaseTimelineCallbacks,
-): void {
-  cb.setPipMode(true);
-  refs.bookCurl.current?.resize();
-  refs.bookCurl.current?.applyProgress(1);
-  const park = computeNameParkingPose(layout);
-  if (!cameFromCurl) {
-    cb.setNameReady(true);
-    if (refs.momo.current) refs.momo.current.style.zIndex = "38";
-    setMomoCenterPose(refs.momo.current, park.x, park.y, park.s, 0, layout);
-    positionInsideBubble(refs.bookInsideBubble.current, refs.momo.current, layout.w, layout.h, 0);
-    return;
-  }
-  cb.setNameReady(false);
-  cb.onBookBubble(COVER_NAME_COPY.bubbleInitial);
-  cb.onMomoMood("Senang");
-  const cardTop = refs.nameCard.current?.getBoundingClientRect().top || layout.h * 0.45;
-  const F = computeFocusPose(cardTop, layout);
-  const momoPose = { x: F.x, y: F.y, s: F.s, r: 0 };
-  const sync = () => {
-    setMomoCenterPose(refs.momo.current, momoPose.x, momoPose.y, momoPose.s, momoPose.r, layout);
-    positionInsideBubble(refs.bookInsideBubble.current, refs.momo.current, layout.w, layout.h, 0);
-  };
-  const tl = gsap.timeline({ onComplete: () => { cb.markCameFromCurl(false); cb.setNameReady(true); cb.onMomoMood("Senang"); } });
-  tl.to({}, { duration: cb.reduced ? 0.1 : 2.2 })
-    .call(() => { cb.onBookBubble(COVER_NAME_COPY.bubbleInstruction); cb.onMomoMood("Penasaran"); })
-    .to(momoPose, {
-      keyframes: [
-        { x: (F.x + park.x) / 2, y: Math.min(F.y, park.y) - 30, s: (F.s + park.s) / 2, r: 8, duration: cb.reduced ? 0 : 0.62 },
-        { x: park.x, y: park.y, s: park.s, r: 0, duration: cb.reduced ? 0 : 0.63 },
-      ],
-      onUpdate: sync,
-    });
 }

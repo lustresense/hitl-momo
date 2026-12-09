@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.34.0-alpha | 2026-12-09 | Perbaikan | `(0.34.0-alpha)` |
 | 0.33.0-alpha | 2026-12-02 | Fitur | `(0.33.0-alpha)` |
 | 0.32.2-alpha | 2026-12-02 | Dokumen | `(0.32.2-alpha)` |
 | 0.32.1-alpha | 2026-11-26 | Dokumen | `(0.32.1-alpha)` |
@@ -145,6 +146,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.34.0-alpha — 2026-12-09 — Perbaikan
+
+**Sumber:** Owner 2026-12-09 (r8.3 single-source cleanup, balik posisi sampul, dan hapus alur nama sampul sesuai D-20261126-03)
+
+**Perubahan:**
+- Hapus sisa layar & CSS lama pra-r8.3 (NEXT_PUBLIC_UI_R83, LegacySketchbookApp, proto-html, aset momo lama) serta dead CSS nama/penggaris sampul agar r8.3 menjadi UI tunggal; balik posisi elemen sampul (gate hijau di kiri, kartu kamera oranye + Momo di kanan); dan hapus total fase SIAPA NAMAMU? / NameStep / stt-lab dari sampul sehingga setelah /onboarding/cam buku langsung menuju /onboarding/card (Tutorial 3 Kartu) sementara input nama tetap di DreamLoader (D-20261126-03).
+
+**Commit:** commit berjudul `(0.34.0-alpha)`
+
+**Bukti:** typecheck PASS (0 error); next lint PASS (0 warning); vitest subset cover+shared+nui-core+app 19/19 file (164/164 tes) PASS; NEXT_PUBLIC_TEST_HOOKS=0 next build 28/28 PASS; Edge headless /onboarding/cam ke /onboarding/card PASS; webcam fisik NOT_TESTED
 
 ---
 

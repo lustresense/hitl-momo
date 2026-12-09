@@ -155,7 +155,7 @@ docker compose up -d --build   # BELUM DIUJI: lingkungan pengujian tidak punya d
 
 ## Kontrol interaksi game R8.3
 
-Baseline source main 0.32.1-alpha; keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06. Nama panggilan diketik di DreamLoader, tanpa STT atau penggaris. Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
+Baseline aktif `0.34.0-alpha` (branch `ujang-monorepo`; r8.3 sebagai UI tunggal tanpa legacy flag/shell); keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06. Nama panggilan diketik di DreamLoader, tanpa STT, `NameStep` sampul, atau penggaris (sampul langsung membuka buku menuju tiga kartu tutorial). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
 
 | Interaksi | Desain yang berlaku |
 |---|---|

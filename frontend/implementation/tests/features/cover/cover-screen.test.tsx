@@ -14,30 +14,10 @@ import { computeNameParkingPose, computeSpiralCount } from "@/src/features/cover
 import {
   COVER_GATE_COPY,
   COVER_INTRO_COPY,
-  COVER_NAME_COPY,
   formatCoverIntroLine0,
-  formatNameConfirmPrompt,
-  formatNameGreeting,
 } from "@/src/domain/copy/cover";
-import { NuiProvider, TestSource, useNui, type NuiController } from "@/src/nui";
+import { NuiProvider, useNui, type NuiController } from "@/src/nui";
 import { useEffect } from "react";
-
-function mockRect(el: HTMLElement, rect: { left: number; top: number; width: number; height: number }): void {
-  Object.defineProperty(el, "getBoundingClientRect", {
-    configurable: true,
-    value: () => ({
-      left: rect.left,
-      top: rect.top,
-      right: rect.left + rect.width,
-      bottom: rect.top + rect.height,
-      width: rect.width,
-      height: rect.height,
-      x: rect.left,
-      y: rect.top,
-      toJSON: () => ({}),
-    }),
-  });
-}
 
 function NuiProbe({ onReady }: { onReady: (c: NuiController) => void }) {
   const controller = useNui();
@@ -170,7 +150,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(book.querySelector("#ruler-scrim")).toBeNull();
   });
 
-  it("greets initialStudentName on intro line 0, keeps inside page blank during peel, lands Momo at Tutorial parking pose, and hands off immediately at curl end", () => {
+  it("greets initialStudentName on intro line 0, keeps inside page blank during peel, lands Momo at Tutorial parking pose, and hands off immediately to Tutorial even without studentName", () => {
     const onComplete = vi.fn();
     render(
       <CoverScreen
@@ -182,30 +162,30 @@ describe("CoverScreen & r8.3 cover parity", () => {
     );
 
     expect(screen.getByTestId("r83-cover-bubble").textContent).toContain(formatCoverIntroLine0("Rani"));
-    expect(screen.getByTestId("r83-name-page").textContent).toBe("");
+    expect(screen.getByTestId("r83-inside-page").textContent).toBe("");
     expect(screen.queryByTestId("r83-book-inside-bubble")).toBeNull();
+    expect(screen.queryByTestId("r83-name-card")).toBeNull();
     expect(COVER_GATE_COPY.noteBody).not.toContain("Mik");
 
     cleanup();
     render(
       <CoverScreen
-        hasJoinToken={true}
+        hasJoinToken={false}
         initialPhase="book-curl"
-        initialStudentName="Rani"
         onComplete={onComplete}
       />,
     );
 
-    const rulerPage = screen.getByTestId("r83-name-page");
+    const insidePage = screen.getByTestId("r83-inside-page");
     const momo = screen.getByTestId("r83-cover-momo");
-    expect(rulerPage.textContent).toBe("");
-    expect(rulerPage.querySelector("#name-card")).toBeNull();
-    expect(rulerPage.querySelector(".ruler-heading")).toBeNull();
+    expect(insidePage.textContent).toBe("");
+    expect(insidePage.querySelector("#name-card")).toBeNull();
+    expect(insidePage.querySelector(".ruler-heading")).toBeNull();
     expect(screen.queryByTestId("r83-book-inside-bubble")).toBeNull();
-    expect(rulerPage.style.backgroundColor).toBe("var(--nb-paper)");
-    expect(rulerPage.style.backgroundSize).toBe("22px 22px");
+    expect(insidePage.style.backgroundColor).toBe("var(--nb-paper)");
+    expect(insidePage.style.backgroundSize).toBe("22px 22px");
 
-    // Advances to t = 3.70s (right when curl 1.97 + 1.70 = 3.67s & Momo 2.52 + 1.15 = 3.67s finish, ZERO dead pause)
+    // Advances to t = 3.70s (curl 1.97 + 1.70 = 3.67s & Momo 2.52 + 1.15 = 3.67s finish, ZERO name step)
     act(() => {
       for (let i = 0; i < 37; i++) {
         gsap.updateRoot(gsap.globalTimeline.time() + 0.1);
@@ -215,149 +195,11 @@ describe("CoverScreen & r8.3 cover parity", () => {
     const layout = computeCoverLayout(window.innerWidth || 1024, window.innerHeight || 768);
     const park = computeNameParkingPose(layout);
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith({ studentName: "Rani", needsRuler: false });
+    expect(onComplete).toHaveBeenCalledWith({ studentName: "", needsRuler: false });
     expect(momo.style.zIndex).toBe("38");
     expect(momo.style.transform).toContain(`translate3d(${park.x.toFixed(2)}px,${park.y.toFixed(2)}px,0)`);
     expect(momo.style.transform).toContain(`scale(${park.s.toFixed(4)})`);
     expect(screen.getByTestId("r83-book").style.display).toBe("block");
-  });
-
-  it("preserves standalone book-curl -> name flow with focus pose and 1.7s arrival when skipNameStep is false", () => {
-    const phases: CoverPhase[] = [];
-    const onComplete = vi.fn();
-    render(
-      <CoverScreen
-        hasJoinToken={false}
-        initialPhase="book-curl"
-        onPhaseChange={(ph) => phases.push(ph)}
-        onComplete={onComplete}
-      />,
-    );
-
-    expect(screen.getByTestId("r83-book-inside-bubble")).toBeDefined();
-    expect(screen.getByTestId("r83-name-page").querySelector(".ruler-heading")).not.toBeNull();
-
-    // At t = 3.7s, standalone flow is still mid-arrival (finishes at 1.97 + 0.9 + 1.7 = 4.57s)
-    act(() => {
-      for (let i = 0; i < 37; i++) {
-        gsap.updateRoot(gsap.globalTimeline.time() + 0.1);
-      }
-    });
-    expect(phases).not.toContain("name");
-
-    act(() => {
-      for (let i = 0; i < 12; i++) {
-        gsap.updateRoot(gsap.globalTimeline.time() + 0.1);
-      }
-    });
-    expect(phases).toContain("name");
-    expect(onComplete).not.toHaveBeenCalled();
-  });
-
-  it("completes name typed fallback -> NUI confirm (Rule B 2000ms) -> name-exit -> onComplete without PII leak or Bima in prod", async () => {
-    vi.useFakeTimers();
-    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const onComplete = vi.fn();
-
-    let now = 0;
-    const ts = new TestSource(() => now);
-    let ctrl: NuiController | null = null;
-
-    const { container } = render(
-      <NuiProvider testSource={ts} clock={() => now}>
-        <NuiProbe onReady={(c) => { ctrl = c; }} />
-        <CoverScreen
-          hasJoinToken={true}
-          initialPhase="name"
-          devTools={false}
-          onComplete={onComplete}
-        />
-      </NuiProvider>,
-    );
-
-    // Production guardrails: no #replay, no SIMULASI, no Bima anywhere in DOM
-    expect(screen.queryByTestId("r83-cover-replay")).toBeNull();
-    expect(container.textContent).not.toContain("SIMULASI");
-    expect(container.textContent).not.toContain("Bima");
-    expect(screen.getByTestId("r83-sound-wave").querySelectorAll(".bar").length).toBe(13);
-
-    // Arm "Mulai bicara" (Rule A, 1000ms) -> stt-lab unavailable -> auto-fallback to typed box
-    const startEl = screen.getByTestId("r83-name-start");
-    mockRect(startEl, { left: 400, top: 400, width: 140, height: 110 });
-    await act(async () => {
-      now = 100;
-      ts.push({ t: now, x: 100, y: 100, pinch: true });
-      for (let i = 0; i < 22; i++) {
-        now += 50;
-        ctrl?.stepNow(now);
-      }
-      ts.push({ t: now, x: 100, y: 100, pinch: false });
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    expect(screen.getByTestId("r83-name-type").classList.contains("on")).toBe(true);
-    expect(screen.getByTestId("r83-name-note").textContent).toBe(COVER_NAME_COPY.typedUnavailableNote);
-
-    // Empty submit stays in name step with hint
-    fireEvent.click(screen.getByTestId("r83-name-type-submit"));
-    expect(screen.getByTestId("r83-name-note").textContent).toBe(COVER_NAME_COPY.typedEmptyHint);
-
-    // Valid name submit -> normalizes to "Rani Putri" -> name-confirm
-    await act(async () => {
-      fireEvent.change(screen.getByTestId("r83-name-input"), { target: { value: "halo nama saya rani putri" } });
-      fireEvent.click(screen.getByTestId("r83-name-type-submit"));
-      await Promise.resolve();
-    });
-
-    expect(screen.getByTestId("r83-name-heard").textContent).toBe("Rani Putri");
-    expect(screen.getByTestId("r83-book-inside-bubble").textContent).toBe(formatNameConfirmPrompt("Rani Putri"));
-
-    // Confirm "Ya, itu namaku" (Rule B, 2000ms) via NUI pinch nearest to right target
-    const againEl = screen.getByTestId("r83-name-again");
-    const yesEl = screen.getByTestId("r83-name-yes");
-    mockRect(againEl, { left: 200, top: 420, width: 150, height: 110 });
-    mockRect(yesEl, { left: 460, top: 420, width: 150, height: 110 });
-
-    act(() => {
-      now += 100;
-      ts.push({ t: now, x: 520, y: 470, pinch: false });
-      ctrl?.stepNow(now);
-    });
-    expect(yesEl.classList.contains("nui-lit")).toBe(true);
-
-    await act(async () => {
-      now += 40;
-      ts.push({ t: now, x: 520, y: 470, pinch: true });
-      for (let i = 0; i < 42; i++) {
-        now += 50;
-        ctrl?.stepNow(now);
-      }
-      ts.push({ t: now, x: 520, y: 470, pinch: false });
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    expect(screen.getByTestId("r83-book-inside-bubble").textContent).toBe(formatNameGreeting("Rani Putri"));
-
-    // Advance GSAP exit timeline -> onComplete({ studentName: "Rani Putri", needsRuler: true })
-    await act(async () => {
-      for (let i = 0; i < 40; i++) {
-        gsap.updateRoot(gsap.globalTimeline.time() + 0.05);
-      }
-      await Promise.resolve();
-    });
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith({ studentName: "Rani Putri", needsRuler: true });
-
-    // Privacy invariant: zero logs, zero storage writes
-    expect(logSpy).not.toHaveBeenCalled();
-    expect(infoSpy).not.toHaveBeenCalled();
-    expect(warnSpy).not.toHaveBeenCalled();
-    expect(window.localStorage.length).toBe(0);
-    expect(window.sessionStorage.length).toBe(0);
   });
 
   it("supports custom cameraSlot for Integrator GlobalCamera integration", () => {
@@ -454,7 +296,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
     const res = render(
       <CoverScreen
         hasJoinToken={false}
-        initialPhase="name"
+        initialPhase="intro"
         cameraState={{ status: "live" }}
         onComplete={vi.fn()}
       />,
@@ -463,7 +305,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
     res.rerender(
       <CoverScreen
         hasJoinToken={false}
-        initialPhase="name"
+        initialPhase="intro"
         cameraState={{ status: "idle" }}
         onComplete={vi.fn()}
       />,
@@ -564,7 +406,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
     const press = () => fireEvent.click(screen.getByTestId("r83-skipbar-btn"));
     expect(screen.getByTestId("r83-skipbar-btn").textContent).toBe("Lewati ›");
 
-    // Same four steps as sandbox-r8.3: sleeping -> waking -> opening the book -> name.
+    // Same three steps: sleeping -> waking -> opening the book -> handoff to Tutorial Cards.
     expect(label()).toBe("Kamera · Momo tidur");
     press();
     expect(phases.at(-1)).toBe("wake");
@@ -572,9 +414,6 @@ describe("CoverScreen & r8.3 cover parity", () => {
     press();
     expect(phases.at(-1)).toBe("book-curl");
     expect(label()).toBe("Buka buku");
-    press();
-    expect(phases.at(-1)).toBe("name");
-    expect(label()).toBe("Nama");
     expect(onCompleteDev).not.toHaveBeenCalled();
     press();
     expect(phases.at(-1)).toBe("handoff");

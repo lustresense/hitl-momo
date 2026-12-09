@@ -7,8 +7,6 @@ import { COVER_INTRO_COPY } from "@/src/domain/copy/cover";
 import {
   applyCoverDomLayout,
   applySpotlightState,
-  collectNameExitTargets,
-  positionInsideBubble,
   setMomoCenterPose,
   useCoverTimelineRefs,
   type CoverTimelineRefs,
@@ -18,7 +16,6 @@ import type { CoverAction, CoverCameraStatus, CoverPhase, GateNudge, GateState }
 import {
   runBookCurlPhaseTimeline,
   runCameraRequestLaunch,
-  runNamePhaseTimeline,
   runWakePhaseTimeline,
   type CoverPhaseTimelineCallbacks,
 } from "./cover-phase-timelines";
@@ -33,11 +30,8 @@ export interface UseCoverTimelineOptions {
   readonly cameraStatus?: CoverCameraStatus;
   readonly introLineIndex: number;
   readonly gateNudge: GateNudge;
-  readonly insideBubbleText: string;
-  readonly skipNameStep?: boolean;
   readonly dispatch: (action: CoverAction) => void;
   readonly onMomoMood: (mood: MomoExpression, opts?: { flap?: boolean; wave?: boolean }) => void;
-  readonly onBookBubble: (text: string) => void;
 }
 
 export interface CoverTimelineState {
@@ -46,12 +40,8 @@ export interface CoverTimelineState {
   readonly pipMode: boolean;
   readonly morphing: boolean;
   readonly momoHeight: number;
-  readonly nameReady: boolean;
   readonly bookRevealed: boolean;
 }
-
-const isPostCurlBookPhase = (phase: CoverPhase): boolean =>
-  phase === "name" || phase === "name-confirm" || phase === "name-exit" || phase === "ruler";
 
 const prefersReducedMotion = (): boolean =>
   typeof window !== "undefined" &&
@@ -68,18 +58,14 @@ export function useCoverTimeline({
   cameraStatus = "idle",
   introLineIndex,
   gateNudge,
-  insideBubbleText,
-  skipNameStep = false,
   dispatch,
   onMomoMood,
-  onBookBubble,
 }: UseCoverTimelineOptions): CoverTimelineState {
   const refs = useCoverTimelineRefs();
   const [viewportWidth, setViewportWidth] = useState(1024);
   const [pipMode, setPipMode] = useState(() => phase !== "sleep" && phase !== "gate" && phase !== "camera-on" && phase !== "wake");
   const [morphing, setMorphing] = useState(false);
-  const [nameReady, setNameReady] = useState(() => phase === "name" || phase === "name-confirm" || phase === "name-exit");
-  const [bookRevealed, setBookRevealed] = useState(() => isPostCurlBookPhase(phase));
+  const [bookRevealed, setBookRevealed] = useState(() => phase === "handoff");
   const [momoHeight, setMomoHeight] = useState(() => computeCoverLayout(1024, 768).mH);
 
   const isRequestLaunching = phase === "camera-on" && cameraStatus === "requesting";
@@ -92,10 +78,7 @@ export function useCoverTimeline({
   dispatchRef.current = dispatch;
   const moodRef = useRef(onMomoMood);
   moodRef.current = onMomoMood;
-  const bookBubbleRef = useRef(onBookBubble);
-  bookBubbleRef.current = onBookBubble;
   const curlObjRef = useRef({ progress: 0 });
-  const cameFromCurlRef = useRef(false);
 
   useIsoLayoutEffect(() => {
     if (typeof window === "undefined") return;
@@ -125,13 +108,6 @@ export function useCoverTimeline({
   }, [phase, gateState, isRequestLaunching, refs]);
 
   useIsoLayoutEffect(() => {
-    if (typeof window === "undefined") return;
-    if (phase === "name" || phase === "name-confirm") {
-      positionInsideBubble(refs.bookInsideBubble.current, refs.momo.current, window.innerWidth || 1024, window.innerHeight || 768, 0);
-    }
-  }, [insideBubbleText, phase, refs]);
-
-  useIsoLayoutEffect(() => {
     if (!gateNudge || prefersReducedMotion() || typeof window === "undefined") return;
     const targets = [refs.gate.current, refs.camera.current].filter(Boolean);
     if (!targets.length) return;
@@ -149,22 +125,17 @@ export function useCoverTimeline({
 
     const callbacks: CoverPhaseTimelineCallbacks = {
       reduced: false,
-      skipNameStep,
       dispatch: (action) => dispatchRef.current(action),
       onMomoMood: (mood, opts) => moodRef.current(mood, opts),
-      onBookBubble: (text) => bookBubbleRef.current(text),
       setPipMode,
       setMorphing,
-      setNameReady,
       setBookRevealed,
       curlObj: curlObjRef.current,
-      markCameFromCurl: (val) => { cameFromCurlRef.current = val; },
     };
 
     const ctx = gsap.context(() => {
       if (phase === "sleep" || phase === "gate" || phase === "camera-on") {
-        setPipMode(false); setMorphing(false); setNameReady(false); setBookRevealed(false);
-        cameFromCurlRef.current = false;
+        setPipMode(false); setMorphing(false); setBookRevealed(false);
         curlObjRef.current.progress = 0;
         applySpotlightState(refs, 0, 0, 0);
         if (refs.hero.current) gsap.set(refs.hero.current, { opacity: 1 });
@@ -220,29 +191,6 @@ export function useCoverTimeline({
 
       if (phase === "book-curl") { runBookCurlPhaseTimeline(refs, layout, callbacks); return; }
 
-      if (phase === "name") { setBookRevealed(true); runNamePhaseTimeline(refs, layout, cameFromCurlRef.current, callbacks); return; }
-
-      if (phase === "name-confirm") {
-        setPipMode(true); setNameReady(true); setBookRevealed(true);
-        refs.bookCurl.current?.resize(); refs.bookCurl.current?.applyProgress(1);
-        return;
-      }
-
-      if (phase === "name-exit") {
-        setPipMode(true); setBookRevealed(true); moodRef.current("Semangat", { flap: true });
-        const targets = collectNameExitTargets(refs);
-        const tl = gsap.timeline({ onComplete: () => dispatchRef.current({ type: "NAME_EXIT_DONE" }) });
-        tl.to({}, { duration: 0.7 });
-        if (targets.length > 0) tl.to(targets, { opacity: 0, y: -18, scale: 0.96, duration: 0.55, stagger: 0.05, ease: "power2.inOut" });
-        return;
-      }
-
-      if (phase === "ruler") {
-        setPipMode(true); setBookRevealed(true);
-        refs.bookCurl.current?.resize(); refs.bookCurl.current?.applyProgress(1);
-        return;
-      }
-
       if (phase === "handoff") {
         setPipMode(true); setMorphing(false); setBookRevealed(true);
         if (refs.momo.current) {
@@ -254,7 +202,7 @@ export function useCoverTimeline({
       }
     }, refs.root);
     return () => ctx.revert();
-  }, [phase, isRequestLaunching, refs, skipNameStep]);
+  }, [phase, isRequestLaunching, refs]);
 
   useIsoLayoutEffect(() => {
     if (phase !== "intro" || typeof window === "undefined") return;
@@ -296,5 +244,5 @@ export function useCoverTimeline({
     return () => ctx.revert();
   }, [phase, introLineIndex, refs]);
 
-  return { refs, viewportWidth, pipMode, morphing, momoHeight, nameReady, bookRevealed };
+  return { refs, viewportWidth, pipMode, morphing, momoHeight, bookRevealed };
 }

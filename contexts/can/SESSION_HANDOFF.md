@@ -1,3 +1,10 @@
+# CAN Agent Session Checkpoint — 2026-12-09
+
+- Repo kerja: branch **`ujang-monorepo`**, versi global **`0.34.0-alpha`** (sinkron via `scripts/bump_version.py`; commit baseline cleanup sebelumnya `6d6737b`, commit rilis `0.34.0-alpha` baru disiapkan di `ujang-monorepo` dengan identitas lokal `lustresense` tanpa AI trailer). Branch `main` belum diubah — dorong ke `main` (fast-forward aman karena `origin/main` ancestor `ujang-monorepo`) hanya setelah Owner mengonfirmasi final.
+- Perubahan utama sesudah `main` (`de7f1de`): (1) `r83-cleanup` menghapus shell lama, `NEXT_PUBLIC_UI_R83`, 24 CSS `00`–`105`, `proto-html/`, dan aset `momo.svg`/`momo-placeholder/`; (2) sampul `/onboarding/cam` dibalik posisinya secara bersih (gate hijau kiri, kartu kamera oranye + Momo kanan, tanpa CSS timpa); (3) fase `"SIAPA NAMAMU?"` / `NameStep` / `stt-lab` di sampul dihapus total agar setelah buka buku langsung masuk `/onboarding/card` (`TutorialScreen`), sejalan `D-20261126-03`.
+- Catatan governance: `DECISIONS.md` memperbarui catatan rekonsiliasi teknis di `D-20261126-01` & `-03` tanpa mengubah status persetujuan lama atau mengarang ID keputusan baru secara sepihak; balik layout sampul (`#gate` kiri / `#camera` kanan) menunggu penguncian eksplisit Owner bila ingin dijadikan `D-...` permanen.
+- Pekerjaan terbuka: verifikasi kamera fisik (`WEBCAM_NOT_TESTED` pada checklist G9), konfirmasi Owner sebelum push ke `main` & deploy.
+
 # CAN Agent Session Checkpoint — 2026-11-26
 
 - Di-push ke `main` 2026-11-26 atas perintah Owner, versi `0.32.1-alpha` (commit game `64248dc`). `main` sebelum migrasi tersimpan di branch `backup/main-sebelum-r83`.

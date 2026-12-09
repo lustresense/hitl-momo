@@ -32,7 +32,7 @@ export interface CoverLayout {
 }
 
 export interface GatePlacement {
-  readonly side: "right" | "above";
+  readonly side: "left" | "right" | "above";
   readonly width: number;
   readonly left: number;
   readonly top: number;
@@ -78,7 +78,8 @@ export function computeCoverLayout(w: number, h: number): CoverLayout {
   const smallY = cardBottom - smallH;
   const bigY = FL ? smallY - 36 : cardBottom - largeH;
   const gateMaxW = Math.min(360, Math.max(296, safeW - cardW - 54));
-  const cX = Math.round(FL ? (safeW - (cardW + 14 + gateMaxW)) / 2 : (safeW - cardW) / 2);
+  const groupLeft = Math.round((safeW - (cardW + 14 + gateMaxW)) / 2);
+  const cX = Math.round(FL ? groupLeft + gateMaxW + 14 : (safeW - cardW) / 2);
 
   const mW = Math.round(mobile ? Math.min(164, safeW * 0.405) : 176);
   const mH = Math.round((mW * MOMO_ART_HEIGHT) / MOMO_ART_WIDTH);
@@ -143,10 +144,10 @@ export function computeGatePlacement(
   heroBottom: number,
 ): GatePlacement {
   const gh = Math.max(120, gateHeight);
-  const leftSide = layout.FL ? layout.cX + layout.cardW + 14 : Math.round(layout.w / 2 + layout.cardW / 2 + 14);
-  const gwSide = Math.min(360, layout.w - leftSide - 12);
+  const gwSide = Math.min(360, layout.cX - 14 - 12);
   const side = gwSide >= 296 && layout.w >= 900;
   const width = side ? gwSide : Math.min(360, layout.w - 28);
+  const leftSide = layout.cX - 14 - width;
   const faceY = layout.mY + layout.mH * 0.28;
 
   if (side) {
@@ -156,7 +157,7 @@ export function computeGatePlacement(
         : Math.max(heroBottom + 10, Math.min(layout.cardBottom - gh, layout.h - gh - 64)),
     );
     return {
-      side: "right",
+      side: "left",
       width,
       left: leftSide,
       top,
@@ -181,16 +182,7 @@ export function computeGatePlacement(
   };
 }
 
-/** Pose Momo mendarat di atas `#name-card` (`index.html:943`). */
-export function computeFocusPose(nameCardTop: number, layout: CoverLayout): CoverPose {
-  const s = layout.mobile ? 0.85 : 1.05;
-  const hh = layout.mH * s;
-  const x = layout.mobile ? layout.w - (layout.mW * s) / 2 - 14 : layout.w / 2;
-  const y = Math.max(hh * 0.5 + 14, nameCardTop - hh * 0.52 - 10);
-  return { x, y, s, r: 0 };
-}
-
-/** Pose parkir Momo di kanan atas saat langkah kenalan nama (`index.html:954`). */
+/** Pose parkir Momo di kanan atas menuju kartu tutorial (`index.html:954`). */
 export function computeNameParkingPose(layout: CoverLayout): CoverPose {
   const x = layout.w * (layout.mobile ? 0.81 : 0.86);
   const y = layout.mobile ? Math.max(100, layout.h * 0.12) : Math.max(152, layout.h * 0.238);

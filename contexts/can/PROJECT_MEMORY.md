@@ -1,5 +1,8 @@
 # Project Memory — Durable Bootstrap
 
+## 2026-12-09 — Single-source r8.3 & Sampul (0.34.0-alpha, `ujang-monorepo`)
+UI r8.3 (`R83SketchbookShell.tsx` + `app/styles/110..114*.css`) kini satu-satunya antarmuka siswa; shell lama, CSS `00`–`105`, `NEXT_PUBLIC_UI_R83`, dan `proto-html/` sudah dihapus. Di sampul (`/onboarding/cam`), gerbang TNC hijau berada di kiri dan kartu kamera oranye + Momo berada di kanan (`cover-layout.ts`); seluruh fase `"SIAPA NAMAMU?"` (`NameStep`/`stt-lab`) dihapus total sehingga setelah membuka buku langsung lanjut ke `/onboarding/card` (Tutorial 3 Kartu) sementara nama panggilan tetap berasal dari `DreamLoader` (`D-20261126-03`).
+
 ## 2026-11-26 — R8.3 (baseline 0.32.1-alpha)
 Nama panggilan diketik di DreamLoader, tanpa penggaris/STT. Momo text bubble dan tiga kartu. Cubit sebagai gestur utama; mapping lama milik lab/legacy. Tiga tingkat interaksi: langsung cubit, zona pilihan, kursor; ring kursor diarahkan dan ditahan (desain disetujui, implementasi revisi belum terbukti; tools kanvas tetap). "Lewati" (juga Alt+Q) hanya alat dev dan demo: sembunyikan saat uji siswa, hasilnya tidak disimpan. Keputusan: D-20261126-01 s.d. -06. Bagian lebih lama di bawah adalah snapshot historis dan tidak dapat menghidupkan kembali opsi yang telah dibatalkan.
 

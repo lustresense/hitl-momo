@@ -46,7 +46,7 @@ function ignoreRefused(action: () => void): void {
 
 /**
  * Layar kanvas r8.3 (drop-in untuk `DrawingFlowScreenProps`).
- * Menggantikan `DrawingScreen` saat `NEXT_PUBLIC_UI_R83=1`: 5 alat, hapus segmen O-7,
+ * Layar kanvas aktif (menggantikan `DrawingScreen` lama): 5 alat, hapus segmen O-7,
  * idle 1000 ms (O-14), nol gumam/prediksi sementara (O-13), Top-3 HITL & stiker sentil.
  */
 export function CanvasScreen({

@@ -47,6 +47,7 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 ## Keputusan Aktif
 
 > Rekonsiliasi 2026-11-26: D-20261126-03 s.d. -06 disetujui Owner melalui chat. Baseline implementasi `main` 4c716641c2dc089f58cb4ee0637c52221f96a1c5, versi 0.32.1-alpha. Rekonsiliasi dokumentasi ini diizinkan untuk dipublikasikan oleh Owner pada 2026-11-26. Keputusan desain tidak membuktikan implementasi atau runtime; bagian historis dibaca sesuai tanggal, dan tidak mengaktifkan kembali ketentuan yang telah direvisi/dicabut.
+> Rekonsiliasi teknis 2026-12-09 (`0.34.0-alpha`, `ujang-monorepo`): kode mewujudkan UI r8.3 tunggal (`NEXT_PUBLIC_UI_R83` & shell lama dihapus per `D-20261126-01`), menghapus total `NameStep`/`stt-lab` dari sampul sehingga `/onboarding/cam` langsung membuka buku ke `/onboarding/card` (`D-20261126-03`), serta mengajukan usulan `D-20261209-01` (balik posisi sampul: gate TNC hijau kiri, kartu kamera oranye + Momo kanan) menunggu `SETUJUI` Owner.
 
 | Area | Keputusan aktif | Status |
 |---|---|---|
@@ -137,6 +138,15 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 
 ## Entri Perubahan Terbaru
 
+### D-20261209-01 — Belum dikunci (Menunggu SETUJUI Owner) — Pembalikan posisi elemen sampul (/onboarding/cam)
+- **Keputusan/ubahannya:** pada layar sampul (`/onboarding/cam`), gerbang TNC kamera hijau (`#gate`) ditempatkan di kiri dan kartu kamera oranye (`#camera`) + Momo ditempatkan di kanan secara struktural di tata letak sampul (`cover-layout.ts`, `CoverScreen.tsx`, `CameraConsentGate.tsx`, `cover.css`) tanpa timpa CSS. Pasca buka buku dari `/onboarding/cam`, layar langsung masuk ke `/onboarding/card` (Tutorial 3 Kartu), menegaskan penghapusan total `"SIAPA NAMAMU?"` / `NameStep` / `stt-lab` di sampul sesuai D-20261126-03.
+- **Mengubah entri lama:** tata letak sampul historis dalam `D-20261126-01` (posisi kartu kamera vs gerbang TNC sampul r8.3); tidak mengubah D-20261126-03/-04, palet sistem visual (D-20261105-01), maupun pemicu bangun Momo (D-20261115-03).
+- **Bukti:** instruksi langsung Owner 2026-12-09 (lampiran gambar sampul + M-049): `"dari gambar itu posisinya lu balik, elemen cam yang oren itu di kanan sedangkan yang ijo buat tnc cam itu di kiri ... no timpa"` dan `"bikin kode soal nama ini ilang total ... page selanjutnya setelah onboarding cam/cover itu ya card"`.
+- **Dampak:** sampul UI/UX r8.3 (`/onboarding/cam`), tangkapan layar dokumentasi PA, QA G9 (`WEBCAM_QA.md`). Tidak mengubah backend, kontrak REST, atau routing Caddy.
+- **Alasan status:** instruksi langsung Owner untuk implementasi UI di `ujang-monorepo`, namun sesuai protokol Section 6 `DECISIONS.md` penguncian formal ID keputusan baru menunggu `SETUJUI D-20261209-01` dari Owner.
+- **Teknis:** `CHANGELOG.md` root `0.34.0-alpha` (`ujang-monorepo`). Webcam fisik `NOT_TESTED`.
+- **Menunggu:** `SETUJUI D-20261209-01` atau `TOLAK D-20261209-01`.
+
 ### D-20261126-06 — Aktif (disetujui Owner 2026-11-26) — Tiga tingkat interaksi
 - **Keputusan:** bedakan tiga tingkat: (1) langsung cubit-tahan di mana saja untuk satu aksi; (2) arahkan tangan ke zona pilihan di layar, lalu cubit-tahan; (3) arahkan kursor ke target ring dan tahan untuk konfirmasi. Ikon, teks petunjuk, dan mekanisme ring wajib sesuai tingkat. Untuk ring berbasis kursor, arahkan kursor dan tahan, bukan mewajibkan cubit sebagai konfirmasi. Tools kanvas yang sudah ada dikecualikan dan tidak diubah. Cubit-geser untuk manipulasi benda/pita/Thinman tetap mekanika yang berlaku; bukan tingkat konfirmasi keempat.
 - **Mengubah:** memperinci D-20261126-01 (interaksi dan konfirmasi); tidak menetapkan posisi rotate, pemilihan ulang objek, kendali 360 derajat, atau parameter ambang baru.
@@ -163,7 +173,7 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 - **Mengubah:** mempertegas D-20261126-01 (identitas); D-20261105-19 pada alur kenalan; D-20261110-05 tetap Dicabut. Tidak mengarang ID persetujuan STT historis.
 - **Bukti:** transkrip AGY 26 November 2026: “gajadi pake speech to text, jadi langsung masuk aja ke card”; source `DreamLoader.tsx`, `R83SketchbookShell.tsx`, `useR83AppState.ts`, `backend/app/classroom.py`; `SETUJUI D-20261126-03` pada chat ini.
 - **Dampak:** identitas, onboarding, proposal dan diagram sistem. Tidak mengubah kontrak/backend Dias atau menghapus stub/route/model lab secara fisik.
-- **Teknis:** `main` 4c71664, 0.32.1-alpha. Provider `src/features/cover/name/providers/stt-lab.ts` masih mengembalikan `unavailable`; route DEV ada, service eksternal tidak termasuk snapshot. Jalur normal nama sudah ada di source. Bukan bukti deploy atau pengujian webcam.
+- **Teknis:** `main` 4c71664 (0.32.1-alpha), lalu diperbarui di `ujang-monorepo` pada `0.34.0-alpha` (2026-12-09): berkas `NameStep.tsx`, `NameConfirm.tsx`, `name-provider.ts`, `providers/{sim,stt-lab,typed}.ts`, fase `"SIAPA NAMAMU?"`, serta dead CSS nama/penggaris dihapus total dari sampul sehingga setelah `/onboarding/cam` membuka buku langsung menuju `/onboarding/card` (`TutorialScreen`); hanya `normalize-name.ts` yang dipertahankan untuk `DreamLoader` dan join kelas. Webcam fisik `NOT_TESTED`.
 
 ### D-20261126-02 — Aktif (instruksi eksplisit Owner 2026-11-26) — Tombol "Lewati" sebagai alat dev dan demo
 - **Keputusan:** "Lewati" di game mengikuti perilaku sandbox r8.3 (satu tekanan menyelesaikan satu adegan). Alt+Q sama dengan menekan tombolnya. Tombol dan shortcut dapat ditampilkan atau disembunyikan lewat satu saklar (halaman admin atau `scripts/skip_button.py`, panduan `docs/SKIP_BUTTON.md`). Harus disembunyikan saat pengujian ke siswa. Gambar contoh, jawaban otomatis, dan hasil menang yang dibuat "Lewati" tidak dikirim ke server.
@@ -173,6 +183,7 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 
 ### D-20261126-01 — Aktif, diperinci D-20261126-03 s.d. -06 — Tampilan r8.3 menjadi bentuk yang berlaku
 > **Status rekonsiliasi 2026-11-26:** Identitas, tutorial, pemisahan lab dan tiga tingkat mengikuti D-20261126-03 s.d. -06. Bagian lain tetap berlaku.
+> **Catatan pembersihan kode 2026-12-09 (`0.34.0-alpha`, `ujang-monorepo`):** UI r8.3 kini menjadi satu-satunya shell resmi di source — flag `NEXT_PUBLIC_UI_R83`, shell lama (`LegacySketchbookApp`), 24 berkas CSS `00`–`105`, `proto-html/`, dan aset `momo.svg`/`momo-placeholder/` telah dihapus total (`r83-cleanup.patch`). Selain itu, tata letak sampul (`/onboarding/cam`) dibalik atas arahan Owner 2026-12-09 (gate TNC hijau di kiri, kartu kamera oranye + Momo di kanan secara struktural di `cover-layout.ts`); menunggu penguncian ID keputusan visual tersendiri bila Owner menghendakinya.
 
 - **Keputusan:** tampilan dan interaksi game pada 0.32.0-alpha (hasil migrasi sandbox r8.3) berlaku, menggantikan keputusan lama yang bertentangan:
   1. UI r8.3 adalah tampilan bawaan. Tampilan lama hanya untuk pembanding (`NEXT_PUBLIC_UI_R83=0`).

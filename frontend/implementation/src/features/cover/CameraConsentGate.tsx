@@ -50,7 +50,7 @@ export function CameraConsentGate({
       aria-label={COVER_GATE_COPY.gateAriaLabel}
       aria-hidden={!visible || undefined}
       data-state={String(gateState)}
-      data-side="right"
+      data-side="left"
       data-nui-off="true"
       data-testid="r83-camera-gate"
     >

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } 
 import { MomoAvatar } from "@/src/components/momo/MomoAvatar";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import {
-  COVER_GATE_COPY, COVER_HERO_COPY, COVER_INTRO_COPY, COVER_NAME_COPY,
-  formatCoverIntroLine0, formatNameConfirmPrompt, formatNameGreeting,
+  COVER_GATE_COPY, COVER_HERO_COPY, COVER_INTRO_COPY,
+  formatCoverIntroLine0,
 } from "@/src/domain/copy/cover";
 import { parseBubbleSegments, ScreenFrame } from "@/src/features/shared";
 import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
@@ -16,8 +16,6 @@ import { CameraConsentGate } from "./CameraConsentGate";
 import { CoverCameraCard } from "./CoverCameraCard";
 import { CoverBrandLogo, CoverDoodles, CoverHero, CoverSpiralBinding } from "./CoverDecorations";
 import { coverReducer, createInitialCoverState, isBookVisiblePhase, isNuiActivePhase, type CoverPhase } from "./cover-machine";
-import { NameConfirm } from "./name/NameConfirm";
-import { NameStep } from "./name/NameStep";
 import { useCoverCamera, type CoverScreenCameraState } from "./useCoverCamera";
 import { useCoverTimeline } from "./useCoverTimeline";
 import "./cover.css";
@@ -38,47 +36,42 @@ export interface CoverScreenProps {
   /** Sembunyikan bilah "Lewati" (mis. saat sampul masih tertutup layar muat). */
   readonly hideSkipBar?: boolean;
   readonly cameraSlot?: ReactNode;
-  readonly rulerSlot?: ReactNode;
   readonly initialPhase?: CoverPhase;
   readonly initialStudentName?: string;
-  readonly skipNameStep?: boolean;
   readonly onPhaseChange?: (phase: CoverPhase) => void;
 }
 
 const STAGE_PHASE_MAP: Record<CoverPhase, string> = {
   sleep: "sleep", gate: "gate", "camera-on": "camera-on", wake: "launch", intro: "chat",
-  ayo: "ready", "book-curl": "book", name: "inside", "name-confirm": "inside",
-  "name-exit": "inside", ruler: "inside", handoff: "inside",
+  ayo: "ready", "book-curl": "book", handoff: "inside",
 };
 
 /** Label adegan persis `sandbox-r8.3` (`onboarding/cam`, daftar `L`). */
 function coverSkipLabel(phase: CoverPhase): string {
   if (phase === "sleep" || phase === "gate" || phase === "camera-on") return "Kamera · Momo tidur";
   if (phase === "wake" || phase === "intro" || phase === "ayo") return "Momo bangun";
-  if (phase === "book-curl") return "Buka buku";
-  return "Nama";
+  return "Buka buku";
 }
 
 function CoverScreenInner({
   hasJoinToken, onComplete, onCameraToggle, onCameraDeviceChange,
-  cameraState, nuiWarming = false, devTools = false, hideSkipBar = false, cameraSlot, rulerSlot,
-  initialPhase = "sleep", initialStudentName, skipNameStep, onPhaseChange,
+  cameraState, nuiWarming = false, devTools = false, hideSkipBar = false, cameraSlot,
+  initialPhase = "sleep", initialStudentName, onPhaseChange,
 }: CoverScreenProps) {
   const [state, dispatch] = useReducer(
     coverReducer,
-    { hasJoinToken, initialPhase, initialStudentName, skipNameStep },
+    { hasJoinToken, initialPhase, initialStudentName },
     (init) => createInitialCoverState(init),
   );
 
   useEffect(() => {
-    if (initialStudentName !== undefined || skipNameStep !== undefined) {
-      dispatch({ type: "SYNC_IDENTITY", studentName: initialStudentName, skipNameStep });
+    if (initialStudentName !== undefined) {
+      dispatch({ type: "SYNC_IDENTITY", studentName: initialStudentName });
     }
-  }, [initialStudentName, skipNameStep]);
+  }, [initialStudentName]);
   const [momoMood, setMomoMood] = useState<MomoExpression>("Ngantuk");
   const [flapKey, setFlapKey] = useState(0);
   const [waveKey, setWaveKey] = useState(0);
-  const [insideBubbleText, setInsideBubbleText] = useState<string>(COVER_NAME_COPY.bubbleInitial);
   const bookFrontCoverRef = useRef<HTMLDivElement>(null);
   const completedRef = useRef(false);
 
@@ -94,7 +87,7 @@ function CoverScreenInner({
   const timeline = useCoverTimeline({
     phase: state.phase, gateState: state.gateState, cameraStatus: effectiveCameraStatus,
     introLineIndex: state.introLineIndex, gateNudge: state.gateNudge,
-    insideBubbleText, skipNameStep: state.skipNameStep, dispatch, onMomoMood, onBookBubble: setInsideBubbleText,
+    dispatch, onMomoMood,
   });
   const { refs } = timeline;
 
@@ -107,15 +100,15 @@ function CoverScreenInner({
   useEffect(() => {
     onPhaseChange?.(state.phase);
     if (state.phase === "sleep" || state.phase === "gate") completedRef.current = false;
-    const readyHandoff = state.phase === "handoff" || (state.phase === "ruler" && !rulerSlot);
-    if (readyHandoff && !completedRef.current) {
+    if (state.phase === "handoff" && !completedRef.current) {
       completedRef.current = true;
       onComplete({
-        studentName: state.studentName, needsRuler: state.needsRuler,
+        studentName: state.studentName,
+        needsRuler: false,
         ...(state.demoName ? { demoName: true } : {}),
       });
     }
-  }, [state.phase, state.studentName, state.needsRuler, state.demoName, rulerSlot, onComplete, onPhaseChange]);
+  }, [state.phase, state.studentName, state.demoName, onComplete, onPhaseChange]);
 
   const gateVisible = state.phase === "sleep" || state.phase === "gate" || state.phase === "camera-on";
   const momoSleeping = gateVisible && !isRequestLaunching;
@@ -147,6 +140,14 @@ function CoverScreenInner({
         <div ref={refs.spot} id="spot" aria-hidden="true" />
         <CoverHero heroRef={refs.hero} />
 
+        <CameraConsentGate
+          gateRef={refs.gate} gateState={state.gateState} gateNudge={state.gateNudge}
+          cameraStatus={effectiveCameraStatus} cameraError={state.cameraError} visible={gateVisible && !isRequestLaunching}
+          onToggleCheck={(checked) => dispatch({ type: "GATE_CHECK", checked })}
+          onConfirmGo={() => dispatch({ type: "GATE_CONFIRM" })}
+          onFallbackContinue={() => dispatch({ type: "CONTINUE_WITHOUT_CAMERA" })}
+        />
+
         <CoverCameraCard
           cardRef={refs.camera} gateState={state.gateState} cameraStatus={effectiveCameraStatus}
           cameraError={state.cameraError} pipMode={timeline.pipMode} morphing={timeline.morphing}
@@ -169,14 +170,6 @@ function CoverScreenInner({
           <div id="dialog">{dialogSegments.map((seg, i) => (seg.bold ? <strong key={i}>{seg.text}</strong> : seg.text))}</div>
         </div>
 
-        <CameraConsentGate
-          gateRef={refs.gate} gateState={state.gateState} gateNudge={state.gateNudge}
-          cameraStatus={effectiveCameraStatus} cameraError={state.cameraError} visible={gateVisible && !isRequestLaunching}
-          onToggleCheck={(checked) => dispatch({ type: "GATE_CHECK", checked })}
-          onConfirmGo={() => dispatch({ type: "GATE_CONFIRM" })}
-          onFallbackContinue={() => dispatch({ type: "CONTINUE_WITHOUT_CAMERA" })}
-        />
-
         {isNuiActivePhase(state.phase) ? <HandLegend /> : null}
 
         <AyoRing hostRef={refs.confirm} visible={state.phase === "ayo"} onConfirm={() => dispatch({ type: "AYO_CONFIRMED" })} />
@@ -184,40 +177,17 @@ function CoverScreenInner({
         <BookCurlTransition
           ref={refs.bookCurl}
           visible={
-            (isBookVisiblePhase(state.phase) && (state.phase !== "book-curl" || timeline.bookRevealed)) ||
+            (isBookVisiblePhase(state.phase) && timeline.bookRevealed) ||
             (state.phase === "handoff" && timeline.bookRevealed)
           }
           viewportWidth={timeline.viewportWidth}
-          rulerPageRef={refs.rulerPage} bookFrontCoverRef={bookFrontCoverRef} bookInsideBubbleRef={refs.bookInsideBubble}
-          insideBubbleText={insideBubbleText} insideBubbleVisible={!state.skipNameStep && (state.phase === "name" || state.phase === "name-confirm")}
-          blankInsidePage={state.skipNameStep}
-        >
-          {state.skipNameStep ? null
-            : state.phase === "ruler" && rulerSlot ? rulerSlot
-            : state.phase === "name-confirm" || state.phase === "name-exit" || state.phase === "ruler" ? (
-              <NameConfirm
-                studentName={state.studentName} exiting={state.phase !== "name-confirm"} cardRef={refs.nameCard}
-                onRetry={() => { setInsideBubbleText(COVER_NAME_COPY.bubbleRetry); dispatch({ type: "NAME_RETRY" }); }}
-                onConfirm={() => { setInsideBubbleText(formatNameGreeting(state.studentName)); dispatch({ type: "NAME_CONFIRMED" }); }}
-              />
-            ) : (
-              <NameStep
-                ready={state.phase === "name" && timeline.nameReady} devTools={devTools} cardRef={refs.nameCard}
-                onSay={setInsideBubbleText}
-                onCaptured={(name) => { setInsideBubbleText(formatNameConfirmPrompt(name)); dispatch({ type: "NAME_CAPTURED", name }); }}
-              />
-            )}
-        </BookCurlTransition>
+          rulerPageRef={refs.rulerPage}
+          bookFrontCoverRef={bookFrontCoverRef}
+        />
 
         {hideSkipBar || state.phase === "handoff" ? null : (
           <R83SkipBar visible={devTools} label={coverSkipLabel(state.phase)} onSkip={() => dispatch({ type: "SKIP_STEP" })} />
         )}
-
-        {devTools && (state.phase === "name" || state.phase === "name-confirm") ? (
-          <button id="replay" type="button" className="nb-btn" data-nui-off="true" data-testid="r83-cover-replay" onClick={() => dispatch({ type: "RESET" })}>
-            {COVER_NAME_COPY.replayLabel}
-          </button>
-        ) : null}
       </div>
     </ScreenFrame>
   );

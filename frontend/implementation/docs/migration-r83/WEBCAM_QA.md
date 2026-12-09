@@ -10,7 +10,7 @@
 
 > **Aturan Gerbang (O-11):**
 > - **G2** dijalankan setelah fase **I-1** selesai dan **sebelum** layar apa pun (P3–P8) di-port. Agent wajib berhenti dan menunggu Owner menulis **`G2 lulus`**. Bila ada poin gagal, perbaikan dilakukan di **P2** sebelum lanjut.
-> - **G9** dijalankan setelah fase **P9** (integrasi penuh & hardening). Flag default `NEXT_PUBLIC_UI_R83` baru boleh dibahas menjadi `1` (atau penghapusan layar lama) setelah Owner menulis **`G9 lulus`**.
+> - **G9** dijalankan setelah fase **P9** (integrasi penuh & hardening). (Pembaruan `0.34.0-alpha`: layar lama & flag `NEXT_PUBLIC_UI_R83` sudah dihapus sehingga r8.3 menjadi UI tunggal; nama panggilan diisi di `DreamLoader` dan `/onboarding/cam` langsung membuka buku menuju `/onboarding/card`.)
 
 ---
 
@@ -23,7 +23,6 @@ Jalankan dari folder `frontend/implementation`:
 **Windows (PowerShell):**
 ```powershell
 cd "E:\College\PA Sketchboook Universe\hitl-momo\frontend\implementation"
-$env:NEXT_PUBLIC_UI_R83 = "1"
 $env:NEXT_PUBLIC_DEV_TOOLS = "1"
 npm run dev
 ```
@@ -31,7 +30,7 @@ npm run dev
 **macOS / Linux (bash/zsh):**
 ```bash
 cd frontend/implementation
-NEXT_PUBLIC_UI_R83=1 NEXT_PUBLIC_DEV_TOOLS=1 npm run dev
+NEXT_PUBLIC_DEV_TOOLS=1 npm run dev
 ```
 
 Buka di Google Chrome: `http://localhost:3000/dev/nui` dan izinkan akses kamera.
@@ -77,7 +76,6 @@ Buka di Google Chrome: `http://localhost:3000/dev/nui` dan izinkan akses kamera.
 *PowerShell (Windows):*
 ```powershell
 cd "E:\College\PA Sketchboook Universe\hitl-momo\frontend\implementation"
-$env:NEXT_PUBLIC_UI_R83 = "1"
 $env:NEXT_PUBLIC_TEST_HOOKS = "0"
 npm run build
 # Sajikan folder ./out di localhost (mis. npx serve out -l 3000 atau http-server out -p 3000)
@@ -86,7 +84,7 @@ npm run build
 *bash/zsh:*
 ```bash
 cd frontend/implementation
-NEXT_PUBLIC_UI_R83=1 NEXT_PUBLIC_TEST_HOOKS=0 npm run build
+NEXT_PUBLIC_TEST_HOOKS=0 npm run build
 # Sajikan ./out di localhost
 ```
 
@@ -95,14 +93,13 @@ NEXT_PUBLIC_UI_R83=1 NEXT_PUBLIC_TEST_HOOKS=0 npm run build
 *PowerShell (Windows):*
 ```powershell
 cd "E:\College\PA Sketchboook Universe\hitl-momo\frontend\implementation"
-$env:NEXT_PUBLIC_UI_R83 = "1"
 npm run dev
 ```
 
 *bash/zsh:*
 ```bash
 cd frontend/implementation
-NEXT_PUBLIC_UI_R83=1 npm run dev
+npm run dev
 ```
 
 > **Catatan uji `REAL_MODEL` (opsional):** Jika Owner ingin menguji sekaligus dengan model DIAS lokal (`weights/`), jalankan backend lokal sesuai panduan di `SETUP.md` dan arahkan `NEXT_PUBLIC_PREDICTION_MODE=partner` sesuai konfigurasi lokal. Tanpa backend, catat mode prediksi sebagai `MOCK_MODEL` (label simulasi wajib terlihat jelas).
@@ -119,13 +116,13 @@ NEXT_PUBLIC_UI_R83=1 npm run dev
 
 ### 2.3 Checklist Alur Penuh G9 (Tanpa Mouse Setelah Kamera Menyala)
 
-Aturan uji: mouse hanya digunakan pada gerbang izin kamera (dan input ketik guru bila mik/STT tidak aktif). Setelah kamera menyala di sampul, seluruh alur hingga penutup harus dapat diselesaikan dengan tangan saja.
+Aturan uji: mouse hanya digunakan pada gerbang izin kamera (nama panggilan diketik lebih dulu di `DreamLoader`). Setelah kamera menyala di sampul, seluruh alur hingga penutup harus dapat diselesaikan dengan tangan saja.
 
 | # | Tahap Alur | Kriteria Verifikasi | Hasil | Titik Membingungkan / Lambat / Catatan |
 |---|---|---|---|---|
-| **1** | **Loading & Sampul** | Loader Momo Dream → morph mulus ke sampul terbalik (`FL`), gerbang izin kamera (mouse) → kamera menyala → Momo bangun, kartu morph ke PIP kiri-bawah dengan indikator tangan `nui-pip-hand`, ring **"Ayo!"** (aturan A, 1000 ms) berhasil tanpa mouse. | [ ] Lulus / [ ] Gagal | |
-| **2** | **Buka Buku & Kenalan Nama** | Transisi curl 3D cover-matching mulus ke "SIAPA NAMAMU?". Ring **"Mulai bicara"** (aturan A) → suara/fallback ketik guru → konfirmasi aturan B (**"Ulangi"** kiri / **"Ya, itu namaku"** kanan 2000 ms) → animasi keluar mulus. *(Bila via link kelas: penggaris nomor berjalan mulus.)* | [ ] Lulus / [ ] Gagal | |
-| **3** | **Kartu Tutorial 1–3** | Intro pasca-nama: Momo ke tengah menyapa nama → pindah kanan bawah → deal 3 kartu oranye. Kartu 1 (joystick sampai bendera), Kartu 2 (baca + lanjut), Kartu 3 (kursor + 5 alat tercentang: Pensil, Hapus, Mundur, Maju, Bersihkan) → **"Pilih level"**. | [ ] Lulus / [ ] Gagal | |
+| **1** | **Loading & Sampul** | Loader Momo Dream → morph mulus ke sampul terbalik (gate TNC hijau di kiri, kartu kamera oranye + Momo di kanan), gerbang izin kamera (mouse) → kamera menyala → Momo bangun, kartu morph ke PIP kiri-bawah dengan indikator tangan `nui-pip-hand`, ring **"Ayo!"** (aturan A, 1000 ms) berhasil tanpa mouse. | [ ] Lulus / [ ] Gagal | |
+| **2** | **Buka Buku ke Kartu Tutorial** | Transisi curl 3D cover-matching dari sampul langsung menuju `/onboarding/card` (Tutorial 3 Kartu, tanpa langkah `"SIAPA NAMAMU?"`/STT/penggaris di sampul). Momo menyambut ke tengah menyapa nama dari `DreamLoader` → pindah kanan bawah → deal 3 kartu oranye mulus. | [ ] Lulus / [ ] Gagal | |
+| **3** | **Kartu Tutorial 1–3** | Kartu 1 (joystick sampai bendera), Kartu 2 (baca + lanjut), Kartu 3 (kursor + 5 alat tercentang: Pensil, Hapus, Mundur, Maju, Bersihkan) → **"Pilih level"**. | [ ] Lulus / [ ] Gagal | |
 | **4** | **Pilih Level** | Pita terdekat menyala (aturan B), tarik relatif dari mana saja untuk membuka Level 1; Level 2–3 terkunci sampai level sebelumnya selesai. Tidak ada ring "Mulai Level". | [ ] Lulus / [ ] Gagal | |
 | **5** | **Kanvas & HITL (L1–L3)** | Kursor hanya tampil di atas kertas (pensil / bulatan hapus 44 px). Hapus parsial memotong segmen, Bersihkan + Mundur memulihkan semua goresan. Momo diam saat menggambar (tidak menggumam); setelah diam 1 detik ring **"Tebak Gambarku"** muncul (mode `point`, 2000 ms). Panel Top-3 (baris B, Terima/Pakai 2000 ms), **"Bukan ini, pilih lainnya"** (tanpa label Top-3), **"Gambar lagi"** berfungsi. Stiker dapat dilempar lewat sentil ke atas atau ring. | [ ] Lulus / [ ] Gagal | |
 | **6** | **Dunia & Gameplay (L1–L3)** | Intro spotlight → kamera naik/turun langit → benda jatuh → tarik relatif penempatan + ring **"Taruh di sini"** (1500 ms) → main pakai joystick & tap/sentil lompat. Uji jalur **gagal** (panel Belum berhasil di bubble Momo, aturan B) dan jalur **menang** sampai Level 3 selesai. | [ ] Lulus / [ ] Gagal | |

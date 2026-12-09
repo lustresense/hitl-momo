@@ -117,7 +117,6 @@ function R83ActiveView() {
           <CoverScreen
             hasJoinToken={Boolean(s.classroom.joinToken)}
             initialStudentName={s.studentName || undefined}
-            skipNameStep={Boolean(s.studentName)}
             cameraState={coverCameraState}
             nuiWarming={nuiWarming}
             onCameraToggle={s.camera.onCameraToggle}
@@ -207,7 +206,7 @@ function R83ActiveView() {
 }
 
 /**
- * Root shell mode r8.3 (`NEXT_PUBLIC_UI_R83=1`).
+ * Root shell mode r8.3 (satu-satunya shell UI aktif; toggle `NEXT_PUBLIC_UI_R83` & shell lama telah dihapus).
  * Membungkus seluruh alur Sampul -> Tutorial -> Pilih Level -> Kanvas -> Dunia -> Penutup
  * di dalam 1 `NuiProvider` tunggal dan 1 `WebcamHandDetector` tunggal (O-11).
  */

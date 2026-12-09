@@ -223,6 +223,7 @@
 }
 [data-ui="r83"] .gate-note-collapse .gate-note { margin-bottom: 0; }
 [data-ui="r83"] #gate::after, [data-ui="r83"] #bubble::after { content: ""; position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 0; pointer-events: none; }
+[data-ui="r83"] #gate[data-side="left"]::after { left: auto; right: -9px; top: clamp(18px, var(--tail-y, 22px), 46px); bottom: auto; transform: translateY(-50%) rotate(45deg); border-right: 3px solid transparent; border-top: 3px solid transparent; border-radius: 0 3px 0 0; }
 [data-ui="r83"] #gate[data-side="right"]::after, [data-ui="r83"] #bubble::after { left: -9px; right: auto; top: clamp(18px, var(--tail-y, 22px), 46px); bottom: auto; transform: translateY(-50%) rotate(45deg); border-left: 3px solid transparent; border-bottom: 3px solid transparent; border-radius: 0 0 0 3px; }
 [data-ui="r83"] #gate[data-side="above"]::after { left: var(--tail-x, 50%); right: auto; top: auto; bottom: -9px; transform: translateX(-50%) rotate(45deg); border-right: 3px solid transparent; border-bottom: 3px solid transparent; border-radius: 0 0 3px 0; }
 
@@ -258,4 +259,3 @@
   [data-ui="r83"] .gate-go { min-height: 36px; font-size: 13px; }
 }
 [data-ui="r83"] #confirm { position: fixed; z-index: 11; width: 124px; opacity: 0; color: var(--nb-ink); justify-content: center; }
-[data-ui="r83"] #replay { position: fixed; bottom: 16px; right: 16px; z-index: 50; font-size: 12px; min-height: 41px; padding: 8px 13px; }

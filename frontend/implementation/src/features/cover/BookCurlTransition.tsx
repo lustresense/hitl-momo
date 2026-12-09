@@ -5,11 +5,9 @@ import {
   useCallback,
   useImperativeHandle,
   useRef,
-  type ReactNode,
   type RefObject,
 } from "react";
-import { COVER_NAME_COPY } from "@/src/domain/copy/cover";
-import { parseBubbleSegments } from "@/src/features/shared";
+import { COVER_HERO_COPY } from "@/src/domain/copy/cover";
 import { computeCurlFrame } from "./book-curl-math";
 import { CoverSpiralBinding } from "./CoverDecorations";
 import "./cover-book.css";
@@ -24,15 +22,10 @@ export interface BookCurlTransitionProps {
   readonly viewportWidth: number;
   readonly rulerPageRef: RefObject<HTMLDivElement>;
   readonly bookFrontCoverRef: RefObject<HTMLDivElement>;
-  readonly bookInsideBubbleRef: RefObject<HTMLDivElement>;
-  readonly insideBubbleText: string;
-  readonly insideBubbleVisible: boolean;
-  readonly blankInsidePage?: boolean;
-  readonly children: ReactNode;
 }
 
 /**
- * Transisi buka buku 3D diagonal cover-matching (`proto-html/r83/index.html:509-532, 1013-1073`).
+ * Transisi buka buku 3D diagonal cover-matching.
  * `#book-front-cover` mengkloning tampilan sampul bersih (serat abu-abu + dots + spiral)
  * dan mengelupas dari pojok kanan bawah menggunakan `clip-path: url(#front-unpeeled-clip)` tanpa scrim gelap.
  */
@@ -43,11 +36,6 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
       viewportWidth,
       rulerPageRef,
       bookFrontCoverRef,
-      bookInsideBubbleRef,
-      insideBubbleText,
-      insideBubbleVisible,
-      blankInsidePage = false,
-      children,
     },
     ref,
   ) {
@@ -126,42 +114,26 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
 
     useImperativeHandle(ref, () => ({ applyProgress, resize }), [applyProgress, resize]);
 
-    const bubbleSegments = parseBubbleSegments(insideBubbleText);
-
     return (
       <section
         id="book"
         className="camera-prototype-root"
-        data-arrived={!blankInsidePage && insideBubbleVisible ? "true" : "false"}
         data-testid="r83-book"
-        aria-label={COVER_NAME_COPY.bookAriaLabel}
+        aria-label={COVER_HERO_COPY.bookAriaLabel}
         style={{ display: visible ? "block" : "none" }}
       >
         <div
           ref={rulerPageRef}
           id="ruler-page"
-          data-testid="r83-name-page"
-          aria-label={blankInsidePage ? undefined : COVER_NAME_COPY.pageAriaLabel}
-          aria-hidden={blankInsidePage ? "true" : undefined}
-          style={
-            blankInsidePage
-              ? {
-                  backgroundColor: "var(--nb-paper)",
-                  backgroundImage:
-                    "radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .20) 1.1px, transparent 1.5px)",
-                  backgroundSize: "22px 22px",
-                }
-              : undefined
-          }
-        >
-          {blankInsidePage ? null : (
-            <>
-              <h1 className="ruler-heading">{COVER_NAME_COPY.heading}</h1>
-              <p className="ruler-sub">{COVER_NAME_COPY.subheading}</p>
-              {children}
-            </>
-          )}
-        </div>
+          data-testid="r83-inside-page"
+          aria-hidden="true"
+          style={{
+            backgroundColor: "var(--nb-paper)",
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .20) 1.1px, transparent 1.5px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
 
         <div
           ref={bookFrontCoverRef}
@@ -171,19 +143,6 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
         >
           <CoverSpiralBinding id="cover-binding-clone" viewportWidth={viewportWidth} />
         </div>
-
-        {blankInsidePage ? null : (
-          <div
-            ref={bookInsideBubbleRef}
-            id="book-inside-bubble"
-            data-side="right"
-            data-testid="r83-book-inside-bubble"
-            role="status"
-            aria-live="polite"
-          >
-            {bubbleSegments.map((seg, i) => (seg.bold ? <strong key={i}>{seg.text}</strong> : seg.text))}
-          </div>
-        )}
 
         <svg ref={pageStageRef} id="page-stage" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>

@@ -5,14 +5,14 @@
 Identitas aktif: `src/components/onboarding/DreamLoader.tsx` → `src/app/hooks/useR83AppState.ts` → `R83SketchbookShell.tsx` (`skipNameStep`). Provider STT di `src/features/cover/name/providers/stt-lab.ts` masih stub; route eksternal DEV bukan dependency produk (D-20261126-03). Keputusan -04/-05/-06 membedakan onboarding aktif, lab/legacy dan tiga tingkat interaksi. Perilaku ring baru adalah desain disetujui, bukan klaim implementasi. Tools kanvas tetap; webcam fisik NOT_TESTED.
 | Bagian | File | Tugas |
 |---|---|---|
-| Pemilih tampilan | `src/app/SketchbookApp.tsx`, `next.config.mjs` | `NEXT_PUBLIC_UI_R83` bawaan `1`; `0` = tampilan lama |
+| Pemilih tampilan | `src/app/SketchbookApp.tsx` -> `src/app/R83SketchbookShell.tsx`, `next.config.mjs` | UI r8.3 tunggal; flag `NEXT_PUBLIC_UI_R83` & shell lama telah dihapus (`0.34.0-alpha`) |
 | Shell dan state | `src/app/R83SketchbookShell.tsx`, `src/app/hooks/useR83AppState.ts` | rute, sesi kelas (nama panggilan), serah terima antar layar |
 | Layar | `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}` | satu folder per layar |
 | Input tangan | `src/nui/` | cubit, tarik, joystick, cincin |
 | Lewati | `src/features/shared/R83SkipBar.tsx`, `src/config/skip-button.ts` | satu bilah per adegan, Alt+Q; saklar: admin > bawaan build |
 | Data hasil skip | `src/app/hooks/useLevelSession.ts` | percobaan yang disentuh "Lewati" tidak dikirim |
 
-Bagian di bawah ini menjelaskan arsitektur tampilan lama dan lapisan bersama (domain, prediksi, events, runtime game).
+Bagian di bawah ini merangkum modul r8.3 aktif dan lapisan bersama (domain, prediksi, events, runtime game). Setelah `/onboarding/cam` (`CoverScreen`) membuka buku, alur langsung masuk ke `/onboarding/card` (`TutorialScreen`); `NameStep`/`stt-lab` di sampul telah dihapus (`0.34.0-alpha`).
 
 Static-export Next.js 14 app (no server code) + React 18 + KAPLAY 3001 (gameplay canvas only) + `@mediapipe/tasks-vision` (hand input). Everything partner-specific is a client adapter.
 
@@ -26,7 +26,7 @@ Static-export Next.js 14 app (no server code) + React 18 + KAPLAY 3001 (gameplay
 | Prediction | `src/prediction/*` | `PredictionProvider` interface, `MockPredictionProvider` (default, MOCK), `PartnerHttpProvider` (adapter), strict `validation.ts`, provenance |
 | Events | `src/events/*`, `src/domain/events.ts` | envelope (+ids, schema `draft-0`), console / ring-buffer / HTTP-batch sinks; HTTP off unless `NEXT_PUBLIC_EVENT_ENDPOINT` |
 | Game runtime | `src/game/*`, `src/game/runtime/*` (`kaplay-runtime.ts` is a facade) | stage geometry (L1 gap, L2 vertical/2 objects, L3 hazard), KAPLAY runtime, placement rules, sketch renderer (student strokes → object sprite), Character A, `JumpAssist` (coyote/buffer 100 ms) |
-| UI | `src/components/*` (thin composition roots + `hooks/` + presentational parts: e.g. `game/{StageHeader,EnterWorldPopup,WorldMomo,SuccessPopup,FailOverlay,...}`), `src/app/{hooks,screens}`, `app/styles/*.css` (ordered partials imported by `app/globals.css`) | screens, animated Momo (`components/momo/*`), design system |
+| UI | `src/app/R83SketchbookShell.tsx`, `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}/*`, `src/components/onboarding/DreamLoader.tsx`, `app/styles/110..114-r83-*.css` | layar r8.3 tunggal, animated Momo (`components/momo/*`), NUI (`src/nui/`), design system |
 | Config | `src/config/env.ts` | `NEXT_PUBLIC_*` getters + provider factory (never falls back from a broken partner config to MOCK) |
 
 ## Data flow

@@ -9,10 +9,6 @@ export const COVER_PHASES = [
   "intro",
   "ayo",
   "book-curl",
-  "name",
-  "name-confirm",
-  "name-exit",
-  "ruler",
   "handoff",
 ] as const;
 
@@ -33,20 +29,17 @@ export interface CoverMachineState {
   readonly fallbackMode: boolean;
   readonly introLineIndex: number;
   readonly studentName: string;
-  readonly needsRuler: boolean;
-  readonly skipNameStep: boolean;
-  /** True bila langkah nama dilewati tombol "Lewati" tanpa nama: jangan dipakai bergabung ke kelas. */
+  /** True bila langkah dilewati tombol "Lewati" tanpa nama: jangan dipakai bergabung ke kelas. */
   readonly demoName?: boolean;
 }
 
-/** Nama pengganti saat langkah nama dilewati (sama dengan sandbox). */
+/** Nama pengganti saat langkah dilewati (sama dengan sandbox). */
 export const SKIP_PLACEHOLDER_NAME = "Teman";
 
 export interface CreateInitialCoverOptions {
   readonly hasJoinToken: boolean;
   readonly initialPhase?: CoverPhase;
   readonly initialStudentName?: string;
-  readonly skipNameStep?: boolean;
 }
 
 export type CoverAction =
@@ -64,12 +57,7 @@ export type CoverAction =
   | { readonly type: "INTRO_DONE" }
   | { readonly type: "AYO_CONFIRMED" }
   | { readonly type: "BOOK_CURL_DONE" }
-  | { readonly type: "NAME_CAPTURED"; readonly name: string }
-  | { readonly type: "NAME_RETRY" }
-  | { readonly type: "NAME_CONFIRMED" }
-  | { readonly type: "NAME_EXIT_DONE" }
-  | { readonly type: "RULER_DONE" }
-  | { readonly type: "SYNC_IDENTITY"; readonly studentName?: string; readonly skipNameStep?: boolean }
+  | { readonly type: "SYNC_IDENTITY"; readonly studentName?: string }
   | { readonly type: "SKIP_STEP" }
   | { readonly type: "RESET" };
 
@@ -84,9 +72,6 @@ function gateStateForPhase(phase: CoverPhase): GateState {
 export function createInitialCoverState(options: CreateInitialCoverOptions): CoverMachineState {
   const phase = options.initialPhase ?? "sleep";
   const studentName = normalizeName(options.initialStudentName ?? "");
-  const skipNameStep = Boolean(
-    options.skipNameStep ?? (options.initialStudentName && options.initialStudentName.trim().length > 0),
-  );
   return {
     phase,
     hasJoinToken: Boolean(options.hasJoinToken),
@@ -98,8 +83,6 @@ export function createInitialCoverState(options: CreateInitialCoverOptions): Cov
     fallbackMode: false,
     introLineIndex: phase === "ayo" ? INTRO_LINE_COUNT - 1 : 0,
     studentName,
-    needsRuler: Boolean(options.hasJoinToken),
-    skipNameStep,
   };
 }
 
@@ -108,20 +91,14 @@ export function isNuiActivePhase(phase: CoverPhase): boolean {
   return phase !== "sleep" && phase !== "gate" && phase !== "camera-on";
 }
 
-/** Fase saat `#book` (halaman dalam & animasi curl) berada di layar. */
+/** Fase saat `#book` (transisi curl dari sampul ke halaman dalam) berada di layar. */
 export function isBookVisiblePhase(phase: CoverPhase): boolean {
-  return (
-    phase === "book-curl" ||
-    phase === "name" ||
-    phase === "name-confirm" ||
-    phase === "name-exit" ||
-    phase === "ruler"
-  );
+  return phase === "book-curl";
 }
 
 /**
  * Mesin fase murni alur sampul r8.3:
- * `sleep -> gate -> camera-on -> wake -> intro -> ayo -> book-curl -> name -> name-confirm -> name-exit -> (ruler) -> handoff`.
+ * `sleep -> gate -> camera-on -> wake -> intro -> ayo -> book-curl -> handoff` (langsung ke Kartu Tutorial).
  * Menjamin ZERO dead-end: kamera ditolak atau tidak tersedia selalu membuka jalur mouse/sentuh.
  */
 export function coverReducer(state: CoverMachineState, action: CoverAction): CoverMachineState {
@@ -130,7 +107,6 @@ export function coverReducer(state: CoverMachineState, action: CoverAction): Cov
       return createInitialCoverState({
         hasJoinToken: state.hasJoinToken,
         initialStudentName: state.studentName,
-        skipNameStep: state.skipNameStep,
       });
 
     case "CAMERA_TOGGLE_LOCKED": {
@@ -226,47 +202,13 @@ export function coverReducer(state: CoverMachineState, action: CoverAction): Cov
 
     case "BOOK_CURL_DONE": {
       if (state.phase !== "book-curl") return state;
-      if (state.skipNameStep) {
-        return { ...state, phase: "handoff", needsRuler: false };
-      }
-      return { ...state, phase: "name" };
-    }
-
-    case "NAME_CAPTURED": {
-      if (state.phase !== "name") return state;
-      const cleaned = normalizeName(action.name);
-      if (!cleaned) return state;
-      return { ...state, phase: "name-confirm", studentName: cleaned };
-    }
-
-    case "NAME_RETRY": {
-      if (state.phase !== "name-confirm") return state;
-      return { ...state, phase: "name", studentName: "" };
-    }
-
-    case "NAME_CONFIRMED": {
-      if (state.phase !== "name-confirm" || !state.studentName) return state;
-      return { ...state, phase: "name-exit" };
-    }
-
-    case "NAME_EXIT_DONE": {
-      if (state.phase !== "name-exit") return state;
-      if (state.hasJoinToken) {
-        return { ...state, phase: "ruler", needsRuler: true };
-      }
-      return { ...state, phase: "handoff", needsRuler: false };
-    }
-
-    case "RULER_DONE": {
-      if (state.phase !== "ruler") return state;
       return { ...state, phase: "handoff" };
     }
 
     case "SYNC_IDENTITY": {
       const cleaned = normalizeName(action.studentName ?? "");
-      const nextSkip = Boolean(action.skipNameStep ?? cleaned.length > 0);
-      if (cleaned === state.studentName && nextSkip === state.skipNameStep) return state;
-      return { ...state, studentName: cleaned || state.studentName, skipNameStep: nextSkip };
+      if (!cleaned || cleaned === state.studentName) return state;
+      return { ...state, studentName: cleaned };
     }
 
     case "SKIP_STEP": {
@@ -281,14 +223,9 @@ export function coverReducer(state: CoverMachineState, action: CoverAction): Cov
       if (state.phase === "wake" || state.phase === "intro" || state.phase === "ayo") {
         return { ...state, phase: "book-curl", introLineIndex: INTRO_LINE_COUNT - 1 };
       }
-      if (state.phase === "book-curl") {
-        return state.skipNameStep
-          ? { ...state, phase: "handoff", needsRuler: false }
-          : { ...state, phase: "name" };
-      }
       if (state.phase === "handoff") return state;
       return {
-        ...state, phase: "handoff", needsRuler: false,
+        ...state, phase: "handoff",
         studentName: state.studentName || SKIP_PLACEHOLDER_NAME,
         ...(state.studentName ? {} : { demoName: true }),
       };

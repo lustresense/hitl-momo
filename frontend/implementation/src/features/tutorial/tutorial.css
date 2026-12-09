@@ -546,3 +546,84 @@
 [data-ui="r83"] .r83-hint.is-visible {
   opacity: 1;
 }
+
+/* ---------- Card 3: objects the model knows (added 2026-12-09) ---------- */
+[data-ui="r83"] .tut-objects {
+  display: grid;
+  grid-template-rows: 1fr 1.25fr 1fr;
+  padding-left: 18px;
+}
+
+[data-ui="r83"] .tut-objects__group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-bottom: 2.5px dashed rgba(17, 17, 17, 0.35);
+}
+
+[data-ui="r83"] .tut-objects__group:last-child {
+  border-bottom: 0;
+}
+
+[data-ui="r83"] .tut-objects__group--solid {
+  background: radial-gradient(circle at 1px 1px, rgba(74, 140, 31, 0.28) 1.2px, transparent 1.6px) 0 0 / 16px 16px,
+    #eaf3d6;
+}
+
+[data-ui="r83"] .tut-objects__group--danger {
+  background: repeating-linear-gradient(135deg, rgba(239, 122, 55, 0.16) 0 9px, transparent 9px 18px), #ffe8d6;
+}
+
+[data-ui="r83"] .tut-objects__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+[data-ui="r83"] .tut-objects__badge {
+  position: static;
+  transform: none;
+}
+
+[data-ui="r83"] .tut-objects__badge--solid {
+  color: #fffaf0;
+  background: var(--nb-green);
+}
+
+[data-ui="r83"] .tut-objects__badge--danger {
+  color: var(--nb-ink);
+  background: var(--nb-orange);
+}
+
+[data-ui="r83"] .tut-objects__badge--neutral {
+  color: var(--nb-ink);
+  background: var(--nb-sky);
+  padding-left: 14px;
+}
+
+[data-ui="r83"] .tut-objects__note {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(17, 17, 17, 0.7);
+}
+
+[data-ui="r83"] .tut-objects__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-ui="r83"] .tut-objects__item {
+  padding: 5px 12px;
+  font-size: clamp(14px, 1.35vw, 17px);
+  font-weight: 800;
+  background: #fffaf0;
+  border: 2px solid var(--nb-ink);
+  border-radius: 999px;
+}

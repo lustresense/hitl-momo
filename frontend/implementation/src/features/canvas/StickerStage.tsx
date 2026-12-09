@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
-import type { DrawingStamp } from "@/src/components/drawing/DrawingScreen";
+import type { DrawingStamp } from "@/src/features/shared/screen-types";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import {

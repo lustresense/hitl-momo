@@ -4,8 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useR83AppState } from "@/src/app/hooks/useR83AppState";
 import { isStageCompleted, recordCompletedStage } from "@/src/app/level-progress";
 import { R83SketchbookShell } from "@/src/app/R83SketchbookShell";
-import { CoverScreen } from "@/src/features/cover";
-import { StudentRulerSelector } from "@/src/components/onboarding/StudentRulerSelector";
 
 function resetState(path = "/") {
   window.localStorage.clear();
@@ -13,7 +11,7 @@ function resetState(path = "/") {
   window.history.replaceState(null, "", path);
 }
 
-describe("r8.3 classroom joinToken, StudentRulerSelector rulerSlot, and WorldScreen level key", () => {
+describe("r8.3 classroom joinToken and session lifecycle", () => {
   const prevTestHooks = process.env.NEXT_PUBLIC_TEST_HOOKS;
   const prevApiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -286,35 +284,4 @@ describe("r8.3 classroom joinToken, StudentRulerSelector rulerSlot, and WorldScr
     expect(result.current.joinStatus).toBe("none");
   });
 
-  it("renders StudentRulerSelector inside CoverScreen rulerSlot when hasJoinToken=true and completes on confirmation", () => {
-    const onComplete = vi.fn();
-    let confirmed = false;
-
-    const { rerender } = render(
-      <CoverScreen
-        hasJoinToken
-        initialPhase="ruler"
-        rulerSlot={
-          !confirmed ? (
-            <StudentRulerSelector
-              takenNumbers={[5]}
-              classStatus="joining"
-              onConfirm={() => {
-                confirmed = true;
-              }}
-            />
-          ) : undefined
-        }
-        onComplete={onComplete}
-      />,
-    );
-
-    expect(screen.getByRole("slider", { name: "Nomor absen" })).toBeTruthy();
-    expect(onComplete).not.toHaveBeenCalled();
-
-    // Once ruler confirms and rulerSlot clears, CoverScreen invokes onComplete
-    confirmed = true;
-    rerender(<CoverScreen hasJoinToken initialPhase="ruler" rulerSlot={undefined} onComplete={onComplete} />);
-    expect(onComplete).toHaveBeenCalledTimes(1);
-  });
 });

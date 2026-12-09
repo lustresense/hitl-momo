@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { runInNewContext } from "node:vm";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -16,23 +13,6 @@ import {
   type OwnerIconName,
 } from "@/src/components/ui/owner-icons";
 
-interface SandboxIcons {
-  IC: Record<string, string>;
-  icon: (name: string, size?: number, label?: string) => string;
-}
-
-interface SandboxGlyphs {
-  GL: Record<string, string>;
-}
-
-function loadSandboxScript<T>(relPath: string): T {
-  const src = readFileSync(join(process.cwd(), relPath), "utf8");
-  const ctx: Record<string, unknown> = {};
-  ctx.window = ctx;
-  runInNewContext(src, ctx);
-  return ctx.SU as T;
-}
-
 const EXPECTED_ORANGE_ICONS: readonly OwnerIconName[] = [
   "gesture-pinch",
   "gesture-pinch-hold",
@@ -42,25 +22,13 @@ const EXPECTED_ORANGE_ICONS: readonly OwnerIconName[] = [
   "gesture-pinch-rotate",
 ];
 
-describe("owner-icons byte-exact vs proto-html/r83", () => {
-  const sandboxIcons = loadSandboxScript<SandboxIcons>("proto-html/r83/shared/icons.js");
-  const sandboxGlyphs = loadSandboxScript<SandboxGlyphs>("proto-html/r83/shared/glyphs.js");
-
-  it("39 ikon Owner: jumlah, nama, dan urutan identik dengan shared/icons.js", () => {
+describe("owner-icons r8.3 invariants", () => {
+  it("39 ikon Owner terdaftar lengkap dengan urutan kunci konsisten", () => {
     expect(OWNER_ICON_NAMES).toHaveLength(39);
-    expect(Object.keys(OWNER_ICONS)).toEqual(Object.keys(sandboxIcons.IC));
-    expect(OWNER_ICON_NAMES).toEqual(Object.keys(sandboxIcons.IC));
+    expect(Object.keys(OWNER_ICONS)).toEqual(OWNER_ICON_NAMES);
   });
 
-  it("setiap string SVG 39 ikon identik byte-per-byte dengan shared/icons.js", () => {
-    for (const name of OWNER_ICON_NAMES) {
-      const actual = OWNER_ICONS[name];
-      const expected = sandboxIcons.IC[name] ?? "";
-      expect(Buffer.from(actual, "utf8").equals(Buffer.from(expected, "utf8"))).toBe(true);
-    }
-  });
-
-  it("invarian ikon Owner: viewBox 48, stroke-width 2.6, currentColor, dan aksen #E86435 di 6 ikon sesuai sandbox", () => {
+  it("invarian ikon Owner: viewBox 48, stroke-width 2.6, currentColor, dan aksen #E86435 di 6 ikon", () => {
     let exactCount = 0;
     let caseInsensitiveCount = 0;
     const foundOrange: OwnerIconName[] = [];
@@ -83,22 +51,29 @@ describe("owner-icons byte-exact vs proto-html/r83", () => {
     expect(foundOrange).toEqual(EXPECTED_ORANGE_ICONS);
   });
 
-  it("ownerIconSvg identik dengan SU.icon untuk default, ukuran khusus, dan label", () => {
+  it("ownerIconSvg mendukung default, ukuran khusus, dan label aksesibilitas", () => {
     for (const name of OWNER_ICON_NAMES) {
-      expect(ownerIconSvg(name)).toBe(sandboxIcons.icon(name));
-      expect(ownerIconSvg(name, 24)).toBe(sandboxIcons.icon(name, 24));
-      expect(ownerIconSvg(name, 40, "x")).toBe(sandboxIcons.icon(name, 40, "x"));
+      const def = ownerIconSvg(name);
+      expect(def).toContain('viewBox="0 0 48 48"');
+      expect(def).toContain('aria-hidden="true"');
+
+      const sized = ownerIconSvg(name, 24);
+      expect(sized).toContain('width="24" height="24"');
+      expect(sized).toContain('aria-hidden="true"');
+
+      const labeled = ownerIconSvg(name, 40, "x");
+      expect(labeled).toContain('width="40" height="40"');
+      expect(labeled).toContain('role="img" aria-label="x"');
+      expect(labeled).not.toContain('aria-hidden="true"');
     }
   });
 
-  it("3 legacy glyphs (left, right, close) saja dan identik byte-per-byte dengan shared/glyphs.js", () => {
+  it("3 legacy glyphs (left, right, close) saja dengan invarian SVG 24px", () => {
     expect(LEGACY_GLYPH_NAMES).toEqual(["left", "right", "close"]);
     expect(Object.keys(LEGACY_GLYPHS)).toEqual(["left", "right", "close"]);
 
     for (const name of LEGACY_GLYPH_NAMES) {
       const actual = LEGACY_GLYPHS[name];
-      const expected = sandboxGlyphs.GL[name] ?? "";
-      expect(Buffer.from(actual, "utf8").equals(Buffer.from(expected, "utf8"))).toBe(true);
       expect(actual).toContain('viewBox="0 0 24 24"');
       expect(actual).toContain('stroke="currentColor"');
       expect(actual).toContain('aria-hidden="true"');
@@ -108,10 +83,9 @@ describe("owner-icons byte-exact vs proto-html/r83", () => {
     expect(LEGACY_GLYPHS.close).toContain('stroke-width="3.4"');
   });
 
-  it("legacyGlyphSvg mengembalikan string byte-exact saat default dan mendukung size serta label", () => {
+  it("legacyGlyphSvg mengembalikan string default dan mendukung size serta label", () => {
     for (const name of LEGACY_GLYPH_NAMES) {
-      const expected = sandboxGlyphs.GL[name] ?? "";
-      expect(legacyGlyphSvg(name)).toBe(expected);
+      expect(legacyGlyphSvg(name)).toBe(LEGACY_GLYPHS[name]);
 
       const sized = legacyGlyphSvg(name, 20);
       expect(sized).toContain('width="20" height="20"');

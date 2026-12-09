@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type MutableRefObject, type RefObject } from "react";
-import type { DrawingStamp } from "@/src/components/drawing/DrawingScreen";
+import type { DrawingStamp } from "@/src/features/shared/screen-types";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import type { LevelDefinition } from "@/src/domain/levels";

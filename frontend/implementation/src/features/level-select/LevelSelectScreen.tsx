@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import type { LevelEntryScreenProps } from "@/src/app/screens/LevelEntryScreen";
+import type { LevelEntryScreenProps } from "@/src/features/shared/screen-types";
 import { PageEdgeWalkers } from "@/src/components/level/PageEdgeWalkers";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { LEVEL_SELECT_COPY } from "@/src/domain/copy/levels";

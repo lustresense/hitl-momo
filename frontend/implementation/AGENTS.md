@@ -14,3 +14,11 @@ Then read the CAN-approved product decisions (`contexts/can/DECISIONS.md`), `con
 - Audit-only requests must not edit. Editing, commit, push, merge and deploy are separate permissions. Ujang owns installation/deployment unless the user explicitly changes this. A branch instruction from a historical session is not current permission.
 
 After changes reconcile task-relevant CAN mandates, REVISIONS, NOW/WORKING_CONTEXT, handoff, architecture/run guide, root VERSION/CHANGELOG per root SOP. Product `DECISIONS.md` only changes through explicit Owner approval.
+
+## Official r8.3 UI & Mascot Canonical Paths (Replace, Don't Layer)
+
+- **Single official UI:** r8.3 (**Sketchbook Universe**) is the ONLY frontend UI. Legacy pre-r8.3 screens, legacy CSS (`00`–`105`), legacy feature flag (`NEXT_PUBLIC_UI_R83`), `public/assets/momo.svg`, `public/assets/momo-placeholder/`, and `proto-html/` have been removed.
+- **Replace, Don't Layer rule:** Never stack new UI screens, CSS files, or mascot variants on top of old ones behind a feature flag. Replace in place and remove superseded files in the same change.
+- **Canonical Shell & Screens:** `src/app/SketchbookApp.tsx` -> `src/app/R83SketchbookShell.tsx`, `src/app/r83-routes.ts`, `src/app/hooks/useR83AppState.ts`, `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}/`, `src/components/ui/DreamLoader.tsx`.
+- **Canonical Momo Mascot (programmatic kite SVG):** `src/components/momo/MomoAvatar.tsx`, `momo-engine.ts`, `momo-art.ts`, `momo-wing.ts`, plus stage/bubble wrappers `src/features/shared/MomoStage.tsx` and `src/features/shared/R83Bubble.tsx`. Never use static placeholder SVGs or PNGs for Momo.
+- **Canonical Stylesheets:** `app/globals.css` imports ONLY `app/styles/110-r83-fonts.css` through `114-r83-momo.css`, plus colocated feature CSS (`cover.css`, `tutorial.css`, `level-select.css`, `canvas.css`, `world.css`, `ending.css`, `DreamLoader.css`).

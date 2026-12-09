@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import type { GameplayScreenProps } from "@/src/app/screens/GameplayScreen";
+import type { GameplayScreenProps } from "@/src/features/shared/screen-types";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import { StageArtwork } from "@/src/components/stage-preview/StageArtwork";
 import type { SceneIndex } from "@/src/components/stage-preview/scene-metadata";

@@ -28,8 +28,7 @@ function assertCamPipScopedUnderR83() {
   return pip;
 }
 
-describe("I-2 Integrasi r8.3 behind NEXT_PUBLIC_UI_R83", () => {
-  const prevUiR83 = process.env.NEXT_PUBLIC_UI_R83;
+describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
   const prevDevTools = process.env.NEXT_PUBLIC_DEV_TOOLS;
   const prevTestHooks = process.env.NEXT_PUBLIC_TEST_HOOKS;
 
@@ -43,7 +42,6 @@ describe("I-2 Integrasi r8.3 behind NEXT_PUBLIC_UI_R83", () => {
     vi.useRealTimers();
     cleanup();
     resetBrowserState("/");
-    process.env.NEXT_PUBLIC_UI_R83 = prevUiR83;
     process.env.NEXT_PUBLIC_DEV_TOOLS = prevDevTools;
     process.env.NEXT_PUBLIC_TEST_HOOKS = prevTestHooks;
   });
@@ -80,16 +78,7 @@ describe("I-2 Integrasi r8.3 behind NEXT_PUBLIC_UI_R83", () => {
     expect(pathForR83Route({ kind: "ending" })).toBe("/ending");
   });
 
-  it("flag=0 preserves legacy SketchbookApp untouched on /", () => {
-    process.env.NEXT_PUBLIC_UI_R83 = "0";
-    render(<SketchbookApp />);
-
-    expect(screen.queryByTestId("r83-cover-screen")).toBeNull();
-    expect(screen.getByTestId("global-camera-widget")).toBeTruthy();
-  });
-
-  it("flag=1 renders R83SketchbookShell on /, /load, /onboarding/cam, /onboarding/card, /levels, /canvas1, and /ending with single #cam-pip", () => {
-    process.env.NEXT_PUBLIC_UI_R83 = "1";
+  it("renders R83SketchbookShell on /, /load, /onboarding/cam, /onboarding/card, /levels, /canvas1, and /ending with single #cam-pip", () => {
 
     // 1a. In-dream nickname DreamLoader on / over mounted CoverScreen (single #cam-pip hidden)
     const { unmount } = render(<SketchbookApp />);
@@ -151,7 +140,6 @@ describe("I-2 Integrasi r8.3 behind NEXT_PUBLIC_UI_R83", () => {
   });
 
   it("hydrates prerendered SSR shell without #418/#423 mismatch across static routes", () => {
-    process.env.NEXT_PUBLIC_UI_R83 = "1";
     const ssrHtml = renderToString(<SketchbookApp />);
     expect(ssrHtml).toContain('data-ui="r83"');
     expect(ssrHtml).toContain("r83-shell-root");
@@ -196,10 +184,9 @@ describe("I-2 Integrasi r8.3 behind NEXT_PUBLIC_UI_R83", () => {
     }
   });
 
-  it("flag=1 handles route transitions: /levels -> /level1 -> /canvas1 and /ending -> /", async () => {
+  it("handles route transitions: /levels -> /level1 -> /canvas1 and /ending -> /", async () => {
     let clock = gsap.globalTimeline.time();
     vi.useFakeTimers();
-    process.env.NEXT_PUBLIC_UI_R83 = "1";
     window.history.replaceState(null, "", "/levels");
     render(<SketchbookApp />);
 

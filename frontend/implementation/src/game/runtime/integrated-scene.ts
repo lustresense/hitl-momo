@@ -5,7 +5,6 @@
  * the same pending/committed bookkeeping.
  */
 import type { KAPLAYCtx } from "kaplay";
-import { uiR83 } from "../../config/env";
 import { STICKMAN_ASSET } from "../assets/stickman-svg";
 import { CharacterRuntimeBridge } from "../character/character-runtime-bridge";
 import type { WorldCreation } from "../creation-store";
@@ -132,7 +131,7 @@ class IntegratedScene {
     });
 
     this.drawCreation = createCreationRenderer(k, labelFont, () => this.destroyed, {
-      shapeCollider: Boolean(o.shapeCollider ?? uiR83()),
+      shapeCollider: Boolean(o.shapeCollider ?? true),
     });
     for (const item of this.creations.values()) {
       this.rendered.set(item.id, this.drawCreation(item, true));
@@ -326,7 +325,7 @@ class IntegratedScene {
     const box = footprintOf(turned);
     const others = this.snapshot().filter((item) => item.id !== current.id).map(asBox);
     if (!integratedPlacementAllowed(box, this.geometry, others)) return false;
-    const useShape = Boolean(this.o.shapeCollider ?? uiR83());
+    const useShape = Boolean(this.o.shapeCollider ?? true);
     if (this.phase === "gameplay" && this.playerOverlapsCreation(turned, useShape)) return false;
 
     const committed = this.phase === "gameplay";

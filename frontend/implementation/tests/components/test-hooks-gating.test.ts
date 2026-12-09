@@ -4,13 +4,12 @@ import { readFileSync } from "node:fs";
 // Static guard: every window.__skb* assignment in shipped source must be behind the explicit test-hook flag.
 describe("test-only window hooks are not installed in production", () => {
   for (const file of [
-    "src/components/game/GameStage.tsx",
-    "src/components/game/hooks/useGameController.ts",
-    "src/components/game/hooks/useGameplayInput.ts",
-    "src/components/game/hooks/usePlacement.ts",
-    "src/components/drawing/DrawingScreen.tsx",
     "src/app/SketchbookApp.tsx",
+    "src/app/R83SketchbookShell.tsx",
     "src/app/hooks/useLevelSession.ts",
+    "src/app/hooks/useR83AppState.ts",
+    "src/features/canvas/CanvasScreen.tsx",
+    "src/features/world/WorldScreen.tsx",
   ]) {
     it(`${file}: __skb* assignments are gated by testHooksEnabled`, () => {
       const lines = readFileSync(file, "utf8").split("\n");

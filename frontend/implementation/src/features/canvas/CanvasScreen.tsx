@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DrawingFlowScreenProps } from "@/src/app/screens/DrawingFlowScreen";
+import type { DrawingFlowScreenProps } from "@/src/features/shared/screen-types";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import { getMissionConfigForLevel } from "@/src/domain/mission-config";
 import {

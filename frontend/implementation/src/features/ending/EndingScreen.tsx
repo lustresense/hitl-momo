@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import gsap from "gsap";
-import type { CenterOfPageProps } from "@/src/components/ending/CenterOfPage";
+import type { CenterOfPageProps } from "@/src/features/shared/screen-types";
 import { ENDING_COPY, ENDING_FINISH_LINES } from "@/src/domain/copy/ending";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { R83Bubble, type R83BubbleHandle } from "@/src/features/shared/R83Bubble";

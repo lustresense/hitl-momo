@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { classContextFrom } from "@/src/api/submission-adapter";
-import type { DrawingStamp } from "@/src/components/drawing/DrawingScreen";
+import type { DrawingStamp } from "@/src/features/shared/screen-types";
 import type { LevelRecap } from "@/src/components/ending/ending-types";
-import type { ClassStatus } from "@/src/components/onboarding/StudentRulerSelector";
+import type { ClassStatus } from "@/src/features/shared/screen-types";
 import { DEFAULT_CHARACTER_NAME, resolveCharacterDisplayName } from "@/src/config/character-tokens";
 import type { LevelDefinition } from "@/src/domain/levels";
 import type { CoverCompleteResult } from "@/src/features/cover";

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -180,14 +181,18 @@ describe("ScreenFrame", () => {
 });
 
 describe("r8.3 fonts & CSS performance guardrails", () => {
-  it("provides valid WOFF2 font binaries decoded from sandbox fonts.css", () => {
-    const fontsCss = fs.readFileSync(
-      path.join(ROOT_DIR, "proto-html/r83/shared/fonts.css"),
-      "utf8",
-    );
+  it("provides valid self-hosted WOFF2 font binaries with verified SHA-256", () => {
     const fontCases = [
-      { family: "Bowlby One", file: "public/fonts/BowlbyOne-Regular.woff2" },
-      { family: "Hanken Grotesk", file: "public/fonts/HankenGrotesk-Variable.woff2" },
+      {
+        family: "Bowlby One",
+        file: "public/fonts/BowlbyOne-Regular.woff2",
+        sha256: "e2f3c84b26df8512d2cda4a9595e278e67b3efc86c5866b0a89ac45a16625e35",
+      },
+      {
+        family: "Hanken Grotesk",
+        file: "public/fonts/HankenGrotesk-Variable.woff2",
+        sha256: "e9201eddf1d41d0b62253295d869ce3cf65768f7102b797f02c7f8c876b4a9d5",
+      },
     ] as const;
 
     for (const entry of fontCases) {
@@ -197,14 +202,8 @@ describe("r8.3 fonts & CSS performance guardrails", () => {
       expect(buf.length).toBeGreaterThan(1024);
       // WOFF2 header signature: 0x77 0x4F 0x46 0x32 ('wOF2')
       expect(buf.subarray(0, 4).toString("ascii")).toBe("wOF2");
-
-      const re = new RegExp(
-        `font-family:\\s*'${entry.family}'[\\s\\S]*?data:font/woff2;base64,([^)]+)`,
-      );
-      const match = re.exec(fontsCss);
-      expect(match?.[1]).toBeTruthy();
-      const expected = Buffer.from((match?.[1] ?? "").replace(/\s+/g, ""), "base64");
-      expect(buf.equals(expected)).toBe(true);
+      const actualSha = crypto.createHash("sha256").update(buf).digest("hex");
+      expect(actualSha).toBe(entry.sha256);
     }
   });
 

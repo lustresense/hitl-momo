@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { Profiler, createRef } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DrawingFlowScreenProps } from "@/src/app/screens/DrawingFlowScreen";
+import type { DrawingFlowScreenProps } from "@/src/features/shared/screen-types";
 import { FlowController } from "@/src/app/state-machine";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import { LEVELS } from "@/src/domain/levels";

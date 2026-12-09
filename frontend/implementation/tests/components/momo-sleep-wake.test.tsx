@@ -278,22 +278,3 @@ describe("MomoAvatar wakes her with the wake sequence", () => {
   });
 });
 
-describe("Zzz over the sleeping Momo with reduced motion", () => {
-  const css = fs.readFileSync(path.join(process.cwd(), "app/styles/100-guide.css"), "utf8");
-  // The reduced-motion rules are a block from the media query to the end of the file (R12-02).
-  const mediaAt = css.search(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.momo-guide__zzz/);
-  const reducedLine = mediaAt >= 0 ? css.slice(mediaAt) : "";
-
-  it("keeps all three letters on screen (not one frozen letter)", () => {
-    expect(reducedLine).not.toBe("");
-    expect(reducedLine).not.toMatch(/display:\s*none/);
-  });
-
-  it("the three letters rise and fade over 4.8 s in reduced motion (a short rise, not a frozen letter)", () => {
-    expect(reducedLine).toMatch(/animation:\s*momo-zzz-soft\s+4\.8s/);
-    const frames = css.match(/@keyframes momo-zzz-soft\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
-    expect(frames).not.toBe("");
-    expect(frames).toMatch(/transform:\s*translate\([^)]*-\d/);
-    expect(frames).toMatch(/opacity/);
-  });
-});

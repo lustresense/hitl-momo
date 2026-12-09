@@ -1,5 +1,10 @@
 # REVISIONS — daftar revisi Owner dan progresnya
 
+## R-D1209 — 2026-12-09 — Kartu tutorial "Apa yang bisa kamu gambar?" (permintaan Dias) · Versi: 0.35.0-alpha (`main`)
+| ID | Pekerjaan | Status | Bukti / next step |
+|---|---|---|---|
+| R-D1209-01 | Tutorial jadi 4 kartu: Kartu 3 baru menampilkan 20 benda yang dikenal model, dikelompokkan Pijakan aman / Bahaya / Hiasan (dari `DIAS_CATALOG` + `DIAS_BEHAVIOR` di `src/domain/levels.ts`); latihan kursor pindah ke Kartu 4 | SELESAI-BELUM-KAMERA; **BUTUH REVIEW CAN** | Bertentangan dengan D-20261126-04 / baris "tiga kartu" di `DECISIONS.md` yang belum diubah: Can perlu SETUJUI (ID baru) atau minta dibalik. Kartu 3 menyebut pisau/pedang (Kartu 2 tetap duri). Typecheck, lint, Vitest tutorial 7/7, build PASS; 25 kegagalan unit lain sama dengan baseline; browser headless OK; E2E r83-flow & webcam fisik NOT_TESTED |
+
 ## R-SP — 2026-12-02 — Revisi sidang progres (2 dari 4 sidang)
 Sumber: `contexts/can/meetings/sidang-progres/` (transkrip + catatan revisi). Sidang berikutnya: evaluasi (April 2027), lalu seminar hasil (Juni 2027).
 | ID | Pekerjaan | Status | Bukti / next step |

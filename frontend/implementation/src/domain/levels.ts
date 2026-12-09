@@ -148,6 +148,16 @@ const DIAS_BEHAVIOR = {
   "payung": "neutral"
 } as const;
 
+export type DrawableBehavior = (typeof DIAS_BEHAVIOR)[keyof typeof DIAS_BEHAVIOR];
+
+/** All objects the model knows (20 labels), with their gameplay behavior. Used by tutorial Kartu 3. */
+export const DRAWABLE_OBJECTS: ReadonlyArray<{ labelId: string; displayName: string; behavior: DrawableBehavior }> =
+  DIAS_CATALOG.map(({ labelId, displayName }) => ({
+    labelId,
+    displayName,
+    behavior: DIAS_BEHAVIOR[labelId as keyof typeof DIAS_BEHAVIOR],
+  }));
+
 /** Stage 1 — Foundation: draw → prediction → decision → consequence. */
 const STAGE_1: LevelDefinition = makeLevel({
   levelId: "stage-1-foundation",

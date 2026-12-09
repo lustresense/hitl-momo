@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.35.0-alpha | 2026-12-09 | Fitur | `(0.35.0-alpha)` |
 | 0.34.0-alpha | 2026-12-09 | Perbaikan | `(0.34.0-alpha)` |
 | 0.33.0-alpha | 2026-12-02 | Fitur | `(0.33.0-alpha)` |
 | 0.32.2-alpha | 2026-12-02 | Dokumen | `(0.32.2-alpha)` |
@@ -146,6 +147,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.35.0-alpha — 2026-12-09 — Fitur
+
+**Sumber:** Dias 2026-12-09
+
+**Perubahan:**
+- Tutorial game jadi 4 kartu: Kartu 3 'Apa yang bisa kamu gambar?' menampilkan 20 benda yang dikenal model per kelompok (aman/bahaya/hiasan). Butuh review Can (D-20261126-04 masih tiga kartu).
+
+**Commit:** commit berjudul `(0.35.0-alpha)`
+
+**Bukti:** typecheck+lint PASS; vitest tutorial 7/7; build PASS; 25 unit failures same as baseline; headless browser screenshot; E2E/webcam NOT_TESTED
 
 ---
 

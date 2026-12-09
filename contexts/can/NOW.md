@@ -4,7 +4,7 @@
 - Tampilan tunggal: **r8.3 (`Sketchbook Universe`)** lewat `R83SketchbookShell.tsx`. Sisa legacy (`LegacySketchbookApp`, CSS `00`–`105`, flag `NEXT_PUBLIC_UI_R83`, `proto-html/`, aset Momo lama) serta dead CSS penggaris/nama telah dihapus total.
 - Sampul (`/onboarding/cam`): gerbang TNC kamera hijau `#gate` dipindah ke kiri dan kartu kamera oranye `#camera` + Momo ke kanan secara struktural di layout sampul (`cover-layout.ts`, `CoverScreen.tsx`, `CameraConsentGate.tsx`, `cover.css`), tanpa lapisan timpa CSS.
 - Alur pasca-sampul: `NameStep`, `NameConfirm`, `stt-lab.ts`, dan teks `"SIAPA NAMAMU?"` di sampul dihapus total (selaras `D-20261126-03` — nama diketik di `DreamLoader`); setelah buku terbuka di `/onboarding/cam`, layar langsung masuk ke `/onboarding/card` (`TutorialScreen`).
-- Dokumen & versi disinkronkan ke **`0.34.0-alpha`** melalui `scripts/bump_version.py`; catatan teknis `D-20261126-01/-03` dan perubahan layout sampul tercatat di `DECISIONS.md` (menunggu konfirmasi Owner bila ingin mengunci ID keputusan visual baru dan mendorong fast-forward ke `main`).
+- Dokumen & versi disinkronkan ke **`0.34.0-alpha`** melalui `scripts/bump_version.py`, dan telah dipush ke `ujang-monorepo` serta **`main`** atas instruksi eksplisit Owner 2026-12-09 (fast-forward dari `de7f1de`, belum deploy); usulan `D-20261209-01` tetap menunggu `SETUJUI` Owner bila ingin dikunci aktif di `DECISIONS.md`.
 - Batas bukti & risiko: webcam fisik dan full suite 208-file pada kondisi lingkungan Linux/model ONNX lokal tidak diulang pasca edit final (12 berkas suite NUI/model/Windows bawaan baseline `main` gagal saat snapshot penuh sebelum edit terakhir; uji subset terarah pasca edit final lulus).
 
 ## 2026-11-26 — Migrasi UI r8.3 (0.32.1-alpha, di-push ke `main` 2026-11-26)

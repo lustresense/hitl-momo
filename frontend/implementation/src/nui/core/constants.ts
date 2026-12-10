@@ -115,16 +115,23 @@ export const R1_ANCHOR_LANDMARK = 5;
 export const R1_COMPUTE_WIDTH_PX = 1280;
 export const R1_ONE_EURO_MIN_CUTOFF = 1.0;
 export const R1_ONE_EURO_BETA = 0.01;
-export const R1_ONE_EURO_BETA_PINCH = 0.05;
+/** While pinching (drawing) the pointer is smoothed MORE, not less: straight lines must stay straight. */
+export const R1_ONE_EURO_BETA_PINCH = 0.004;
+export const R1_ONE_EURO_MIN_CUTOFF_PINCH = 0.7;
+/** A palm moving farther than this (fraction of frame width) in one frame is a tracking glitch, not the hand. */
+export const R1_OUTLIER_JUMP = 0.12;
+/** At most this many glitch frames in a row are skipped; after that the new position is trusted. */
+export const R1_OUTLIER_MAX_SKIP = 2;
 export const R1_ONE_EURO_D_CUTOFF = 1.0;
 export const R1_DEADZONE_PX = 4;
 export const R1_CONTROL_BOX = { x0: 0.12, x1: 0.88, y0: 0.1, y1: 0.8 } as const;
 export const R1_DISPLAY_TAU_MS = 35;
-export const R1_PINCH_ENTER_R = 0.3;
+/** Pinch thresholds on the 3D (tilt-robust) thumb-index / palm ratio. 0.3 missed real pinches (Dias 2026-12-10). */
+export const R1_PINCH_ENTER_R = 0.34;
 export const R1_PINCH_HOLD_R = 0.42;
 export const R1_PINCH_ENTER_FRAMES = 2;
 export const R1_PINCH_RELEASE_MIN_MS = 150;
-export const R1_PINCH_COOLDOWN_MS = 250;
+export const R1_PINCH_COOLDOWN_MS = 150;
 export const R1_PINCH_STRENGTH_TOP_R = 0.5;
 export const R1_PINCH_STRENGTH_SPAN_R = 0.2;
 export const R1_ROLLBACK_WINDOW_MS = 600;
@@ -135,8 +142,8 @@ export const R1_T_GAP_MAX_MS = 500;
 export const R1_T_GAP_MEDIAN_MULT = 3;
 export const R1_REACQUIRE_OPEN_FRAMES = 2;
 export const R1_NIB_LANDMARK = 8;
-export const R1_NIB_ONE_EURO_MIN_CUTOFF = 1.5;
-export const R1_NIB_ONE_EURO_BETA = 0.03;
+export const R1_NIB_ONE_EURO_MIN_CUTOFF = 1.0;
+export const R1_NIB_ONE_EURO_BETA = 0.006;
 export const R1_NIB_ROLLBACK_MS = 200;
 export const R1_TARGET_MIN_PX = 64;
 export const R1_TARGET_GAP_PX = 24;

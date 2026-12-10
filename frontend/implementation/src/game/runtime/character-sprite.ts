@@ -10,8 +10,12 @@ import { buildCharacterAKeyframeManifest, type CharacterRuntimeBridge } from "..
 import { CHARACTER_VISUAL_SCALE, PLAYER_HEIGHT, PLAYER_WIDTH } from "./constants";
 import type { PlayerObject } from "./world-setup";
 
-/** Rig texture oversampling: sprites are rasterised 8x and scaled back down. */
-const TEXTURE_SCALE = 8;
+/**
+ * Rig texture oversampling: sprites are rasterised 3x and scaled back down.
+ * Thinman is drawn ~300 device px tall at 1080p, so 3x (1173 px) stays crisp. 8x made 17 frames of
+ * 1664x3128 px (~350 MB of textures) rasterised the moment the sticker landed, which froze the throw.
+ */
+export const TEXTURE_SCALE = 3;
 
 interface CharacterSpriteOptions {
   k: KAPLAYCtx;

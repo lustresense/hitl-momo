@@ -1,11 +1,11 @@
-import { POINTER_OFFSCREEN } from "../core/constants";
+import { POINTER_OFFSCREEN, R1_OUTLIER_JUMP, R1_OUTLIER_MAX_SKIP } from "../core/constants";
 import type { InputSample, Point, SourceKind } from "../core/types";
 import type { HandDetector, HandFrame, HandLandmark } from "./hand-detector";
 import type { InputSource } from "./input-source";
 import {
-  CLICK_ROLLBACK_MS, HOVER_LOOKBACK_MS, POINTER_LANDMARK_INDEX,
+  CLICK_ROLLBACK_MS, HOVER_LOOKBACK_MS,
   chase, computePalmCenter, createLossHold, createNibFilter, createOwnerLock, createPinchDetector,
-  createPointerFilter, createRollbackBuffer, isOpenHand, mapControlBox, pinchRatio,
+  createPointerFilter, createRollbackBuffer, isReleasedHand, pinchRatio,
   type HandCandidate, type HoldState, type Pt, type TimedPt, type Viewport,
 } from "./hand";
 
@@ -76,7 +76,9 @@ export class HandSource implements InputSource {
   private filtered: Point | null = null;
   private display: Point | null = null;
   private nib: Point | null = null;
-  private nibOffset: Point | null = null;
+  /** Last accepted raw palm centre (outlier gate) and how many glitch frames were skipped in a row. */
+  private lastPalm: Pt | null = null;
+  private outlierSkips = 0;
   private pinch = false;
   private pinchStrength = 0;
   private error: string | null = null;
@@ -193,7 +195,25 @@ export class HandSource implements InputSource {
   private processOwner(lm: readonly HandLandmark[], t: number, unique: boolean, aspect: number): void {
     const palm = computePalmCenter(lm);
     if (!palm) return;
-    const mcp5 = lm[POINTER_LANDMARK_INDEX] ?? palm;
+
+    // Tracking glitch gate: while drawing, a palm that teleports in one frame is almost always a bad
+    // detection. Hold the pen still for up to R1_OUTLIER_MAX_SKIP frames instead of drawing a spike.
+    if (unique && this.pinch && this.lastPalm && this.display) {
+      const jump = Math.hypot(palm.x - this.lastPalm.x, (palm.y - this.lastPalm.y) / aspect);
+      if (jump > R1_OUTLIER_JUMP && this.outlierSkips < R1_OUTLIER_MAX_SKIP) {
+        this.outlierSkips++;
+        this.emit({
+          t, x: this.display.x, y: this.display.y, inFrame: true,
+          pinch: this.pinch, pinchStrength: this.pinchStrength,
+          nib: this.nib ? { ...this.nib } : undefined, source: "hand",
+        });
+        return;
+      }
+    }
+    if (unique) {
+      this.outlierSkips = 0;
+      this.lastPalm = { x: palm.x, y: palm.y };
+    }
 
     const r = pinchRatio(lm, aspect) ?? 1;
     const pinchRes = this.pinchDetector.update(r, t, unique);
@@ -215,12 +235,9 @@ export class HandSource implements InputSource {
     const hoverId = this.getHoverId?.(display.x, display.y) ?? null;
     this.rollbackBuffer.push({ x: display.x, y: display.y, t, hoverId });
 
-    const mcp5Px = mapControlBox({ x: 1 - mcp5.x, y: mcp5.y }, vp);
-    if (!pinchRes.pinch || !this.nibOffset) this.nibOffset = { x: display.x - mcp5Px.x, y: display.y - mcp5Px.y };
-    const nibTimed = this.nibFilter.update(
-      pinchRes.pinch ? { x: mcp5Px.x + this.nibOffset.x, y: mcp5Px.y + this.nibOffset.y } : display,
-      t,
-    );
+    // The pen follows the same 5-point palm centre as the cursor (it used to follow one raw knuckle
+    // landmark while pinching, which made lines wobble and jump). Pen = cursor, so no offset either.
+    const nibTimed = this.nibFilter.update(display, t);
     this.nib = { x: nibTimed.x, y: nibTimed.y };
 
     const clickPoint =
@@ -257,7 +274,7 @@ export class HandSource implements InputSource {
       if (best) { id = best.id; best.x = a.x; best.y = a.y; best.t = t; }
       else { id = this.nextTrackId++; this.tracked.push({ id, x: a.x, y: a.y, t }); }
       used.add(id);
-      out.push({ id, open: isOpenHand(lm, aspect), lm });
+      out.push({ id, open: isReleasedHand(lm, aspect), lm });
     }
     return out;
   }
@@ -289,7 +306,8 @@ export class HandSource implements InputSource {
     this.filtered = null;
     this.display = null;
     this.nib = null;
-    this.nibOffset = null;
+    this.lastPalm = null;
+    this.outlierSkips = 0;
     this.pinch = false;
     this.pinchStrength = 0;
   }

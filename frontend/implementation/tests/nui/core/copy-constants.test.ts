@@ -144,7 +144,7 @@ describe("Lampiran A & R1 parity constants", () => {
     expect(R1_ANCHOR_LANDMARK).toBe(5);
     expect(R1_COMPUTE_WIDTH_PX).toBe(1280);
     expect([R1_ONE_EURO_MIN_CUTOFF, R1_ONE_EURO_BETA, R1_ONE_EURO_BETA_PINCH, R1_ONE_EURO_D_CUTOFF]).toEqual([
-      1.0, 0.01, 0.05, 1.0,
+      1.0, 0.01, 0.004, 1.0,
     ]);
     expect(R1_DEADZONE_PX).toBe(4);
     expect(R1_CONTROL_BOX).toEqual({ x0: 0.12, x1: 0.88, y0: 0.1, y1: 0.8 });
@@ -155,13 +155,13 @@ describe("Lampiran A & R1 parity constants", () => {
       R1_PINCH_ENTER_FRAMES,
       R1_PINCH_RELEASE_MIN_MS,
       R1_PINCH_COOLDOWN_MS,
-    ]).toEqual([0.3, 0.42, 2, 150, 250]);
+    ]).toEqual([0.34, 0.42, 2, 150, 150]);
     expect([R1_ROLLBACK_WINDOW_MS, R1_CLICK_ROLLBACK_MS, R1_HOVER_LOOKBACK_MS, R1_NIB_ROLLBACK_MS]).toEqual([
       600, 200, 400, 200,
     ]);
     expect([R1_T_GAP_MIN_MS, R1_T_GAP_MAX_MS, R1_REACQUIRE_OPEN_FRAMES]).toEqual([250, 500, 2]);
     expect([R1_TARGET_MIN_PX, R1_TARGET_GAP_PX, R1_STICKY_HOVER_PAD_PX]).toEqual([64, 24, 24]);
-    expect([R1_NIB_LANDMARK, R1_NIB_ONE_EURO_MIN_CUTOFF, R1_NIB_ONE_EURO_BETA]).toEqual([8, 1.5, 0.03]);
+    expect([R1_NIB_LANDMARK, R1_NIB_ONE_EURO_MIN_CUTOFF, R1_NIB_ONE_EURO_BETA]).toEqual([8, 1.0, 0.006]);
   });
 
   it("re-exports single-source R1 constants in sources/hand/* without drift (SEDANG-5)", () => {

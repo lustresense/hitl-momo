@@ -29,6 +29,12 @@ export interface CanvasCursorProps {
   /** Bila diberikan, pensil/hapus tampil saat di atas kertas; di luar kertas tampil ring 28 px. */
   paperRef?: RefObject<HTMLElement | null>;
   testId?: string;
+  /**
+   * Global hand cursor (Dias 2026-12-10): a plain ring that follows the tracked hand on every screen
+   * that is NOT in canvas mode, so the student always sees where the hand points. Mounted once by
+   * `NuiProvider`; mutually exclusive with the canvas cursor (which needs canvas mode).
+   */
+  global?: boolean;
 }
 
 function isOverChrome(x: number, y: number): boolean {
@@ -55,7 +61,7 @@ function isOverPaper(x: number, y: number, paper: HTMLElement | null): boolean {
  * Kursor khusus mode kanvas (aturan D), port 1:1 `hand.css:10-27` + `hand.js:140-146`.
  * Hanya dirender saat mode kanvas aktif. Posisi & gaya diperbarui via DOM ref di rAF (0 commit/frame).
  */
-export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-cursor" }: CanvasCursorProps) {
+export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-cursor", global = false }: CanvasCursorProps) {
   const controller = useNui();
   const status = useNuiStatus();
 
@@ -67,7 +73,9 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
   const toolRef = useRef<CanvasToolKind>(tool);
   toolRef.current = tool;
 
-  const active = status.canvasMode && (status.simOn || status.activeSource === "hand" || status.ownerActive);
+  const active = global
+    ? !status.canvasMode && (status.activeSource === "hand" || status.ownerActive)
+    : status.canvasMode && (status.simOn || status.activeSource === "hand" || status.ownerActive);
 
   useEffect(() => {
     if (!active) return;
@@ -84,6 +92,18 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
       let cx = frame.x;
       let cy = frame.y;
       let over = false;
+      if (global) {
+        if (!frame.inFrame || frame.source !== "hand") {
+          root.style.display = "none";
+          return;
+        }
+        root.style.display = "block";
+        root.style.transform = `translate(${cx}px, ${cy}px)`;
+        root.classList.toggle("is-pinch", frame.down || frame.pinch);
+        root.classList.toggle("is-lost", frame.frozen);
+        if (ringRef.current) ringRef.current.style.display = "block";
+        return;
+      }
       if (frame.inFrame) {
         /* Kursor utama (hover kertas, ring luar kertas, toolbar, penghapus) selalu mengikuti pusat telapak tangan (frame.x, frame.y).
          * Hanya saat sedang mencubit menggambar dengan pensil, ujung pensil mengikuti pangkal telunjuk (nib) yang di-anchor mulus. */
@@ -148,7 +168,7 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
       unsub();
       clearHoveredTarget();
     };
-  }, [active, controller, paperRef]);
+  }, [active, controller, paperRef, global]);
 
   if (!active) return null;
 
@@ -156,6 +176,7 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
     <div
       ref={rootRef}
       id="hand-cursor"
+      data-global={global ? "true" : undefined}
       aria-hidden="true"
       data-testid={testId}
       style={{

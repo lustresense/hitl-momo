@@ -504,7 +504,10 @@ export class WorkerOwnerGuard {
 
       // High-confidence handedness flip during active bystander cooldown (e.g. opposite-hand bystander
       // occluding owner while crossing!) -> FAIL-CLOSED HOLD without overwriting owner track!
+      // Only when another hand is in view: with a single hand a handedness flip is a misclassification,
+      // and holding on it would freeze the owner until the hand leaves the frame.
       if (
+        rawHandCount >= 2 &&
         hdName &&
         this.lastOwner.handedness &&
         hdName !== this.lastOwner.handedness &&

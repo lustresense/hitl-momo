@@ -264,14 +264,7 @@ try {
   await sleep(300);
   await nuiPinchHold(page, 640, 360, 1300);
 
-  // Card 3 objects list (read-only) -> wait unlocked thumb -> confirm
-  await page.locator('[data-testid="r83-tut-objects"]').waitFor({ state: "visible", timeout: 20000 });
-  check("Tutorial Card 3 lists 20 objects", (await page.locator(".tut-objects__item").count()) === 20);
-  await page.locator('.tut-card[data-i="2"] [data-testid="r83-tut-thumb"]:not(.tut-thumb--locked)').waitFor({ state: "visible", timeout: 25000 });
-  await sleep(300);
-  await nuiPinchHold(page, 640, 360, 1300);
-
-  // Card 4 canvas tools -> 5 tools -> wait unlocked thumb -> "Pilih level"
+  // Card 3 canvas tools -> 5 tools -> wait unlocked thumb -> "Pilih level"
   await page.locator('[data-testid="r83-tut-canvas"]').waitFor({ state: "visible", timeout: 20000 });
   await sleep(250);
   const cBox = await page.locator('[data-testid="r83-tut-canvas"]').boundingBox();
@@ -301,7 +294,7 @@ try {
     const clrBox = await page.locator('[data-testid="r83-tool-clear"]').boundingBox();
     if (clrBox) await nuiPinchHold(page, clrBox.x + clrBox.width / 2, clrBox.y + clrBox.height / 2, 1250);
   }
-  await page.locator('.tut-card[data-i="3"] [data-testid="r83-tut-thumb"]:not(.tut-thumb--locked)').waitFor({ state: "visible", timeout: 25000 });
+  await page.locator('.tut-card[data-i="2"] [data-testid="r83-tut-thumb"]:not(.tut-thumb--locked)').waitFor({ state: "visible", timeout: 25000 });
   await sleep(300);
   await nuiPinchHold(page, 640, 360, 1300);
 

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useSyncExternalStore, typ
 import { env } from "@/src/config/env";
 import type { HandDetector } from "../sources/hand-detector";
 import type { TestSource } from "../sources/test-source";
+import { CanvasCursor } from "./CanvasCursor";
 import { NuiController, type NuiStatusSnapshot } from "./nui-controller";
 
 const NuiContext = createContext<NuiController | null>(null);
@@ -62,7 +63,12 @@ export function NuiProvider({
     if (handDetector !== undefined) controller.setHandDetector(handDetector);
   }, [controller, handDetector]);
 
-  return <NuiContext.Provider value={controller}>{children}</NuiContext.Provider>;
+  return (
+    <NuiContext.Provider value={controller}>
+      {children}
+      <CanvasCursor global testId="r83-hand-cursor" />
+    </NuiContext.Provider>
+  );
 }
 
 /** Deteksi opsional apakah sudah berada di dalam `<NuiProvider>` induk (tanpa throw). */

@@ -5,7 +5,20 @@ import gsap from "gsap";
 import { LegacyGlyph, OwnerIcon } from "@/src/components/ui/owner-icons";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
 import { CharacterAnimationAdapter } from "@/src/game/character/character-animation-adapter";
+import { DRAWABLE_OBJECTS, type DrawableBehavior } from "@/src/domain/levels";
 import { FIGURE_FPS } from "./tutorial-machine";
+
+function ObjectChips({ behavior }: { readonly behavior: DrawableBehavior }) {
+  return (
+    <ul className="tut-objects__list" data-testid={`r83-tut-objects-${behavior}`}>
+      {DRAWABLE_OBJECTS.filter((o) => o.behavior === behavior).map((o) => (
+        <li key={o.labelId} className="tut-objects__item">
+          {o.displayName}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export interface CardSafeDangerProps {
   readonly active: boolean;
@@ -15,6 +28,8 @@ export interface CardSafeDangerProps {
  * Praktik Kartu 2 (port kartu.js:132-143):
  * Dua sisi kertas sobek: kiri "Aman dipijak" (balok/tangga/papan + Thinman lompat),
  * kanan "Kertas sobek" (duri + Thinman gemetar pose gagal).
+ * 2026-12-10 (Dias): tiap sisi juga memuat daftar benda yang dikenal model, plus pita "Hiasan" di bawah,
+ * sehingga 20 benda dari `src/domain/levels.ts` tampil di kartu ini (tutorial tetap tiga kartu).
  */
 export function CardSafeDanger({ active }: CardSafeDangerProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -72,12 +87,13 @@ export function CardSafeDanger({ active }: CardSafeDangerProps) {
   }, [active]);
 
   return (
-    <div ref={rootRef} className="tut-scene tut-safety" data-testid="r83-tut-safety">
+    <div ref={rootRef} className="tut-scene tut-safety" data-testid="r83-tut-safety" aria-label={TUTORIAL_COPY.objectsAriaLabel}>
       <section className="tut-zone tut-zone--safe" aria-label={TUTORIAL_COPY.safeBadge}>
         <span className="tut-zone__badge tut-zone__badge--ok">
           <OwnerIcon name="check" size={16} />
           {TUTORIAL_COPY.safeBadge}
         </span>
+        <ObjectChips behavior="solid" />
         <div className="tut-zone__stage">
           <svg viewBox="0 0 240 240" className="tut-zone__art" aria-hidden="true" focusable="false">
             <path d="M6 204Q120 198 234 204" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" />
@@ -102,6 +118,7 @@ export function CardSafeDanger({ active }: CardSafeDangerProps) {
           <LegacyGlyph name="close" size={16} />
           {TUTORIAL_COPY.dangerBadge}
         </span>
+        <ObjectChips behavior="danger" />
         <div className="tut-zone__stage">
           <svg viewBox="0 0 240 240" className="tut-zone__art" aria-hidden="true" focusable="false">
             <path d="M6 204Q120 198 234 204" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" />
@@ -113,6 +130,12 @@ export function CardSafeDanger({ active }: CardSafeDangerProps) {
           </svg>
           <div ref={ouchRef} className="tut-zone__man tut-zone__man--ouch wb" aria-hidden="true" />
         </div>
+      </section>
+
+      <section className="tut-zone--neutral" aria-label={TUTORIAL_COPY.neutralBadge}>
+        <span className="tut-zone__badge tut-zone__badge--neutral">{TUTORIAL_COPY.neutralBadge}</span>
+        <span className="tut-objects__note">{TUTORIAL_COPY.neutralNote}</span>
+        <ObjectChips behavior="neutral" />
       </section>
 
       <i className="tut-tear" aria-hidden="true" />

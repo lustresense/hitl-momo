@@ -163,6 +163,10 @@ export interface CpuWorkerClientOptions {
   minPresenceConfidence?: number;
   minTrackingConfidence?: number;
   auditIntervalFrames?: number;
+  /** Owner guard: release a locked owner that no visible hand matches after this long (ms). Default: never. */
+  ownerUnmatchedResetMs?: number;
+  /** Owner guard: max wrist jump per frame (normalized) still treated as the same hand. Default 0.18. */
+  ownerMaxJump?: number;
   captureWidth?: number;
   staleThresholdMs?: number;
   yoloEnabled?: boolean;
@@ -490,6 +494,8 @@ export class LabCpuWorkerClient {
         minPresenceConfidence: this.opts.minPresenceConfidence,
         minTrackingConfidence: this.opts.minTrackingConfidence,
         auditIntervalFrames: this.auditIntervalFrames,
+        ownerUnmatchedResetMs: this.opts.ownerUnmatchedResetMs,
+        ownerMaxJump: this.opts.ownerMaxJump,
         preprocess: this.preprocess,
         yoloEnabled: this.opts.yoloEnabled,
       };

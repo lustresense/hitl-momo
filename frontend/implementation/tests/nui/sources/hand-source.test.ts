@@ -243,14 +243,14 @@ describe("HandSource (R1 assembly over HandDetector)", () => {
     hs.stop();
   });
 
-  it("tracks rigid palm center for main cursor and anchors pencil nib to MCP5 on pinch without fingertip jitter", () => {
+  it("pen (nib) follows the stable palm centre, not one knuckle or the fingertip", () => {
     const detector = new MockHandDetector();
     const samples: InputSample[] = [];
     const hs = new HandSource({ detector, getViewport: () => ({ w: 1280, h: 720 }) });
     hs.subscribe((s) => samples.push(s));
     hs.start();
 
-    // Steady hand; index fingertip (lm[8]) jitters wildly while palm & MCP5 stay still.
+    // Steady hand; index fingertip (lm[8]) jitters wildly while the palm stays still.
     for (let i = 0; i < 6; i++) {
       const lm = makeHand({ mcpX: 0.5, mcpY: 0.45, open: true });
       lm[8] = { x: 0.5 + (i % 2 === 0 ? 0.12 : -0.12), y: 0.31, z: 0 };
@@ -260,7 +260,7 @@ describe("HandSource (R1 assembly over HandDetector)", () => {
     expect(Math.abs((hoverSample.nib?.x ?? 0) - hoverSample.x)).toBeLessThan(1);
     expect(Math.abs((hoverSample.nib?.y ?? 0) - hoverSample.y)).toBeLessThan(1);
 
-    // Pinch starts while palm & MCP5 stay still -> zero jump on both display and nib!
+    // Pinch starts while the palm stays still -> no jump on display or nib.
     for (let i = 6; i < 8; i++) {
       const lm = makeHand({ mcpX: 0.5, mcpY: 0.45, open: false, pinchRatio: 0.18 });
       detector.emit(frame(i * 33, [lm]));
@@ -270,12 +270,67 @@ describe("HandSource (R1 assembly over HandDetector)", () => {
     expect(Math.abs(pinchStart.x - hoverSample.x)).toBeLessThan(2);
     expect(Math.abs((pinchStart.nib?.x ?? 0) - hoverSample.x)).toBeLessThan(2);
 
-    // Move MCP5 right (mirrored X increases -> raw mcpX decreases) while pinching -> nib follows MCP5 cleanly.
-    const movedLm = makeHand({ mcpX: 0.5, mcpY: 0.45, open: false, pinchRatio: 0.18 });
-    movedLm[5] = { x: 0.42, y: 0.45, z: 0 };
-    detector.emit(frame(8 * 33, [movedLm]));
+    // One knuckle (MCP5) twitching alone while pinching barely moves the pen (it is 1 of 5 palm points).
+    const twitch = makeHand({ mcpX: 0.5, mcpY: 0.45, open: false, pinchRatio: 0.18 });
+    twitch[5] = { x: 0.46, y: 0.45, z: 0 };
+    detector.emit(frame(8 * 33, [twitch]));
+    const afterTwitch = samples[samples.length - 1]!;
+    expect(Math.abs((afterTwitch.nib?.x ?? 0) - (pinchStart.nib?.x ?? 0))).toBeLessThan(15);
+
+    // Moving the whole hand right (raw x decreases) while pinching moves the pen right.
+    for (let i = 9; i < 20; i++) {
+      detector.emit(frame(i * 33, [makeHand({ mcpX: 0.5 - (i - 8) * 0.01, mcpY: 0.45, open: false, pinchRatio: 0.18 })]));
+    }
     const dragged = samples[samples.length - 1]!;
-    expect((dragged.nib?.x ?? 0) - (pinchStart.nib?.x ?? 0)).toBeGreaterThan(20);
+    expect((dragged.nib?.x ?? 0) - (pinchStart.nib?.x ?? 0)).toBeGreaterThan(40);
+    hs.stop();
+  });
+
+  it("ignores a one-frame tracking glitch while drawing instead of drawing a spike", () => {
+    const detector = new MockHandDetector();
+    const samples: InputSample[] = [];
+    const hs = new HandSource({ detector, getViewport: () => ({ w: 1280, h: 720 }) });
+    hs.subscribe((s) => samples.push(s));
+    hs.start();
+    for (let i = 0; i < 4; i++) detector.emit(frame(i * 33, [makeHand({ mcpX: 0.5, mcpY: 0.45, open: true })]));
+    for (let i = 4; i < 8; i++) {
+      detector.emit(frame(i * 33, [makeHand({ mcpX: 0.5, mcpY: 0.45, open: false, pinchRatio: 0.18 })]));
+    }
+    const before = samples[samples.length - 1]!;
+    expect(before.pinch).toBe(true);
+    // Glitch: palm teleports 30% of the frame for one frame, then comes back.
+    detector.emit(frame(8 * 33, [makeHand({ mcpX: 0.2, mcpY: 0.45, open: false, pinchRatio: 0.18 })]));
+    const glitch = samples[samples.length - 1]!;
+    expect(Math.abs((glitch.nib?.x ?? 0) - (before.nib?.x ?? 0))).toBeLessThan(1);
+    detector.emit(frame(9 * 33, [makeHand({ mcpX: 0.5, mcpY: 0.45, open: false, pinchRatio: 0.18 })]));
+    const back = samples[samples.length - 1]!;
+    expect(Math.abs((back.nib?.x ?? 0) - (before.nib?.x ?? 0))).toBeLessThan(2);
+    // A real fast move that persists is followed after at most 2 skipped frames.
+    for (let i = 10; i < 16; i++) {
+      detector.emit(frame(i * 33, [makeHand({ mcpX: 0.2, mcpY: 0.45, open: false, pinchRatio: 0.18 })]));
+    }
+    expect((samples[samples.length - 1]!.nib?.x ?? 0) - (before.nib?.x ?? 0)).toBeGreaterThan(100);
+    hs.stop();
+  });
+
+  it("re-acquires a lost hand that is relaxed (not pinching) without requiring a wide-open palm", () => {
+    const detector = new MockHandDetector();
+    const samples: InputSample[] = [];
+    const hs = new HandSource({ detector, getViewport: () => ({ w: 1280, h: 720 }) });
+    hs.subscribe((s) => samples.push(s));
+    hs.start();
+    for (let i = 0; i < 4; i++) detector.emit(frame(i * 33, [makeHand({ mcpX: 0.5, mcpY: 0.45, open: true })]));
+    // Hand lost for 1 s (tracking drops).
+    for (let i = 4; i < 34; i++) detector.emit(frame(i * 33, []));
+    // Comes back half-curled: fingers NOT extended (not "open"), but thumb and index apart (not pinching).
+    const relaxed = (): HandLandmark[] => {
+      const lm = makeHand({ mcpX: 0.5, mcpY: 0.45, open: false, pinchRatio: 0.6 });
+      return lm;
+    };
+    for (let i = 34; i < 38; i++) detector.emit(frame(i * 33, [relaxed()]));
+    const last = samples[samples.length - 1]!;
+    expect(last.inFrame).toBe(true);
+    expect(hs.getStatus().ownerActive).toBe(true);
     hs.stop();
   });
 });

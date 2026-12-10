@@ -97,6 +97,10 @@ function makeWorkerClient(
     dynamicOwnerLock: true,
     numHandsPolicy: "fixed-2",
     auditIntervalFrames: 45,
+    // Game (not lab): a fast or forward-moving hand used to be held as "not the owner" forever, so the
+    // student had to pull the hand out of frame. Release such a hold after 350 ms and allow bigger jumps.
+    ownerUnmatchedResetMs: 350,
+    ownerMaxJump: 0.3,
     captureWidth: 320,
     ...handlers,
     onProgress,

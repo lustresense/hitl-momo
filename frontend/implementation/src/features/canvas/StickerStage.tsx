@@ -103,6 +103,19 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
     setStage("ready");
   }, [stamp.label, stamp.drawingInput]);
 
+  // Warm the world's game engine code while the student looks at the sticker, so the throw does
+  // not wait on downloading/parsing KAPLAY mid-animation.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const warm = () => {
+      void import("@/src/game/game-controller").catch(() => undefined);
+      void import("kaplay").catch(() => undefined);
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    if (ric) ric(warm);
+    else window.setTimeout(warm, 200);
+  }, []);
+
   const displayLabel = formatObjectLabel(stamp.label);
 
   const triggerThrow = useCallback(() => {

@@ -39,11 +39,11 @@ function makeHand(opts: { pinchDistY?: number; pinchDistX?: number; extendedFing
 
 describe("pinch constants and pinchStrength", () => {
   it("matches Recipe R1 thresholds", () => {
-    expect(PINCH_ENTER_R).toBe(0.3);
+    expect(PINCH_ENTER_R).toBe(0.34);
     expect(PINCH_HOLD_R).toBe(0.42);
     expect(PINCH_ENTER_FRAMES).toBe(2);
     expect(PINCH_RELEASE_MIN_MS).toBe(150);
-    expect(PINCH_COOLDOWN_MS).toBe(250);
+    expect(PINCH_COOLDOWN_MS).toBe(150);
   });
 
   it("computes clamp01((0.50 - r) / 0.20) accurately", () => {
@@ -111,10 +111,10 @@ describe("createPinchDetector", () => {
     }
   });
 
-  it("resets onset count if r >= 0.30 interrupts a 1-frame spike", () => {
+  it("resets onset count if r >= 0.34 interrupts a 1-frame spike", () => {
     const det = createPinchDetector();
     expect(det.update(0.2, 0, true).pinch).toBe(false);
-    expect(det.update(0.3, 33, true).pinch).toBe(false); // exact 0.30 is not < 0.30
+    expect(det.update(0.34, 33, true).pinch).toBe(false); // exact 0.34 is not < 0.34
     expect(det.update(0.2, 66, true).pinch).toBe(false); // count back to 1
     expect(det.update(0.2, 99, true)).toEqual({ pinch: true, strength: 1, event: "on" });
   });
@@ -161,7 +161,7 @@ describe("createPinchDetector", () => {
     expect(det.update(0.5, 560, true)).toEqual({ pinch: false, strength: 0, event: "off" });
   });
 
-  it("enforces 250ms post-click cooldown and clears state cleanly on reset()", () => {
+  it("enforces 150ms post-click cooldown and clears state cleanly on reset()", () => {
     const det = createPinchDetector();
     det.update(0.2, 0, true);
     det.update(0.2, 33, true); // ON
@@ -171,14 +171,14 @@ describe("createPinchDetector", () => {
     }
     expect(det.update(0.5, 231, true)).toEqual({ pinch: false, strength: 0, event: "off" });
 
-    // During cooldown [231, 481), repeated r < 0.30 frames cannot re-trigger
+    // During cooldown [231, 381), repeated r < 0.34 frames cannot re-trigger
     expect(det.update(0.15, 264, true).pinch).toBe(false);
-    expect(det.update(0.15, 360, true).pinch).toBe(false);
-    expect(det.update(0.15, 480, true).pinch).toBe(false);
+    expect(det.update(0.15, 330, true).pinch).toBe(false);
+    expect(det.update(0.15, 380, true).pinch).toBe(false);
 
-    // At t=481 cooldown ends -> needs 2 unique frames
-    expect(det.update(0.15, 481, true).pinch).toBe(false); // count = 1
-    expect(det.update(0.15, 514, true)).toEqual({ pinch: true, strength: 1, event: "on" });
+    // At t=381 cooldown ends -> needs 2 unique frames
+    expect(det.update(0.15, 381, true).pinch).toBe(false); // count = 1
+    expect(det.update(0.15, 414, true)).toEqual({ pinch: true, strength: 1, event: "on" });
 
     // reset() drops pinch silently and clears cooldown for fresh session timestamps
     det.reset();

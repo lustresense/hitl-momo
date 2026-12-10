@@ -119,6 +119,8 @@ export interface LabWorkerInitMsg {
   /** Optional explicit fixed `numHands` override (1 or 2; default 2). */
   fixedNumHands?: 1 | 2;
   auditIntervalFrames?: number;
+  ownerUnmatchedResetMs?: number;
+  ownerMaxJump?: number;
   preprocess: PreprocessMode;
   dimRecoveryLuma?: number;
   minDetectionConfidence?: number;
@@ -584,6 +586,8 @@ workerScope.onmessage = async (ev: MessageEvent<LabWorkerInboundMsg>) => {
       fixedNumHands: appliedNumHands,
       lockConfirmFrames: activePolicy === "legacy-dynamic" ? 3 : 2,
       auditIntervalFrames: msg.auditIntervalFrames ?? 45,
+      unmatchedResetMs: msg.ownerUnmatchedResetMs,
+      maxJump: msg.ownerMaxJump,
     });
     ownerGuard.reset(appliedNumHands);
 

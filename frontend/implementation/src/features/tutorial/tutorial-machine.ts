@@ -42,15 +42,8 @@ export {
   type CardIndex,
 };
 
-export const TUTORIAL_CARD_INDICES: readonly CardIndex[] = [0, 1, 2, 3] as const;
-export const TUTORIAL_CARD_COUNT = TUTORIAL_CARD_INDICES.length;
-/** Last card (canvas tools); confirming it leaves the tutorial. */
-export const TUTORIAL_LAST_CARD = (TUTORIAL_CARD_COUNT - 1) as CardIndex;
-/** Card with the drawing practice (needs a resize nudge when opened). */
-export const TUTORIAL_CANVAS_CARD: CardIndex = 3;
-/** Offset of card k from the centre of the row, in card slots. */
-export const cardSlot = (k: number): number => k - (TUTORIAL_CARD_COUNT - 1) / 2;
-export const FAN_ROTATIONS: readonly number[] = [-5, -1, 2.5, 5.5] as const;
+export const TUTORIAL_CARD_INDICES: readonly CardIndex[] = [0, 1, 2] as const;
+export const FAN_ROTATIONS: readonly [number, number, number] = [-5, 1.5, 5.5] as const;
 export const TUTORIAL_MOMO_INTRO_MS = 950;
 export const TUTORIAL_MOMO_GREET_MS = 3000;
 export const TUTORIAL_BUBBLE_HIDE_MS = 220;
@@ -104,7 +97,7 @@ export function computeTutorialLayout(vw: number, vh: number): R83TutorialLayout
 
 export function cardRestTransform(index: CardIndex, layout: R83TutorialLayout) {
   return {
-    x: cardSlot(index) * layout.miniGap,
+    x: (index - 1) * layout.miniGap,
     y: layout.miniY,
     rotation: 0,
     scale: layout.mini,
@@ -118,14 +111,11 @@ export function speechLineDelayMs(line: string): number {
 
 export type TutorialStagePhase = "intro-mid" | "intro-strip" | "dealing" | "card-active" | "exiting" | "done";
 
-/** One gate per card (fixed length, so indexing never yields undefined). */
-export type TutorialGates = readonly [CardGate, CardGate, CardGate, CardGate];
-
 export interface TutorialFlowState {
   readonly stage: TutorialStagePhase;
   readonly activeCard: CardIndex;
   readonly completedCards: readonly boolean[];
-  readonly gates: TutorialGates;
+  readonly gates: readonly [CardGate, CardGate, CardGate];
 }
 
 export type TutorialFlowAction =
@@ -142,19 +132,19 @@ export function createTutorialFlowState(initialCard: CardIndex = 0): TutorialFlo
   return {
     stage: "intro-mid",
     activeCard: initialCard,
-    completedCards: TUTORIAL_CARD_INDICES.map((k) => k < initialCard),
-    gates: [startCardGate(0), startCardGate(1), startCardGate(2), startCardGate(3)],
+    completedCards: [initialCard > 0, initialCard > 1, false],
+    gates: [startCardGate(0), startCardGate(1), startCardGate(2)],
   };
 }
 
 function updateGate(
-  gates: TutorialGates,
+  gates: readonly [CardGate, CardGate, CardGate],
   index: CardIndex,
   event: CardEvent,
-): TutorialGates {
+): readonly [CardGate, CardGate, CardGate] {
   const next = cardGate(gates[index], event);
   if (next === gates[index]) return gates;
-  const copy: [CardGate, CardGate, CardGate, CardGate] = [gates[0], gates[1], gates[2], gates[3]];
+  const copy: [CardGate, CardGate, CardGate] = [gates[0], gates[1], gates[2]];
   copy[index] = next;
   return copy;
 }
@@ -189,7 +179,7 @@ export function tutorialFlowReducer(state: TutorialFlowState, action: TutorialFl
       return {
         ...state,
         completedCards: completed,
-        stage: action.index === TUTORIAL_LAST_CARD ? "exiting" : state.stage,
+        stage: action.index === 2 ? "exiting" : state.stage,
         gates,
       };
     }

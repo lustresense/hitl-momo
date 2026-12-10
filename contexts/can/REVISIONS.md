@@ -1,9 +1,16 @@
 # REVISIONS — daftar revisi Owner dan progresnya
 
-## R-D1209 — 2026-12-09 — Kartu tutorial "Apa yang bisa kamu gambar?" (permintaan Dias) · Versi: 0.35.0-alpha (`main`)
+## R-D1209 — 2026-12-09/10 — Daftar benda di Kartu 2 + perbaikan hand tracking (permintaan Dias) · Versi: 0.36.0-alpha (`main`)
 | ID | Pekerjaan | Status | Bukti / next step |
 |---|---|---|---|
-| R-D1209-01 | Tutorial jadi 4 kartu: Kartu 3 baru menampilkan 20 benda yang dikenal model, dikelompokkan Pijakan aman / Bahaya / Hiasan (dari `DIAS_CATALOG` + `DIAS_BEHAVIOR` di `src/domain/levels.ts`); latihan kursor pindah ke Kartu 4 | SELESAI-BELUM-KAMERA; **BUTUH REVIEW CAN** | Bertentangan dengan D-20261126-04 / baris "tiga kartu" di `DECISIONS.md` yang belum diubah: Can perlu SETUJUI (ID baru) atau minta dibalik. Kartu 3 menyebut pisau/pedang (Kartu 2 tetap duri). Typecheck, lint, Vitest tutorial 7/7, build PASS; 25 kegagalan unit lain sama dengan baseline; browser headless OK; E2E r83-flow & webcam fisik NOT_TESTED |
+| R-D1209-01 | Daftar 20 benda yang dikenal model (dari `DIAS_CATALOG` + `DIAS_BEHAVIOR`) dipindah ke **Kartu 2** (aman di bawah badge aman, bahaya di bawah badge bahaya, zona baru "Hiasan"). Tutorial kembali **3 kartu** (versi 4 kartu di 0.35.0 dibatalkan) | SELESAI-BELUM-KAMERA; **BUTUH REVIEW CAN** | Jumlah kartu sesuai D-20261126-04 lagi, tapi Kartu 2 kini menyebut pisau/pedang di samping contoh duri dan menambah zona Hiasan. Vitest tutorial 7/7, headless OK |
+| R-D1209-02 | Kursor tangan global (cincin) tampil di semua layar saat tidak menggambar (`CanvasCursor global` di `NuiProvider`) | SELESAI-BELUM-KAMERA; **BUTUH REVIEW CAN** | Cek kesesuaian dengan aturan kursor/ring D-20261126-06 |
+| R-D1209-03 | Garis gambar loncat/belok: pena ikut pusat telapak (bukan MCP5 + control box), filter halus lebih kuat saat mencubit, satu-dua frame loncatan dibuang | SELESAI-BELUM-KAMERA | Konstanta di `src/nui/core/constants.ts`; tes hand-source/pointer/nib diperbarui |
+| R-D1209-04 | Tangan hilang sampai keluar kamera: owner guard worker kini melepas setelah 350 ms tak cocok + lompatan 0.3; flip tangan kiri/kanan dengan satu tangan tidak mengunci; tangan rileks boleh diambil ulang | SELESAI-BELUM-KAMERA | `tests/nui-lab/owner-guard-release.test.ts` 3/3 |
+| R-D1209-05 | Cubit kadang tidak terbaca: ambang masuk 0.30→0.34, cooldown 250→150 ms, rasio cubit pakai jarak 3D | SELESAI-BELUM-KAMERA | `tests/nui/hand/pinch-detector.test.ts` |
+| R-D1209-06 | Lempar stiker ke dunia patah-patah: tekstur Thinman 8x→3x (17 frame 1664x3128 px ≈350 MB → ≈50 MB) dan mesin KAPLAY dimuat lebih dulu saat stiker tampil | SELESAI-BELUM-DIUKUR | Visual Thinman di dunia belum dilihat di browser; perlu cek ketajaman + kelancaran di laptop sekolah (R-SP-06) |
+
+Bukti gabungan (0.36.0-alpha): typecheck 0 error, lint bersih, `next build` PASS; Vitest 1786 lulus / 25 gagal = sama persis dengan baseline (11 file lama). E2E r83-flow, webcam fisik dan laptop sekolah: NOT_TESTED.
 
 ## R-SP — 2026-12-02 — Revisi sidang progres (2 dari 4 sidang)
 Sumber: `contexts/can/meetings/sidang-progres/` (transkrip + catatan revisi). Sidang berikutnya: evaluasi (April 2027), lalu seminar hasil (Juni 2027).

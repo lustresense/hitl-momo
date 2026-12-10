@@ -12,7 +12,7 @@ import {
 describe("nib-filter constants and trimTail", () => {
   it("uses landmark 8, dedicated ink One Euro params, and 200ms rollback/tail trim", () => {
     expect(NIB_LANDMARK_INDEX).toBe(8);
-    expect(NIB_ONE_EURO).toEqual({ minCutoff: 1.5, beta: 0.03, dCutoff: 1.0, maxGapMs: 500 });
+    expect(NIB_ONE_EURO).toEqual({ minCutoff: 1.0, beta: 0.006, dCutoff: 1.0, maxGapMs: 500 });
     expect(NIB_ROLLBACK_MS).toBe(200);
     expect(NIB_BUFFER_MS).toBe(600);
   });

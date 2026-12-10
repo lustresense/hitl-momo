@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.36.0-alpha | 2026-12-10 | Perbaikan | `(0.36.0-alpha)` |
 | 0.35.0-alpha | 2026-12-09 | Fitur | `(0.35.0-alpha)` |
 | 0.34.0-alpha | 2026-12-09 | Perbaikan | `(0.34.0-alpha)` |
 | 0.33.0-alpha | 2026-12-02 | Fitur | `(0.33.0-alpha)` |
@@ -147,6 +148,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.36.0-alpha — 2026-12-10 — Perbaikan
+
+**Sumber:** Dias 2026-12-10
+
+**Perubahan:**
+- Hand tracking: kursor global, garis lebih stabil, tangan tidak terkunci, cubit lebih peka; daftar benda pindah ke Kartu 2 (tutorial 3 kartu); lempar stiker lebih ringan (tekstur Thinman 3x, prefetch KAPLAY)
+
+**Commit:** commit berjudul `(0.36.0-alpha)`
+
+**Bukti:** tsc 0, lint bersih, build PASS, vitest 25 gagal = baseline; webcam NOT_TESTED
 
 ---
 

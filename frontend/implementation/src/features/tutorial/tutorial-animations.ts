@@ -1,11 +1,8 @@
 import gsap from "gsap";
 import {
   FAN_ROTATIONS,
-  TUTORIAL_CARD_COUNT,
   TUTORIAL_CARD_INDICES,
-  TUTORIAL_LAST_CARD,
   TUTORIAL_TIMING,
-  cardSlot,
   cardRestTransform,
   type CardIndex,
   type R83TutorialLayout,
@@ -31,7 +28,7 @@ export function resetCardsForDeal(refs: TutorialDomRefs, layout: R83TutorialLayo
     if (c) {
       gsap.set(c, {
         scale: layout.s0 * 0.9,
-        x: cardSlot(k) * layout.gap,
+        x: (k - 1) * layout.gap,
         y: -layout.vh * TUTORIAL_TIMING.deal.fromAboveVh,
         rotation: 0,
         opacity: 0,
@@ -91,7 +88,7 @@ export function buildOpenCardTimeline(
       if (el) gsap.set(el, { zIndex: j === idx ? 60 : j < idx ? 10 + j : 30 - j });
     });
   }, 0);
-  for (let j = idx + 1; j < TUTORIAL_CARD_COUNT; j++) {
+  for (let j = idx + 1; j < 3; j++) {
     const restCard = refs.cardRefs.current[j];
     if (restCard) {
       tl.to(
@@ -143,7 +140,7 @@ export function buildDealTimeline(
       0,
     );
   }
-  tl.add(buildOpenCardTimeline(refs, layout, initialCard, onOpened), D.duration + D.stagger * (TUTORIAL_CARD_COUNT - 1) + D.afterDeal);
+  tl.add(buildOpenCardTimeline(refs, layout, initialCard, onOpened), D.duration + D.stagger * 2 + D.afterDeal);
   return tl;
 }
 
@@ -184,7 +181,7 @@ export function buildExitTimeline(
   onComplete: () => void,
 ) {
   const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
-  const exitTl = gsap.timeline().add(buildCloseCardTimeline(refs, layout, TUTORIAL_LAST_CARD, onBeforeClose), 0);
+  const exitTl = gsap.timeline().add(buildCloseCardTimeline(refs, layout, 2, onBeforeClose), 0);
   const allCards = refs.cardRefs.current.filter((c): c is HTMLElement => c !== null);
   if (allCards.length > 0) {
     exitTl.to(

@@ -96,15 +96,15 @@ describe("runtime density initialization & textureScale", () => {
     }
   });
 
-  it("integrated mode: restores stickman textureScale to 8", async () => {
+  it("integrated mode: stickman textureScale is 3 (crisp without huge textures)", async () => {
     loadedSprites.length = 0;
     const h = await startPhysics(true, 800, 450);
     expect(loadedSprites.length).toBeGreaterThan(0);
     const sprite = (loadedSprites.find(s => s.name.includes("stickman")) ?? loadedSprites[0])!;
     // STICKMAN_ASSET.width = 24, STICKMAN_ASSET.height = 48.
-    // 24 * 8 = 192, 48 * 8 = 384
-    expect(decodeURIComponent(sprite.url)).toContain('width="192"');
-    expect(decodeURIComponent(sprite.url)).toContain('height="384"');
+    // 24 * 3 = 72, 48 * 3 = 144
+    expect(decodeURIComponent(sprite.url)).toContain('width="72"');
+    expect(decodeURIComponent(sprite.url)).toContain('height="144"');
     h.handle.destroy();
   });
 

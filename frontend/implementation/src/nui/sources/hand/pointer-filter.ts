@@ -8,6 +8,7 @@ import {
   R1_ONE_EURO_BETA_PINCH,
   R1_ONE_EURO_D_CUTOFF,
   R1_ONE_EURO_MIN_CUTOFF,
+  R1_ONE_EURO_MIN_CUTOFF_PINCH,
   R1_T_GAP_MAX_MS,
 } from "../../core/constants";
 import { OneEuro1D, type OneEuroParams } from "./one-euro";
@@ -50,6 +51,7 @@ export const POINTER_ONE_EURO: OneEuroParams = {
   maxGapMs: R1_T_GAP_MAX_MS,
 };
 export const POINTER_BETA_PINCH = R1_ONE_EURO_BETA_PINCH;
+export const POINTER_MIN_CUTOFF_PINCH = R1_ONE_EURO_MIN_CUTOFF_PINCH;
 export const POINTER_DEADZONE_PX = R1_DEADZONE_PX;
 export const CONTROL_BOX = R1_CONTROL_BOX;
 export const DISPLAY_TAU_MS = R1_DISPLAY_TAU_MS;
@@ -109,8 +111,11 @@ export function createPointerFilter(): PointerFilter {
   return {
     update(raw, tMs, pinching, aspect, vp) {
       const beta = pinching ? POINTER_BETA_PINCH : POINTER_ONE_EURO.beta;
+      const minCutoff = pinching ? POINTER_MIN_CUTOFF_PINCH : POINTER_ONE_EURO.minCutoff;
       fx.params.beta = beta;
       fy.params.beta = beta;
+      fx.params.minCutoff = minCutoff;
+      fy.params.minCutoff = minCutoff;
       if (!Number.isFinite(raw.x) || !Number.isFinite(raw.y) || !Number.isFinite(tMs)) {
         fx.reset();
         fy.reset();

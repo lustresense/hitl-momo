@@ -24,7 +24,7 @@ describe("pointer-filter constants (Plan §5.3.4 R1)", () => {
     expect(POINTER_LANDMARK_INDEX).toBe(5);
     expect(POINTER_COMPUTE_WIDTH).toBe(1280);
     expect(POINTER_ONE_EURO).toEqual({ minCutoff: 1.0, beta: 0.01, dCutoff: 1.0, maxGapMs: 500 });
-    expect(POINTER_BETA_PINCH).toBe(0.05);
+    expect(POINTER_BETA_PINCH).toBe(0.004);
     expect(POINTER_DEADZONE_PX).toBe(4);
     expect(CONTROL_BOX).toEqual({ x0: 0.12, x1: 0.88, y0: 0.1, y1: 0.8 });
     expect(DISPLAY_TAU_MS).toBe(35);
@@ -150,7 +150,7 @@ describe("createPointerFilter", () => {
     }
   });
 
-  it("uses higher beta (0.05) while pinching than while hovering (0.01)", () => {
+  it("smooths MORE while pinching (drawing) than while hovering, so lines stay straight", () => {
     const hover = createPointerFilter();
     const pinch = createPointerFilter();
     hover.update({ x: 0.5, y: 0.45 }, 0, false, ASPECT_16_9, VP);
@@ -164,7 +164,7 @@ describe("createPointerFilter", () => {
       pHover = hover.update(raw, i * 33, false, ASPECT_16_9, VP);
       pPinch = pinch.update(raw, i * 33, true, ASPECT_16_9, VP);
     }
-    expect(pPinch.x).toBeGreaterThan(pHover.x);
+    expect(pPinch.x).toBeLessThan(pHover.x);
   });
 
   it("resets both filter and deadzone anchor after gap > maxGapMs or explicit reset()", () => {

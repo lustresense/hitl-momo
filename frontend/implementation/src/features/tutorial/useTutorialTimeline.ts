@@ -17,9 +17,7 @@ import {
 } from "./tutorial-animations";
 import {
   TUTORIAL_BUBBLE_HIDE_MS,
-  TUTORIAL_CANVAS_CARD,
   TUTORIAL_CARD_INDICES,
-  TUTORIAL_LAST_CARD,
   TUTORIAL_MOMO_GREET_MS,
   TUTORIAL_MOMO_INTRO_MS,
   TUTORIAL_TIMING,
@@ -87,14 +85,14 @@ export function useTutorialTimeline({
   const shadeRef = useRef<HTMLDivElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
-  const cardRefs = useRef<Array<HTMLElement | null>>(TUTORIAL_CARD_INDICES.map(() => null));
-  const flipRefs = useRef<Array<HTMLDivElement | null>>(TUTORIAL_CARD_INDICES.map(() => null));
-  const playRefs = useRef<Array<HTMLElement | null>>(TUTORIAL_CARD_INDICES.map(() => null));
-  const doneRefs = useRef<Array<HTMLSpanElement | null>>(TUTORIAL_CARD_INDICES.map(() => null));
+  const cardRefs = useRef<Array<HTMLElement | null>>([null, null, null]);
+  const flipRefs = useRef<Array<HTMLDivElement | null>>([null, null, null]);
+  const playRefs = useRef<Array<HTMLElement | null>>([null, null, null]);
+  const doneRefs = useRef<Array<HTMLSpanElement | null>>([null, null, null]);
   const domRefsRef = useRef<TutorialDomRefs>({ cardRefs, flipRefs, playRefs, doneRefs });
   const layoutRef = useRef<R83TutorialLayout>(computeTutorialLayout(1280, 720));
   const openedRef = useRef(-1);
-  /** Adegan yang sedang jalan (label bilah "Lewati"): sapaan, lalu kartu 0-3. */
+  /** Adegan yang sedang jalan (label bilah "Lewati"): sapaan, lalu kartu 0-2. */
   const [segment, setSegment] = useState<"intro" | CardIndex>("intro");
   const targetCardRef = useRef<CardIndex>(initialCard);
   /** Terisi hanya selama sapaan Momo, sebelum kartu dibagikan. */
@@ -123,7 +121,7 @@ export function useTutorialTimeline({
     forceOpenCardDom(domRefsRef.current, layoutRef.current, idx);
     openedRef.current = idx;
     setOpenedCard(idx);
-    if (idx === TUTORIAL_CANVAS_CARD) setResizeKey((k) => k + 1);
+    if (idx === 2) setResizeKey((k) => k + 1);
   }, []);
 
   useIsoLayoutEffect(() => {
@@ -290,7 +288,7 @@ export function useTutorialTimeline({
         openedRef.current = -1;
         setOpenedCard(-1);
       };
-      if (idx < TUTORIAL_LAST_CARD) {
+      if (idx < 2) {
         const nextIdx = (idx + 1) as CardIndex;
         targetCardRef.current = nextIdx;
         setSegment(nextIdx);

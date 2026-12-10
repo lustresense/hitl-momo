@@ -210,19 +210,8 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     const safety = screen.getByTestId("r83-tut-safety");
     expect(safety.textContent).toContain(TUTORIAL_COPY.safeBadge);
     expect(safety.textContent).toContain(TUTORIAL_COPY.dangerBadge);
-
-    cleanup();
-
-    // Render Card 3 (objects the model knows) directly: 20 objects in 3 groups, read-only
-    render(
-      <NuiProvider testSource={ts} clock={() => now}>
-        <TutorialScreen initialCard={2} characterDisplayName="Thinman" onStart={onStart} />
-      </NuiProvider>,
-    );
-    await advanceTimers(3600);
-    now += 3600;
-    const objects = screen.getByTestId("r83-tut-objects");
-    expect(objects.querySelectorAll(".tut-objects__item")).toHaveLength(20);
+    // Card 2 also lists the 20 objects the model knows, grouped by behavior
+    expect(safety.querySelectorAll(".tut-objects__item")).toHaveLength(20);
     expect(screen.getByTestId("r83-tut-objects-solid").textContent).toContain("Tangga");
     expect(screen.getByTestId("r83-tut-objects-danger").textContent).toContain("Kaktus");
     expect(screen.getByTestId("r83-tut-objects-neutral").textContent).toContain("Payung");
@@ -233,7 +222,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     render(
       <NuiProvider testSource={ts} clock={() => now}>
         <NuiProbe onReady={(c) => { ctrl = c; }} />
-        <TutorialScreen initialCard={3} characterDisplayName="Thinman" onStart={onStart} />
+        <TutorialScreen initialCard={2} characterDisplayName="Thinman" onStart={onStart} />
       </NuiProvider>,
     );
     await advanceTimers(3600);
@@ -249,7 +238,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     expect(toolbar.textContent).toContain("Bersihkan");
     expect(screen.getByTestId("r83-tutorial-screen").textContent).not.toMatch(/\bBab\b/i);
 
-    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[3]!;
+    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[2]!;
     expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(true);
 
     // 1. Draw stroke (pencil) via NUI Rule D TestSource
@@ -379,8 +368,8 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
   });
 
   it("Card 3 early completion cancels stale intro timers so intro lines never overwrite cardDoneMomoLines[2]", async () => {
-    const introLines = TUTORIAL_COPY.cardMomoLines(3, "Thinman").lines;
-    const doneLines = TUTORIAL_COPY.cardDoneMomoLines(3, "Thinman");
+    const introLines = TUTORIAL_COPY.cardMomoLines(2, "Thinman").lines;
+    const doneLines = TUTORIAL_COPY.cardDoneMomoLines(2, "Thinman");
     let now = 0;
     const ts = new TestSource(() => now);
     let ctrl: NuiController | null = null;
@@ -388,7 +377,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     render(
       <NuiProvider testSource={ts} clock={() => now}>
         <NuiProbe onReady={(c) => { ctrl = c; }} />
-        <TutorialScreen initialCard={3} characterDisplayName="Thinman" onStart={vi.fn()} />
+        <TutorialScreen initialCard={2} characterDisplayName="Thinman" onStart={vi.fn()} />
       </NuiProvider>,
     );
 
@@ -457,7 +446,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     await advanceTimers(50);
     expect(bubble?.textContent).toBe(doneLines[0]);
 
-    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[3]!;
+    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[2]!;
     await advanceTimers(2000);
     expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(true);
     expect(bubble?.textContent).toBe(doneLines[1]);

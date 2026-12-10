@@ -8,11 +8,10 @@ import { MomoStage, R83Bubble, ScreenFrame } from "@/src/features/shared";
 import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
 import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui/react";
 import { CardCanvasTools } from "./CardCanvasTools";
-import { CardObjects } from "./CardObjects";
 import { CardSafeDanger } from "./CardSafeDanger";
 import { CardWalk } from "./CardWalk";
 import { TutorialThumbRing } from "./TutorialThumbRing";
-import { TUTORIAL_CANVAS_CARD, TUTORIAL_CARD_INDICES, cardPhase, type CardIndex } from "./tutorial-machine";
+import { TUTORIAL_CARD_INDICES, cardPhase, type CardIndex } from "./tutorial-machine";
 import { useTutorialTimeline } from "./useTutorialTimeline";
 import "./tutorial.css";
 
@@ -169,12 +168,11 @@ function TutorialScreenInner({
                     <CardWalk active={isOpened} onComplete={() => tl.markPracticeDone(0)} />
                   ) : null}
                   {isOpened && idx === 1 ? <CardSafeDanger active={isOpened} /> : null}
-                  {isOpened && idx === 2 ? <CardObjects /> : null}
-                  {isOpened && idx === TUTORIAL_CANVAS_CARD ? (
+                  {isOpened && idx === 2 ? (
                     <CardCanvasTools
                       active={isOpened}
                       resizeKey={tl.resizeKey}
-                      onComplete={() => tl.markPracticeDone(TUTORIAL_CANVAS_CARD)}
+                      onComplete={() => tl.markPracticeDone(2)}
                     />
                   ) : null}
                 </section>
@@ -210,7 +208,7 @@ function TutorialScreenInner({
 }
 
 /**
- * Layar Tutorial 4 Kartu r8.3 (`/` -> `/onboarding/card`).
+ * Layar Tutorial 3 Kartu r8.3 (`/` -> `/onboarding/card`).
  * Drop-in menerima `TutorialBrochureProps`, dapat di-mount di dalam `AppShell` (NuiProvider root) atau mandiri.
  */
 export function TutorialScreen(props: TutorialScreenProps) {

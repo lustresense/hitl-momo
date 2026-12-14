@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.36.1-alpha | 2026-12-14 | Dokumen | `(0.36.1-alpha)` |
 | 0.36.0-alpha | 2026-12-10 | Perbaikan | `(0.36.0-alpha)` |
 | 0.35.0-alpha | 2026-12-09 | Fitur | `(0.35.0-alpha)` |
 | 0.34.0-alpha | 2026-12-09 | Perbaikan | `(0.34.0-alpha)` |
@@ -148,6 +149,20 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.36.1-alpha — 2026-12-14 — Dokumen
+
+**Sumber:** M-050 / Blackbox Testing & Bimbingan Prof (2026-12-11); D-20261211-01..-03 (Belum dikunci)
+
+**Perubahan:**
+- Arsipkan rekap masalah P0/P1/P2, catatan penjagaan 0.36.0-alpha Dias, dan transkrip verbatim testing/bimbingan Prof (2026-12-11) di contexts/can/meetings/blackbox-testing-2026-12-11/.
+- Tambah usulan D-20261211-01 s.d. -03 (Belum dikunci) di contexts/can/DECISIONS.md, checklist R-BT1211 di REVISIONS.md, M-050 di OWNER_MANDATES.md, serta sinkronisasi NOW.md (root, CAN, DIAS) & SESSION_HANDOFF.md agar agen Can dan Dias paham tanpa mengubah kode terlebih dahulu.
+
+**Commit:** commit berjudul `(0.36.1-alpha)`
+
+**Bukti:** Arsip dokumen, DECISIONS/REVISIONS/NOW/OWNER_MANDATES, & versioning check (bump_version.py --check, verify_agent_bootstrap.py; kode app, build, & DEV tidak diubah)
 
 ---
 

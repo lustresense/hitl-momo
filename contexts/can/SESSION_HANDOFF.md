@@ -1,3 +1,9 @@
+# CAN Agent Session Checkpoint — 2026-12-14
+
+- Repo kerja `/home/user_06/projects/sketchbook-dev-main-20261126` berbasis `origin/main` `8f08a7e` (`0.36.0-alpha`), dinaikkan metadata dokumennya ke **`0.36.1-alpha`** via `scripts/bump_version.py --type Dokumen --bump patch` (hanya dokumentasi/versioning; belum commit/push dan tidak mengubah/mem-build ulang kode game/backend/DEV).
+- Arsip testing & bimbingan Prof (11 Des 2026): `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md`; disinkronkan ke `contexts/can/DECISIONS.md` (`D-20261211-01..-03` **Belum dikunci**), `contexts/can/REVISIONS.md` (`R-BT1211`), `contexts/can/project/OWNER_MANDATES.md` (`M-050`), `contexts/can/NOW.md`, root `NOW.md`, `CHANGELOG.md`, dan `contexts/dias/NOW.md`.
+- Pengaman agar tidak keliru di sesi berikutnya: (1) rujukan patch `fix/ux-nui-intuitive` pada catatan testing belum tergabung ke `main` (`R1_PINCH_RELEASE_MIN_MS = 150`, `R1_ONE_EURO_BETA_PINCH = 0.004`, `JOY_BASE = 0.35` masih aktif di `8f08a7e`); (2) perbaikan `0.36.0-alpha` dari Dias (`R-D1209`) wajib dijaga jangan rusak; (3) **jangan ubah kode dulu** sebelum Owner memilih & menyetujui `D-20261211-01..-03`.
+
 # CAN Agent Session Checkpoint — 2026-12-09
 
 - Repo kerja: branch **`ujang-monorepo`** dan **`main`** kini berada pada rilis **`0.34.0-alpha`** (sinkron via `scripts/bump_version.py`; dipush ke `main` secara fast-forward dari `de7f1de` atas instruksi eksplisit Owner 2026-12-09, identity lokal `lustresense` tanpa AI trailer; belum deploy).

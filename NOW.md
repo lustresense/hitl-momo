@@ -1,5 +1,10 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-12-14 — Catatan Blackbox Testing & Bimbingan Prof 2026-12-11 (`0.36.1-alpha`, dokumen saja, belum push)
+- Arsip gabungan hasil testing 4 responden non-TRM/TRM, uji mandiri Owner di `0.36.0-alpha`, dan bimbingan Prof Tri Budi (11 Desember 2026) ditempatkan di `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md`.
+- Keputusan baru ditampung sebagai **Usulan / Belum dikunci** di `contexts/can/DECISIONS.md` (`D-20261211-01` s.d. `-03`) dan backlog `R-BT1211` di `contexts/can/REVISIONS.md`, sedangkan **kode frontend/backend dan build DEV (`8f08a7e`) sengaja tidak diubah dulu (`M-050`)** sampai Owner mengunci pilihan (termasuk kendali Thinman Opsi 1 vs Opsi 2).
+- **Sinkronisasi untuk agen Dias (`contexts/dias/NOW.md`):** perbaikan Dias di `0.36.0-alpha` tetap dipertahankan; loop inti `Gambar -> Top-3 -> Accept/Correct/Override -> World 2D -> Logging` serta kontrak backend tidak berubah, sambil menyiapkan dukungan fallback Tablet/Mouse/Sentuh yang mulus sesuai arahan Prof Tri Budi.
+
 ## 2026-12-09 — Pembersihan single-source r8.3, balik layout sampul, dan hapus alur nama sampul (0.34.0-alpha, di-push ke `ujang-monorepo` & `main`, belum deploy)
 - Game (`frontend/implementation/`): UI r8.3 (`Sketchbook Universe`) kini satu-satunya shell resmi. Sisa layar lama pra-r8.3, flag `NEXT_PUBLIC_UI_R83`, `proto-html/`, aset `momo.svg`/`momo-placeholder/`, serta dead CSS penggaris/nama sampul dihapus; sampul `/onboarding/cam` menukar posisi gate TNC hijau ke kiri dan kartu kamera oranye + Momo ke kanan (tanpa timpa/override), dan fase `"SIAPA NAMAMU?"` (`NameStep`/`stt-lab`) dihapus total sehingga setelah sampul buku langsung menuju `/onboarding/card` (Tutorial 3 Kartu), sementara nama siswa tetap diketik di `DreamLoader` (`D-20261126-03`).
 - Batas perubahan lintas-tim: `deploy/`, logika `backend/` & `frontend/admin/`, `train/`, dan `weights/` tidak disentuh (hanya string versi di `VERSION`, kedua `package.json`, dan `backend/app/main.py` diselaraskan via `scripts/bump_version.py`).

@@ -48,6 +48,7 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 
 > Rekonsiliasi 2026-11-26: D-20261126-03 s.d. -06 disetujui Owner melalui chat. Baseline implementasi `main` 4c716641c2dc089f58cb4ee0637c52221f96a1c5, versi 0.32.1-alpha. Rekonsiliasi dokumentasi ini diizinkan untuk dipublikasikan oleh Owner pada 2026-11-26. Keputusan desain tidak membuktikan implementasi atau runtime; bagian historis dibaca sesuai tanggal, dan tidak mengaktifkan kembali ketentuan yang telah direvisi/dicabut.
 > Rekonsiliasi teknis 2026-12-09 (`0.34.0-alpha`, `ujang-monorepo`): kode mewujudkan UI r8.3 tunggal (`NEXT_PUBLIC_UI_R83` & shell lama dihapus per `D-20261126-01`), menghapus total `NameStep`/`stt-lab` dari sampul sehingga `/onboarding/cam` langsung membuka buku ke `/onboarding/card` (`D-20261126-03`), serta mengajukan usulan `D-20261209-01` (balik posisi sampul: gate TNC hijau kiri, kartu kamera oranye + Momo kanan) menunggu `SETUJUI` Owner.
+> Catatan audit blackbox testing & bimbingan Prof Tri Budi 2026-12-11 (`0.36.1-alpha`, arsip `2026-12-14`): temuan P0/P1/P2 dan transkrip verbatim diarsipkan di `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md`; usulan `D-20261211-01` s.d. `-03` berstatus **Belum dikunci** menunggu pilihan/`SETUJUI` Owner. Perbaikan `0.36.0-alpha` dari Dias (`WorkerOwnerGuard`, pinch jarak 3D P4-P8, YOLO OFF default, `CanvasCursor` global, `R1_OUTLIER_JUMP`, sprite Thinman 3x, prefetch KAPLAY, daftar 20 benda Kartu 2) dipertahankan; kode belum diubah.
 
 | Area | Keputusan aktif | Status |
 |---|---|---|
@@ -137,6 +138,39 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 | 2026-10-05 — Penegasan visual cover onboarding | Onboarding camera ditegaskan sebagai cover Sketchbook Universe sehingga dominasi hijau pada keseluruhan layar adalah treatment khusus cover, bukan aturan background global untuk page lain. | Aktif |
 
 ## Entri Perubahan Terbaru
+
+### D-20261211-01 — Belum dikunci (Menunggu pilihan & SETUJUI Owner) — Revisi kendali Thinman di World & anti-stuck (P0/P1)
+- **Keputusan/ubahannya:** berdasarkan uji coba mandiri Owner di `0.36.0-alpha` (`8f08a7e`) dan blackbox testing Iqbal (terjepit objek pagar 20 menit), kendali cubit-geser Thinman saat ini (`JOY_BASE = 0.35`, `TAP_JUMP_MS = 230`, `JOY_FLICK_UP_PX = 40`) terasa berat saat tarik pendek dan sulit memicu lompat; disiapkan dua opsi untuk dipilih Owner sebelum penulisan kode:
+  1. **Opsi 1 (anti-frustrasi):** tambah 3 tombol besar di layar bawah (`Kiri`, `Kanan`, `Lompat`) yang bisa dipakai via sentuh/mouse maupun kursor tangan, tetap mendukung panah/WASD/Spasi di keyboard.
+  2. **Opsi 2 (tetap cubit-geser):** longgarkan parameter joystick (`JOY_BASE` `0.35 -> 0.70`, `JOY_SPAN_PX` `110 -> 65`, `TAP_JUMP_MS` `230 -> 350`, `TAP_MAX_MOVE_PX` `10 -> 26`, `JOY_FLICK_UP_PX` `40 -> 24`).
+  3. **Deteksi stuck (P1):** bila Thinman tertahan/tidak bisa maju >3–4 detik, tampilkan penanda/arahan singkat dari Momo menuju `Gambar lagi` atau `Coba lagi`.
+- **Mengubah entri lama:** bila disetujui, memperinci butir #7 pada `D-20261126-01` serta batas area `Kontrol karakter`.
+- **Bukti:** `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md` (§1, §2 #3–#4, §3 P0 #1 / P1 #4, §4 Sesi 1 & Sesi 5); dicek langsung terhadap `frontend/implementation/src/nui/core/constants.ts` di `main` (`8f08a7e`).
+- **Dampak:** kendali Thinman dan UI World (`frontend/implementation/`), buku PA Bab 4, dan uji siswa SMP. Tidak mengubah API/model/admin Dias.
+- **Alasan status:** menunggu pilihan eksplisit Owner antara **Opsi 1** atau **Opsi 2**; kode `main` sengaja belum diubah (`M-050`).
+- **Teknis:** `CHANGELOG.md` root `0.36.1-alpha` (dokumen/catatan saja; kode belum diubah).
+- **Menunggu:** pilihan Owner (`Opsi 1` / `Opsi 2`) serta `SETUJUI D-20261211-01` atau `TOLAK D-20261211-01`.
+
+### D-20261211-02 — Belum dikunci (Usulan Direvisi — Menunggu SETUJUI Owner) — Penyetelan lepas cubit/filter NUI, perbaikan kamera hitam, & kejelasan UI tutorial/pilihan (P0/P1)
+- **Keputusan/ubahannya:** menampung daftar perbaikan lapangan dari 4 responden blackbox testing 11 Des 2026 dengan menjaga penuh perbaikan Dias di `0.36.0-alpha` (`WorkerOwnerGuard` reset 350 ms, pinch murni jarak 3D jempol–telunjuk tanpa *classifier*, YOLO OFF default, `CanvasCursor` global, `R1_OUTLIER_JUMP`, sprite Thinman 3x, *prefetch* KAPLAY, daftar 20 benda Kartu 2) serta aturan baku (`#gate` di sampul dan `DreamLoader` **tetap ada**; UI game **tanpa emoji** dan **tanpa teks dalam kurung**):
+  1. Turunkan tahanan lepas cubit (`R1_PINCH_RELEASE_MIN_MS` `150 -> 35 ms`, cooldown `150 -> 80 ms`) dan ringankan filter 1€ / `nibFilter` (`R1_ONE_EURO_BETA_PINCH = 0.004` di `main` saat ini).
+  2. Perbaiki bug kamera hitam saat tab ditutup lalu tautan terakhir dibuka ulang (`shared-stream.ts` cek `stream.active` & `track.readyState === 'ended'` + `pageshow`/`visibilitychange`, serta peringatan kamera mati).
+  3. Sederhanakan syarat tutorial latihan alat agar cukup mewajibkan `Mundur` (*Undo*) tanpa memaksa `Maju` (*Redo*), perjelas label & zona kiri-kanan `Coba Lagi` vs `Gambar Lagi`, hapus bayangan tombol di `.r83-rec-chip` agar tidak disangka tombol klik, rapikan posisi/ukuran `Mundur` dari tepi *backlight*, serta ringkas teks/jeda baca dan tambah penanda visual (*sign*) cubit-geser. (Catatan sinkronisasi `main`: karena `0.36.0-alpha` memakai 3 kartu tutorial sesuai `R-D1209-01`, rujukan "Kartu 4" di log testing mengacu pada kartu latihan alat/kursor.)
+- **Mengubah entri lama:** bila disetujui, memperinci `D-20261126-01` (butir #4/#5/#8), `D-20261126-04`, dan `D-20261126-06`.
+- **Bukti:** `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md` (§1, §2 #1–#2/#5–#12, §3 P0 #2–#3 / P1 #5–#6, §5, Sesi 1–4); rujukan teknis awal tercatat berasal dari patch eksternal `fix/ux-nui-intuitive` yang belum tergabung ke `main` (`8f08a7e`).
+- **Dampak:** pipeline NUI, kamera, tutorial, dan UI kanvas/keputusan (`frontend/implementation/`). Tidak mengubah kontrak/backend Dias.
+- **Alasan status:** arsip revisi uji lapangan menunggu konfirmasi eksplisit Owner (`M-050`: *"jangan ubah apapun dulu"*).
+- **Teknis:** `CHANGELOG.md` root `0.36.1-alpha` (dokumen/catatan saja; belum diterapkan di `main`).
+- **Menunggu:** `SETUJUI D-20261211-02` atau `TOLAK D-20261211-02`.
+
+### D-20261211-03 — Belum dikunci (Arahan Pembimbing — Menunggu SETUJUI Owner) — Jalur alternatif resmi Tablet / Mouse / Sentuh & opsi penyesuaian judul PA (P2)
+- **Keputusan/ubahannya:** mengikuti arahan langsung Prof Tri Budi pada bimbingan 11 Desember 2026: tetap upayakan perbaikan *finger tracking* kamera terlebih dahulu, namun wajib siapkan jalur **Tablet / Mouse / Sentuh** berjalan 100% mulus sebagai solusi alternatif (*fallback*) resmi bila kondisi lab/cahaya lapangan tidak mendukung, lengkap dengan justifikasi keterbatasan kamera monokuler dan porsi kendala di Bab 4 buku PA, serta membuka opsi penyesuaian judul PA berdasarkan kesepakatan pembimbing dan mahasiswa selama skenario inti AI-HITL (`Gambar -> Top-3 -> Accept/Correct/Override -> World 2D -> Logging`) berjalan penuh.
+- **Mengubah entri lama:** bila disetujui, memperbarui catatan keterbatasan area `MediaPipe/camera` dan `Judul/branding` pada tabel `Yang Sengaja Tidak Difinalkan` / `Keputusan Aktif`.
+- **Bukti:** transkrip verbatim bimbingan Prof Tri Budi 11 Desember 2026 pada `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md` (§2 #13, §3 P2 #7–#8, §4 Sesi 6, §6.5).
+- **Dampak:** strategi pengujian siswa SMP, penulisan Bab 4 buku PA, sinkronisasi Bu Hesti & Dias, dan kesiapan mode sentuh/mouse di `frontend/implementation/`.
+- **Alasan status:** arahan bersyarat pembimbing; penguncian formal menunggu konfirmasi Owner.
+- **Teknis:** `CHANGELOG.md` root `0.36.1-alpha` (dokumen saja; belum ada perubahan kode).
+- **Menunggu:** `SETUJUI D-20261211-03` atau `TOLAK D-20261211-03`.
 
 ### D-20261209-01 — Belum dikunci (Menunggu SETUJUI Owner) — Pembalikan posisi elemen sampul (/onboarding/cam)
 - **Keputusan/ubahannya:** pada layar sampul (`/onboarding/cam`), gerbang TNC kamera hijau (`#gate`) ditempatkan di kiri dan kartu kamera oranye (`#camera`) + Momo ditempatkan di kanan secara struktural di tata letak sampul (`cover-layout.ts`, `CoverScreen.tsx`, `CameraConsentGate.tsx`, `cover.css`) tanpa timpa CSS. Pasca buka buku dari `/onboarding/cam`, layar langsung masuk ke `/onboarding/card` (Tutorial 3 Kartu), menegaskan penghapusan total `"SIAPA NAMAMU?"` / `NameStep` / `stt-lab` di sampul sesuai D-20261126-03.

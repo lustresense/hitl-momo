@@ -1,5 +1,19 @@
 # REVISIONS — daftar revisi Owner dan progresnya
 
+## R-BT1211 — 2026-12-11/14 — Revisi Blackbox Testing (4 Responden + Uji Mandiri `0.36.0-alpha`) & Bimbingan Prof Tri Budi · Versi catatan: `0.36.1-alpha`
+Sumber: `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md` (`D-20261211-01` s.d. `-03`, berstatus **Belum dikunci**; perbaikan `R-D1209` di `0.36.0-alpha` dipertahankan dan kode **belum diubah** sesuai `M-050`).
+
+| ID | Prioritas | Pekerjaan | Status di `main` (`8f08a7e`) | Keterangan / next step |
+|---|---|---|---|---|
+| R-BT1211-01 | P0 | Kendali Thinman di World (`JOY_BASE=0.35`, `TAP_JUMP_MS=230`, `JOY_FLICK_UP_PX=40`) | BELUM; **BUTUH PILIHAN OWNER** | Owner pilih **Opsi 1** (3 tombol besar `Kiri/Kanan/Lompat` + keyboard) atau **Opsi 2** (`JOY_BASE 0.70`, `JOY_SPAN_PX 65`, `TAP_JUMP_MS 350`, `TAP_MAX_MOVE_PX 26`, `JOY_FLICK_UP_PX 24`) -> `D-20261211-01` |
+| R-BT1211-02 | P0 | Lepas cubit terasa telat (`150 ms` -> `35 ms`, cooldown `150 -> 80 ms`) & ringankan filter 1€ (`0.004`) / `nibFilter` | BELUM DI `main` (tercatat ada di patch eksternal `fix/ux-nui-intuitive`) | Terapkan tanpa merusak `R-D1209` (`WorkerOwnerGuard`, pinch jarak 3D P4-P8, YOLO OFF, `CanvasCursor` global) -> `D-20261211-02` |
+| R-BT1211-03 | P0 | UI tutorial & pilihan (`Coba Lagi` vs `Gambar Lagi` + zona kiri-kanan, hapus bayangan tombol `.r83-rec-chip`, pangkas teks Momo, latihan alat cukup wajib `Mundur` tanpa wajib `Maju`) | BELUM DI `main` (sebagian di catatan `fix/ux-nui-intuitive`; ingat `main` `0.36.0` memakai 3 kartu) | Selaraskan sambil jaga aturan baku: `#gate` & `DreamLoader` tetap ada, tanpa emoji & tanpa teks dalam kurung di UI game -> `D-20261211-02` |
+| R-BT1211-04 | P0 | Bug kamera hitam saat tab ditutup lalu link terakhir dibuka ulang | BELUM | Cek `stream.active` & `track.readyState === 'ended'` di `shared-stream.ts` + `pageshow`/`visibilitychange` + peringatan kamera mati -> `D-20261211-02` |
+| R-BT1211-05 | P1 | Deteksi Thinman *stuck* (>3–4 detik tertahan objek sendiri, kasus "pagar" 20 menit Iqbal) | BELUM | Munculkan pesan singkat Momo untuk `Gambar lagi` / `Coba lagi` -> `D-20261211-01` |
+| R-BT1211-06 | P1 | Posisi/ukuran tombol alat kanvas (`Mundur`) agar aman dari tepi kamera / *backlight* & penanda visual (*sign*) "cubit lalu geser" | SEBAGIAN / BELUM | Jaga jarak dari tepi kamera dan tambah animasi/ikon cubit + panah arah sederhana tanpa teks panjang |
+| R-BT1211-07 | P2 | Pastikan jalur **Mouse / Sentuh / Tablet** 100% mulus sebagai *fallback* resmi sesuai arahan Prof Tri Budi | BELUM DIVERIFIKASI PENUH | Jalur alternatif bila kamera lapangan/SMP memburuk sambil tetap mengupayakan kamera -> `D-20261211-03` |
+| R-BT1211-08 | P2 | Sinkronisasi hasil ke Bu Hesti & dokumentasi Bab 4 (Iterasi 1 Blackbox vs Iterasi 2 revisi + opsi penyesuaian judul bila disepakati) | BELUM | Hubungkan dengan data benchmark `R-SP-01` / `R-SP-03` -> `D-20261211-03` |
+
 ## R-D1209 — 2026-12-09/10 — Daftar benda di Kartu 2 + perbaikan hand tracking (permintaan Dias) · Versi: 0.36.0-alpha (`main`)
 | ID | Pekerjaan | Status | Bukti / next step |
 |---|---|---|---|

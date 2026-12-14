@@ -1,5 +1,10 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-12-14 — Arsip catatan Blackbox Testing & Bimbingan Prof 2026-12-11 (0.36.1-alpha, dokumen saja)
+- Catatan lengkap hasil uji lapangan 4 responden (Iqbal, Haris, Teman Dias, Responden 4), uji mandiri Farchan di `0.36.0-alpha`, serta transkrip verbatim bimbingan Prof Tri Budi (11 Desember 2026) diarsipkan di `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md`.
+- **Kode `main` (`8f08a7e`, `0.36.0-alpha`) sengaja tidak diubah dulu (`M-050`):** usulan revisi P0/P1/P2 dicatat sebagai **`Belum dikunci`** di `contexts/can/DECISIONS.md` (`D-20261211-01` kendali Thinman Opsi 1 vs Opsi 2 + anti-stuck; `D-20261211-02` lepas cubit/filter NUI, bug kamera hitam, kejelasan UI/latihan alat; `D-20261211-03` jalur fallback resmi Tablet/Mouse/Sentuh & opsi judul PA) dan `contexts/can/REVISIONS.md` (`R-BT1211`).
+- Semua perbaikan `0.36.0-alpha` dari Dias (`R-D1209`: `WorkerOwnerGuard`, pinch jarak 3D, YOLO OFF default, `CanvasCursor` global, `R1_OUTLIER_JUMP`, sprite Thinman 3x, prefetch KAPLAY, 20 benda Kartu 2) tetap dipertahankan; aturan baku `#gate`, `DreamLoader`, no emoji, dan no teks dalam kurung di UI game tetap berlaku.
+
 ## 2026-12-09 — Pembersihan single-source r8.3, balik layout sampul, dan hapus alur nama sampul (0.34.0-alpha, branch `ujang-monorepo`)
 - Tampilan tunggal: **r8.3 (`Sketchbook Universe`)** lewat `R83SketchbookShell.tsx`. Sisa legacy (`LegacySketchbookApp`, CSS `00`–`105`, flag `NEXT_PUBLIC_UI_R83`, `proto-html/`, aset Momo lama) serta dead CSS penggaris/nama telah dihapus total.
 - Sampul (`/onboarding/cam`): gerbang TNC kamera hijau `#gate` dipindah ke kiri dan kartu kamera oranye `#camera` + Momo ke kanan secara struktural di layout sampul (`cover-layout.ts`, `CoverScreen.tsx`, `CameraConsentGate.tsx`, `cover.css`), tanpa lapisan timpa CSS.

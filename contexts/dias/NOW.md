@@ -14,14 +14,14 @@
 | Script training 6 arsitektur + evaluasi | Dimigrasikan, **tidak dijalankan** | — |
 | Docker image build | NOT_TESTED | — |
 
-## Sinkronisasi Lintas-Pemilik (CAN, 2026-12-14, `0.36.1-alpha`, catatan integrator / bukan keputusan Dias)
-- **Status freeze saat ini (`M-050`):** Owner memasukkan catatan hasil Blackbox Testing (11 Des 2026, 4 responden + uji mandiri Owner di `0.36.0-alpha` `8f08a7e`) dan Bimbingan Prof Tri Budi sebagai arsip & draf keputusan **tanpa mengubah kode app/backend dulu**.
-- **Perbaikan `0.36.0-alpha` dari Dias TIDAK BOLEH dirusak:** `WorkerOwnerGuard` (reset 350 ms), pinch jarak 3D jempol–telunjuk tanpa *classifier*, YOLO OFF default, `CanvasCursor` global, `R1_OUTLIER_JUMP`, penghematan sprite Thinman 3x, *prefetch* KAPLAY, dan daftar 20 benda Kartu 2 tetap menjadi baseline (`R-D1209`, tetap butuh review akhir CAN pada item Kartu 2 & ring kursor).
-- **4 akar temuan lapangan CAN & backlog P0–P2 (rincian di `contexts/can/REVISIONS.md` `R-BT1211` & `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md`):**
-  1. Pinch masih terasa telat lepas (`150 ms`) & filter 1€ (`0.004`) terasa berat di kamera monokuler.
-  2. Kendali Thinman di World (`JOY_BASE=0.35`, `TAP_JUMP_MS=230`) & risiko terjepit objek ("pagar" 20 menit) -> menunggu pilihan Owner **Opsi 1** (tombol `Kiri/Kanan/Lompat` + keyboard) atau **Opsi 2** (re-tuning cubit-geser) di `D-20261211-01`.
-  3. Kejelasan UI (teks Momo terlalu panjang/cepat, pil `.r83-rec-chip` dikira tombol, `Coba Lagi` vs `Gambar Lagi`, latihan alat tanpa wajib `Redo`, posisi tombol `Mundur`) & bug kamera hitam saat tab ditutup lalu buka link terakhir.
-  4. **Arahan Prof Tri Budi (11 Des 2026, `D-20261211-03` Belum dikunci):** tetap upayakan solusi kamera sambil menyiapkan jalur resmi **Tablet / Mouse / Sentuh** 100% mulus jika kondisi kelas SMP tidak memungkinkan; **core loop HITL `Gambar -> Top-3 -> Accept/Correct/Override -> Gameplay 2D -> Logging`, kontrak REST/backend Dias, `/admin`, `#gate`, dan `DreamLoader` tetap dipertahankan.**
+## Sinkronisasi Lintas-Pemilik (CAN, 2026-12-15, `0.37.0-alpha` di-push ke `main`, catatan integrator / bukan keputusan Dias)
+- **Pembaruan dari CAN (`M-051`, `M-052`):** revisi UI/NUI lapangan (`R-BT1211-01..-06`), badge pinch luar pil tools, saran gambar laci krem horizontal, dan brosur tutorial interaktif Momo sudah diterapkan di DEV (`https://dev.momominum.tech`) dan di-push ke `origin/main`; versi monorepo `0.37.0-alpha` (`backend/app/main.py` & `frontend/admin/package.json` hanya ikut penyelarasan string versi via `bump_version.py`, tanpa mengubah logika backend/admin/model/Kartu 2 20 benda milik Dias).
+- **Perbaikan `0.36.0-alpha` dari Dias tetap dijaga utuh:** `WorkerOwnerGuard` (reset 350 ms), pinch jarak 3D jempol–telunjuk tanpa *classifier*, YOLO OFF default, `CanvasCursor` global (diperluas adaptif cermin cam), `R1_OUTLIER_JUMP`, sprite Thinman 3x, *prefetch* KAPLAY, dan daftar 20 benda Kartu 2.
+- **Ringkasan yang berubah di frontend game CAN (`frontend/implementation/`):**
+  1. Pinch lebih cepat lepas (`35 ms`, `frameDt`, cooldown `80 ms`) + filter 1€ lebih ringan (`BETA=0.025`, `BETA_PINCH=0.018`, `NIB_BETA=0.022`) + lock 5 pita vertikal toolbar kanan (`resolveToolbarSnap`, hold `220 ms`, `.draw-tools` geser ke `right: 26px`).
+  2. World Thinman memiliki tombol layar `Kiri/Kanan/Lompat` (Opsi 1) sekaligus joystick cubit yang lebih longgar (Opsi 2) + detektor *stuck* `3,5 dtk`.
+  3. Kamera intent `r83_cam_wanted` disimpan di `sessionStorage` + `localStorage` + pantau track `ended` + badge peringatan `#cam-pip`; UI membedakan `Ulangi jalan` / `Tebak ulang` / `Gambar lagi`, `.r83-rec-chip` pasif non-tombol, Kartu 3 wajib 4 alat tanpa `Maju`, `DreamLoader` Opsi 2 non-"Zzz", serta satu Momo alert.
+  4. **Kontrak Dias tidak berubah:** payload `/predict`, `/api/*`, `/admin`, `#gate`, `DreamLoader`, dan core loop HITL `Gambar -> Top-3 -> Accept/Correct/Override -> Gameplay 2D -> Logging` tetap 100% kompatibel.
 
 ## Yang perlu diputuskan Dias
 1. Serahkan model retrain + `.labels.json` (atau putuskan tetap model lama). Lihat K2.

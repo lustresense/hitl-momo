@@ -119,7 +119,7 @@
 /* ---------- 2. bubble Momo & gate (lc.css:39-52) ---------- */
 [data-ui="r83"] #gate,
 [data-ui="r83"] #bubble,
-[data-ui="r83"] .r83-bubble,
+[data-ui="r83"] .r83-bubble:not(.r83-bubble--rec):not(.r83-bubble--tut),
 [data-ui="r83"] #su-bubble {
   background: var(--nb-leaf) !important;
   border-color: transparent !important;
@@ -131,8 +131,8 @@
 [data-ui="r83"] #gate::after,
 [data-ui="r83"] #bubble::after,
 [data-ui="r83"] #gate[data-side]::after,
-[data-ui="r83"] .r83-bubble::after,
-[data-ui="r83"] .r83-bubble[data-side]::after,
+[data-ui="r83"] .r83-bubble:not(.r83-bubble--rec):not(.r83-bubble--tut)::after,
+[data-ui="r83"] .r83-bubble:not(.r83-bubble--rec):not(.r83-bubble--tut)[data-side]::after,
 [data-ui="r83"] #su-bubble::after,
 [data-ui="r83"] #su-bubble[data-side]::after {
   background: var(--nb-leaf) !important;

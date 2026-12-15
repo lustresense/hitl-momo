@@ -42,8 +42,8 @@ describe("pinch constants and pinchStrength", () => {
     expect(PINCH_ENTER_R).toBe(0.34);
     expect(PINCH_HOLD_R).toBe(0.42);
     expect(PINCH_ENTER_FRAMES).toBe(2);
-    expect(PINCH_RELEASE_MIN_MS).toBe(150);
-    expect(PINCH_COOLDOWN_MS).toBe(150);
+    expect(PINCH_RELEASE_MIN_MS).toBe(35);
+    expect(PINCH_COOLDOWN_MS).toBe(80);
   });
 
   it("computes clamp01((0.50 - r) / 0.20) accurately", () => {
@@ -119,66 +119,55 @@ describe("createPinchDetector", () => {
     expect(det.update(0.2, 99, true)).toEqual({ pinch: true, strength: 1, event: "on" });
   });
 
-  it("releases after max(150ms, 2*dt) at dt=33ms (150ms) and bridges brief <150ms flicker", () => {
+  it("releases after max(35ms, dt) at dt=33ms (~66ms) and bridges a 1-frame open flicker", () => {
     const det = createPinchDetector();
     det.update(0.2, 0, true);
     det.update(0.2, 33, true); // ON
 
-    // Brief 99 ms open flicker (< 150 ms) then back to hold -> never drops!
-    expect(det.update(0.5, 66, true).pinch).toBe(true); // relStart = 66
-    expect(det.update(0.5, 99, true).pinch).toBe(true); // 33 ms
-    expect(det.update(0.5, 132, true).pinch).toBe(true); // 66 ms
-    expect(det.update(0.5, 165, true).pinch).toBe(true); // 99 ms
-    expect(det.update(0.35, 198, true).pinch).toBe(true); // recovered!
+    // Brief 33 ms 1-frame open flicker (< 35 ms) then back to hold -> never drops!
+    expect(det.update(0.5, 66, true).pinch).toBe(true); // relStart = 66 (0 ms)
+    expect(det.update(0.5, 99, true).pinch).toBe(true); // 33 ms (< 35 ms)
+    expect(det.update(0.35, 132, true).pinch).toBe(true); // recovered!
 
-    // Now sustained release: 150 ms from t=231 => releases at t >= 381 (first frame 396)
-    expect(det.update(0.42, 231, true).pinch).toBe(true); // relStart = 231 (0 ms)
-    expect(det.update(0.5, 264, true).pinch).toBe(true); // 33 ms
-    expect(det.update(0.5, 297, true).pinch).toBe(true); // 66 ms
-    expect(det.update(0.5, 330, true).pinch).toBe(true); // 99 ms
-    expect(det.update(0.5, 363, true).pinch).toBe(true); // 132 ms (< 150 ms)
-    const off = det.update(0.5, 396, true); // 165 ms >= 150 ms
+    // Sustained release: >= 35 ms from t=165 => releases at t=231 (66 ms >= 35 ms)
+    expect(det.update(0.42, 165, true).pinch).toBe(true); // relStart = 165
+    expect(det.update(0.5, 198, true).pinch).toBe(true); // 33 ms (< 35 ms)
+    const off = det.update(0.5, 231, true); // 66 ms >= 35 ms
     expect(off).toEqual({ pinch: false, strength: 0, event: "off" });
   });
 
-  it("releases after max(150ms, 2*dt) = 280ms at dt=140ms even with interleaved duplicate rAF frames", () => {
+  it("releases after max(35ms, dt) = 140ms at dt=140ms even with interleaved duplicate rAF frames", () => {
     const det = createPinchDetector();
     det.update(0.2, 0, true);
-    expect(det.update(0.2, 140, true).event).toBe("on"); // frameDt = 140 -> 2*dt = 280 ms
+    expect(det.update(0.2, 140, true).event).toBe("on"); // frameDt = 140 ms
 
     // First release frame at t=280 (relStart = 280)
     expect(det.update(0.5, 280, true).pinch).toBe(true);
-    // Duplicate rAF frames at 16ms intervals must NOT clobber frameDt or trigger release at 150ms!
+    // Duplicate rAF frames at 16ms intervals must NOT clobber frameDt or trigger premature release!
     for (let t = 296; t < 420; t += 16) {
       expect(det.update(0.5, t, false).pinch).toBe(true);
     }
-    // Second unique frame at t=420 (elapsed 140 ms < 280 ms) -> STILL held
-    expect(det.update(0.5, 420, true).pinch).toBe(true);
-    for (let t = 436; t < 560; t += 16) {
-      expect(det.update(0.5, t, false).pinch).toBe(true);
-    }
-    // Third unique frame at t=560 (elapsed 280 ms >= 280 ms) -> OFF!
-    expect(det.update(0.5, 560, true)).toEqual({ pinch: false, strength: 0, event: "off" });
+    // Next unique frame at t=420 (elapsed 140 ms >= max(35, 140)) -> OFF!
+    expect(det.update(0.5, 420, true)).toEqual({ pinch: false, strength: 0, event: "off" });
   });
 
-  it("enforces 150ms post-click cooldown and clears state cleanly on reset()", () => {
+  it("enforces 80ms post-click cooldown and clears state cleanly on reset()", () => {
     const det = createPinchDetector();
     det.update(0.2, 0, true);
     det.update(0.2, 33, true); // ON
-    // Steady 33ms frames until release completes (>= 150ms from t=66 => off at t=231)
-    for (const t of [66, 99, 132, 165, 198]) {
-      expect(det.update(0.5, t, true).pinch).toBe(true);
-    }
-    expect(det.update(0.5, 231, true)).toEqual({ pinch: false, strength: 0, event: "off" });
+    // Steady 33ms frames until release completes (>= 35ms from t=66 => off at t=132)
+    expect(det.update(0.5, 66, true).pinch).toBe(true);
+    expect(det.update(0.5, 99, true).pinch).toBe(true);
+    expect(det.update(0.5, 132, true)).toEqual({ pinch: false, strength: 0, event: "off" });
 
-    // During cooldown [231, 381), repeated r < 0.34 frames cannot re-trigger
-    expect(det.update(0.15, 264, true).pinch).toBe(false);
-    expect(det.update(0.15, 330, true).pinch).toBe(false);
-    expect(det.update(0.15, 380, true).pinch).toBe(false);
+    // During cooldown [132, 212), repeated r < 0.34 frames cannot re-trigger
+    expect(det.update(0.15, 165, true).pinch).toBe(false);
+    expect(det.update(0.15, 198, true).pinch).toBe(false);
+    expect(det.update(0.15, 211, true).pinch).toBe(false);
 
-    // At t=381 cooldown ends -> needs 2 unique frames
-    expect(det.update(0.15, 381, true).pinch).toBe(false); // count = 1
-    expect(det.update(0.15, 414, true)).toEqual({ pinch: true, strength: 1, event: "on" });
+    // At t=212 cooldown ends -> needs 2 unique frames
+    expect(det.update(0.15, 212, true).pinch).toBe(false); // count = 1
+    expect(det.update(0.15, 245, true)).toEqual({ pinch: true, strength: 1, event: "on" });
 
     // reset() drops pinch silently and clears cooldown for fresh session timestamps
     det.reset();

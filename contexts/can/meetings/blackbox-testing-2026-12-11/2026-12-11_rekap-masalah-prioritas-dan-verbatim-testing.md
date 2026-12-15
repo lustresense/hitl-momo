@@ -1,6 +1,6 @@
 # Rekap Lengkap: Daftar Masalah, Prioritas, & Transkrip Verbatim Testing — Sketchbook Universe
 
-> Pemilik: **CAN** · Arsip resmi repo (`0.36.1-alpha`, 2026-12-14) atas catatan pengujian 11 Desember 2026 & uji mandiri `0.36.0-alpha`. **Status kode `main` (`8f08a7e`): BELUM DIUBAH** (catatan backlog & acuan `D-20261211-01..-03` berstatus *Belum dikunci*).
+> Pemilik: **CAN** · Arsip resmi repo (**`0.37.0-alpha` di-push ke `main`**, 2026-12-15) atas catatan pengujian 11 Desember 2026 & uji mandiri `0.36.0-alpha`. **Status `0.37.0-alpha`:** seluruh item P0/P1 (#1–#12 + 5-band snap lock toolbar kanan + badge pinch luar kiri + saran gambar laci krem + brosur tutorial interaktif Momo) **sudah diterapkan & di-push ke `main`**; uji fisik webcam/tablet SMP & revisi Bab 4 PA masih terbuka.
 > Catatan sinkronisasi terhadap `main` (`0.36.0-alpha`): tutorial di `main` berjumlah 3 kartu (`Kartu 2` memuat daftar benda, `Kartu 3` alat gambar/kursor), sehingga rujukan "Kartu 4" pada rekaman/catatan di bawah merujuk pada sesi 4-kartu / kartu latihan alat gambar; patch `fix/ux-nui-intuitive` yang disebut pada tabel belum tergabung ke `main`.
 
 Dokumen gabungan yang merapikan seluruh catatan testing lapangan (Iqbal, Haris, Teman Dias, Responden 4 WA, dan uji coba mandiri Farchan di `0.36.0-alpha`), catatan Bimbingan Prof Tri Budi (11 Desember 2026), status perbaikan yang sudah dikerjakan Dias, daftar prioritas kerjaan yang jelas, dan lampiran transkrip verbatim lengkap.
@@ -13,8 +13,8 @@ Dokumen gabungan yang merapikan seluruh catatan testing lapangan (Iqbal, Haris, 
 4. Ringkasan Per Sesi Testing & Bimbingan Prof
 5. Apa yang Sudah Dibenahi Dias di `0.36.0-alpha` (Jangan Dirusak)
 6. Lampiran Transkrip Verbatim Lengkap
-   - 6.1. Verbatim Sesi 1 — Iqbal (Non-TRM, HCM 9 Elka)
-   - 6.2. Verbatim Sesi 2 — Haris (TRM, HCM 9 Elka)
+   - 6.1. Verbatim Sesi 1 — Iqbal (Elka / Non-TRM, Lab HCM 9)
+   - 6.2. Verbatim Sesi 2 — Haris (TRM)
    - 6.3. Verbatim Sesi 3 — Teman Dias (Non-TRM, Chat WA & Log Video)
    - 6.4. Verbatim Sesi 4 — Responden 4 (Non-TRM, Chat WA 03.07)
    - 6.5. Verbatim Sesi 5 — Bimbingan Prof Tri Budi (11 Desember 2026)
@@ -38,18 +38,18 @@ Dari 4 responden Blackbox Testing + testing mandiri Farchan di versi terbaru Dia
 
 | No | Masalah di Lapangan | Sumber | Status Sekarang | Keterangan / Solusi |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Cubit telat lepas** (*"udah ga nyubit tp dia masih nyubit"*) | Responden 4, Teman Dias | **Sudah ada di patch `fix/ux-nui-intuitive`** | Di kode utama masih ada tahanan lepas `150 ms` (`R1_PINCH_RELEASE_MIN_MS`) + `2 * frameDt`. Di patch kita sudah diturunkan ke `35 ms` dan cooldown `150 → 80 ms`. |
-| 2 | **Kursor pensil terasa berat/lambat saat nyubit** | Teman Dias, Responden 4 | **Sudah ada di patch `fix/ux-nui-intuitive`** | Dias sudah hapus *classifier* (pinch sudah pakai jarak jempol–telunjuk murni & YOLO sudah OFF default), tapi filter 1€-nya terlalu berat (`0.004`) dan dobel dengan `nibFilter`. Di patch kita sudah diringankan tanpa merusak tes Dias. |
-| 3 | **Jalanin & lompatin Thinman di World tidak enak** | Farchan, Iqbal | **BELUM — butuh pilihan Farchan** | `JOY_BASE = 0.35` (jalan pelan), `TAP_JUMP_MS = 230` (susah tap lompat), `JOY_FLICK_UP_PX = 40` (terredam filter). Pilih: **Opsi 1** tombol gede `Kiri / Kanan / Lompat` + keyboard, atau **Opsi 2** setel ulang angka joystick cubit. |
-| 4 | **Thinman terjepit objek sendiri (*stuck* 20 menit)** | Iqbal | **BELUM** | Butuh deteksi *stuck* (>3–4 detik tidak maju) lalu muncul penanda/arahan cepat untuk `Gambar lagi` atau `Coba lagi`. |
-| 5 | **Tangan tidak kebaca saat ada 2 tangan / ganti tangan** | Iqbal | **Sudah dibenahi Dias (`0.36.0-alpha`)** | Dias menambahkan `WorkerOwnerGuard` + reset otomatis `350 ms` + kursor global `CanvasCursor`. |
-| 6 | **Kamera hitam saat tab ditutup lalu buka link terakhir** | Teman Dias | **BELUM** | Perlu cek `stream.active` & `track.readyState === 'ended'` di `shared-stream.ts` + event `pageshow` / `visibilitychange`, plus peringatan kalau kamera mati. |
-| 7 | **Pil saran objek (Tangga, Jembatan, dll) dikira tombol klik** | Haris | **Sudah ada di patch `fix/ux-nui-intuitive`** | Bayangan tombol pada `.r83-rec-chip` sudah dibuang supaya kelihatan jelas itu cuma daftar contoh, bukan tombol. |
-| 8 | **Layar `Coba Lagi` vs `Gambar Lagi` membingungkan & zona kiri-kanan tidak kelihatan** | Haris | **Sudah ada di patch `fix/ux-nui-intuitive`** | Label diperjelas dan indikator zona/kursor global sudah aktif. |
-| 9 | **Tombol `Mundur` terlalu mepet pinggir kamera (kena *backlight* & pegal)** | Haris, Iqbal, Teman Dias | **Sebagian di patch, bisa diperkuat** | Perlu pastikan target tombol cukup besar dan posisi tidak terlalu jauh di pinggir tangkapan kamera. |
-| 10 | **Kartu 4 mewajibkan `Maju` (*Redo*) padahal belum *Undo*** | Haris | **Sudah ada di patch `fix/ux-nui-intuitive`** | Di tutorial cukup wajibkan coba `Mundur` (*Undo*), tidak memaksa `Maju` (*Redo*). |
-| 11 | **Teks panduan & dialog Momo terlalu panjang / kecepetan** | Haris, Iqbal, Teman Dias | **Sebagian di patch `fix/ux-nui-intuitive`** | Teks dipangkas lebih pendek dan langsung ke inti agar user awam/SMP tidak malas baca. |
-| 12 | **Belum ada penanda visual (*sign*) "cubit lalu geser"** | Iqbal, Responden 4 | **BELUM (tahap lanjutan)** | Tambah animasi/ikon tangan cubit + panah arah sederhana supaya user awam paham tanpa baca teks panjang. |
+| 1 | **Cubit telat lepas** (*"udah ga nyubit tp dia masih nyubit"*) | Responden 4, Teman Dias | **Sudah diterapkan (`0.37.0-alpha`)** | `R1_PINCH_RELEASE_MIN_MS = 35 ms`, `R1_PINCH_COOLDOWN_MS = 80 ms`, dan gate lepas `pinch-detector.ts` diturunkan dari `2 * frameDt` ke `frameDt`. |
+| 2 | **Kursor pensil terasa berat/lambat saat nyubit** | Teman Dias, Responden 4 | **Sudah diterapkan (`0.37.0-alpha`)** | Filter 1€ diringankan (`BETA = 0.025`, `BETA_PINCH = 0.018`, `MIN_CUTOFF_PINCH = 1.0`, `NIB_ONE_EURO_BETA = 0.022`) tanpa mengubah `WorkerOwnerGuard` / `pinchRatio` Dias. |
+| 3 | **Jalanin & lompatin Thinman di World tidak enak** | Farchan, Iqbal | **Sudah diterapkan (`0.37.0-alpha`)** | Opsi 1 (tombol layar `Kiri`, `Kanan`, `Lompat` di `GameplayHud`) & Opsi 2 (`JOY_BASE = 0.70`, `JOY_SPAN_PX = 65`, `TAP_JUMP_MS = 350`, `TAP_MAX_MOVE_PX = 26`, `JOY_FLICK_UP_PX = 24`, flick mengunci tap agar tidak double-jump). |
+| 4 | **Thinman terjepit objek sendiri (*stuck* 20 menit)** | Iqbal | **Sudah diterapkan (`0.37.0-alpha`)** | Detektor stuck aktif di `integrated-scene.ts` (usaha gerak >= `3,5 dtk` dengan perpindahan `< 18 px`) memicu pesan Momo + sorotan tombol `Geser benda` & `Gambar lagi`. |
+| 5 | **Tangan tidak kebaca saat ada 2 tangan / ganti tangan** | Iqbal | **Sudah dibenahi Dias (`0.36.0-alpha`)** | Dias menambahkan `WorkerOwnerGuard` + reset otomatis `350 ms` + kursor global `CanvasCursor` (tetap dipertahankan utuh). |
+| 6 | **Kamera hitam saat tab ditutup lalu buka link terakhir** | Teman Dias | **Sudah diterapkan (`0.37.0-alpha`)** | Intent `r83_cam_wanted` disinkronkan ke `sessionStorage` + `localStorage`, liveness `ended` track di `shared-stream.ts`, auto-reconnect di `pageshow`/`visibilitychange`, plus peringatan visual di `#cam-pip`. |
+| 7 | **Pil saran objek (Tangga, Jembatan, dll) dikira tombol klik** | Haris | **Sudah diterapkan (`0.37.0-alpha`)** | Diubah ke laci krem horizontal pasif menempel di bawah bubble Momo (`r83-bubble--rec` + `r83-rec-chips` borderless inline tanpa kotak tombol per item). |
+| 8 | **Layar `Coba Lagi` vs `Gambar Lagi` membingungkan & zona kiri-kanan tidak kelihatan** | Haris | **Sudah diterapkan (`0.37.0-alpha`)** | `FailPanel` memakai `Ulangi jalan`, `GuessErrorView` memakai `Tebak ulang`, plus sorotan aktif vs non-aktif yang tegas di Aturan B. |
+| 9 | **Tombol `Mundur` terlalu mepet pinggir kamera (kena *backlight* & pegal)** | Haris, Iqbal, Teman Dias | **Sudah diterapkan (`0.37.0-alpha`)** | `.draw-tools` digeser ke dalam (`right: 26px`), ukuran alat `72px`, serta 5-band snap lock vertikal (`resolveToolbarSnap`: magnet kiri `44 px`, tahan overshoot kanan, hysteresis `6 px`, hold `220 ms`). |
+| 10 | **Kartu 4 mewajibkan `Maju` (*Redo*) padahal belum *Undo*** | Haris | **Sudah diterapkan (`0.37.0-alpha`)** | `CardCanvasTools` cukup mewajibkan `pencil`, `eraser`, `undo`, dan `clear` (`TUTORIAL_TOOLS_REQUIRED = 4`); `Maju` (*Redo*) opsional. |
+| 11 | **Teks panduan & dialog Momo terlalu panjang / kecepetan** | Haris, Iqbal, Teman Dias | **Sudah diterapkan (`0.37.0-alpha`)** | Paragraf penjelasan & kotak teks di daun kiri brosur dihapus (hanya step + headline + ring CTA), dialog Momo & hint ringkas (`2300–4600 ms`, `72 ms/char`), dan Momo aktif terbang di luar area visual. |
+| 12 | **Belum ada penanda visual (*sign*) "cubit lalu geser"** | Iqbal, Responden 4 | **Sudah diterapkan (`0.37.0-alpha`)** | Ikon tutorial `CardWalk` & `CardCanvasTools` memakai `gesture-pinch-drag` beserta arah gerak. |
 | 13 | **Garis lurus di udara goyang (gambar rumah jadi "panci") & tangan pegal (*workout*)** | Iqbal, Haris, Teman Dias, Responden 4 | **Keterbatasan fisik kamera monokuler** | Sudah dibahas dengan Prof Tri Budi (11 Des): tetap dicoba semaksimal mungkin perbaiki respons kamera, sambil siapkan jalur alternatif **Mouse / Sentuh / Tablet** yang setara bila kondisi lapangan/lab tidak mendukung. |
 
 ## 3. Daftar Prioritas Pengerjaan
@@ -72,14 +72,14 @@ Dari 4 responden Blackbox Testing + testing mandiri Farchan di versi terbaru Dia
 
 ## 4. Ringkasan Per Sesi Testing & Bimbingan Prof
 
-### Sesi 1 — Iqbal (Non-TRM, Lab HCM 9 Elka, 11 Des 2026)
+### Sesi 1 — Iqbal (Elka / Non-TRM, Lab HCM 9, 11 Des 2026)
 - Tangan sempat tidak kebaca saat kembali ke kanvas karena kunci 1 tangan; akhirnya harus *restart*.
 - Suka fitur `Mundur` (*Undo*), lebih terpakai daripada penghapus.
 - Susah gambar garis lurus di udara (mau gambar rumah malah jadi "panci"), sempat usul tambah alat garis lurus/lingkaran.
 - Pilih objek "pagar", ternyata pagarnya menjepit Thinman sampai **stuck 20 menit** dan tangannya pegal (*"kayak workout"*).
 - Masukan utama: tambah penanda visual (*sign* tangan cubit + panah), kasih jeda baca sebelum *skip*, dan pisahkan mode bebas di dalam kanvas vs pilihan zona di luar kanvas.
 
-### Sesi 2 — Haris (TRM, Lab HCM 9 Elka, 11 Des 2026)
+### Sesi 2 — Haris (TRM, 11 Des 2026)
 - Bingung beda kata `Coba Lagi` vs `Gambar Lagi` dan tidak sadar layar dibagi dua zona kiri-kanan karena tidak ada kursor/indikator.
 - Tombol `Mundur` terlalu jauh ke pinggir kamera (gampang meleset kalau ada *backlight*).
 - Teks Momo terlalu panjang dan berpindah otomatis terlalu cepat (Haris sendiri mengaku malas baca teks yang kepanjangan).

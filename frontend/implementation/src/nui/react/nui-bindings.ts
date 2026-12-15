@@ -40,6 +40,7 @@ export interface DomTargetOptions {
   label: string;
   holdMs?: number;
   mode?: TargetMode;
+  contains?: (x: number, y: number) => boolean;
   onFire?: () => void;
   fillEl?: SVGCircleElement | null;
   badge?: boolean;

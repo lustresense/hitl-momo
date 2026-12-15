@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
+import { LegacyGlyph, OwnerIcon } from "@/src/components/ui/owner-icons";
 import { env } from "@/src/config/env";
 import { WORLD_COPY, WORLD_LEVEL_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
 import type { GameController } from "@/src/game/game-controller";
@@ -16,6 +17,7 @@ export interface GameplayHudProps {
   readonly active: boolean;
   readonly stage: number;
   readonly outcome: GameOutcome | null;
+  readonly stuck?: boolean;
   readonly gameRef: RefObject<GameController | null>;
   readonly onExit: () => void;
   readonly onReposition: () => void;
@@ -41,6 +43,7 @@ export function GameplayHud({
   active,
   stage,
   outcome,
+  stuck = false,
   gameRef,
   onExit,
   onReposition,
@@ -51,6 +54,20 @@ export function GameplayHud({
   const live = active && outcome === null;
 
   const bridgeRef = useRef<RuntimeInputBridge | null>(null);
+  const [pressedKey, setPressedKey] = useState<Record<BridgeKey, boolean>>({
+    left: false,
+    right: false,
+    jump: false,
+  });
+
+  const setControlKey = useCallback((key: BridgeKey, down: boolean) => {
+    bridgeRef.current?.setKey(key, down);
+    setPressedKey((prev) => (prev[key] === down ? prev : { ...prev, [key]: down }));
+  }, []);
+
+  useEffect(() => {
+    if (!live) setPressedKey({ left: false, right: false, jump: false });
+  }, [live]);
   const actorsRef = useRef<HTMLDivElement | null>(null);
   const goalBoxRef = useRef<HTMLDivElement | null>(null);
 
@@ -156,7 +173,12 @@ export function GameplayHud({
 
       {outcome === null ? (
         <>
-          <div className="r83-world-actions" data-nui-off="true" data-testid="r83-gameplay-actions">
+          <div
+            className="r83-world-actions"
+            data-nui-off="true"
+            data-stuck={stuck ? "true" : undefined}
+            data-testid="r83-gameplay-actions"
+          >
             <button
               type="button"
               className="nb-btn"
@@ -168,7 +190,7 @@ export function GameplayHud({
             </button>
             <button
               type="button"
-              className="nb-btn"
+              className={`nb-btn${stuck ? " primary is-stuck-nudge" : ""}`}
               data-testid="r83-world-reposition"
               onClick={onReposition}
             >
@@ -176,11 +198,74 @@ export function GameplayHud({
             </button>
             <button
               type="button"
-              className="nb-btn"
+              className={`nb-btn${stuck ? " is-stuck-nudge" : ""}`}
               data-testid="r83-world-redraw"
               onClick={onRedraw}
             >
               {WORLD_COPY.gameplay.redrawLabel}
+            </button>
+          </div>
+
+          <div
+            className="r83-world-dpad"
+            data-nui-off="true"
+            data-testid="r83-world-dpad"
+            role="group"
+            aria-label="Kontrol gerak karakter"
+          >
+            <button
+              type="button"
+              className={`nb-btn r83-dpad-btn${pressedKey.left ? " is-pressed" : ""}`}
+              data-testid="r83-ctrl-left"
+              aria-label="Jalan ke kiri"
+              aria-pressed={pressedKey.left}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                setControlKey("left", true);
+              }}
+              onPointerUp={() => setControlKey("left", false)}
+              onPointerLeave={() => setControlKey("left", false)}
+              onPointerCancel={() => setControlKey("left", false)}
+              onLostPointerCapture={() => setControlKey("left", false)}
+            >
+              <LegacyGlyph name="left" size={18} />
+              <span>Kiri</span>
+            </button>
+            <button
+              type="button"
+              className={`nb-btn r83-dpad-btn${pressedKey.right ? " is-pressed" : ""}`}
+              data-testid="r83-ctrl-right"
+              aria-label="Jalan ke kanan"
+              aria-pressed={pressedKey.right}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                setControlKey("right", true);
+              }}
+              onPointerUp={() => setControlKey("right", false)}
+              onPointerLeave={() => setControlKey("right", false)}
+              onPointerCancel={() => setControlKey("right", false)}
+              onLostPointerCapture={() => setControlKey("right", false)}
+            >
+              <span>Kanan</span>
+              <LegacyGlyph name="right" size={18} />
+            </button>
+            <button
+              type="button"
+              className={`nb-btn primary r83-dpad-btn r83-dpad-btn--jump${pressedKey.jump ? " is-pressed" : ""}`}
+              data-testid="r83-ctrl-jump"
+              aria-label="Lompat"
+              aria-pressed={pressedKey.jump}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                setControlKey("jump", true);
+              }}
+              onPointerUp={() => setControlKey("jump", false)}
+              onPointerLeave={() => setControlKey("jump", false)}
+              onPointerCancel={() => setControlKey("jump", false)}
+              onLostPointerCapture={() => setControlKey("jump", false)}
+            >
+              <OwnerIcon name="jump" size={18} />
+              <span>Lompat</span>
             </button>
           </div>
 

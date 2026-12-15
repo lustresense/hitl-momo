@@ -10,6 +10,7 @@
   --oh: 480px;
   position: fixed;
   inset: 0;
+  z-index: 10;
   overflow: hidden;
   color: var(--nb-ink);
 }
@@ -156,11 +157,11 @@
 }
 
 [data-ui="r83"] .tut-back .guide-title {
-  margin: 20px 0 0;
-  font-size: var(--nb-h2, clamp(22px, 2.2vw, 30px));
+  margin: 28px 0 0;
+  font-size: clamp(28px, 2.75vw, 38px);
   font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   color: var(--nb-ink);
 }
 
@@ -288,10 +289,10 @@
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 40px;
+  top: 20px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -299,8 +300,8 @@
 [data-ui="r83"] .tut-handhint__hand {
   display: grid;
   place-items: center;
-  width: 80px;
-  height: 80px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
 }
 

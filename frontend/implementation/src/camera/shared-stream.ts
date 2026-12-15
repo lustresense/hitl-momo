@@ -15,23 +15,71 @@ export type SharedStreamListener = (stream: MediaStream | null) => void;
 
 let current: MediaStream | null = null;
 const listeners = new Set<SharedStreamListener>();
+let detachTrackEndedListeners: (() => void) | null = null;
 
-/** Live webcam owned by GlobalCamera, or null when the camera is off. */
+/** Checks whether a MediaStream still has at least one live video track. */
+export function isMediaStreamLive(stream: MediaStream | null): boolean {
+  if (!stream) return false;
+  if ("active" in stream && stream.active === false) return false;
+  const tracks = typeof stream.getVideoTracks === "function" ? stream.getVideoTracks() : [];
+  if (tracks.length === 0) return false;
+  return tracks.some((t) => !t.readyState || t.readyState === "live");
+}
+
+function detachEndedWatch(): void {
+  detachTrackEndedListeners?.();
+  detachTrackEndedListeners = null;
+}
+
+function attachEndedWatch(stream: MediaStream | null): void {
+  detachEndedWatch();
+  if (!stream || typeof stream.getVideoTracks !== "function") return;
+  const tracks = stream.getVideoTracks();
+  const cleanups: Array<() => void> = [];
+  const onEnded = () => {
+    if (current === stream && !isMediaStreamLive(stream)) {
+      setSharedStream(null);
+    }
+  };
+  for (const track of tracks) {
+    if (typeof track.addEventListener === "function") {
+      track.addEventListener("ended", onEnded);
+      cleanups.push(() => {
+        if (typeof track.removeEventListener === "function") {
+          track.removeEventListener("ended", onEnded);
+        }
+      });
+    }
+  }
+  if (cleanups.length > 0) {
+    detachTrackEndedListeners = () => {
+      for (const fn of cleanups) fn();
+    };
+  }
+}
+
+/** Live webcam owned by GlobalCamera, or null when off / all video tracks ended. */
 export function getSharedStream(): MediaStream | null {
+  if (current && !isMediaStreamLive(current)) {
+    setSharedStream(null);
+  }
   return current;
 }
 
 /** Publish/retire the app-wide webcam stream. Passing an equal stream is a no-op. */
 export function setSharedStream(stream: MediaStream | null): void {
-  if (current === stream) return;
-  current = stream;
+  const next = stream && isMediaStreamLive(stream) ? stream : null;
+  if (current === next) return;
+  detachEndedWatch();
+  current = next;
+  attachEndedWatch(current);
   for (const listener of [...listeners]) listener(current);
 }
 
 /** Observe stream changes; fires immediately with the current value. */
 export function subscribeSharedStream(listener: SharedStreamListener): () => void {
   listeners.add(listener);
-  listener(current);
+  listener(getSharedStream());
   return () => {
     listeners.delete(listener);
   };
@@ -39,6 +87,7 @@ export function subscribeSharedStream(listener: SharedStreamListener): () => voi
 
 /** TEST ONLY: wipe state between unit tests. */
 export function resetSharedStreamForTest(): void {
+  detachEndedWatch();
   current = null;
   listeners.clear();
 }

@@ -24,12 +24,12 @@ export const COVER_GATE_COPY = {
   gateAriaLabel: "Izin kamera",
   speakerName: "Momo",
   mumbleLines: [
-    "Zzz... kamera... zzz...",
-    "Zzz... kok kayak ada orang ya...",
-    "Eh... beneran ada orang... bangunin aku dong, pakai kameranya.",
+    "Hai! Nyalakan kameranya dulu, yuk.",
+    "Sip! Tinggal pencet Lanjut untuk aktifkan kamera.",
+    "Satu langkah lagi! Nyalakan tombol kameranya di kartu sebelah.",
   ] as const,
-  flashUnchecked: "Zzz... centang dulu, ya...",
-  flashNeedContinue: "Zzz... pencet Lanjut dulu...",
+  flashUnchecked: "Centang persetujuan dulu, ya.",
+  flashNeedContinue: "Pencet Lanjut dulu, ya.",
   noteTitle: "Soal kamera",
   noteBody:
     "Kamera dipakai buat baca gerakan tanganmu. Videonya nggak direkam dan diproses langsung di browser.",

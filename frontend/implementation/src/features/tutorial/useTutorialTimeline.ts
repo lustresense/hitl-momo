@@ -4,7 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState }
 import gsap from "gsap";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import { TUTORIAL_COPY, getTutorialCards } from "@/src/domain/copy/tutorial";
-import type { AnchorName } from "@/src/features/shared/bubble-placement";
+import type { CanvasToolId } from "@/src/features/canvas";
+import type { AnchorName, BubbleSide } from "@/src/features/shared/bubble-placement";
 import type { MomoStageHandle } from "@/src/features/shared/MomoStage";
 import {
   buildCloseCardTimeline,
@@ -30,8 +31,39 @@ import {
   type CardIndex,
   type R83TutorialLayout,
 } from "./tutorial-machine";
+import {
+  computeMomoSpotForTarget,
+  getTutorialCardBeats,
+  type TutorialMomoBeat,
+  type TutorialMomoTarget,
+} from "./tutorial-momo-choreo";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+function runChoreoBeats(
+  beats: readonly TutorialMomoBeat[],
+  onBeat: (beat: TutorialMomoBeat) => void,
+  onDone?: () => void,
+): () => void {
+  let alive = true;
+  const timers: Array<ReturnType<typeof setTimeout>> = [];
+  const wait = (ms: number) =>
+    new Promise<void>((r) => {
+      timers.push(setTimeout(() => { if (alive) r(); }, ms));
+    });
+  void (async () => {
+    for (let k = 0; k < beats.length && alive; k++) {
+      const beat = beats[k]!;
+      onBeat(beat);
+      if (k < beats.length - 1) await wait(speechLineDelayMs(beat.line));
+    }
+    if (alive) onDone?.();
+  })();
+  return () => {
+    alive = false;
+    for (const id of timers) clearTimeout(id);
+  };
+}
 
 function runSpeechLines(
   lines: readonly string[],
@@ -76,15 +108,21 @@ export function useTutorialTimeline({
   const [openedCard, setOpenedCard] = useState<number>(-1);
   const [resizeKey, setResizeKey] = useState(0);
   const [hintText, setHintText] = useState("");
-  const [momoAnchor, setMomoAnchor] = useState<AnchorName>(() => (initialCard > 0 ? "strip" : "mid"));
+  const [momoAnchor, setMomoAnchor] = useState<AnchorName>(() => (initialCard > 0 ? "side" : "mid"));
   const [momoExpr, setMomoExpr] = useState<MomoExpression>("Senang");
   const [bubbleText, setBubbleText] = useState("");
   const [bubbleVisible, setBubbleVisible] = useState(false);
+  const [bubbleSide, setBubbleSide] = useState<BubbleSide | undefined>(undefined);
+  const [momoFlapKey, setMomoFlapKey] = useState(0);
+  const [momoWaveKey, setMomoWaveKey] = useState(0);
+  const [momoPointKey, setMomoPointKey] = useState(0);
+  const [momoPointSide, setMomoPointSide] = useState<"left" | "right">("right");
 
   const tutRef = useRef<HTMLDivElement | null>(null);
   const shadeRef = useRef<HTMLDivElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
+  const gazeElRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([null, null, null]);
   const flipRefs = useRef<Array<HTMLDivElement | null>>([null, null, null]);
   const playRefs = useRef<Array<HTMLElement | null>>([null, null, null]);
@@ -92,12 +130,10 @@ export function useTutorialTimeline({
   const domRefsRef = useRef<TutorialDomRefs>({ cardRefs, flipRefs, playRefs, doneRefs });
   const layoutRef = useRef<R83TutorialLayout>(computeTutorialLayout(1280, 720));
   const openedRef = useRef(-1);
-  /** Adegan yang sedang jalan (label bilah "Lewati"): sapaan, lalu kartu 0-2. */
+  const walkStageRef = useRef(0);
   const [segment, setSegment] = useState<"intro" | CardIndex>("intro");
   const targetCardRef = useRef<CardIndex>(initialCard);
-  /** Terisi hanya selama sapaan Momo, sebelum kartu dibagikan. */
   const skipIntroRef = useRef<(() => void) | null>(null);
-  /** Animasi bagi / tutup-buka / keluar yang sedang jalan, plus cara memaksa keadaan akhirnya. */
   const motionRef = useRef<{ timeline: gsap.core.Timeline | null; finish: () => void } | null>(null);
   const advancedRef = useRef(new Set<CardIndex>());
   const exitingRef = useRef(false);
@@ -105,7 +141,46 @@ export function useTutorialTimeline({
   onStartRef.current = onStart;
 
   const cards = getTutorialCards(characterName);
-  const mountInitRef = useRef({ characterName, studentName, fromName, initialCard, cards });
+  const mountInitRef = useRef({ initialCard, fromName, studentName, characterName, cards });
+
+  const gazeTarget = useCallback(() => {
+    const el = gazeElRef.current;
+    if (!el || !el.isConnected) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? r : null;
+  }, []);
+
+  const flyMomoToTarget = useCallback(
+    (
+      target: TutorialMomoTarget,
+      cardIdx: CardIndex,
+      opts?: { ms?: number; action?: "point" | "flap" | "wave"; mood?: MomoExpression },
+    ) => {
+      const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
+      const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
+      const cardEl = domRefsRef.current.cardRefs.current[cardIdx] ?? null;
+      const spot = computeMomoSpotForTarget(target, cardEl, { w: vw, h: vh });
+      gazeElRef.current = spot.gazeEl;
+      setMomoAnchor("side");
+      setBubbleSide(spot.bubbleSide);
+      setMomoPointSide(spot.pointSide);
+      if (opts?.mood) setMomoExpr(opts.mood);
+      const act = opts?.action ?? "point";
+      if (act === "wave") {
+        setMomoWaveKey((k) => k + 1);
+        setMomoFlapKey((k) => k + 1);
+      } else if (act === "flap") {
+        setMomoFlapKey((k) => k + 1);
+        setMomoPointKey((k) => k + 1);
+      } else {
+        setMomoPointKey((k) => k + 1);
+      }
+      void momoRef.current
+        ?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, opts?.ms ?? 680)
+        .then(() => momoRef.current?.squash());
+    },
+    [],
+  );
 
   const applyCssVars = useCallback((l: R83TutorialLayout) => {
     layoutRef.current = l;
@@ -187,20 +262,23 @@ export function useTutorialTimeline({
         skipIntroRef.current = () => {
           setBubbleVisible(false);
           dispatch({ type: "INTRO_TO_STRIP" });
-          setMomoAnchor("strip");
-          void momoRef.current?.moveTo("strip", 0);
+          flyMomoToTarget("top-center", 0, { ms: 0, action: "flap" });
           deal();
         };
       }
       void (async () => {
         if (init.initialCard === 0) {
           setMomoAnchor("mid");
+          setBubbleSide("left");
+          setMomoFlapKey((k) => k + 1);
           await (init.fromName
             ? momoRef.current?.moveTo("mid", TUTORIAL_MOMO_INTRO_MS, -7)
             : momoRef.current?.moveTo("mid", 0));
           if (!alive || dealt) return;
           const nm = init.studentName.trim();
           setMomoExpr("Senang");
+          setMomoWaveKey((k) => k + 1);
+          momoRef.current?.squash();
           setBubbleText(
             nm ? TUTORIAL_COPY.introNamed(nm, init.characterName) : TUTORIAL_COPY.introAnon(init.characterName),
           );
@@ -211,13 +289,12 @@ export function useTutorialTimeline({
           await wait(TUTORIAL_BUBBLE_HIDE_MS);
           if (!alive || dealt) return;
           dispatch({ type: "INTRO_TO_STRIP" });
-          setMomoAnchor("strip");
-          await momoRef.current?.moveTo("strip", TUTORIAL_MOMO_INTRO_MS, 8);
+          flyMomoToTarget("top-center", 0, { ms: TUTORIAL_MOMO_INTRO_MS, action: "flap", mood: "Semangat" });
+          await wait(Math.round(TUTORIAL_MOMO_INTRO_MS * 0.65));
           if (!alive || dealt) return;
         } else {
           dispatch({ type: "INTRO_TO_STRIP" });
-          setMomoAnchor("strip");
-          await momoRef.current?.moveTo("strip", 0);
+          flyMomoToTarget("top-center", init.initialCard, { ms: 0, action: "flap" });
         }
 
         deal();
@@ -232,13 +309,14 @@ export function useTutorialTimeline({
       for (const id of timers) clearTimeout(id);
       ctx.revert();
     };
-  }, [applyCssVars, syncOpenedDom]);
+  }, [applyCssVars, flyMomoToTarget, syncOpenedDom]);
 
   const openedIdx = flow.stage === "card-active" ? flow.activeCard : -1;
   const activeGate = openedIdx >= 0 ? flow.gates[openedIdx as CardIndex] : null;
   const practiceDoneForActive = activeGate ? activeGate.practiceDone : false;
   const momoDoneForActive = activeGate ? activeGate.momoDone : false;
   const closingForActive = activeGate ? activeGate.closing : false;
+  const activePhase = activeGate ? cardPhase(activeGate) : "locked";
 
   const hasHint = Boolean(hintText);
   useIsoLayoutEffect(() => {
@@ -250,40 +328,107 @@ export function useTutorialTimeline({
     return () => ctx.revert();
   }, [hasHint]);
 
+  // Choreographed flying beats when each card opens
   useEffect(() => {
     if (flow.stage !== "card-active" || openedCard !== flow.activeCard || closingForActive) return;
     const idx = flow.activeCard;
+    walkStageRef.current = 0;
     const doneLines = TUTORIAL_COPY.cardDoneMomoLines(idx, characterName);
     if (practiceDoneForActive && doneLines.length > 0) return;
     if (momoDoneForActive) return;
-    const { mood, lines } = TUTORIAL_COPY.cardMomoLines(idx, characterName);
-    setMomoExpr(mood);
+    const beats = getTutorialCardBeats(idx, characterName);
     setBubbleVisible(true);
-    return runSpeechLines(
-      lines,
-      (line) => setBubbleText(line),
+    return runChoreoBeats(
+      beats,
+      (beat) => {
+        setBubbleText(beat.line);
+        flyMomoToTarget(beat.target, idx, { ms: 720, action: beat.action, mood: beat.mood });
+      },
       doneLines.length === 0 ? () => dispatch({ type: "MOMO_DONE", index: idx }) : undefined,
     );
-  }, [flow.stage, flow.activeCard, openedCard, practiceDoneForActive, momoDoneForActive, closingForActive, characterName]);
+  }, [
+    flow.stage,
+    flow.activeCard,
+    openedCard,
+    practiceDoneForActive,
+    momoDoneForActive,
+    closingForActive,
+    characterName,
+    flyMomoToTarget,
+  ]);
 
+  // Celebration & swoop to CTA when Card 0 or Card 2 practice finishes
   useEffect(() => {
     if (flow.stage !== "card-active" || openedCard !== flow.activeCard || closingForActive || !practiceDoneForActive) return;
     const idx = flow.activeCard;
     const doneLines = TUTORIAL_COPY.cardDoneMomoLines(idx, characterName);
     if (doneLines.length === 0) return;
-    setMomoExpr("Senang");
     setBubbleVisible(true);
+    flyMomoToTarget("cta", idx, { ms: 660, action: "wave", mood: "Bangga" });
     return runSpeechLines(doneLines, (line) => setBubbleText(line), () => dispatch({ type: "MOMO_DONE", index: idx }));
-  }, [flow.stage, flow.activeCard, openedCard, practiceDoneForActive, closingForActive, characterName]);
+  }, [flow.stage, flow.activeCard, openedCard, practiceDoneForActive, closingForActive, characterName, flyMomoToTarget]);
 
-  /** Menutup satu kartu (sekali saja) lalu membuka kartu berikutnya, atau menutup tutorial. */
+  // Card 1 (Safety) unlock: Momo swoops beside Lanjut ring and invites pinch
+  useEffect(() => {
+    if (flow.stage !== "card-active" || openedCard !== 1 || flow.activeCard !== 1 || closingForActive) return;
+    if (activePhase !== "ackEligible") return;
+    setBubbleText(TUTORIAL_COPY.card1UnlockedLine);
+    setBubbleVisible(true);
+    flyMomoToTarget("cta", 1, { ms: 640, action: "wave", mood: "Senang" });
+  }, [flow.stage, flow.activeCard, openedCard, closingForActive, activePhase, flyMomoToTarget]);
+
+  // Live interactive reactions during Card 0 Walk (di bawah/samping brosur, tidak menutupi lintasan Thinman)
+  const handleWalkProgress = useCallback(
+    (pct: number, manEl: HTMLElement | null) => {
+      if (openedRef.current !== 0) return;
+      if (manEl) gazeElRef.current = manEl;
+      if (pct >= 30 && walkStageRef.current < 1) {
+        walkStageRef.current = 1;
+        setBubbleText(TUTORIAL_COPY.walkEncourageLine);
+        setBubbleVisible(true);
+        flyMomoToTarget("flag", 0, { ms: 520, action: "flap", mood: "Semangat" });
+      } else if (pct >= 62 && walkStageRef.current < 2) {
+        walkStageRef.current = 2;
+        setMomoFlapKey((k) => k + 1);
+        momoRef.current?.squash();
+      }
+    },
+    [flyMomoToTarget],
+  );
+
+  const handleWalkJump = useCallback(() => {
+    if (openedRef.current !== 0) return;
+    setMomoExpr("Semangat");
+    setMomoFlapKey((k) => k + 1);
+    momoRef.current?.squash();
+    if (walkStageRef.current < 2) {
+      setBubbleText(TUTORIAL_COPY.walkJumpLine);
+      setBubbleVisible(true);
+    }
+  }, []);
+
+  // Live interactive reactions during Card 2 Canvas & 5 Tools (tetap di luar kertas & toolbar agar tidak menutup goresan)
+  const handleToolEvent = useCallback(
+    (tool: CanvasToolId, btnEl: HTMLElement | null) => {
+      if (openedRef.current !== 2) return;
+      setBubbleText(TUTORIAL_COPY.toolFeedback[tool]);
+      setBubbleVisible(true);
+      flyMomoToTarget("tools", 2, {
+        ms: 520,
+        action: tool === "pencil" ? "flap" : "point",
+        mood: tool === "pencil" ? "Semangat" : "Senang",
+      });
+      if (btnEl) gazeElRef.current = btnEl;
+    },
+    [flyMomoToTarget],
+  );
+
   const advanceFrom = useCallback(
     (idx: CardIndex) => {
       if (advancedRef.current.has(idx)) return;
       advancedRef.current.add(idx);
       dispatch({ type: "THUMB", index: idx });
       const clearOpened = () => {
-        // GSAP can run this again after the next card has opened: it may only close its own card.
         if (openedRef.current !== idx) return;
         openedRef.current = -1;
         setOpenedCard(-1);
@@ -293,6 +438,7 @@ export function useTutorialTimeline({
         targetCardRef.current = nextIdx;
         setSegment(nextIdx);
         setHintText(cards[nextIdx]!.hint);
+        flyMomoToTarget("top-center", nextIdx, { ms: 620, action: "flap", mood: "Semangat" });
         let opened = false;
         const onOpened = () => {
           if (opened) return;
@@ -323,7 +469,7 @@ export function useTutorialTimeline({
       buildExitTimeline(domRefsRef.current, shadeRef.current, layoutRef.current, clearOpened, leave);
       motionRef.current = { timeline: null, finish: leave };
     },
-    [cards, syncOpenedDom],
+    [cards, flyMomoToTarget, syncOpenedDom],
   );
 
   const confirmCard = useCallback(
@@ -334,7 +480,6 @@ export function useTutorialTimeline({
     [advanceFrom, flow.gates],
   );
 
-  /** Memaksa animasi yang sedang jalan ke keadaan akhirnya (kartu terbuka, atau tutorial selesai). */
   const flushMotion = useCallback(() => {
     const motion = motionRef.current;
     if (!motion) return;
@@ -343,7 +488,6 @@ export function useTutorialTimeline({
     motion.finish();
   }, []);
 
-  /** "Lewati" (paritas `kartu.js`): satu tekanan menyelesaikan adegan ini saja. */
   const skip = useCallback(() => {
     if (skipIntroRef.current) {
       skipIntroRef.current();
@@ -367,9 +511,14 @@ export function useTutorialTimeline({
 
   return {
     tutRef, shadeRef, hintRef, momoRef, cardRefs, flipRefs, playRefs, doneRefs,
-    cards, flow, openedCard, resizeKey, hintText, momoAnchor, momoExpr, bubbleText, bubbleVisible,
+    cards, flow, openedCard, resizeKey, hintText,
+    momoAnchor, momoExpr, bubbleText, bubbleVisible, bubbleSide,
+    momoFlapKey, momoWaveKey, momoPointKey, momoPointSide, gazeTarget,
     markPracticeDone: useCallback((index: CardIndex) => dispatch({ type: "PRACTICE_DONE", index }), []),
     markReadDone: useCallback((index: CardIndex) => dispatch({ type: "READ_DONE", index }), []),
+    handleWalkProgress,
+    handleWalkJump,
+    handleToolEvent,
     confirmCard,
     skip,
     skipLabel,

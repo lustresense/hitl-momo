@@ -118,7 +118,7 @@ export function createPinchDetector(): PinchDetector {
         relStart = null;
       } else {
         relStart ??= t;
-        if (t - relStart >= Math.max(PINCH_RELEASE_MIN_MS, 2 * frameDt)) {
+        if (t - relStart >= Math.max(PINCH_RELEASE_MIN_MS, frameDt)) {
           on = false;
           relStart = null;
           blockedUntil = t + PINCH_COOLDOWN_MS;

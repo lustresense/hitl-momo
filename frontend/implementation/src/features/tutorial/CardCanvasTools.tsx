@@ -10,18 +10,21 @@ import {
   type CanvasControllerState,
   type CanvasToolId,
 } from "@/src/features/canvas";
+import { resolveToolbarSnap } from "@/src/nui/core";
 import { CanvasCursor, useOptionalNui } from "@/src/nui/react";
-import { TUTORIAL_TOOLS_REQUIRED } from "./tutorial-machine";
+import { TUTORIAL_REQUIRED_TOOLS } from "./tutorial-machine";
 
 export interface CardCanvasToolsProps {
   readonly active: boolean;
-  /** Dipicu tiap kali bifold terbuka rata sehingga canvas DPR & metrik selalu presisi. */
+  /** Dipicu tiap kali kartu terbuka rata sehingga canvas DPR & metrik selalu presisi. */
   readonly resizeKey: number;
   readonly onComplete: () => void;
+  readonly onToolEvent?: (tool: CanvasToolId, btnEl: HTMLElement | null) => void;
 }
 
 function isTutorialPaperPoint(x: number, y: number, paper: HTMLElement | null): boolean {
   if (typeof document === "undefined") return true;
+  if (resolveToolbarSnap(x, y) !== null) return false;
   if (typeof document.elementFromPoint === "function") {
     const el = document.elementFromPoint(x, y);
     if (!el) return true;
@@ -37,7 +40,7 @@ function isTutorialPaperPoint(x: number, y: number, paper: HTMLElement | null): 
  * - Mode kanvas NUI Aturan D (`setCanvasMode(true)`) + CanvasCursor pensil/hapus hanya selama Kartu 3 aktif.
  * - Kartu selesai setelah ke-5 alat (`pencil`, `eraser`, `undo`, `redo`, `clear`) digunakan & tercentang.
  */
-export function CardCanvasTools({ active, resizeKey, onComplete }: CardCanvasToolsProps) {
+export function CardCanvasTools({ active, resizeKey, onComplete, onToolEvent }: CardCanvasToolsProps) {
   const nui = useOptionalNui();
   const paperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -47,6 +50,9 @@ export function CardCanvasTools({ active, resizeKey, onComplete }: CardCanvasToo
   activeRef.current = active;
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onToolEventRef = useRef(onToolEvent);
+  onToolEventRef.current = onToolEvent;
+  const announcedToolsRef = useRef(new Set<CanvasToolId>());
 
   const [ctrlState, setCtrlState] = useState<CanvasControllerState>({
     activeTool: "pencil",
@@ -65,7 +71,20 @@ export function CardCanvasTools({ active, resizeKey, onComplete }: CardCanvasToo
   }, [ctrlState.usedTools, triedTools]);
 
   useEffect(() => {
-    if (!doneSentRef.current && usedTools.size >= TUTORIAL_TOOLS_REQUIRED) {
+    for (const tool of usedTools) {
+      if (!announcedToolsRef.current.has(tool)) {
+        announcedToolsRef.current.add(tool);
+        const btnEl =
+          typeof document !== "undefined"
+            ? document.querySelector<HTMLElement>(`.tut-tools [data-testid="r83-tool-${tool}"]`)
+            : null;
+        onToolEventRef.current?.(tool, btnEl);
+      }
+    }
+  }, [usedTools]);
+
+  useEffect(() => {
+    if (!doneSentRef.current && TUTORIAL_REQUIRED_TOOLS.every((tool) => usedTools.has(tool))) {
       doneSentRef.current = true;
       setToolsDone(true);
       nui?.setCanvasMode(false);
@@ -156,7 +175,7 @@ export function CardCanvasTools({ active, resizeKey, onComplete }: CardCanvasToo
           />
         </div>
         <div ref={ghostRef} className="tut-draw__ghost" aria-hidden="true">
-          <OwnerIcon name="gesture-pinch" size={40} />
+          <OwnerIcon name="gesture-pinch-drag" size={44} />
         </div>
       </div>
       <Toolbar

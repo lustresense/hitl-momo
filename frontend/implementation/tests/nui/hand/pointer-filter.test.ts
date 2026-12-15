@@ -23,8 +23,8 @@ describe("pointer-filter constants (Plan §5.3.4 R1)", () => {
   it("matches exact Recipe R1 specification values", () => {
     expect(POINTER_LANDMARK_INDEX).toBe(5);
     expect(POINTER_COMPUTE_WIDTH).toBe(1280);
-    expect(POINTER_ONE_EURO).toEqual({ minCutoff: 1.0, beta: 0.01, dCutoff: 1.0, maxGapMs: 500 });
-    expect(POINTER_BETA_PINCH).toBe(0.004);
+    expect(POINTER_ONE_EURO).toEqual({ minCutoff: 1.2, beta: 0.025, dCutoff: 1.0, maxGapMs: 500 });
+    expect(POINTER_BETA_PINCH).toBe(0.018);
     expect(POINTER_DEADZONE_PX).toBe(4);
     expect(CONTROL_BOX).toEqual({ x0: 0.12, x1: 0.88, y0: 0.1, y1: 0.8 });
     expect(DISPLAY_TAU_MS).toBe(35);

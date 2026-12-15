@@ -116,14 +116,14 @@ describe("Lampiran A & R1 parity constants", () => {
     expect([HOLD_MS_DEFAULT, HOLD_MS_DECISION, HOLD_MS_PLACE]).toEqual([1000, 2000, 1500]);
     expect(RING_DRAIN_RATIO).toBe(0.5);
     expect(RING_DT_CAP_MS).toBe(50);
-    expect([JOY_DEADZONE_PX, JOY_BASE, JOY_SPAN_PX, JOY_GAIN]).toEqual([14, 0.35, 110, 0.65]);
-    expect([TAP_JUMP_MS, TAP_MAX_MOVE_PX]).toEqual([230, 10]);
-    expect([JOY_FLICK_UP_PX, JOY_FLICK_WINDOW_MS, JOY_FLICK_COOLDOWN_MS]).toEqual([40, 140, 420]);
+    expect([JOY_DEADZONE_PX, JOY_BASE, JOY_SPAN_PX, JOY_GAIN]).toEqual([14, 0.7, 65, 0.65]);
+    expect([TAP_JUMP_MS, TAP_MAX_MOVE_PX]).toEqual([350, 26]);
+    expect([JOY_FLICK_UP_PX, JOY_FLICK_WINDOW_MS, JOY_FLICK_COOLDOWN_MS]).toEqual([24, 140, 420]);
     expect([STICKER_FLICK_UP_PX, STICKER_FLICK_WINDOW_MS]).toEqual([50, 160]);
     expect([DRAG_START_PX, PLACE_RING_DELAY_MS]).toEqual([12, 700]);
     expect([STAMP_THROW_MS, THROW_TRAVEL, STICKER_RING_MS]).toEqual([1200, 0.6, 1000]);
     expect([GUESS_IDLE_MS, PROVISIONAL_MS, MUMBLE_POLL_MS]).toEqual([1000, 500, 100]);
-    expect([CARD_READ_MS, TUTORIAL_TOOLS_REQUIRED]).toEqual([3333, 5]);
+    expect([CARD_READ_MS, TUTORIAL_TOOLS_REQUIRED]).toEqual([3333, 4]);
     expect([CURSOR_PENCIL_OFFSET_X, CURSOR_PENCIL_OFFSET_Y, CURSOR_PENCIL_SIZE_PX]).toEqual([-7, -29, 36]);
     expect([ERASER_DIAMETER_PX, ERASER_STROKE_PX]).toEqual([44, 2.5]);
     expect([LEGEND_BOTTOM_PX, LEGEND_HIDE_MS]).toEqual([136, 7000]);
@@ -144,7 +144,7 @@ describe("Lampiran A & R1 parity constants", () => {
     expect(R1_ANCHOR_LANDMARK).toBe(5);
     expect(R1_COMPUTE_WIDTH_PX).toBe(1280);
     expect([R1_ONE_EURO_MIN_CUTOFF, R1_ONE_EURO_BETA, R1_ONE_EURO_BETA_PINCH, R1_ONE_EURO_D_CUTOFF]).toEqual([
-      1.0, 0.01, 0.004, 1.0,
+      1.2, 0.025, 0.018, 1.0,
     ]);
     expect(R1_DEADZONE_PX).toBe(4);
     expect(R1_CONTROL_BOX).toEqual({ x0: 0.12, x1: 0.88, y0: 0.1, y1: 0.8 });
@@ -155,13 +155,13 @@ describe("Lampiran A & R1 parity constants", () => {
       R1_PINCH_ENTER_FRAMES,
       R1_PINCH_RELEASE_MIN_MS,
       R1_PINCH_COOLDOWN_MS,
-    ]).toEqual([0.34, 0.42, 2, 150, 150]);
+    ]).toEqual([0.34, 0.42, 2, 35, 80]);
     expect([R1_ROLLBACK_WINDOW_MS, R1_CLICK_ROLLBACK_MS, R1_HOVER_LOOKBACK_MS, R1_NIB_ROLLBACK_MS]).toEqual([
       600, 200, 400, 200,
     ]);
     expect([R1_T_GAP_MIN_MS, R1_T_GAP_MAX_MS, R1_REACQUIRE_OPEN_FRAMES]).toEqual([250, 500, 2]);
     expect([R1_TARGET_MIN_PX, R1_TARGET_GAP_PX, R1_STICKY_HOVER_PAD_PX]).toEqual([64, 24, 24]);
-    expect([R1_NIB_LANDMARK, R1_NIB_ONE_EURO_MIN_CUTOFF, R1_NIB_ONE_EURO_BETA]).toEqual([8, 1.0, 0.006]);
+    expect([R1_NIB_LANDMARK, R1_NIB_ONE_EURO_MIN_CUTOFF, R1_NIB_ONE_EURO_BETA]).toEqual([8, 1.2, 0.022]);
   });
 
   it("re-exports single-source R1 constants in sources/hand/* without drift (SEDANG-5)", () => {

@@ -9,5 +9,13 @@ export { createDragRelative } from "./drag";
 export type { DragOptions, DragRelative } from "./drag";
 export { holdMs } from "./hold-duration";
 export { distanceToRect, nearestItem, pickHoverTarget, rectContains, rectVisible } from "./geometry";
+export {
+  TOOLBAR_MAGNET_LEFT_PX,
+  TOOLBAR_MAGNET_RIGHT_PX,
+  TOOLBAR_MAGNET_Y_PX,
+  TOOLBAR_SNAP_HYSTERESIS_PX,
+  resolveToolbarSnap,
+  type ToolbarSnapResult,
+} from "./toolbar-snap";
 export * from "./constants";
 export type * from "./types";

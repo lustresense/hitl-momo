@@ -1,4 +1,11 @@
-# CAN Agent Session Checkpoint — 2026-12-14
+# CAN Agent Session Checkpoint — 2026-12-15 (`0.37.0-alpha`, di-push ke `main`)
+
+- **Status branch & kerja:** bekerja di `/home/user_06/projects/sketchbook-dev-main-20261126` (`main`), versi monorepo diselaraskan via `scripts/bump_version.py` ke **`0.37.0-alpha`** (`VERSION`, kedua `package.json`, `backend/app/main.py`, `CHANGELOG.md`) dan di-push ke `origin/main` atas izin eksplisit Owner (`M-052`).
+- **Yang aktif di `main` & DEV (`https://dev.momominum.tech`):** `R-BT1211-01` s.d. `-06` + `resolveToolbarSnap` 5 slot kanan (`220 ms`, magnet `44 px`, `right: 26px`) + badge pinch `.nui-badge` di kiri luar pil tools + saran gambar tiap level model laci krem horizontal menempel di bawah bubble Momo (`r83-bubble--rec`) + 3 kartu tutorial brosur bifold asli tanpa paragraf penjelasan dengan Momo terbang interaktif di sisi luar `.tut-play` (`r83-bubble--tut`) + satu Momo alert + `CanvasCursor` adaptif cermin cam tanpa multi `drop-shadow` + `DreamLoader` Opsi 2 non-"Zzz" (`2400 ms`) + kamera lintas tab (`localStorage` & `ended` liveness) + Kartu 3 opsional `Maju` + D-pad `Kiri/Kanan/Lompat` + detektor stuck `3,5 dtk` + pengaman flick anti double-jump.
+- **Terjaga utuh dari `0.36.0-alpha` Dias (`R-D1209`):** `WorkerOwnerGuard` `350 ms`, `pinchRatio` 3D P4-P8, YOLO OFF default, `R1_OUTLIER_JUMP`, sprite 3x, prefetch KAPLAY, Kartu 2 20 benda, plus invarian `#gate`, `DreamLoader`, zero emoji/parentheses UI.
+- **Terbuka:** penguncian formal `SETUJUI D-20261211-01..-03`, uji kamera webcam nyata + perangkat tablet SMP (`R-BT1211-07`), dan penulisan Bab 4 PA (`R-BT1211-08`).
+
+# CAN Agent Session Checkpoint — 2026-12-14 (arsip 0.36.1-alpha)
 
 - Repo kerja `/home/user_06/projects/sketchbook-dev-main-20261126` berbasis `origin/main` `8f08a7e` (`0.36.0-alpha`), dinaikkan metadata dokumennya ke **`0.36.1-alpha`** via `scripts/bump_version.py --type Dokumen --bump patch` (hanya dokumentasi/versioning; belum commit/push dan tidak mengubah/mem-build ulang kode game/backend/DEV).
 - Arsip testing & bimbingan Prof (11 Des 2026): `contexts/can/meetings/blackbox-testing-2026-12-11/2026-12-11_rekap-masalah-prioritas-dan-verbatim-testing.md`; disinkronkan ke `contexts/can/DECISIONS.md` (`D-20261211-01..-03` **Belum dikunci**), `contexts/can/REVISIONS.md` (`R-BT1211`), `contexts/can/project/OWNER_MANDATES.md` (`M-050`), `contexts/can/NOW.md`, root `NOW.md`, `CHANGELOG.md`, dan `contexts/dias/NOW.md`.

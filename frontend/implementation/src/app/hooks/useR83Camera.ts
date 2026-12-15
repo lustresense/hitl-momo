@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { classifyCameraError, messageFor } from "@/src/camera/messages";
-import { getSharedStream, setSharedStream } from "@/src/camera/shared-stream";
+import { getSharedStream, isMediaStreamLive, setSharedStream, subscribeSharedStream } from "@/src/camera/shared-stream";
 import { startLabCamera } from "@/src/components/nui-lab/lab-camera";
 import type { CoverCameraDevice, CoverScreenCameraState } from "@/src/features/cover";
 
@@ -14,7 +14,12 @@ const CAMERA_WANTED_KEY = "r83_cam_wanted";
 export function readSavedCameraIntent(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.sessionStorage.getItem(CAMERA_WANTED_KEY) === "1";
+    if (window.sessionStorage.getItem(CAMERA_WANTED_KEY) === "1") return true;
+  } catch {
+    /* ignore sessionStorage errors */
+  }
+  try {
+    return window.localStorage.getItem(CAMERA_WANTED_KEY) === "1";
   } catch {
     return false;
   }
@@ -22,11 +27,13 @@ export function readSavedCameraIntent(): boolean {
 
 function writeSavedCameraIntent(wanted: boolean): void {
   if (typeof window === "undefined") return;
-  try {
-    if (wanted) window.sessionStorage.setItem(CAMERA_WANTED_KEY, "1");
-    else window.sessionStorage.removeItem(CAMERA_WANTED_KEY);
-  } catch {
-    /* ignore storage errors */
+  for (const store of [window.sessionStorage, window.localStorage]) {
+    try {
+      if (wanted) store.setItem(CAMERA_WANTED_KEY, "1");
+      else store.removeItem(CAMERA_WANTED_KEY);
+    } catch {
+      /* ignore storage errors */
+    }
   }
 }
 
@@ -72,7 +79,7 @@ export function useR83Camera(): R83CameraHandle {
   const [devices, setDevices] = useState<CoverCameraDevice[]>([]);
   const [cameraState, setCameraState] = useState<CoverScreenCameraState>(() => {
     const existing = typeof window !== "undefined" ? getSharedStream() : null;
-    const live = Boolean(existing?.getVideoTracks().some((t) => t.readyState === "live"));
+    const live = isMediaStreamLive(existing);
     return {
       status: live ? "live" : "idle",
       error: null,
@@ -84,8 +91,25 @@ export function useR83Camera(): R83CameraHandle {
 
   useEffect(() => {
     mountedRef.current = true;
+    const unsub = subscribeSharedStream((shared) => {
+      if (!mountedRef.current) return;
+      if (shared === null && streamRef.current !== null) {
+        streamRef.current = null;
+        setCameraState((prev) =>
+          prev.status === "live"
+            ? {
+                ...prev,
+                status: "unavailable",
+                error: "Kamera mati atau terputus. Ketuk sakelar untuk menyambung lagi.",
+                stream: null,
+              }
+            : prev,
+        );
+      }
+    });
     return () => {
       mountedRef.current = false;
+      unsub();
       if (streamRef.current) {
         stopStreamTracks(streamRef.current);
         streamRef.current = null;

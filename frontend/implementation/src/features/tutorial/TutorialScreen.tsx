@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { resolveCharacterDisplayName } from "@/src/config/character-tokens";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
 import { MomoStage, R83Bubble, ScreenFrame } from "@/src/features/shared";
@@ -77,7 +76,6 @@ function TutorialScreenInner({
             const isOpened = tl.openedCard === idx;
             const unlocked = phase === "ackEligible";
             const reading = isOpened && phase === "reading";
-            const hintLine = unlocked ? card.unlockedHint : card.gestureLabel;
 
             return (
               <article
@@ -132,19 +130,6 @@ function TutorialScreenInner({
                       ))}
                     </div>
                     <h2 className="guide-title">{card.title}</h2>
-                    <p className="guide-copy">{card.copy}</p>
-                    <p className="tut-gesture">
-                      <span className="gi" aria-hidden="true">
-                        {unlocked ? (
-                          <OwnerIcon name="gesture-pinch" size={22} />
-                        ) : card.gestureIcon === "bulb" ? (
-                          <OwnerIcon name="bulb" size={22} />
-                        ) : (
-                          <OwnerIcon name="gesture-pinch" size={22} />
-                        )}
-                      </span>
-                      <span className="gt">{hintLine}</span>
-                    </p>
                     <div className="brochure-cta brochure-cta--thumb">
                       <TutorialThumbRing
                         reading={reading}
@@ -165,7 +150,12 @@ function TutorialScreenInner({
                   aria-label={card.label}
                 >
                   {isOpened && idx === 0 ? (
-                    <CardWalk active={isOpened} onComplete={() => tl.markPracticeDone(0)} />
+                    <CardWalk
+                      active={isOpened}
+                      onComplete={() => tl.markPracticeDone(0)}
+                      onProgress={tl.handleWalkProgress}
+                      onJump={tl.handleWalkJump}
+                    />
                   ) : null}
                   {isOpened && idx === 1 ? <CardSafeDanger active={isOpened} /> : null}
                   {isOpened && idx === 2 ? (
@@ -173,6 +163,7 @@ function TutorialScreenInner({
                       active={isOpened}
                       resizeKey={tl.resizeKey}
                       onComplete={() => tl.markPracticeDone(2)}
+                      onToolEvent={tl.handleToolEvent}
                     />
                   ) : null}
                 </section>
@@ -190,15 +181,22 @@ function TutorialScreenInner({
 
       <MomoStage
         ref={tl.momoRef}
-        at={initialCard > 0 ? "strip" : "mid"}
+        at={initialCard > 0 ? "side" : "mid"}
         from={initialPose}
         expression={tl.momoExpr}
+        flapKey={tl.momoFlapKey}
+        waveKey={tl.momoWaveKey}
+        pointKey={tl.momoPointKey}
+        pointSide={tl.momoPointSide}
+        gazeTarget={tl.gazeTarget}
       />
       <R83Bubble
         momoRef={tl.momoRef}
         anchor={tl.momoAnchor}
+        side={tl.bubbleSide}
         text={tl.bubbleText}
         visible={tl.bubbleVisible}
+        className="r83-bubble--tut"
         ariaLive="polite"
       />
       <HandLegend />

@@ -40,4 +40,5 @@ export interface KaplayGameOptions {
   onFallComplete(): void;
   onCommitPlacement(): void;
   onReposition(): void;
+  onStuckChange?: (stuck: boolean) => void;
 }

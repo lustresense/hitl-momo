@@ -188,27 +188,46 @@ html.hand-live [data-ui="r83"] #gate button:disabled,
 
 [data-ui="r83"] #hand-cursor .hc-ring {
   position: absolute;
-  left: -14px;
-  top: -14px;
-  width: 28px;
-  height: 28px;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
   box-sizing: border-box;
-  border-radius: 50%;
-  border: 3px solid var(--nb-ink, #1d1d1b);
-  background: color-mix(in srgb, var(--nb-paper, #fffaf0) 55%, transparent);
-  box-shadow: 0 0 0 2px var(--nb-paper, #fffaf0);
-  transition: transform .12s, background-color .12s, border-color .12s;
+  color: var(--nb-ink, #1d1d1b);
+  transition: transform .12s, color .12s, opacity .12s;
+}
+
+[data-ui="r83"] #hand-cursor[data-surface="light"] .hc-ring {
+  color: var(--nb-ink, #1d1d1b);
+}
+
+[data-ui="r83"] #hand-cursor[data-surface="green-light"] .hc-ring {
+  color: var(--lc-deep-green, #1b3b09);
+}
+
+[data-ui="r83"] #hand-cursor[data-surface="orange"] .hc-ring,
+[data-ui="r83"] #hand-cursor[data-surface="green-dark"] .hc-ring,
+[data-ui="r83"] #hand-cursor[data-surface="dark"] .hc-ring {
+  color: var(--nb-paper, #fffaf0);
+}
+
+[data-ui="r83"] #hand-cursor[data-surface="orange"] .hc-ring circle[fill="#E86435" i] {
+  fill: var(--nb-ink, #111111);
+}
+
+[data-ui="r83"] #hand-cursor .hc-ring svg {
+  width: 30px;
+  height: 30px;
+  display: block;
 }
 
 [data-ui="r83"] #hand-cursor.is-pinch .hc-ring {
-  transform: scale(.45);
-  background: var(--nb-orange, #ef7a37);
-  border-color: var(--nb-orange, #ef7a37);
+  transform: scale(.92);
 }
 
 [data-ui="r83"] #hand-cursor.is-lost .hc-ring,
 [data-ui="r83"] #hand-cursor[data-frozen="true"] .hc-ring {
-  border-color: #9a968c;
+  color: #9a968c;
   background: transparent;
   opacity: .55;
 }
@@ -304,18 +323,30 @@ html.hand-live [data-ui="r83"] .sk-cursor.erase.down::before,
   transition: box-shadow .15s, outline-color .15s;
 }
 
+[data-ui="r83"] .nui-target[data-nui="B"]:not(.thumb-confirm):not(.nui-lit) {
+  opacity: .76;
+}
+
 [data-ui="r83"] .nui-target[data-nui="B"].nui-lit:not(.thumb-confirm) {
-  outline: 3px solid var(--nb-orange, #ef7a37);
+  opacity: 1;
+  outline: 3.5px solid var(--nb-orange, #ef7a37);
   outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange, #ef7a37) 26%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
+  transform: translateY(-2px) scale(1.03);
 }
 
 [data-ui="r83"] .nui-target[data-nui="D"].nui-point-hover:not(.thumb-confirm) {
   outline: 3px solid var(--nb-orange, #ef7a37);
   outline-offset: 2px;
+  transform: scale(1.03);
 }
 
 [data-ui="r83"] .nui-target[data-nui="D"].nui-point-hover:not(.thumb-confirm):not(.is-active) {
-  background: color-mix(in srgb, var(--nb-leaf-soft) 85%, transparent);
+  background: color-mix(in srgb, var(--nb-leaf-soft) 88%, transparent);
+}
+
+[data-ui="r83"] #hand-cursor[data-toolbar-snap] .nui-cursor__hand {
+  transform: scale(1.08);
 }
 
 [data-ui="r83"] .thumb-confirm.nui-target[data-nui="B"].nui-lit .thumb-confirm__face,
@@ -384,6 +415,21 @@ html.hand-live [data-ui="r83"] .sk-cursor.erase.down::before,
 [data-ui="r83"] .nui-point-hover > .nui-badge {
   opacity: 1;
   transform: none;
+}
+
+/* Badge pinch toolbar ditempatkan di kiri luar pil alat agar tidak menumpuk kursor/ikon tombol. */
+[data-ui="r83"] .nb-toolbar .nb-tool > .nui-badge,
+[data-ui="r83"] .tut-tools .nb-tool > .nui-badge {
+  left: auto;
+  right: calc(100% + 24px);
+  top: 50%;
+  margin-top: -17px;
+  border-radius: 50%;
+  box-shadow: var(--lc-sh-sm, 0 2px 6px rgba(29, 29, 27, 0.14));
+}
+
+[data-ui="r83"] .tut-tools .nb-tool > .nui-badge {
+  right: calc(100% + 20px);
 }
 
 [data-ui="r83"] .thumb-confirm[data-nui] .thumb-confirm__label::after {

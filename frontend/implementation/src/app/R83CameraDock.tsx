@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { getSharedStream, subscribeSharedStream } from "@/src/camera/shared-stream";
+import { getSharedStream, isMediaStreamLive, subscribeSharedStream } from "@/src/camera/shared-stream";
 import { PipHand, useNui } from "@/src/nui/react";
 import { MonuiHandDetector, type MonuiTelemetry } from "./monui-hand-detector";
 
@@ -12,6 +12,10 @@ export interface R83CameraDockProps {
   readonly active: boolean;
   /** False on Cover where CoverCameraCard owns visible video; true on subsequent screens. */
   readonly showPip: boolean;
+  /** Current camera lifecycle status for visible disconnect feedback on #cam-pip. */
+  readonly cameraStatus?: "idle" | "requesting" | "live" | "denied" | "unavailable";
+  /** Actionable camera error/disconnect message shown on #cam-pip instead of silent black box. */
+  readonly cameraError?: string | null;
   /** Reports MonuiHandDetector lifecycle changes without re-creating the detector. */
   readonly onDetectorState?: (state: MonuiDetectorState) => void;
   /** Real interactive camera toggle bound to the switch on #cam-pip. */
@@ -50,7 +54,7 @@ function resetIdleMonuiAttributes(el: HTMLDivElement | null): void {
  * Uses a dedicated off-screen capture `<video>` so Cover's `display: none` PIP never suspends decoding,
  * and mirrors `getSharedStream()` directly onto `#cam-pip > video` when visible.
  */
-export function R83CameraDock({ active, showPip, onDetectorState, onToggleCamera }: R83CameraDockProps) {
+export function R83CameraDock({ active, showPip, cameraStatus = "idle", cameraError = null, onDetectorState, onToggleCamera }: R83CameraDockProps) {
   const nui = useNui();
   const pipRef = useRef<HTMLDivElement | null>(null);
   const captureVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -131,13 +135,34 @@ export function R83CameraDock({ active, showPip, onDetectorState, onToggleCamera
       return;
     }
     const syncStream = (stream: MediaStream | null): void => {
-      if (video.srcObject !== stream) video.srcObject = stream;
-      if (stream) {
+      const next = stream && isMediaStreamLive(stream) ? stream : null;
+      if (video.srcObject !== next) video.srcObject = next;
+      if (next) {
         void Promise.resolve(video.play()).catch(() => undefined);
       }
     };
+    const resumePlayback = (): void => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      const liveStream = getSharedStream();
+      syncStream(liveStream);
+      const capVideo = captureVideoRef.current;
+      if (capVideo && capVideo.srcObject && liveStream) {
+        void Promise.resolve(capVideo.play()).catch(() => undefined);
+      }
+    };
     syncStream(getSharedStream());
-    return subscribeSharedStream(syncStream);
+    const unsub = subscribeSharedStream(syncStream);
+    if (typeof window !== "undefined") {
+      window.addEventListener("pageshow", resumePlayback);
+      document.addEventListener("visibilitychange", resumePlayback);
+    }
+    return () => {
+      unsub();
+      if (typeof window !== "undefined") {
+        window.removeEventListener("pageshow", resumePlayback);
+        document.removeEventListener("visibilitychange", resumePlayback);
+      }
+    };
   }, [active, showPip]);
 
   const pipClass = `r83-cam-pip${active ? " has-video is-live" : ""}`;
@@ -171,6 +196,15 @@ export function R83CameraDock({ active, showPip, onDetectorState, onToggleCamera
           aria-hidden="true"
           style={{ ...PIP_VIDEO_STYLE, opacity: active ? 1 : 0 }}
         />
+        {showPip && !active && (cameraStatus === "requesting" || cameraStatus === "denied" || cameraStatus === "unavailable" || Boolean(cameraError)) ? (
+          <div
+            className={`r83-pip-alert${cameraStatus === "requesting" ? " is-connecting" : ""}`}
+            data-testid="r83-cam-warning"
+            role={cameraStatus === "requesting" ? "status" : "alert"}
+          >
+            {cameraStatus === "requesting" ? "Menyambungkan kamera..." : "Kamera mati. Tekan sakelar"}
+          </div>
+        ) : null}
         {showPip ? (
           <button
             type="button"

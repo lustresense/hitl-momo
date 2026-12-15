@@ -25,6 +25,7 @@ export interface WorldRuntimeHandle {
   readonly error: string;
   readonly outcome: GameOutcome | null;
   readonly failReason: string;
+  readonly stuck: boolean;
   readonly retry: () => void;
   readonly reposition: () => void;
   readonly redraw: () => void;
@@ -50,6 +51,7 @@ export function useWorldRuntime(options: UseWorldRuntimeOptions): WorldRuntimeHa
   const [error, setError] = useState("");
   const [outcome, setOutcome] = useState<GameOutcome | null>(null);
   const [failReason, setFailReason] = useState("");
+  const [stuck, setStuck] = useState(false);
 
   const { behavior, decision } = snapshot;
   const drawingInput = controller.drawingInput;
@@ -64,6 +66,7 @@ export function useWorldRuntime(options: UseWorldRuntimeOptions): WorldRuntimeHa
     setError("");
     setOutcome(null);
     setFailReason("");
+    setStuck(false);
 
     async function mountKaplay() {
       try {
@@ -101,6 +104,9 @@ export function useWorldRuntime(options: UseWorldRuntimeOptions): WorldRuntimeHa
             integrated: true,
             creations: cur.creations.snapshot(),
             onCreationsChange: (items) => latestRef.current.onCreationsChange(items),
+            onStuckChange: (nextStuck) => {
+              if (!cancelled) setStuck(nextStuck);
+            },
           },
         );
         if (cancelled) {
@@ -128,6 +134,7 @@ export function useWorldRuntime(options: UseWorldRuntimeOptions): WorldRuntimeHa
   const clearOutcome = useCallback(() => {
     setOutcome(null);
     setFailReason("");
+    setStuck(false);
   }, []);
 
   const retry = useCallback(() => {
@@ -176,6 +183,7 @@ export function useWorldRuntime(options: UseWorldRuntimeOptions): WorldRuntimeHa
     error,
     outcome,
     failReason,
+    stuck,
     retry,
     reposition,
     redraw,

@@ -16,7 +16,8 @@ import { normalizeName } from "@/src/features/cover/name/normalize-name";
 import "./DreamLoader.css";
 
 const MAX_NICKNAME_CHARS = 24;
-const DREAM_REACT_MS = 900;
+const DREAM_REACT_MS = 2400;
+const BLAST_AFTER_BUBBLE_FADE_MS = 260;
 /** Batas progres selama Momo menunggu nama (awan atas baru turun setelah progres > 65%). */
 const ASK_PROGRESS_CAP = 35;
 
@@ -200,6 +201,10 @@ export function DreamLoader({
   const dreamNamePhaseRef = useRef<DreamNamePhase>(dreamNamePhase);
   dreamNamePhaseRef.current = dreamNamePhase;
   const reactTimerRef = useRef<number | null>(null);
+  const blastDelayTimerRef = useRef<number | null>(null);
+  const reactHoldDoneRef = useRef(false);
+  const progressAt100Ref = useRef(false);
+  const completing100Ref = useRef(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const onSubmitNicknameRef = useRef(onSubmitNickname);
   onSubmitNicknameRef.current = onSubmitNickname;
@@ -252,6 +257,10 @@ export function DreamLoader({
         window.clearTimeout(reactTimerRef.current);
         reactTimerRef.current = null;
       }
+      if (blastDelayTimerRef.current !== null) {
+        window.clearTimeout(blastDelayTimerRef.current);
+        blastDelayTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -265,6 +274,8 @@ export function DreamLoader({
     morphStartedRef.current = false;
     workerReadyRef.current = false;
     mouseFallbackChosenRef.current = false;
+    progressAt100Ref.current = false;
+    completing100Ref.current = false;
 
     let geo = computeDreamGeo(shouldAskNickname);
     let hiddenGateEl: HTMLElement | null = null;
@@ -396,7 +407,7 @@ export function DreamLoader({
       hiddenGateEl = realGate;
 
       if (bubbleCopyRef.current) {
-        bubbleCopyRef.current.textContent = document.getElementById("gate-mumble")?.textContent || "Zzz... coba sapa aku, dong.";
+        bubbleCopyRef.current.textContent = document.getElementById("gate-mumble")?.textContent || "Hai! Nyalakan kameranya dulu, yuk.";
       }
       applyTailPlacement(bubbleTailRef.current, realGate, cs);
       if (realGate) {
@@ -498,7 +509,9 @@ export function DreamLoader({
     function animateProgress(requested: number, finished?: () => void, durationOverride?: number) {
       const seq = ++run;
       /* Selama nama belum diisi, bar & awan atas tetap tenang supaya Momo tidak terasa "hampir menyentuh awan". */
-      const asking = shouldAskNickname && dreamNamePhaseRef.current !== "done";
+      const asking =
+        shouldAskNickname &&
+        (dreamNamePhaseRef.current === "waiting" || dreamNamePhaseRef.current === "ask");
       const target = asking ? Math.min(requested, ASK_PROGRESS_CAP) : requested;
       gsap.killTweensOf(state, "progress");
       gsap.to(state, {
@@ -521,15 +534,44 @@ export function DreamLoader({
 
     maybeCompleteRef.current = () => {
       if (state.phase !== "loading" || onReadyCalledRef.current) return;
-      if (shouldAskNickname && dreamNamePhaseRef.current !== "done") return;
+      if (shouldAskNickname && (dreamNamePhaseRef.current === "waiting" || dreamNamePhaseRef.current === "ask")) return;
       if (!workerReadyRef.current) return;
-      const isWorker = warmRuntime === "monui-worker";
-      setStatusText(isWorker ? "Model NUI siap. Menuju awan…" : "Pelacak siap. Menuju awan…");
-      animateProgress(100, triggerBlastAndMorph, shouldAskNickname ? 1.3 : undefined);
+
+      if (!completing100Ref.current) {
+        completing100Ref.current = true;
+        progressAt100Ref.current = false;
+        const isWorker = warmRuntime === "monui-worker";
+        setStatusText(isWorker ? "Model NUI siap. Menuju awan…" : "Pelacak siap. Menuju awan…");
+        animateProgress(
+          100,
+          () => {
+            progressAt100Ref.current = true;
+            maybeCompleteRef.current();
+          },
+          shouldAskNickname ? 1.8 : undefined,
+        );
+        return;
+      }
+
+      if (!progressAt100Ref.current) return;
+      if (shouldAskNickname && !reactHoldDoneRef.current) return;
+
+      if (shouldAskNickname && dreamNamePhaseRef.current !== "done") {
+        dreamNamePhaseRef.current = "done";
+        setDreamNamePhase("done");
+        if (blastDelayTimerRef.current !== null) window.clearTimeout(blastDelayTimerRef.current);
+        blastDelayTimerRef.current = window.setTimeout(() => {
+          blastDelayTimerRef.current = null;
+          triggerBlastAndMorph();
+        }, BLAST_AFTER_BUBBLE_FADE_MS);
+        return;
+      }
+
+      triggerBlastAndMorph();
     };
 
     function onModelStatus(status: HandLandmarkerStatus | MonuiWarmupStatus) {
-      if (state.phase !== "loading" || onReadyCalledRef.current || mouseFallbackChosenRef.current) return;
+      if (state.phase !== "loading" || onReadyCalledRef.current || mouseFallbackChosenRef.current || completing100Ref.current) return;
       const isWorker = warmRuntime === "monui-worker";
       if (status.kind === "loading" || status.kind === "idle") {
         setLoadFailed(false);
@@ -546,8 +588,8 @@ export function DreamLoader({
       } else if (status.kind === "ready") {
         workerReadyRef.current = true;
         setLoadFailed(false);
-        if (shouldAskNickname && dreamNamePhaseRef.current !== "done") {
-          setStatusText(dreamNamePhaseRef.current === "react" ? "Menuju awan…" : "Model NUI siap! Tulis namamu dulu ya…");
+        if (shouldAskNickname && (dreamNamePhaseRef.current === "waiting" || dreamNamePhaseRef.current === "ask")) {
+          setStatusText("Model NUI siap! Tulis namamu dulu ya…");
           animateProgress(ASK_PROGRESS_CAP);
         } else if (shouldAskNickname) {
           maybeCompleteRef.current();
@@ -577,6 +619,9 @@ export function DreamLoader({
       }
       unsub = warmRuntime === "monui-worker" ? subscribeMonuiWarmupStatus(onModelStatus) : subscribeHandLandmarkerStatus(onModelStatus);
       runWarmup();
+      if (shouldAskNickname && dreamNamePhaseRef.current === "react") {
+        maybeCompleteRef.current();
+      }
     };
 
     retryWarmRef.current = () => {
@@ -592,10 +637,13 @@ export function DreamLoader({
       setLoadFailed(false);
       unsub?.();
       unsub = null;
-      const waitingNickname = shouldAskNickname && dreamNamePhaseRef.current !== "done";
+      const waitingNickname =
+        shouldAskNickname && (dreamNamePhaseRef.current === "waiting" || dreamNamePhaseRef.current === "ask");
       if (waitingNickname) {
         setStatusText("Mode mouse siap! Tulis namamu dulu ya…");
         animateProgress(ASK_PROGRESS_CAP);
+      } else if (shouldAskNickname && dreamNamePhaseRef.current === "react") {
+        maybeCompleteRef.current();
       } else {
         setStatusText("Lanjut dengan mouse…");
         state.progress = 100;
@@ -661,13 +709,15 @@ export function DreamLoader({
       await onSubmitNicknameRef.current?.(cleaned);
       setSubmittedName(cleaned);
       setSubmitting(false);
+      reactHoldDoneRef.current = false;
       dreamNamePhaseRef.current = "react";
       setDreamNamePhase("react");
+      setStatusText(`Hai, ${cleaned}! Selamat datang, ya!`);
+      maybeCompleteRef.current();
       if (reactTimerRef.current !== null) window.clearTimeout(reactTimerRef.current);
       reactTimerRef.current = window.setTimeout(() => {
         reactTimerRef.current = null;
-        dreamNamePhaseRef.current = "done";
-        setDreamNamePhase("done");
+        reactHoldDoneRef.current = true;
         maybeCompleteRef.current();
       }, DREAM_REACT_MS);
     } catch (err) {
@@ -774,8 +824,8 @@ export function DreamLoader({
           ) : null}
           <p className="dream-name-prompt" data-testid="dream-name-prompt" aria-live="polite">
             {dreamNamePhase === "react"
-              ? `Oooo... ${submittedName}... zzz...`
-              : "Zzz... eh, siapa nama panggilanmu?"}
+              ? `Hai, ${submittedName}! Selamat datang, ya!`
+              : "Hai! Siapa nama panggilanmu?"}
           </p>
           <div className={`dream-name-collapse${dreamNamePhase === "react" ? " is-collapsed" : ""}`}>
             <div className="dream-name-collapse-inner">
@@ -810,7 +860,7 @@ export function DreamLoader({
                   data-nui-off="true"
                   disabled={cleanedName.length === 0 || submitting || dreamNamePhase === "react"}
                 >
-                  {submitting ? "Menyimpan…" : "Lanjut"}
+                  {submitting ? "Menyimpan…" : "Mulai Main"}
                 </button>
               </form>
               {nameError ? (
@@ -859,7 +909,7 @@ export function DreamLoader({
           </div>
         ) : null}
         <div ref={bubbleCopyRef} id="dr-copy" className="dream-bubble-copy" aria-hidden="true">
-          Zzz... coba sapa aku, dong.
+          Hai! Nyalakan kameranya dulu, yuk.
         </div>
         <div ref={bubbleTailRef} id="dr-tail2" className="dream-bubble-tail" aria-hidden="true" />
       </div>

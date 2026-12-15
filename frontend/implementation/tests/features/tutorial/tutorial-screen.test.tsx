@@ -12,7 +12,9 @@ import {
   TutorialScreen,
   cardPhase,
   computeTutorialLayout,
+  computeMomoSpotForTarget,
   createTutorialFlowState,
+  getTutorialCardBeats,
   tutorialFlowReducer,
 } from "@/src/features/tutorial";
 import { NuiProvider, TestSource, useNui, type NuiController } from "@/src/nui";
@@ -54,7 +56,7 @@ async function advanceTimers(ms: number): Promise<void> {
 }
 
 describe("tutorial-machine pure state & layout", () => {
-  it("computes layout matching kartu.js:18-23 (46px top room, rowCentre - 10)", () => {
+  it("computes bifold brochure layout matching kartu.js:18-23 (46px top room, rowCentre - 10)", () => {
     const l = computeTutorialLayout(1280, 720);
     expect(l.gw).toBe(384);
     expect(l.pw).toBe(Math.round(384 * 1.6));
@@ -62,9 +64,34 @@ describe("tutorial-machine pure state & layout", () => {
     expect(l.vh).toBe(720);
   });
 
+  it("choreographs Momo flight across distinct screen targets per card beat", () => {
+    const vp = { w: 1280, h: 720 };
+    const b0 = getTutorialCardBeats(0, "Thinman");
+    const b1 = getTutorialCardBeats(1, "Thinman");
+    const b2 = getTutorialCardBeats(2, "Thinman");
+    expect(b0.map((b) => b.target)).toEqual(["thinman", "flag"]);
+    expect(b1.map((b) => b.target)).toEqual(["safe-zone", "danger-zone", "neutral-zone"]);
+    expect(b2.map((b) => b.target)).toEqual(["paper", "tools"]);
+
+    const thinmanSpot = computeMomoSpotForTarget("thinman", null, vp);
+    const flagSpot = computeMomoSpotForTarget("flag", null, vp);
+    expect(thinmanSpot.x).toBeLessThan(flagSpot.x);
+    expect(thinmanSpot.bubbleSide).toBe("left");
+    expect(flagSpot.bubbleSide).toBe("right");
+
+    const safeSpot = computeMomoSpotForTarget("safe-zone", null, vp);
+    const dangerSpot = computeMomoSpotForTarget("danger-zone", null, vp);
+    expect(safeSpot.x).toBeLessThan(dangerSpot.x);
+
+    const paperSpot = computeMomoSpotForTarget("paper", null, vp);
+    const toolsSpot = computeMomoSpotForTarget("tools", null, vp);
+    expect(paperSpot.x).toBeLessThan(toolsSpot.x);
+    expect(toolsSpot.bubbleSide).toBe("right");
+  });
+
   it("enforces CARD_READ_MS (3333) + practice before card unlocks, Card 2 needs no practice", () => {
     expect(CARD_READ_MS).toBe(3333);
-    expect(TUTORIAL_TOOLS_REQUIRED).toBe(5);
+    expect(TUTORIAL_TOOLS_REQUIRED).toBe(4);
 
     let s = createTutorialFlowState(0);
     s = tutorialFlowReducer(s, { type: "INTRO_TO_STRIP" });
@@ -339,28 +366,32 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     now += 9000;
     expect(screen.getByTestId("r83-tut-walk")).toBeTruthy();
 
+    const stripBold = (txt: string | undefined) => (txt ?? "").replaceAll("**", "");
+    expect(document.querySelector(".tut-back")).not.toBeNull();
+    expect(document.querySelector(".tut-gesture")).toBeNull();
+    expect(document.querySelector(".guide-copy")).toBeNull();
     const bubble = document.querySelector(".r83-bubble");
-    expect(bubble?.textContent).toBe(introLines[0]);
+    expect(bubble?.textContent).toBe(stripBold(introLines[0]));
 
     // Finish Card 1 walk while intro line 1->2 timer is still pending
     for (let i = 0; i < 24; i++) {
       fireEvent.keyDown(window, { key: "ArrowRight" });
     }
     await advanceTimers(50);
-    expect(bubble?.textContent).toBe(doneLines[0]);
+    const finalDone = stripBold(doneLines[doneLines.length - 1]);
+    expect(bubble?.textContent).toBe(stripBold(doneLines[0]));
 
-    // Before CARD_READ_MS (3333ms) completes, thumb stays locked and doneLines[1] is shown (not overwritten by intro line 2)
+    // Before CARD_READ_MS (3333ms) completes, thumb stays locked and done line is shown (not overwritten by stale intro timer)
     await advanceTimers(2500);
     const thumb = screen.getAllByTestId("r83-tut-thumb")[0]!;
     expect(thumb.classList.contains("tut-thumb--locked")).toBe(true);
-    expect(bubble?.textContent).toBe(doneLines[1]);
+    expect(bubble?.textContent).toBe(finalDone);
 
-    // Advance past when stale intro lines 1 & 2 (~2750ms / ~6350ms) would have fired
+    // Advance past when stale intro lines would have fired
     for (const step of [1000, 1500, 2000, 2000]) {
       await advanceTimers(step);
-      expect(bubble?.textContent).not.toBe(introLines[1]);
-      expect(bubble?.textContent).not.toBe(introLines[2]);
-      expect(bubble?.textContent).toBe(doneLines[1]);
+      expect(bubble?.textContent).not.toBe(stripBold(introLines[1]));
+      expect(bubble?.textContent).toBe(finalDone);
     }
 
     expect(thumb.classList.contains("tut-thumb--locked")).toBe(false);
@@ -383,8 +414,9 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
 
     await advanceTimers(3600);
     now += 3600;
+    const stripBold = (txt: string | undefined) => (txt ?? "").replaceAll("**", "");
     const bubble = document.querySelector(".r83-bubble");
-    expect(bubble?.textContent).toBe(introLines[0]);
+    expect(bubble?.textContent).toBe(stripBold(introLines[0]));
 
     const canvas = screen.getByTestId("r83-tut-canvas");
     mockRect(canvas, { left: 100, top: 100, width: 400, height: 300 });
@@ -444,19 +476,99 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     });
 
     await advanceTimers(50);
-    expect(bubble?.textContent).toBe(doneLines[0]);
+    const finalDone = stripBold(doneLines[doneLines.length - 1]);
+    expect(bubble?.textContent).toBe(stripBold(doneLines[0]));
 
     const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[2]!;
-    await advanceTimers(2000);
+    await advanceTimers(2400);
     expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(true);
-    expect(bubble?.textContent).toBe(doneLines[1]);
+    expect(bubble?.textContent).toBe(finalDone);
 
     for (const step of [1500, 2000, 2500, 2500]) {
       await advanceTimers(step);
-      expect(bubble?.textContent).not.toBe(introLines[1]);
-      expect(bubble?.textContent).not.toBe(introLines[2]);
-      expect(bubble?.textContent).toBe(doneLines[1]);
+      expect(bubble?.textContent).not.toBe(stripBold(introLines[1]));
+      expect(bubble?.textContent).toBe(finalDone);
     }
+    expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(false);
+    expect(card3Thumb.textContent).toContain("Pilih level");
+  });
+
+  it("Card 3 completes without requiring optional Maju (redo) button", async () => {
+    let now = 0;
+    const ts = new TestSource(() => now);
+    let ctrl: NuiController | null = null;
+    const onStart = vi.fn();
+
+    render(
+      <NuiProvider testSource={ts} clock={() => now}>
+        <NuiProbe onReady={(c) => { ctrl = c; }} />
+        <TutorialScreen initialCard={2} characterDisplayName="Thinman" onStart={onStart} />
+      </NuiProvider>,
+    );
+    await advanceTimers(3600);
+    now += 3600;
+
+    const canvas = screen.getByTestId("r83-tut-canvas");
+    mockRect(canvas, { left: 100, top: 100, width: 400, height: 300 });
+
+    // 1. Pencil stroke
+    await act(async () => {
+      now += 60;
+      ts.push({ t: now, x: 160, y: 200, pinch: true });
+      ctrl?.stepNow(now);
+      now += 30;
+      ts.push({ t: now, x: 280, y: 200, pinch: true });
+      ctrl?.stepNow(now);
+      now += 30;
+      ts.push({ t: now, x: 280, y: 200, pinch: false });
+      ctrl?.stepNow(now);
+    });
+
+    // 2. Eraser + erase
+    mockRect(screen.getByTestId("r83-tool-eraser"), { left: 20, top: 20, width: 64, height: 64 });
+    await act(async () => {
+      now += 60;
+      ts.push({ t: now, x: 52, y: 52, pinch: true });
+      for (let i = 0; i < 8; i++) {
+        now += 50;
+        ctrl?.stepNow(now);
+      }
+      ts.push({ t: now, x: 52, y: 52, pinch: false });
+      ctrl?.stepNow(now);
+    });
+    await act(async () => {
+      now += 60;
+      ts.push({ t: now, x: 210, y: 200, pinch: true });
+      ctrl?.stepNow(now);
+      now += 30;
+      ts.push({ t: now, x: 240, y: 200, pinch: true });
+      ctrl?.stepNow(now);
+      now += 30;
+      ts.push({ t: now, x: 240, y: 200, pinch: false });
+      ctrl?.stepNow(now);
+    });
+
+    // 3. Undo + 4. Clear ONLY (NO redo!)
+    fireEvent.keyDown(window, { key: "z" });
+    mockRect(screen.getByTestId("r83-tool-clear"), { left: 20, top: 100, width: 64, height: 64 });
+    await act(async () => {
+      now += 60;
+      ts.push({ t: now, x: 52, y: 132, pinch: true });
+      for (let i = 0; i < 8; i++) {
+        now += 50;
+        ctrl?.stepNow(now);
+      }
+      ts.push({ t: now, x: 52, y: 132, pinch: false });
+      ctrl?.stepNow(now);
+    });
+
+    for (const id of ["pencil", "eraser", "undo", "clear"]) {
+      expect(screen.getByTestId(`r83-tool-${id}`).querySelector(".tut-tool__tick")?.getAttribute("data-used")).toBe("true");
+    }
+    expect(screen.getByTestId("r83-tool-redo").querySelector(".tut-tool__tick")?.getAttribute("data-used")).toBe("false");
+
+    await advanceTimers(10000);
+    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[2]!;
     expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(false);
     expect(card3Thumb.textContent).toContain("Pilih level");
   });

@@ -8,6 +8,7 @@ import type { LevelDefinition } from "@/src/domain/levels";
 import { momoLevelTone } from "@/src/domain/momo-script";
 import type { PredictionResult } from "@/src/domain/types";
 import type { DrawingSurface } from "@/src/input";
+import { resolveToolbarSnap } from "@/src/nui/core";
 import { useOptionalNui } from "@/src/nui/react";
 import { CanvasController, type CanvasControllerState } from "./canvas-controller";
 import { buildGuessModel, formatObjectLabel } from "./guess-model";
@@ -19,6 +20,7 @@ const NON_PAPER_SELECTOR =
 
 function isPaperPoint(x: number, y: number, paper: HTMLElement | null): boolean {
   if (typeof document === "undefined") return true;
+  if (resolveToolbarSnap(x, y) !== null) return false;
   if (typeof document.elementFromPoint === "function") {
     const el = document.elementFromPoint(x, y);
     if (!el) return true;

@@ -17,6 +17,7 @@ export const MOVE_CANCEL_PX = 26;
 export const HOLD_MS_DEFAULT = 1000;
 export const HOLD_MS_DECISION = 2000;
 export const HOLD_MS_PLACE = 1500;
+export const TOOLBAR_TOOL_HOLD_MS = 220;
 export const HOLD_DECISION_PREFIXES: readonly string[] = ["Tebak Gambarku", "Kembali ke sampul", "Ya,"];
 export const HOLD_PLACE_PREFIXES: readonly string[] = ["Taruh di sini"];
 
@@ -40,14 +41,14 @@ export const BADGE_SVG_RADIUS_PX = 16;
 
 /** hand.js:180 joystick. */
 export const JOY_DEADZONE_PX = 14;
-export const JOY_BASE = 0.35;
-export const JOY_SPAN_PX = 110;
+export const JOY_BASE = 0.70;
+export const JOY_SPAN_PX = 65;
 export const JOY_GAIN = 0.65;
 /** hand.js:171,176 tap = lompat. */
-export const TAP_JUMP_MS = 230;
-export const TAP_MAX_MOVE_PX = 10;
+export const TAP_JUMP_MS = 350;
+export const TAP_MAX_MOVE_PX = 26;
 /** hand.js:172-173 sentil joystick. */
-export const JOY_FLICK_UP_PX = 40;
+export const JOY_FLICK_UP_PX = 24;
 export const JOY_FLICK_WINDOW_MS = 140;
 export const JOY_FLICK_COOLDOWN_MS = 420;
 /** hand.js flick() sentil stiker. */
@@ -73,7 +74,8 @@ export const MUMBLE_POLL_MS = 100;
 
 /** kartu.js:15,148-151 gerbang baca dan jumlah alat wajib di kartu tutorial. */
 export const CARD_READ_MS = 3333;
-export const TUTORIAL_TOOLS_REQUIRED = 5;
+export const TUTORIAL_REQUIRED_TOOLS = ["pencil", "eraser", "undo", "clear"] as const;
+export const TUTORIAL_TOOLS_REQUIRED = TUTORIAL_REQUIRED_TOOLS.length;
 
 /** hand.css:11,18-19 kursor kanvas (aturan D). */
 export const HAND_CURSOR_RING_PX = 28;
@@ -113,11 +115,11 @@ export const OWNER_ICON_ACCENT_HEX = "#E86435";
 /** Konstanta referensi resep R1 (PLAN §5.3.4, berawalan R1_ agar tidak bentrok dengan sources/hand). */
 export const R1_ANCHOR_LANDMARK = 5;
 export const R1_COMPUTE_WIDTH_PX = 1280;
-export const R1_ONE_EURO_MIN_CUTOFF = 1.0;
-export const R1_ONE_EURO_BETA = 0.01;
-/** While pinching (drawing) the pointer is smoothed MORE, not less: straight lines must stay straight. */
-export const R1_ONE_EURO_BETA_PINCH = 0.004;
-export const R1_ONE_EURO_MIN_CUTOFF_PINCH = 0.7;
+export const R1_ONE_EURO_MIN_CUTOFF = 1.2;
+export const R1_ONE_EURO_BETA = 0.025;
+/** Saat mencubit, filter tetap lebih halus dari terbuka agar garis lurus rapi, namun tetap gesit. */
+export const R1_ONE_EURO_BETA_PINCH = 0.018;
+export const R1_ONE_EURO_MIN_CUTOFF_PINCH = 1.0;
 /** A palm moving farther than this (fraction of frame width) in one frame is a tracking glitch, not the hand. */
 export const R1_OUTLIER_JUMP = 0.12;
 /** At most this many glitch frames in a row are skipped; after that the new position is trusted. */
@@ -130,8 +132,8 @@ export const R1_DISPLAY_TAU_MS = 35;
 export const R1_PINCH_ENTER_R = 0.34;
 export const R1_PINCH_HOLD_R = 0.42;
 export const R1_PINCH_ENTER_FRAMES = 2;
-export const R1_PINCH_RELEASE_MIN_MS = 150;
-export const R1_PINCH_COOLDOWN_MS = 150;
+export const R1_PINCH_RELEASE_MIN_MS = 35;
+export const R1_PINCH_COOLDOWN_MS = 80;
 export const R1_PINCH_STRENGTH_TOP_R = 0.5;
 export const R1_PINCH_STRENGTH_SPAN_R = 0.2;
 export const R1_ROLLBACK_WINDOW_MS = 600;
@@ -142,8 +144,8 @@ export const R1_T_GAP_MAX_MS = 500;
 export const R1_T_GAP_MEDIAN_MULT = 3;
 export const R1_REACQUIRE_OPEN_FRAMES = 2;
 export const R1_NIB_LANDMARK = 8;
-export const R1_NIB_ONE_EURO_MIN_CUTOFF = 1.0;
-export const R1_NIB_ONE_EURO_BETA = 0.006;
+export const R1_NIB_ONE_EURO_MIN_CUTOFF = 1.2;
+export const R1_NIB_ONE_EURO_BETA = 0.022;
 export const R1_NIB_ROLLBACK_MS = 200;
 export const R1_TARGET_MIN_PX = 64;
 export const R1_TARGET_GAP_PX = 24;

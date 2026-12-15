@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.37.0-alpha | 2026-12-15 | Fitur | `(0.37.0-alpha)` |
 | 0.36.1-alpha | 2026-12-14 | Dokumen | `(0.36.1-alpha)` |
 | 0.36.0-alpha | 2026-12-10 | Perbaikan | `(0.36.0-alpha)` |
 | 0.35.0-alpha | 2026-12-09 | Fitur | `(0.35.0-alpha)` |
@@ -149,6 +150,23 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.37.0-alpha — 2026-12-15 — Fitur
+
+**Sumber:** M-051 / M-052 / R-BT1211 / D-20261211-01..-02
+
+**Perubahan:**
+- DreamLoader Opsi 2 sapaan non-Zzz dan reaksi 2400 ms; satu Momo top-center alert; CanvasCursor adaptif cermin tanpa multi drop-shadow.
+- Toolbar kanan 5-band snap lock (magnet 44 px, tahan overshoot, 220 ms, right 26 px), badge pinch .nui-badge ditempatkan di kiri luar pil tools agar tidak menumpuk kursor/ikon alat, dan lepaskan cubit lebih cepat (35 ms / cooldown 80 ms, filter 1-euro ringan).
+- Kamera auto-reconnect lintas tutup-buka tab (session+localStorage, track ended liveness, pageshow/visibilitychange, alert #cam-pip).
+- Saran gambar tiap level diubah ke laci krem horizontal menempel di bawah bubble Momo (tanpa kotak tombol per item), 3 kartu tutorial tetap berformat brosur bifold asli (proporsi & flip utuh) dengan daun kiri hanya langkah + headline + ring CTA (tanpa paragraf penjelasan/kotak teks), dan Momo aktif terbang bebas lintas target + bereaksi live saat jalan/lompat/pilih alat (Kartu 3 wajib 4 alat, Maju opsional).
+- World D-pad Kiri/Kanan/Lompat (Opsi 1), joystick cubit lebih ringan (Opsi 2 + flick cegah double tap), dan detektor stuck 3,5 detik.
+
+**Commit:** commit berjudul `(0.37.0-alpha)`
+
+**Bukti:** bump_version --check OK (0.37.0-alpha), typecheck OK, lint 0, vitest 17/17 (121/121), next build 28/28 (partner), Chromium E2E live https://dev.momominum.tech (webcam/tablet fisik NOT_TESTED)
 
 ---
 

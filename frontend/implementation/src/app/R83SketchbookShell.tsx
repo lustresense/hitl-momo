@@ -9,15 +9,15 @@ import { LevelSelectScreen } from "@/src/features/level-select";
 import { CanvasScreen } from "@/src/features/canvas";
 import { WorldIntroOverlay, WorldScreen } from "@/src/features/world";
 import { EndingScreen } from "@/src/features/ending";
-import { PaperOverlay } from "@/src/features/shared";
+import { HandReacquireAlertProvider, PaperOverlay } from "@/src/features/shared";
 import { R83SkipBar, SkipButtonVisibilityContext } from "@/src/features/shared/R83SkipBar";
 import { useSkipButtonVisible } from "@/src/config/skip-button";
 import { DreamLoader } from "@/src/components/onboarding/DreamLoader";
 import { NuiProvider } from "@/src/nui/react";
-import { HandReacquireNudge } from "./HandReacquireNudge";
 import { isLevelUnlocked } from "./level-progress";
 import { subscribeMonuiWarmupStatus, warmMonuiWorker, type MonuiWarmupStatus } from "./monui-worker-warmup";
 import { R83CameraDock, type MonuiDetectorState } from "./R83CameraDock";
+import { getSharedStream, isMediaStreamLive } from "@/src/camera/shared-stream";
 import { readSavedCameraIntent } from "./hooks/useR83Camera";
 import { useR83AppState } from "./hooks/useR83AppState";
 
@@ -54,11 +54,30 @@ function R83ActiveView() {
   const { cameraActive, cameraState, onCameraToggle } = s.camera;
 
   useEffect(() => {
-    if (!isPostCover || autoReconnectTriedRef.current) return;
-    if (!cameraActive && cameraState.status === "idle" && readSavedCameraIntent()) {
+    if (!isPostCover) return;
+    const tryReconnect = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (!readSavedCameraIntent()) return;
+      if (isMediaStreamLive(getSharedStream())) return;
+      if (cameraState.status === "denied" || cameraState.status === "requesting") return;
+      void onCameraToggle(true);
+    };
+    if (!autoReconnectTriedRef.current && !cameraActive && cameraState.status === "idle" && readSavedCameraIntent()) {
       autoReconnectTriedRef.current = true;
       void onCameraToggle(true);
     }
+    const onPageShow = () => {
+      tryReconnect();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") tryReconnect();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [isPostCover, cameraActive, cameraState.status, onCameraToggle]);
 
   const nuiWarming = s.camera.cameraActive && (detectorState === "idle" || detectorState === "starting");
@@ -73,16 +92,17 @@ function R83ActiveView() {
     : null;
 
   return (
-    <>
+    <HandReacquireAlertProvider enabled={isPostCover && s.camera.cameraActive}>
       <PaperOverlay />
       <R83CameraDock
         active={s.camera.cameraActive}
         showPip={isPostCover}
+        cameraStatus={s.camera.cameraState.status}
+        cameraError={s.camera.cameraState.error}
         onDetectorState={setDetectorState}
         onToggleCamera={s.camera.onCameraToggle}
       />
 
-      {isPostCover && s.camera.cameraActive ? <HandReacquireNudge /> : null}
 
       {isLoadRoute ? (
         <>
@@ -201,7 +221,7 @@ function R83ActiveView() {
       {route.kind === "ending" ? (
         <EndingScreen recaps={s.recaps} studentName={s.studentName || undefined} devTools={dev} onChoose={s.handleEndingChoose} />
       ) : null}
-    </>
+    </HandReacquireAlertProvider>
   );
 }
 

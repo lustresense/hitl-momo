@@ -4,17 +4,22 @@ import gsap from "gsap";
 import { MomoAvatar } from "@/src/components/momo/MomoAvatar";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import {
-  anchorPoint, clamp, momoBase, momoPath, samplePath,
+  anchorPoint, clamp, momoBase, momoPath, samplePath, topAlertAnchorPoint,
   type AnchorName, type Base, type EndingTarget, type PathPoint, type Pose, type Rect,
 } from "./bubble-placement";
+import { useHandReacquireAlert } from "./hand-reacquire-alert";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const ALERT_FLIGHT_MS = 420;
+const RETURN_FLIGHT_MS = 450;
 
 interface ActiveFlight { start: number; duration: number; points: readonly PathPoint[]; resolve: () => void }
 
 export interface MomoStageHandle {
   /** Fly to an anchor (ui.js:63-71 momoTo). Resolves on arrival; ms <= 0 jumps immediately. */
   moveTo(name: AnchorName, ms?: number, tilt?: number): Promise<void>;
+  /** Fly smoothly to an arbitrary viewport point (clamped inside screen bounds). */
+  flyToPoint(dest: { x: number; y: number; s?: number }, ms?: number, tilt?: number): Promise<void>;
   /** Fly along an explicit Hermite keyframe path (momo.js:60-71,103-106). */
   moveAlong(points: readonly PathPoint[], ms: number): Promise<void>;
   /** Jump directly to a pose without changing the active anchor. */
@@ -55,16 +60,25 @@ const nowMs = (): number => (typeof performance !== "undefined" ? performance.no
  * Port of proto-html/r83/shared/ui.js anchors + momo.js Hermite flight.
  * Reuses MomoAvatar (momo-engine) and drives transforms exclusively via refs + rAF
  * (0 React state commits per frame, idempotent under React StrictMode).
+ * Also flies the same single Momo cleanly to top-center during hand-reacquire alerts.
  */
 export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function MomoStage(
   { at = "corner", expression, sleeping = false, flapKey, waveKey, fog, pointKey, pointSide, gazeTarget, endingTarget, from, hidden = false, className, label },
   ref,
 ) {
+  const handAlert = useHandReacquireAlert();
+  const alertActive = handAlert.active;
+  const alertRef = useRef(alertActive);
+  alertRef.current = alertActive;
+
   const hostRef = useRef<HTMLDivElement>(null);
   const initialAnchorRef = useRef<AnchorName>(at);
   const initialFromRef = useRef<Pose | undefined>(from);
   const anchorRef = useRef<AnchorName>(at);
   const poseRef = useRef<Pose>({ x: 0, y: 0, s: 1, r: 0 });
+  const screenPoseRef = useRef<Pose>({ x: 0, y: 0, s: 1, r: 0 });
+  const customPoseRef = useRef(false);
+  const wasAlertRef = useRef(false);
   const baseRef = useRef<Base>({ w: 176, h: 261 });
   const targetRef = useRef(endingTarget);
   targetRef.current = endingTarget;
@@ -74,7 +88,7 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
   const [base, setBase] = useState<Base>(() => baseRef.current);
   const gazeFnRef = useRef(gazeTarget);
   gazeFnRef.current = gazeTarget;
-  const hasGaze = Boolean(gazeTarget);
+  const hasGaze = Boolean(gazeTarget) && !alertActive;
   const [gaze, setGaze] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -118,11 +132,16 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
     return anchorPoint(name, { w: window.innerWidth, h: window.innerHeight }, baseRef.current, targetRef.current?.() ?? undefined);
   }, []);
 
+  const computeTopAlert = useCallback(() => {
+    if (typeof window === "undefined") return { x: 0, y: 0, s: 1 };
+    return topAlertAnchorPoint({ w: window.innerWidth, h: window.innerHeight }, baseRef.current);
+  }, []);
+
   const applyPose = useCallback(() => {
     const el = hostRef.current;
     if (!el) return;
     const p = poseRef.current, b = baseRef.current;
-    el.dataset.anchor = anchorRef.current;
+    el.dataset.anchor = alertRef.current ? "top" : anchorRef.current;
     el.style.left = "0px";
     el.style.top = "0px";
     el.style.width = `${b.w}px`;
@@ -172,10 +191,13 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
   useImperativeHandle(ref, () => ({
     moveTo(name, ms = 900, tilt = 0) {
       anchorRef.current = name;
+      customPoseRef.current = false;
       const dest = computeAnchor(name);
+      screenPoseRef.current = { x: dest.x, y: dest.y, s: dest.s, r: 0 };
+      if (alertRef.current) return Promise.resolve();
       if (ms <= 0) {
         cancelFlight();
-        poseRef.current = { x: dest.x, y: dest.y, s: dest.s, r: 0 };
+        poseRef.current = { ...screenPoseRef.current };
         applyPose();
         return Promise.resolve();
       }
@@ -183,13 +205,49 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
       if (!pts) { cancelFlight(); applyPose(); return Promise.resolve(); }
       return startFlight(pts, ms);
     },
-    moveAlong: (points, ms) => startFlight(points, ms),
+    flyToPoint(dest, ms = 680, tilt) {
+      const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
+      const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
+      const scale = clamp(dest.s ?? poseRef.current.s ?? 0.72, 0.44, 1.05);
+      const hw = (baseRef.current.w * scale) / 2;
+      const hh = (baseRef.current.h * scale) / 2;
+      const clamped = {
+        x: clamp(dest.x, hw + 14, Math.max(hw + 14, vw - hw - 14)),
+        y: clamp(dest.y, hh + 14, Math.max(hh + 14, vh - hh - 14)),
+        s: scale,
+      };
+      customPoseRef.current = true;
+      screenPoseRef.current = { x: clamped.x, y: clamped.y, s: clamped.s, r: 0 };
+      if (alertRef.current) return Promise.resolve();
+      if (ms <= 0) {
+        cancelFlight();
+        poseRef.current = { ...screenPoseRef.current };
+        applyPose();
+        return Promise.resolve();
+      }
+      const autoTilt = tilt !== undefined ? tilt : clamp((clamped.x - poseRef.current.x) * 0.025, -9, 9);
+      const pts = momoPath(poseRef.current, clamped, autoTilt);
+      if (!pts) { cancelFlight(); applyPose(); return Promise.resolve(); }
+      return startFlight(pts, ms);
+    },
+    moveAlong(points, ms) {
+      const last = points[points.length - 1];
+      if (last) {
+        customPoseRef.current = true;
+        screenPoseRef.current = { x: last.x, y: last.y, s: last.s, r: last.r };
+      }
+      if (alertRef.current) return Promise.resolve();
+      return startFlight(points, ms);
+    },
     setPose(next) {
+      screenPoseRef.current = { x: next.x, y: next.y, s: next.s, r: next.r };
+      if (alertRef.current) return;
       cancelFlight();
-      poseRef.current = { x: next.x, y: next.y, s: next.s, r: next.r };
+      poseRef.current = { ...screenPoseRef.current };
       applyPose();
     },
     squash() {
+      if (alertRef.current) return;
       const inner = hostRef.current?.querySelector(".momo-art");
       if (!inner) return;
       gsap.killTweensOf(inner);
@@ -217,18 +275,44 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
     anchorRef.current = initialAnchorRef.current;
     const startFrom = initialFromRef.current;
     if (startFrom) {
-      poseRef.current = { x: startFrom.x, y: startFrom.y, s: startFrom.s, r: startFrom.r };
+      screenPoseRef.current = { x: startFrom.x, y: startFrom.y, s: startFrom.s, r: startFrom.r };
     } else {
       const a = computeAnchor(anchorRef.current);
-      poseRef.current = { x: a.x, y: a.y, s: a.s, r: 0 };
+      screenPoseRef.current = { x: a.x, y: a.y, s: a.s, r: 0 };
+    }
+    if (alertRef.current) {
+      wasAlertRef.current = true;
+      const topPose = computeTopAlert();
+      poseRef.current = { x: topPose.x, y: topPose.y, s: topPose.s, r: 0 };
+    } else {
+      poseRef.current = { ...screenPoseRef.current };
     }
     applyPose();
 
     const onResize = () => {
       fit();
-      if (!flightRef.current) {
+      if (customPoseRef.current) {
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const cur = screenPoseRef.current;
+        const hw = (baseRef.current.w * cur.s) / 2;
+        const hh = (baseRef.current.h * cur.s) / 2;
+        screenPoseRef.current = {
+          ...cur,
+          x: clamp(cur.x, hw + 14, Math.max(hw + 14, vw - hw - 14)),
+          y: clamp(cur.y, hh + 14, Math.max(hh + 14, vh - hh - 14)),
+        };
+      } else {
         const a = computeAnchor(anchorRef.current);
-        poseRef.current = { x: a.x, y: a.y, s: a.s, r: 0 };
+        screenPoseRef.current = { x: a.x, y: a.y, s: a.s, r: 0 };
+      }
+      if (!flightRef.current) {
+        if (alertRef.current) {
+          const topPose = computeTopAlert();
+          poseRef.current = { x: topPose.x, y: topPose.y, s: topPose.s, r: 0 };
+        } else {
+          poseRef.current = { ...screenPoseRef.current };
+        }
       }
       applyPose();
     };
@@ -237,30 +321,62 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
       window.removeEventListener("resize", onResize);
       cancelFlight();
     };
-  }, [applyPose, cancelFlight, computeAnchor]);
+  }, [applyPose, cancelFlight, computeAnchor, computeTopAlert]);
+
+  useIsoLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    if (alertActive && !wasAlertRef.current) {
+      wasAlertRef.current = true;
+      const dest = computeTopAlert();
+      const pts = momoPath(poseRef.current, dest, -4);
+      if (pts) void startFlight(pts, ALERT_FLIGHT_MS);
+      else { poseRef.current = { x: dest.x, y: dest.y, s: dest.s, r: 0 }; applyPose(); }
+    } else if (!alertActive && wasAlertRef.current) {
+      wasAlertRef.current = false;
+      const dest = screenPoseRef.current;
+      const pts = momoPath(poseRef.current, { x: dest.x, y: dest.y, s: dest.s }, 3);
+      if (pts) void startFlight(pts, RETURN_FLIGHT_MS);
+      else { poseRef.current = { ...dest }; applyPose(); }
+    }
+  }, [alertActive, applyPose, computeTopAlert, startFlight]);
 
   useIsoLayoutEffect(() => { applyPose(); }, [base, applyPose]);
+
+  const visibleNow = alertActive || !hidden;
+  const activeExpression: MomoExpression = alertActive ? "Penasaran" : expression;
+  const activeSleeping = alertActive ? false : sleeping;
+  const activeFog = alertActive ? 0 : fog;
 
   return (
     <div
       ref={hostRef}
       className={`r83-momo${className ? ` ${className}` : ""}`}
-      data-anchor={at}
-      aria-hidden={hidden || undefined}
-      style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", display: hidden ? "none" : "flex", alignItems: "center", justifyContent: "center" }}
+      data-anchor={alertActive ? "top" : at}
+      data-hand-alert={alertActive ? "true" : undefined}
+      aria-hidden={!visibleNow || undefined}
+      style={{
+        position: "fixed",
+        left: 0,
+        top: 0,
+        zIndex: alertActive ? 62 : 48,
+        pointerEvents: "none",
+        display: visibleNow ? "flex" : "none",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
     >
       <MomoAvatar
-        expression={expression}
+        expression={activeExpression}
         height={base.h}
         trackMotion
-        sleeping={sleeping}
+        sleeping={activeSleeping}
         flapKey={flapKey}
         waveKey={waveKey}
-        fog={fog}
-        pointKey={pointKey}
-        pointSide={pointSide}
+        fog={activeFog}
+        pointKey={alertActive ? undefined : pointKey}
+        pointSide={alertActive ? undefined : pointSide}
         gaze={gaze}
-        label={label}
+        label={alertActive ? "Momo meminta tangan terbuka" : label}
       />
     </div>
   );

@@ -163,10 +163,12 @@ function WorldScreenInner({
     } else if (postPlaceMode !== "none") {
       const placedCount = Math.max(1, creations.snapshot().length);
       setBubble(getPostPlaceBubbleSpec(postPlaceMode, placedCount, level.minDrawings ?? 2, stage, characterDisplayName));
+    } else if (runtime.stuck) {
+      setBubble({ anchor: "corner", mood: mapWorldMood("Berpikir"), text: WORLD_COPY.gameplay.stuckBubble(characterDisplayName) });
     } else {
       setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: WORLD_COPY.gameplay.playBubble(characterDisplayName) });
     }
-  }, [phase, postPlaceMode, runtime.outcome, runtime.failReason, characterDisplayName, stage, winLine, creations, level.minDrawings]);
+  }, [phase, postPlaceMode, runtime.outcome, runtime.failReason, runtime.stuck, characterDisplayName, stage, winLine, creations, level.minDrawings]);
 
   const getThinmanRect = useCallback(() => {
     const canvas = canvasRef.current;
@@ -276,6 +278,7 @@ function WorldScreenInner({
         active={phase === "gameplay" && postPlaceMode === "none"}
         stage={stage}
         outcome={runtime.outcome}
+        stuck={runtime.stuck}
         gameRef={runtime.gameRef}
         onExit={onBackToLevels}
         onReposition={handleReposition}

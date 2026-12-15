@@ -472,17 +472,17 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
 
     expect(screen.getByTestId("r83-world-hand-legend")).toBeTruthy();
 
-    // Joystick move +69 px -> axis = 0.675
+    // Joystick move +24 px -> axis = 0.70 + (10 / 65) * 0.65 = 0.80
     act(() => {
       now = 100;
       ts.push({ t: now, x: 300, y: 300, inFrame: true, pinch: true });
       now = 150;
-      ts.push({ t: now, x: 369, y: 300, inFrame: true, pinch: true });
+      ts.push({ t: now, x: 324, y: 300, inFrame: true, pinch: true });
     });
     const lastJoy = setInput.mock.calls.at(-1)?.[0];
     expect(lastJoy.right).toBe(true);
     expect(lastJoy.left).toBe(false);
-    expect(lastJoy.axis).toBeCloseTo(0.675, 5);
+    expect(lastJoy.axis).toBeCloseTo(0.8, 5);
 
     act(() => {
       now = 450;
@@ -496,6 +496,16 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     expect(setInput.mock.calls.at(-1)?.[0]).toEqual({ left: true, right: false, jump: true, axis: -1 });
     fireEvent.keyUp(window, { code: "ArrowLeft" });
     fireEvent.keyUp(window, { code: "ArrowUp" });
+
+    // On-screen D-pad controls (Kiri, Kanan, Lompat)
+    expect(screen.getByTestId("r83-world-dpad")).toBeTruthy();
+    fireEvent.pointerDown(screen.getByTestId("r83-ctrl-right"));
+    expect(setInput.mock.calls.at(-1)?.[0]).toEqual({ left: false, right: true, jump: false, axis: 1 });
+    fireEvent.pointerDown(screen.getByTestId("r83-ctrl-jump"));
+    expect(setInput.mock.calls.at(-1)?.[0]).toEqual({ left: false, right: true, jump: true, axis: 1 });
+    fireEvent.pointerUp(screen.getByTestId("r83-ctrl-jump"));
+    fireEvent.pointerUp(screen.getByTestId("r83-ctrl-right"));
+    expect(setInput.mock.calls.at(-1)?.[0]).toEqual({ left: false, right: false, jump: false, axis: 0 });
 
     // Action buttons
     fireEvent.click(screen.getByTestId("r83-world-reposition"));
@@ -595,6 +605,7 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
       mockGameHandles.instances[0]!.callbacks!.onOutcome("fail", "Jatuh ke lantai duri!");
     });
     expect(screen.getByTestId("r83-fail-panel")).toBeTruthy();
+    expect(screen.getByTestId("r83-fail-retry").textContent).toBe("Ulangi jalan");
     expect(controller.recordGameplayAttempt).toHaveBeenCalledWith("fail");
   });
 

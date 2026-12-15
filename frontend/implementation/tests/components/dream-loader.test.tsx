@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import gsap from "gsap";
 import { DreamLoader } from "@/src/components/onboarding/DreamLoader";
 
 const mocks = vi.hoisted(() => ({
@@ -151,5 +152,64 @@ describe("DreamLoader (REV-B03-06 & P0-06)", () => {
     });
 
     expect(screen.getByTestId("r83-entry-submit-error").textContent).toBe("Kelas sudah penuh");
+  });
+
+  it("greets user naturally without Zzz and holds greeting open through >=2s even if warmup finishes first", async () => {
+    vi.useFakeTimers();
+    const toSpy = vi.spyOn(gsap, "to").mockImplementation((_t, vars) => {
+      const durMs = typeof vars?.duration === "number" ? vars.duration * 1000 : 450;
+      const tid = window.setTimeout(() => { (vars as { onComplete?: () => void })?.onComplete?.(); }, durMs);
+      return { kill: () => window.clearTimeout(tid), play: vi.fn() } as unknown as gsap.core.Tween;
+    });
+    try {
+      const onReady = vi.fn();
+      render(
+        <DreamLoader
+          modelUrl="/mock-model"
+          warmRuntime="monui-worker"
+          allowSkip={false}
+          askNickname
+          onReady={onReady}
+        />,
+      );
+
+      act(() => {
+        mocks.timelineOnComplete?.();
+      });
+      act(() => {
+        for (const listener of mocks.workerListeners) {
+          listener({ kind: "ready" });
+        }
+      });
+
+      const promptEl = screen.getByTestId("dream-name-prompt");
+      expect(promptEl.textContent).toBe("Hai! Siapa nama panggilanmu?");
+      expect(promptEl.textContent).not.toContain("Zzz");
+
+      fireEvent.change(screen.getByTestId("r83-entry-name-input"), { target: { value: "Udin" } });
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("r83-entry-submit"));
+      });
+
+      const bubble = screen.getByTestId("dream-name-bubble");
+      expect(screen.getByTestId("dream-name-prompt").textContent).toBe("Hai, Udin! Selamat datang, ya!");
+      expect(bubble.classList.contains("is-open")).toBe(true);
+
+      // Must NOT disappear abruptly at 900ms (previous bug)
+      act(() => {
+        vi.advanceTimersByTime(1200);
+      });
+      expect(bubble.classList.contains("is-open")).toBe(true);
+      expect(onReady).not.toHaveBeenCalled();
+
+      // After DREAM_REACT_MS (2400ms), bubble closes cleanly only once loading completes
+      act(() => {
+        vi.advanceTimersByTime(1500);
+      });
+      expect(bubble.classList.contains("is-open")).toBe(false);
+    } finally {
+      toSpy.mockRestore();
+      vi.useRealTimers();
+    }
   });
 });

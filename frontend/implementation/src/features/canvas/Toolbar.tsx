@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
-import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
+import { resolveToolbarSnap } from "@/src/nui/core";
+import { TOOLBAR_TOOL_HOLD_MS } from "@/src/nui/core/constants";
 import { useNuiTarget, useOptionalNui } from "@/src/nui/react";
 import { CANVAS_TOOLS, type ActiveBrushTool, type CanvasToolDefinition, type CanvasToolId } from "./tools";
 import "./canvas.css";
@@ -36,6 +37,7 @@ export interface ToolbarProps {
 
 interface ToolButtonInnerProps {
   readonly tool: CanvasToolDefinition;
+  readonly slotIndex: number;
   readonly active: boolean;
   readonly used: boolean;
   readonly showTick: boolean;
@@ -92,7 +94,7 @@ function ToolButtonContent({
   );
 }
 
-function NuiToolButton({ tool, active, used, showTick, disabled, holdMs, onActivate }: ToolButtonInnerProps) {
+function NuiToolButton({ tool, slotIndex, active, used, showTick, disabled, holdMs, onActivate }: ToolButtonInnerProps) {
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const resetRef = useRef<() => void>(() => undefined);
 
@@ -101,6 +103,16 @@ function NuiToolButton({ tool, active, used, showTick, disabled, holdMs, onActiv
     label: tool.label,
     mode: "point",
     holdMs,
+    contains: (px, py) => {
+      const snap = resolveToolbarSnap(px, py);
+      if (snap && snap.toolbarEl.contains(btnRef.current)) {
+        return snap.toolId === tool.id;
+      }
+      const el = btnRef.current;
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
+    },
     disabled,
     badge: true,
     allowClickWhenNoHand: true,
@@ -118,6 +130,7 @@ function NuiToolButton({ tool, active, used, showTick, disabled, holdMs, onActiv
       type="button"
       className={`nb-tool${active ? " is-active" : ""}`}
       data-t={tool.id}
+      data-slot-index={slotIndex}
       data-testid={`r83-tool-${tool.id}`}
       aria-label={tool.ariaLabel}
       aria-pressed={tool.kind === "mode" ? active : undefined}
@@ -132,6 +145,7 @@ function NuiToolButton({ tool, active, used, showTick, disabled, holdMs, onActiv
 
 function PlainToolButton({
   tool,
+  slotIndex,
   active,
   used,
   showTick,
@@ -143,6 +157,7 @@ function PlainToolButton({
       type="button"
       className={`nb-tool${active ? " is-active" : ""}`}
       data-t={tool.id}
+      data-slot-index={slotIndex}
       data-testid={`r83-tool-${tool.id}`}
       aria-label={tool.ariaLabel}
       aria-pressed={tool.kind === "mode" ? active : undefined}
@@ -165,7 +180,7 @@ export function Toolbar({
   usedTools,
   onSelectTool,
   onToolUsed,
-  holdMs = HOLD_MS_DEFAULT,
+  holdMs = TOOLBAR_TOOL_HOLD_MS,
   variant = "canvas",
   hidden = false,
   className,
@@ -198,13 +213,14 @@ export function Toolbar({
       aria-hidden={hidden || undefined}
       data-testid={testId}
     >
-      {CANVAS_TOOLS.map((tool) => {
+      {CANVAS_TOOLS.map((tool, slotIndex) => {
         const active = tool.kind === "mode" && activeTool === tool.id;
         const used = showTick && usedSet.has(tool.id);
         return hasNui ? (
           <NuiToolButton
             key={tool.id}
             tool={tool}
+            slotIndex={slotIndex}
             active={active}
             used={used}
             showTick={showTick}
@@ -216,6 +232,7 @@ export function Toolbar({
           <PlainToolButton
             key={tool.id}
             tool={tool}
+            slotIndex={slotIndex}
             active={active}
             used={used}
             showTick={showTick}

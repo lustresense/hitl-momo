@@ -54,6 +54,7 @@ export function createJoystick(o: JoystickOptions = {}): Joystick {
       while (hist.length > 0 && t - (hist[0] as [number, number])[0] > JOY_FLICK_WINDOW_MS) hist.shift();
       const first = hist[0];
       if (hist.length > 1 && first && first[1] - y > JOY_FLICK_UP_PX && t - flickAt > JOY_FLICK_COOLDOWN_MS) {
+        a.moved = true;
         flickAt = t;
         hist = [];
         o.onJump?.("flick");

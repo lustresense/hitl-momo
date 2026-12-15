@@ -21,7 +21,7 @@ import {
   WALK_START,
 } from "@/src/components/onboarding/tutorial-walk";
 import { clamp } from "@/src/features/shared/bubble-placement";
-import { CARD_READ_MS, FIGURE_FPS, TUTORIAL_TOOLS_REQUIRED } from "@/src/nui/core/constants";
+import { CARD_READ_MS, FIGURE_FPS, TUTORIAL_REQUIRED_TOOLS, TUTORIAL_TOOLS_REQUIRED } from "@/src/nui/core/constants";
 
 export {
   advanceWalkPhase,
@@ -34,6 +34,7 @@ export {
   startCardGate,
   TUTORIAL_STRIDE_PCT,
   TUTORIAL_TIMING,
+  TUTORIAL_REQUIRED_TOOLS,
   TUTORIAL_TOOLS_REQUIRED,
   WALK_END,
   WALK_START,
@@ -49,9 +50,9 @@ export const TUTORIAL_MOMO_GREET_MS = 3000;
 export const TUTORIAL_BUBBLE_HIDE_MS = 220;
 export const TUTORIAL_TOP_ROOM_PX = 46;
 export const TUTORIAL_BOTTOM_RESERVE = 0.22;
-export const TUTORIAL_LINE_MIN_MS = 1700;
-export const TUTORIAL_LINE_MAX_MS = 3600;
-export const TUTORIAL_LINE_MS_PER_CHAR = 55;
+export const TUTORIAL_LINE_MIN_MS = 2300;
+export const TUTORIAL_LINE_MAX_MS = 4600;
+export const TUTORIAL_LINE_MS_PER_CHAR = 72;
 
 export interface R83TutorialLayout {
   readonly gw: number;

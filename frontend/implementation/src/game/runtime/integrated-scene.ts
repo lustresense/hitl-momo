@@ -65,6 +65,10 @@ function hazardFailReason(hazard: HazardInfo | undefined): string {
   return "Menabrak rintangan bahaya!";
 }
 
+const STUCK_TIME_SECONDS = 3.5;
+const STUCK_MIN_DISTANCE_PX = 18;
+const STUCK_RESET_DISTANCE_PX = 24;
+
 class IntegratedScene {
   private readonly geometry: StageGeometry;
   private readonly sceneScale: number;
@@ -84,6 +88,9 @@ class IntegratedScene {
   private input: DirectionInput = noInput();
   private pending: WorldCreation;
   private pendingArt: SceneObject;
+  private stuckActive = false;
+  private stuckAttemptSeconds = 0;
+  private stuckAnchor: { x: number; y: number } | null = null;
 
   constructor(
     private readonly k: KAPLAYCtx,
@@ -177,9 +184,50 @@ class IntegratedScene {
 
   // ---- lifecycle -------------------------------------------------------------------------
 
+  private resetStuckMonitor(): void {
+    this.stuckAttemptSeconds = 0;
+    this.stuckAnchor = null;
+    if (this.stuckActive) {
+      this.stuckActive = false;
+      this.o.onStuckChange?.(false);
+    }
+  }
+
+  private updateStuckMonitor(activelyTrying: boolean): void {
+    const pos = this.player.pos;
+    if (!activelyTrying) {
+      this.stuckAttemptSeconds = 0;
+      this.stuckAnchor = null;
+      return;
+    }
+    if (!this.stuckAnchor) {
+      this.stuckAnchor = { x: pos.x, y: pos.y };
+      this.stuckAttemptSeconds = 0;
+      return;
+    }
+    const dist = Math.hypot(pos.x - this.stuckAnchor.x, pos.y - this.stuckAnchor.y);
+    if (dist >= STUCK_RESET_DISTANCE_PX) {
+      this.stuckAnchor = { x: pos.x, y: pos.y };
+      this.stuckAttemptSeconds = 0;
+      if (this.stuckActive) {
+        this.stuckActive = false;
+        this.o.onStuckChange?.(false);
+      }
+      return;
+    }
+    if (dist < STUCK_MIN_DISTANCE_PX) {
+      this.stuckAttemptSeconds += FIXED_STEP_SECONDS;
+      if (!this.stuckActive && this.stuckAttemptSeconds >= STUCK_TIME_SECONDS) {
+        this.stuckActive = true;
+        this.o.onStuckChange?.(true);
+      }
+    }
+  }
+
   private destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.resetStuckMonitor();
     this.characterBridge.dispose();
     this.fall.cancel();
     releaseEngine(this.k);
@@ -203,6 +251,7 @@ class IntegratedScene {
   private stopPlayer(): void {
     this.input = noInput();
     this.jumpAssist.reset();
+    this.resetStuckMonitor();
     this.player.vel = this.k.vec2(0, 0);
     this.player.isStatic = true;
     this.player.paused = true;
@@ -212,6 +261,7 @@ class IntegratedScene {
   private resetPlayer(): void {
     const { k, o, player } = this;
     this.jumpAssist.reset();
+    this.resetStuckMonitor();
     delete o.canvas.dataset.outcome;
     delete o.canvas.dataset.failReason;
     const spawn = playerSpawnPoint(this.geometry);
@@ -409,6 +459,7 @@ class IntegratedScene {
       player.pos.x = Math.max(player.pos.x, STICKMAN_ASSET.foot.x * this.sceneScale - PLAYER_WIDTH / 2 + 2);
     }
     if (this.jumpAssist.step(Boolean(player.isGrounded?.()), this.input.jump)) player.jump(JUMP_FORCE);
+    this.updateStuckMonitor(Math.abs(resolvedVx) > 1 || this.input.jump);
   }
 
   private update(): void {

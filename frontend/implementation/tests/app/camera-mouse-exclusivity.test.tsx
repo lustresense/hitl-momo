@@ -3,6 +3,8 @@ import React, { useEffect, useRef } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { R83SketchbookShell } from "@/src/app/R83SketchbookShell";
+import { readSavedCameraIntent } from "@/src/app/hooks/useR83Camera";
+import { getSharedStream, resetSharedStreamForTest } from "@/src/camera/shared-stream";
 import { CoverCameraCard } from "@/src/features/cover/CoverCameraCard";
 import { GuessRing } from "@/src/features/canvas/GuessRing";
 import { CardWalk } from "@/src/features/tutorial/CardWalk";
@@ -156,7 +158,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId("r83-entry-submit"));
     });
-    expect(screen.getByTestId("dream-name-prompt").textContent).toContain("Oooo... Rani... zzz...");
+    expect(screen.getByTestId("dream-name-prompt").textContent).toContain("Hai, Rani! Selamat datang, ya!");
     expect(JSON.stringify({ ...window.localStorage, ...window.sessionStorage })).not.toContain("Rani");
     unmount();
 
@@ -251,5 +253,59 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
       />,
     );
     expect(screen.getByTestId("r83-camera-warming").textContent).toContain("Memanaskan model NUI");
+  });
+
+  it("persists camera intent across tab close (sessionStorage cleared) and surfaces disconnected warning when track ends", async () => {
+    resetSharedStreamForTest();
+    let endedHandler: (() => void) | null = null;
+    const liveTrack = {
+      kind: "video",
+      readyState: "live",
+      label: "USB Webcam",
+      stop: vi.fn(),
+      getSettings: () => ({ deviceId: "cam-1", width: 640, height: 480 }),
+      getCapabilities: () => ({}),
+      addEventListener: vi.fn((ev: string, cb: () => void) => {
+        if (ev === "ended") endedHandler = cb;
+      }),
+      removeEventListener: vi.fn(),
+    };
+    const fakeStream = {
+      active: true,
+      getVideoTracks: () => [liveTrack],
+      getTracks: () => [liveTrack],
+    } as unknown as MediaStream;
+    const getUserMedia = vi.fn().mockResolvedValue(fakeStream);
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { enumerateDevices: vi.fn().mockResolvedValue([]), getUserMedia },
+    });
+
+    // Simulate reopened last link in a brand-new tab: sessionStorage empty, localStorage has r83_cam_wanted="1"
+    window.localStorage.setItem("r83_cam_wanted", "1");
+    window.sessionStorage.clear();
+    expect(readSavedCameraIntent()).toBe(true);
+
+    window.history.replaceState(null, "", "/levels");
+    render(<R83SketchbookShell />);
+
+    await vi.waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("r83-pip-toggle").getAttribute("aria-pressed")).toBe("true");
+    });
+
+    // Simulate OS/tab suspension killing the video track -> shared stream retires + visible warning shown
+    await act(async () => {
+      liveTrack.readyState = "ended";
+      (fakeStream as { active: boolean }).active = false;
+      endedHandler?.();
+      await Promise.resolve();
+    });
+
+    expect(getSharedStream()).toBeNull();
+    await vi.waitFor(() => {
+      expect(screen.getByTestId("r83-cam-warning").textContent).toContain("Kamera mati");
+    });
+    resetSharedStreamForTest();
   });
 });

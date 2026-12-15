@@ -158,6 +158,81 @@
   display: none;
 }
 
+/* Saran gambar tiap level: bubble hijau di atas + laci krem menempel di bawah tanpa kotak tombol per item. */
+[data-ui="r83"] .r83-bubble.r83-bubble--rec {
+  width: min(clamp(500px, 48vw, 660px), calc(100vw - 180px)) !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-ui="r83"] .r83-bubble.r83-bubble--rec::after {
+  display: none;
+}
+
+[data-ui="r83"] .r83-bubble.r83-bubble--rec > .r83-bubble__text {
+  position: relative;
+  z-index: 2;
+  padding: 15px 22px;
+  border: var(--nb-border) solid transparent;
+  border-radius: 22px;
+  background: var(--nb-leaf);
+  box-shadow: var(--lc-sh);
+}
+
+[data-ui="r83"] .r83-bubble.r83-bubble--rec > .r83-bubble__text::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: var(--nb-leaf);
+  box-sizing: border-box;
+  left: -11px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  border-left: var(--nb-border) solid transparent;
+  border-bottom: var(--nb-border) solid transparent;
+  border-radius: 0 0 0 7px;
+}
+
+[data-ui="r83"] .r83-bubble.r83-bubble--rec[data-side="right"] > .r83-bubble__text::after {
+  left: auto;
+  right: -11px;
+  border-left: 0;
+  border-bottom: 0;
+  border-right: var(--nb-border) solid transparent;
+  border-top: var(--nb-border) solid transparent;
+  border-radius: 0 7px 0 0;
+}
+
+/* Bubble Momo pada brosur tutorial: kertas krem kontras tinggi di atas daun hijau .tut-back maupun tepi brosur. */
+[data-ui="r83"] .r83-bubble.r83-bubble--tut {
+  background: var(--nb-paper, #fffaf0);
+  border: 2px solid color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
+  border-radius: 20px;
+  box-shadow: var(--lc-sh);
+  max-width: min(300px, calc(100vw - 24px));
+}
+
+[data-ui="r83"] .r83-bubble.r83-bubble--tut::after {
+  background: var(--nb-paper, #fffaf0);
+  border-color: color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
+}
+
+[data-ui="r83"] .r83-bubble.r83-bubble--rec > .r83-bubble__extra {
+  position: relative;
+  z-index: 1;
+  margin: -6px 16px 0;
+  padding: 16px 20px 12px;
+  border-radius: 0 0 18px 18px;
+  background: var(--nb-paper, #fffaf0);
+  border: 1.5px solid color-mix(in srgb, var(--nb-leaf) 72%, var(--nb-ink) 18%);
+  border-top: 0;
+  box-shadow: 0 4px 12px rgba(29, 29, 27, 0.06);
+}
+
 /* ---------- layout.css:15 (thumb/pinch ring directly under Momo's bubble) ---------- */
 [data-ui="r83"] .r83-ring,
 [data-ui="r83"] #su-ring {
@@ -551,55 +626,26 @@
   outline-offset: 2px;
 }
 
-/* ---------- Momo 5-finger hand reacquire nudge ---------- */
-[data-ui="r83"] .r83-reacquire-wrap {
-  position: fixed;
-  left: 50%;
-  bottom: clamp(28px, 6vh, 64px);
-  transform: translateX(-50%);
-  z-index: 62;
+[data-ui="r83"] .r83-cam-pip .r83-pip-alert,
+[data-ui="r83"] #cam-pip .r83-pip-alert {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  z-index: 4;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: rgba(190, 62, 39, 0.92);
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
   pointer-events: none;
 }
 
-[data-ui="r83"] .r83-reacquire-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: min(470px, calc(100vw - 88px));
-  transform-origin: center bottom;
-  will-change: transform, opacity;
+[data-ui="r83"] .r83-cam-pip .r83-pip-alert.is-connecting,
+[data-ui="r83"] #cam-pip .r83-pip-alert.is-connecting {
+  background: rgba(55, 48, 38, 0.9);
 }
 
-[data-ui="r83"] .r83-reacquire-momo {
-  flex: 0 0 auto;
-  filter: drop-shadow(0 8px 14px rgba(46, 13, 6, 0.16));
-}
-
-[data-ui="r83"] .r83-reacquire-bubble {
-  position: relative;
-  padding: 14px 18px;
-  border-radius: 22px;
-  background: var(--nb-leaf);
-  color: var(--lc-ink);
-  box-shadow: var(--lc-sh);
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-[data-ui="r83"] .r83-reacquire-bubble::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  background: var(--nb-leaf);
-  border-radius: 0 0 0 5px;
-  transform: translateY(-50%) rotate(45deg);
-}
-
-[data-ui="r83"] .r83-reacquire-copy {
-  margin: 0;
-}

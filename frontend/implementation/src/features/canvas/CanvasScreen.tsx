@@ -117,13 +117,66 @@ export function CanvasScreen({
     setStickerThrowing(false);
   }, [stamp, phase, snapshot.attemptId]);
 
-  const targetAnchor: AnchorName = phase === "drawing" && !stamp ? "corner" : "side";
-  useEffect(() => {
-    void momoRef.current?.moveTo(targetAnchor, 700);
-  }, [targetAnchor]);
-
   const showFirstRecommendation =
     isCanvasPage && !introRecDismissed && !ctrlState.hasInk && recommendedObjects.length > 0;
+  const targetAnchor: AnchorName = phase === "drawing" && !stamp ? "corner" : "side";
+  const [momoFlapKey, setMomoFlapKey] = useState(0);
+  const [momoWaveKey, setMomoWaveKey] = useState(0);
+  const [momoPointKey, setMomoPointKey] = useState(0);
+  const [momoPointSide, setMomoPointSide] = useState<"left" | "right">("right");
+
+  useEffect(() => {
+    if (showFirstRecommendation) {
+      const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
+      const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
+      setMomoFlapKey((k) => k + 1);
+      setMomoWaveKey((k) => k + 1);
+      void momoRef.current
+        ?.flyToPoint(
+          { x: Math.max(76, Math.min(132, vw * 0.085)), y: Math.max(96, Math.min(150, vh * 0.16)), s: 0.66 },
+          650,
+          6,
+        )
+        .then(() => momoRef.current?.squash());
+      return;
+    }
+    setMomoFlapKey((k) => k + 1);
+    void momoRef.current?.moveTo(targetAnchor, 700, targetAnchor === "side" ? 6 : -6).then(() => {
+      momoRef.current?.squash();
+    });
+  }, [targetAnchor, showFirstRecommendation]);
+
+  useEffect(() => {
+    if (isDrawingLive && ctrlState.hasInk && ctrlState.idleReady) {
+      setMomoFlapKey((k) => k + 1);
+      setMomoPointSide("right");
+      setMomoPointKey((k) => k + 1);
+    }
+  }, [isDrawingLive, ctrlState.hasInk, ctrlState.idleReady]);
+
+  useEffect(() => {
+    if (stamp) {
+      setMomoWaveKey((k) => k + 1);
+      momoRef.current?.squash();
+    }
+  }, [stamp]);
+
+  const gazeTarget = useCallback(() => {
+    if (typeof document === "undefined") return null;
+    if (missionOpen) {
+      const pop = document.querySelector<HTMLElement>('[data-testid="r83-mission-popover"]');
+      if (pop && !pop.hidden) return pop.getBoundingClientRect();
+    }
+    if (isDrawingLive && ctrlState.hasInk && ctrlState.idleReady) {
+      const ring = document.querySelector<HTMLElement>(".r83-guess-ring-host");
+      if (ring) return ring.getBoundingClientRect();
+    }
+    if (stamp) {
+      const st = document.querySelector<HTMLElement>('[data-testid="r83-sticker-stage"]');
+      if (st) return st.getBoundingClientRect();
+    }
+    return paperRef.current?.getBoundingClientRect() ?? null;
+  }, [missionOpen, isDrawingLive, ctrlState.hasInk, ctrlState.idleReady, stamp]);
   const prediction = controller?.prediction ?? null;
   const momoVisual = resolveCanvasMomoVisual({
     stamp,
@@ -222,8 +275,25 @@ export function CanvasScreen({
         bubbleRef={bubbleRef}
         onSubmit={onSubmit}
       />
-      <MomoStage ref={momoRef} at="corner" expression={momoVisual.expression} fog={momoVisual.fog} />
-      <R83Bubble ref={bubbleRef} anchor={targetAnchor} momoRef={momoRef} text={momoVisual.text} visible={!hideForThrow}>
+      <MomoStage
+        ref={momoRef}
+        at="corner"
+        expression={momoVisual.expression}
+        fog={momoVisual.fog}
+        flapKey={momoFlapKey}
+        waveKey={momoWaveKey}
+        pointKey={momoPointKey}
+        pointSide={momoPointSide}
+        gazeTarget={gazeTarget}
+      />
+      <R83Bubble
+        ref={bubbleRef}
+        anchor={targetAnchor}
+        momoRef={momoRef}
+        text={momoVisual.text}
+        visible={!hideForThrow}
+        className={showFirstRecommendation ? "r83-bubble--rec" : undefined}
+      >
         {showGuessPanel ? (
           <GuessPanel
             phase={phase as "predicting" | "evaluating" | "prediction-error"}

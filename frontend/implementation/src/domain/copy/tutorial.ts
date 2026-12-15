@@ -1,11 +1,8 @@
 /**
- * Copy layar tutorial tiga kartu r8.3.
- * Disalin dari proto-html/r83/shared/kartu/kartu.js COPY[], HINT[], dan dialog Momo (§9.2).
- * Memakai istilah "Level" (O-8, bukan "Bab"). Nama karakter selalu dari parameter/konfig.
+ * Copy layar Tutorial Tiga Kartu (r8.3):
+ * Kartu murni visual + headline singkat tanpa paragraf panjang; seluruh penjelasan dibawakan langsung oleh Momo sambil terbang interaktif.
  */
 import type { CardIndex } from "@/src/components/onboarding/tutorial-card-gate";
-
-export type { CardIndex };
 
 export interface TutorialCardCopy {
   readonly id: "walk" | "safety" | "draw";
@@ -26,37 +23,36 @@ export function getTutorialCards(characterName: string): readonly TutorialCardCo
       id: "walk",
       index: 0,
       title: `Kenalin ${characterName}`,
-      copy: "Dia mau menyeberangi buku gambar ini. Bantu dia jalan sampai ke bendera.",
+      copy: "",
       cta: "Lanjut",
       label: `Kartu 1 · Kenalin ${characterName}`,
-      hint: "Cubit lalu geser ke kanan = jalan · cubit sebentar atau sentil ke atas = lompat · atau ← → ↑",
+      hint: "Cubit lalu geser kanan = jalan · cubit cepat atau sentil atas = lompat",
       gestureIcon: "pinch",
-      gestureLabel: "Cubit, lalu geser ke kanan untuk jalan. Cubit sebentar untuk lompat.",
+      gestureLabel: "Cubit lalu geser kanan buat jalan.",
       unlockedHint: "Cubit dan tahan di mana aja untuk lanjut.",
     },
     {
       id: "safety",
       index: 1,
-      title: "Pijakan aman, atau bahaya",
-      // COPY-PENDING-OWNER (PLAN Lampiran B): menjaga teks sandbox r8.3 apa adanya hingga disetujui Owner.
-      copy: `Gambar benda padat kayak balok atau tangga biar ${characterName} bisa lewat. Hindari benda bahaya kayak duri biar bukunya nggak sobek. Di sebelah ada 20 benda yang Momo kenal.`,
+      title: "Aman atau bahaya",
+      copy: "",
       cta: "Lanjut",
       label: "Kartu 2 · Aman atau bahaya",
-      hint: "Cukup baca dan lihat daftar bendanya",
+      hint: "Hijau = aman dipijak · Merah = kertas sobek · Bawah = hiasan",
       gestureIcon: "bulb",
-      gestureLabel: "Baca dulu penjelasannya.",
+      gestureLabel: "Lihat contoh benda aman dan bahaya.",
       unlockedHint: "Cubit dan tahan di mana aja untuk lanjut.",
     },
     {
       id: "draw",
       index: 2,
-      title: "Latihan kursor dan alat",
-      copy: "Di kertas, kursormu jadi pensil. Cubit, tahan, lalu geser buat menggambar. Coba juga Hapus, Mundur, Maju, dan Bersihkan: tunjuk tombolnya, lalu cubit. Tiap alat yang kamu coba akan tercentang.",
+      title: "Latihan alat",
+      copy: "",
       cta: "Pilih level",
-      label: "Kartu 3 · Latihan kursor",
-      hint: "Cubit, tahan, geser di kertas = gambar · alat: tunjuk lalu cubit",
+      label: "Kartu 3 · Latihan alat",
+      hint: "Cubit dan geser di kertas = gambar · geser ke alat kanan = pilih alat",
       gestureIcon: "pinch",
-      gestureLabel: "Kursornya jadi pensil. Cubit, tahan, geser untuk menggambar. Alat: tunjuk, lalu cubit.",
+      gestureLabel: "Gambar di kertas lalu coba alat di kanan.",
       unlockedHint: "Cubit dan tahan di mana aja untuk memilih level.",
     },
   ] as const;
@@ -76,18 +72,26 @@ export const TUTORIAL_COPY = {
   lockedRingLabel: "Coba dulu, ya",
   unlockedRingAriaLabel: "Cubit",
   introNamed: (studentName: string, charName: string) =>
-    `Halo, **${studentName}**! Selanjutnya kamu bisa baca **3 kartu panduan** ini untuk tahu cara main dan bantu ${charName}, ya.`,
+    `Halo, **${studentName}**! Aku Momo, sini aku tunjukin cara bantu **${charName}** lewat 3 kartu ini.`,
   introAnon: (charName: string) =>
-    `Selanjutnya kamu bisa baca **3 kartu panduan** ini untuk tahu cara main dan bantu ${charName}, ya.`,
-  dealStartLine: "Kita mulai dari kartu pertama, ya.",
+    `Aku Momo! Sini aku tunjukin cara bantu **${charName}** lewat 3 kartu ini.`,
+  dealStartLine: "Kita mulai dari kartu pertama, ya!",
+  walkEncourageLine: "Asyik, terus geser ke kanan sampai bendera!",
+  walkJumpLine: "Wih, lompatnya mantap! Lanjut ke bendera, ya.",
+  toolFeedback: {
+    pencil: "Keren! Sekarang geser ke kanan buat coba alat lainnya.",
+    eraser: "Sip, **Hapus** udah dicoba!",
+    undo: "Mantap, **Mundur** berhasil!",
+    redo: "Asyik, **Maju** juga kamu coba!",
+    clear: "Beres, **Bersihkan** jalan!",
+  },
   cardMomoLines: (index: CardIndex, charName: string): { mood: "Semangat" | "Berpikir" | "Senang"; lines: readonly string[] } => {
     if (index === 0) {
       return {
         mood: "Semangat",
         lines: [
-          `Kenalin, ini ${charName}. Yuk, antar dia ke bendera!`,
-          "Cubit di mana aja, lalu geser tanganmu ke **kanan**. Makin jauh, makin cepat jalannya.",
-          "Mau lompat? Cubit sebentar, atau sentil tanganmu ke atas.",
+          `Kenalin, ini **${charName}**! Yuk antar dia sampai bendera.`,
+          "Cubit lalu geser ke **kanan** buat jalan. Cubit cepat buat **lompat**!",
         ],
       };
     }
@@ -95,27 +99,27 @@ export const TUTORIAL_COPY = {
       return {
         mood: "Berpikir",
         lines: [
-          `Benda padat bisa jadi pijakan yang aman buat ${charName}.`,
-          "Duri itu berbahaya. Nanti kamu yang memilih benda apa yang masuk ke dunianya.",
-          "Aku baru kenal 20 benda di daftar itu. Gambar yang simpel aja, ya!",
+          "Yang **hijau** ini aman dipijak, kayak tangga atau bangku.",
+          "Kalau yang **merah** bikin kertas sobek, hindari ya!",
+          "Aku kenal 20 benda ini. Gambar simpel aja udah kebaca!",
         ],
       };
     }
     return {
       mood: "Semangat",
       lines: [
-        "Di kertas, kursormu muncul jadi pensil. Cuma di sini ada kursor, ya.",
-        "Cubit, tahan, lalu geser buat menggambar. Buat ganti alat, tunjuk tombolnya lalu cubit.",
-        "Coba semuanya: Hapus cuma menghapus bagian yang kamu gosok, Bersihkan mengosongkan kertas.",
+        "Di kertas, tanganmu jadi **pensil**. Cubit dan geser buat nyoret!",
+        "Geser ke kanan buat pilih alat, lalu cubit. Coba **Pensil, Hapus, Mundur, Bersihkan**!",
       ],
     };
   },
+  card1UnlockedLine: "Sudah paham? Cubit dan tahan di mana aja buat **Lanjut**!",
   cardDoneMomoLines: (index: CardIndex, charName: string): readonly string[] => {
     if (index === 0) {
-      return [`Mantap, ${charName} sampai di bendera!`, "Baca kartunya sebentar. Kalau sudah, cubit dan tahan di mana aja."];
+      return [`Yeay, **${charName}** sampai! Cubit dan tahan di mana aja buat **Lanjut**.`];
     }
     if (index === 2) {
-      return ["Kamu sudah siap!", "Cubit dan tahan di mana aja buat memilih level."];
+      return ["Mantap, kamu sudah siap! Cubit dan tahan buat **Pilih level**."];
     }
     return [];
   },

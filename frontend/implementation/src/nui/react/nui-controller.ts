@@ -172,7 +172,7 @@ export class NuiController {
     if (!fillEl && opts.badge !== false) { badgeEl = createTargetBadge(el); fillEl = badgeEl.querySelector<SVGCircleElement>(".f"); }
     el.classList.add("nui-target");
     const radius = fillEl ? Number(fillEl.getAttribute("r")) || RING_SVG_RADIUS_PX : RING_SVG_RADIUS_PX;
-    const handle = this.engine.register({ id: opts.id, getRect: () => readElementRect(el), holdMs: opts.holdMs, label: opts.label, mode: opts.mode, onFire: opts.onFire });
+    const handle = this.engine.register({ id: opts.id, getRect: () => readElementRect(el), holdMs: opts.holdMs, label: opts.label, mode: opts.mode, contains: opts.contains, onFire: opts.onFire });
     const rec: DomTargetRecord = {
       el, handle, fillEl, circ: 2 * Math.PI * radius, badgeEl,
       prevP: -1, prevKind: null, prevLit: false, prevHolding: false, prevDone: false,

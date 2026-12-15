@@ -10,6 +10,7 @@ export interface UseNuiTargetOptions {
   label: string;
   holdMs?: number;
   mode?: TargetMode;
+  contains?: (x: number, y: number) => boolean;
   onFire?: () => void;
   disabled?: boolean;
   fillRef?: RefObject<SVGCircleElement | null>;
@@ -34,10 +35,13 @@ export function useNuiTarget<T extends HTMLElement>(
   options: UseNuiTargetOptions,
 ): UseNuiTargetResult {
   const controller = useNui();
-  const { id, label, holdMs, mode = "any", onFire, disabled = false, fillRef, badge, group, allowClickWhenNoHand = false, trackState = true } = options;
+  const { id, label, holdMs, mode = "any", contains, onFire, disabled = false, fillRef, badge, group, allowClickWhenNoHand = false, trackState = true } = options;
 
   const onFireRef = useRef(onFire);
   onFireRef.current = onFire;
+  const containsRef = useRef(contains);
+  containsRef.current = contains;
+  const hasCustomContains = contains !== undefined;
   const handleRef = useRef<DomTargetHandle | null>(null);
 
   const [coarse, setCoarse] = useState<TargetCoarseState>(() => ({
@@ -55,6 +59,7 @@ export function useNuiTarget<T extends HTMLElement>(
       label,
       holdMs,
       mode,
+      contains: hasCustomContains ? (px, py) => containsRef.current?.(px, py) ?? false : undefined,
       fillEl: fillRef?.current ?? undefined,
       badge,
       group,
@@ -78,7 +83,7 @@ export function useNuiTarget<T extends HTMLElement>(
       handle.remove();
       if (handleRef.current === handle) handleRef.current = null;
     };
-  }, [controller, ref, fillRef, id, label, holdMs, mode, disabled, badge, group, allowClickWhenNoHand, trackState]);
+  }, [controller, ref, fillRef, id, label, holdMs, mode, hasCustomContains, disabled, badge, group, allowClickWhenNoHand, trackState]);
 
   const reset = useCallback(() => {
     handleRef.current?.reset();

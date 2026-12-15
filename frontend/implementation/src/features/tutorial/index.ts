@@ -23,3 +23,4 @@ export {
   type TutorialFlowState,
   type TutorialStagePhase,
 } from "./tutorial-machine";
+export * from "./tutorial-momo-choreo";

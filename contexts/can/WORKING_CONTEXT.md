@@ -1,5 +1,9 @@
 # Working Context
 
+### 2026-12-15 — Rilis `0.37.0-alpha` (`main` & DEV)
+- Seluruh revisi P0/P1 `R-BT1211-01..-06` + `resolveToolbarSnap` 5 pita kanan + badge pinch `.nui-badge` di kiri luar pil tools, saran gambar laci krem horizontal `r83-bubble--rec`, brosur bifold tutorial tanpa paragraf dengan Momo terbang interaktif di luar `.tut-play` (`r83-bubble--tut`), satu Momo alert, `CanvasCursor` adaptif cermin cam tanpa multi `drop-shadow`, `DreamLoader` Opsi 2 non-"Zzz", kamera lintas tab (`localStorage` + `ended`), Kartu 3 opsional `Maju`, World D-pad `Kiri/Kanan/Lompat`, joystick longgar (`JOY_BASE=0.70`), dan detektor stuck `3,5 dtk` aktif di `/home/user_06/projects/sketchbook-dev-main-20261126` (`https://dev.momominum.tech`).
+- Perbaikan Dias `0.36.0-alpha` (`WorkerOwnerGuard`, `pinchRatio` 3D, YOLO OFF, `R1_OUTLIER_JUMP`, sprite 3x, prefetch KAPLAY, Kartu 2) serta `#gate` & `DreamLoader` tetap utuh. Kamera webcam & perangkat tablet fisik belum diuji nyata.
+
 ### 2026-11-26 — UI r8.3 (baseline 0.32.1-alpha; main 4c71664)
 - Nama: `DreamLoader.tsx` → `useR83AppState.ts` → `R83SketchbookShell.tsx` dengan `skipNameStep`. STT provider lama masih stub `unavailable`, route DEV tersisa; eksperimen eksternal bukan dependency/backlog produk (D-20261126-03).
 - Desain D-20261126-04/-05/-06 mengunci onboarding, pemisahan lab dan tiga tingkat interaksi; revisi ring kursor belum terbukti dikerjakan. Tools kanvas tetap. Bagian lama merupakan riwayat, bukan mapping aktif game.

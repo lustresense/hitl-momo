@@ -121,6 +121,16 @@ export function anchorPoint(name: AnchorName, vp: Viewport, b: Base, target?: En
   }
 }
 
+/** Top-center anchor for the unified hand-reacquire alert (single Momo flies to top-center). */
+export function topAlertAnchorPoint(vp: Viewport, b: Base): AnchorPoint {
+  const sc = clamp((vp.h * 0.24) / b.h, 0.46, 0.72);
+  return {
+    x: vp.w / 2,
+    y: clamp(vp.h * 0.025, 16, 28) + (b.h * sc) / 2,
+    s: sc,
+  };
+}
+
 /** Cubic Hermite through keyframes with zero end tangents (momo.js:60-71). */
 export function samplePath(points: readonly PathPoint[], t: number): Pose {
   const first = points[0];
@@ -194,7 +204,7 @@ export function placeBubble(i: BubbleInput): BubbleLayout {
     bw = Math.min(bw, Math.max(200 - i.extra, mr.left - BUBBLE_GAP - 10 - i.extra));
     left = Math.max(10, mr.left - (i.renderedWidth ?? bw + i.extra) - BUBBLE_GAP);
   }
-  const top = clamp(mr.top + mr.height * 0.1, 12, H - i.height - 96);
+  const top = clamp(mr.top + mr.height * 0.1, 12, H - i.height - 20);
   return {
     left: Math.round(left), top: Math.round(top), width: bw, side,
     tailY: Math.round(clamp(mr.top + mr.height * 0.3 - top, 34, Math.max(35, i.height - 34))),

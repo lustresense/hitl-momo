@@ -123,30 +123,35 @@ export const WORLD_COPY = {
   },
   placement: {
     sceneLabel: (stage: number): string => `Level ${normalizeWorldStage(stage)} · Taruh`,
-    hint: "Cubit lalu geser = benda ikut tanganmu · lepas = tetap di situ · cubit dan tahan diam = Taruh di sini · putar: roda mouse atau R",
+    hint: "Cubit dan geser = pindah · tahan diam = Taruh di sini · R = putar",
     fallingBubble: "Wah, bendanya jatuh dari langit!",
     landedBubble:
-      "Benda itu sudah mendarat. Cubit lalu geser tanganmu, bendanya ikut pindah. Kalau sudah pas, cubit dan tahan tanpa bergerak sampai **Taruh di sini** penuh.",
+      "Sudah mendarat! Cubit lalu geser posisinya, lalu tahan diam sampai **Taruh di sini** penuh.",
     placeRingLabel: "Taruh di sini",
-    illegalPlacement: "Posisi ini menyentuh batas panggung atau benda lain. Geser sedikit ya.",
+    illegalPlacement: "Posisi ini menyentuh batas panggung atau benda lain. Geser sedikit, ya.",
     needMoreObjectsBubble: (remaining: number, stage: number, characterDisplayName?: string | null): string =>
       formatCharacterText(
-        `{character} masih butuh ${remaining} benda lagi buat ${normalizeWorldStage(stage) === 2 ? "naik" : "lewat"}. Cubit dan tahan di mana aja buat menggambar lagi.`,
+        `{character} masih butuh ${remaining} benda lagi buat ${normalizeWorldStage(stage) === 2 ? "naik" : "lewat"}. Cubit dan tahan di mana aja buat gambar.`,
         characterDisplayName,
       ),
     needMoreRingLabel: "Gambar lagi",
-    readyPlayBubble: "Bendanya sudah cukup! Cubit dan tahan di mana aja, terus kita coba jalan.",
+    readyPlayBubble: "Sudah pas! Cubit dan tahan di mana aja untuk mulai jalan.",
     readyPlayRingLabel: "Mulai",
     repositionReadyBubble: "Sudah pas? Cubit dan tahan buat mencoba lagi.",
   },
   gameplay: {
     sceneLabel: (stage: number): string => `Level ${normalizeWorldStage(stage)} · Bermain`,
-    hint: "Cubit lalu geser kanan/kiri = jalan · lepas = berhenti · cubit cepat atau sentil ke atas = lompat · keyboard: ← → dan Spasi",
+    hint: "Tombol arah · cubit dan geser · panah dan Spasi",
     goalChip: "Jalan ke papan petunjuk",
     goalReachedChip: "Sampai!",
     playBubble: (characterDisplayName?: string | null): string =>
       formatCharacterText(
-        "Antar {character} ke papan petunjuk. Cubit, lalu geser tanganmu ke arah tujuannya.",
+        "Antar {character} ke papan petunjuk pakai tombol arah atau cubit dan geser.",
+        characterDisplayName,
+      ),
+    stuckBubble: (characterDisplayName?: string | null): string =>
+      formatCharacterText(
+        "Kayaknya {character} terjepit! Ketuk **Geser benda** atau **Gambar lagi** di kanan atas.",
         characterDisplayName,
       ),
     exitLabel: "Keluar",
@@ -158,17 +163,17 @@ export const WORLD_COPY = {
   fail: {
     kicker: "Belum berhasil",
     title: "Mau coba apa?",
-    prompt: "Dekatkan tangan ke pilihanmu, lalu cubit dan tahan.",
+    prompt: "Geser tanganmu ke tombol pilihan, lalu cubit dan tahan.",
     reasons: FAIL_REASONS,
     actions: {
-      retry: "Coba lagi",
+      retry: "Ulangi jalan",
       place: "Geser benda",
       draw: "Gambar lagi",
     },
   },
   win: {
     sceneLabel: (stage: number): string => `Level ${normalizeWorldStage(stage)} · Selesai`,
-    hint: "Cubit dan tahan di mana aja (atau tahan Enter)",
+    hint: "Cubit dan tahan di mana aja, atau tahan Enter",
     unlockedChip: (stage: number): string => {
       const s = normalizeWorldStage(stage);
       return s < 3 ? `Level ${s + 1} terbuka` : "Pusat Halaman terbuka";

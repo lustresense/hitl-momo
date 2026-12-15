@@ -40,17 +40,21 @@ describe("createJoystick (port hand.js:162-184)", () => {
     const oy = 300;
     joy.down(ox, oy, 1000);
 
+    const axisFor = (dx: number) =>
+      Math.sign(dx) * Math.min(1, JOY_BASE + ((Math.abs(dx) - JOY_DEADZONE_PX) / JOY_SPAN_PX) * JOY_GAIN);
     const cases: readonly (readonly [number, number])[] = [
       [13, 0],
       [14, JOY_BASE],
-      [15, JOY_BASE + ((15 - JOY_DEADZONE_PX) / JOY_SPAN_PX) * JOY_GAIN],
-      [69, 0.675],
+      [15, axisFor(15)],
+      [30, axisFor(30)],
+      [69, 1],
       [124, 1],
       [200, 1],
       [-200, -1],
       [-13, 0],
       [-14, -JOY_BASE],
-      [-69, -0.675],
+      [-30, axisFor(-30)],
+      [-69, -1],
       [-124, -1],
     ];
 
@@ -107,9 +111,9 @@ describe("createJoystick (port hand.js:162-184)", () => {
       joy.up(1100);
       expect(jumps).toEqual([]);
 
-      // 11 px then return back to origin: moved stays true
+      // > TAP_MAX_MOVE_PX then return back to origin: moved stays true
       joy.down(100, 100, 2000);
-      joy.move(111, 100, 2020);
+      joy.move(100 + TAP_MAX_MOVE_PX + 1, 100, 2020);
       joy.move(100, 100, 2040);
       joy.up(2100);
       expect(jumps).toEqual([]);

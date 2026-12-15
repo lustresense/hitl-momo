@@ -12,10 +12,14 @@ import {
   ERASER_RADIUS_PX,
   ERASER_STROKE_PX,
 } from "../core/constants";
+import { resolveToolbarSnap } from "../core/toolbar-snap";
+import { detectCursorSurface, isPointInCamPip, type CursorSurfaceKind } from "./cursor-surface";
 import { useNui, useNuiStatus } from "./NuiProvider";
 
 /** PLAN Lampiran A & hand.css:18-19 (angka bersumber dari core/constants.ts). */
 export const CURSOR_PENCIL_OFFSET = { x: CURSOR_PENCIL_OFFSET_X, y: CURSOR_PENCIL_OFFSET_Y } as const;
+const HAND_ICON_SIZE_PX = 30;
+const SURFACE_MOVE_STEP_PX = 4;
 const ERASER_HALF_PX = ERASER_RADIUS_PX;
 const ERASER_BORDER_PX = ERASER_STROKE_PX;
 const FROZEN_COLOR = "#9a968c";
@@ -26,13 +30,12 @@ export type CanvasToolKind = "pencil" | "eraser";
 
 export interface CanvasCursorProps {
   tool?: CanvasToolKind;
-  /** Bila diberikan, pensil/hapus tampil saat di atas kertas; di luar kertas tampil ring 28 px. */
+  /** Bila diberikan, pensil/hapus tampil saat di atas kertas; di luar kertas tampil kursor tangan mirror cam. */
   paperRef?: RefObject<HTMLElement | null>;
   testId?: string;
   /**
-   * Global hand cursor (Dias 2026-12-10): a plain ring that follows the tracked hand on every screen
-   * that is NOT in canvas mode, so the student always sees where the hand points. Mounted once by
-   * `NuiProvider`; mutually exclusive with the canvas cursor (which needs canvas mode).
+   * Global hand cursor: ikon tangan mirror seperti `PipHand` di kamera pada semua layar
+   * non-kanvas. Langsung hilang (`display: none`) saat tangan tidak terdeteksi.
    */
   global?: boolean;
 }
@@ -47,6 +50,8 @@ const NON_PAPER_SELECTOR =
   ".nui-target, button, .nb-toolbar, .draw-tools, .tut-tools, .drawing-corner, .mission-pop, .r83-bubble, .r83-guess-ring-host, #cam-pip";
 
 function isOverPaper(x: number, y: number, paper: HTMLElement | null): boolean {
+  if (isPointInCamPip(x, y)) return false;
+  if (resolveToolbarSnap(x, y) !== null) return false;
   if (typeof document === "undefined" || typeof document.elementFromPoint !== "function") {
     return paper !== null;
   }
@@ -58,18 +63,25 @@ function isOverPaper(x: number, y: number, paper: HTMLElement | null): boolean {
 }
 
 /**
- * Kursor khusus mode kanvas (aturan D), port 1:1 `hand.css:10-27` + `hand.js:140-146`.
- * Hanya dirender saat mode kanvas aktif. Posisi & gaya diperbarui via DOM ref di rAF (0 commit/frame).
+ * Kursor NUI R8.3 (global non-kanvas maupun mode kanvas):
+ * - Di luar kertas / non-kanvas: ikon tangan (`gesture-open` / `gesture-pinch`) selaras cermin cam.
+ * - Di atas kertas mode kanvas: ikon pensil / penghapus.
+ * - Bila tangan tidak ada di frame (bukan di cam): sembunyi penuh (`display: none`), tidak pernah diam di tengah.
  */
 export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-cursor", global = false }: CanvasCursorProps) {
   const controller = useNui();
   const status = useNuiStatus();
 
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const ringRef = useRef<HTMLSpanElement | null>(null);
+  const handRef = useRef<HTMLSpanElement | null>(null);
+  const handOpenRef = useRef<HTMLSpanElement | null>(null);
+  const handPinchRef = useRef<HTMLSpanElement | null>(null);
   const pencilRef = useRef<HTMLSpanElement | null>(null);
   const eraserRef = useRef<HTMLSpanElement | null>(null);
   const hoveredTargetRef = useRef<HTMLElement | null>(null);
+  const lastSurfacePosRef = useRef<{ x: number; y: number } | null>(null);
+  const lastSurfaceRef = useRef<CursorSurfaceKind>("light");
+  const prevSnapSlotRef = useRef<number | null>(null);
   const toolRef = useRef<CanvasToolKind>(tool);
   toolRef.current = tool;
 
@@ -83,6 +95,36 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
       hoveredTargetRef.current?.classList.remove("nui-point-hover");
       hoveredTargetRef.current = null;
     };
+    const syncHandIcon = (pinched: boolean) => {
+      if (handOpenRef.current) handOpenRef.current.style.display = pinched ? "none" : "block";
+      if (handPinchRef.current) handPinchRef.current.style.display = pinched ? "block" : "none";
+    };
+    const syncSurface = (root: HTMLDivElement, sx: number, sy: number) => {
+      const prevPos = lastSurfacePosRef.current;
+      if (
+        prevPos &&
+        Math.abs(sx - prevPos.x) < SURFACE_MOVE_STEP_PX &&
+        Math.abs(sy - prevPos.y) < SURFACE_MOVE_STEP_PX
+      ) {
+        return;
+      }
+      lastSurfacePosRef.current = { x: sx, y: sy };
+      const next = detectCursorSurface(sx, sy);
+      if (next !== lastSurfaceRef.current || !root.dataset.surface) {
+        lastSurfaceRef.current = next;
+        root.dataset.surface = next;
+      }
+    };
+    const hideCursor = (root: HTMLDivElement) => {
+      clearHoveredTarget();
+      prevSnapSlotRef.current = null;
+      lastSurfacePosRef.current = null;
+      root.style.display = "none";
+      root.classList.remove("is-pinch", "is-lost");
+      delete root.dataset.frozen;
+      delete root.dataset.surface;
+      delete root.dataset.toolbarSnap;
+    };
     const applyFrame = (frame: ReturnType<typeof controller.getFrame>) => {
       const root = rootRef.current;
       if (!root) return;
@@ -92,59 +134,91 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
       let cx = frame.x;
       let cy = frame.y;
       let over = false;
+      const pinched = frame.down || frame.pinch;
+      const lost = frame.frozen;
+
       if (global) {
-        if (!frame.inFrame || frame.source !== "hand") {
-          root.style.display = "none";
+        if (!frame.inFrame || frame.source !== "hand" || !frame.ownerActive) {
+          hideCursor(root);
           return;
         }
         root.style.display = "block";
         root.style.transform = `translate(${cx}px, ${cy}px)`;
-        root.classList.toggle("is-pinch", frame.down || frame.pinch);
-        root.classList.toggle("is-lost", frame.frozen);
-        if (ringRef.current) ringRef.current.style.display = "block";
+        root.classList.toggle("is-pinch", pinched);
+        root.classList.toggle("is-lost", lost);
+        if (lost) root.dataset.frozen = "true";
+        else delete root.dataset.frozen;
+        syncSurface(root, cx, cy);
+        if (handRef.current) handRef.current.style.display = "block";
+        syncHandIcon(pinched);
         return;
       }
-      if (frame.inFrame) {
-        /* Kursor utama (hover kertas, ring luar kertas, toolbar, penghapus) selalu mengikuti pusat telapak tangan (frame.x, frame.y).
-         * Hanya saat sedang mencubit menggambar dengan pensil, ujung pensil mengikuti pangkal telunjuk (nib) yang di-anchor mulus. */
-        if (drawingHandNib !== null && isOverPaper(drawingHandNib.x, drawingHandNib.y, paper)) {
-          cx = drawingHandNib.x;
-          cy = drawingHandNib.y;
-          over = true;
+
+      const missingHand = frame.source === "hand" && !frame.ownerActive;
+      const canSnap = frame.inFrame && !missingHand && (!pinched || prevSnapSlotRef.current !== null);
+      const snap = canSnap ? resolveToolbarSnap(cx, cy, prevSnapSlotRef.current) : null;
+
+      if (frame.inFrame && !missingHand) {
+        if (snap) {
+          prevSnapSlotRef.current = snap.slotIndex;
+          cx = snap.snapPoint.x;
+          cy = snap.snapPoint.y;
+          over = false;
         } else {
-          over = isOverPaper(cx, cy, paper);
+          prevSnapSlotRef.current = null;
+          if (drawingHandNib !== null && isOverPaper(drawingHandNib.x, drawingHandNib.y, paper)) {
+            cx = drawingHandNib.x;
+            cy = drawingHandNib.y;
+            over = true;
+          } else {
+            over = isOverPaper(cx, cy, paper);
+          }
         }
+      } else {
+        prevSnapSlotRef.current = null;
       }
-      if (!frame.inFrame || (frame.source !== "hand" && isOverChrome(cx, cy))) {
-        clearHoveredTarget();
-        root.style.display = "none";
-        root.classList.remove("is-lost");
-        delete root.dataset.frozen;
+      if (!frame.inFrame || missingHand || (!snap && frame.source !== "hand" && isOverChrome(cx, cy))) {
+        hideCursor(root);
         return;
       }
+
       root.style.display = "block";
       root.style.transform = `translate(${cx}px, ${cy}px)`;
-
-      const pinched = frame.down || frame.pinch;
-      const lost = frame.frozen;
       root.classList.toggle("is-pinch", pinched);
       root.classList.toggle("is-lost", lost);
       if (lost) root.dataset.frozen = "true";
       else delete root.dataset.frozen;
+      if (snap) root.dataset.toolbarSnap = String(snap.slotIndex);
+      else delete root.dataset.toolbarSnap;
 
-      if (over || typeof document === "undefined" || typeof document.elementFromPoint !== "function") {
+      if (over) {
         clearHoveredTarget();
-      } else {
+      } else if (snap) {
+        const el = snap.buttonEl;
+        if (el !== hoveredTargetRef.current) {
+          hoveredTargetRef.current?.classList.remove("nui-point-hover");
+          el.classList.add("nui-point-hover");
+          hoveredTargetRef.current = el;
+        }
+      } else if (typeof document !== "undefined" && typeof document.elementFromPoint === "function") {
         const el = document.elementFromPoint(cx, cy)?.closest<HTMLElement>('.nui-target[data-nui="D"]') ?? null;
         if (el !== hoveredTargetRef.current) {
           hoveredTargetRef.current?.classList.remove("nui-point-hover");
           el?.classList.add("nui-point-hover");
           hoveredTargetRef.current = el;
         }
+      } else {
+        clearHoveredTarget();
       }
 
       const isEraser = toolRef.current === "eraser";
-      if (ringRef.current) ringRef.current.style.display = over ? "none" : "block";
+      if (handRef.current) handRef.current.style.display = over ? "none" : "block";
+      if (!over) {
+        syncSurface(root, cx, cy);
+        syncHandIcon(pinched);
+      } else {
+        delete root.dataset.surface;
+      }
       if (pencilRef.current) {
         pencilRef.current.style.display = over && !isEraser ? "block" : "none";
         pencilRef.current.style.color = lost ? FROZEN_COLOR : INK_COLOR;
@@ -190,7 +264,14 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
         display: "none",
       }}
     >
-      <span ref={ringRef} className="hc-ring" />
+      <span ref={handRef} className="hc-ring">
+        <span ref={handOpenRef} className="hc-hand" style={{ display: "block" }}>
+          <OwnerIcon name="gesture-open" size={HAND_ICON_SIZE_PX} />
+        </span>
+        <span ref={handPinchRef} className="hc-hand" style={{ display: "none" }}>
+          <OwnerIcon name="gesture-pinch" size={HAND_ICON_SIZE_PX} />
+        </span>
+      </span>
       <span
         ref={pencilRef}
         className="r83-cursor-pencil"

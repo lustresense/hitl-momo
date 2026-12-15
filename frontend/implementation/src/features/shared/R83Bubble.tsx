@@ -5,6 +5,7 @@ import {
   BUBBLE_REPLACE_MS, clamp, createPlacementThrottle, parseBubbleSegments, placeBubble, placementSignature,
   type AnchorName, type BubbleLayout, type BubbleSide, type Pose, type Rect,
 } from "./bubble-placement";
+import { useHandReacquireAlert } from "./hand-reacquire-alert";
 import type { MomoStageHandle } from "./MomoStage";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -55,16 +56,29 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
   { text, visible = true, anchor = "corner", momoRef, getMomoRect, getMomoPose, side, extra, children, className, ariaLive = "polite", onLayout },
   ref,
 ) {
+  const handAlert = useHandReacquireAlert();
+  const alertActive = handAlert.active;
+  const activeText = alertActive ? handAlert.message : text;
+  const activeVisible = alertActive ? true : visible;
+  const activeSide = alertActive ? "down" : side;
+
   const bubbleRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
-  const activeSideRef = useRef<BubbleSide>(side ?? "left");
+  const activeSideRef = useRef<BubbleSide>(activeSide ?? "left");
   const wasVisibleRef = useRef(false);
-  const hasExtra = Boolean(extra) || Boolean(children);
+  const rawHasExtra = Boolean(extra) || Boolean(children);
+  const hasExtra = !alertActive && rawHasExtra;
 
-  const cfgRef = useRef({ visible, anchor, momoRef, getMomoRect, getMomoPose, side, textLength: text.length, hasExtra, onLayout });
-  cfgRef.current = { visible, anchor, momoRef, getMomoRect, getMomoPose, side, textLength: text.length, hasExtra, onLayout };
+  const cfgRef = useRef({
+    visible: activeVisible, anchor, momoRef, getMomoRect, getMomoPose,
+    side: activeSide, textLength: activeText.length, hasExtra, onLayout, alertActive,
+  });
+  cfgRef.current = {
+    visible: activeVisible, anchor, momoRef, getMomoRect, getMomoPose,
+    side: activeSide, textLength: activeText.length, hasExtra, onLayout, alertActive,
+  };
 
-  const segments = useMemo(() => parseBubbleSegments(text), [text]);
+  const segments = useMemo(() => parseBubbleSegments(activeText), [activeText]);
 
   const placeNow = useCallback(() => {
     const el = bubbleRef.current, cfg = cfgRef.current;
@@ -119,7 +133,7 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
 
   // Throttled rAF placement while visible (200 ms or immediate on signature change, §5.6).
   useIsoLayoutEffect(() => {
-    if (!visible || typeof window === "undefined") return;
+    if (!activeVisible || typeof window === "undefined") return;
     const throttle = createPlacementThrottle(BUBBLE_REPLACE_MS);
     let raf = 0;
     const tick = (now: number) => {
@@ -127,31 +141,21 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
       const pose = cfg.getMomoPose?.() ?? cfg.momoRef?.current?.pose() ?? null;
       const sig = placementSignature({
         pose, anchor: cfg.anchor, visible: cfg.visible, textLength: cfg.textLength,
-        hasExtra: cfg.hasExtra, vp: { w: window.innerWidth, h: window.innerHeight }, extraKey: cfg.side,
+        hasExtra: cfg.hasExtra, vp: { w: window.innerWidth, h: window.innerHeight },
+        extraKey: `${cfg.side ?? ""}:${cfg.alertActive ? 1 : 0}`,
       });
       if (throttle(now, sig)) placeNow();
       raf = window.requestAnimationFrame(tick);
     };
-    const onResize = () => placeNow();
-    placeNow();
     raf = window.requestAnimationFrame(tick);
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [visible, placeNow]);
+    return () => window.cancelAnimationFrame(raf);
+  }, [activeVisible, placeNow]);
 
-  // Immediate re-measure when layout-affecting props change while visible.
-  useIsoLayoutEffect(() => {
-    if (visible) placeNow();
-  }, [visible, anchor, side, hasExtra, text, placeNow]);
-
-  // GSAP entrance, text-swap, and exit animations (ui.js:90-94).
+  // Visibility & content swap GSAP animation matching ui.js:84-94, StrictMode safe.
   useIsoLayoutEffect(() => {
     const el = bubbleRef.current, txt = textRef.current;
-    if (!el || !txt || typeof window === "undefined") return;
-    if (!visible) {
+    if (!el || !txt) return;
+    if (!activeVisible) {
       if (wasVisibleRef.current) {
         wasVisibleRef.current = false;
         gsap.killTweensOf(el);
@@ -170,7 +174,7 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
     } else {
       gsap.fromTo(txt, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" });
     }
-  }, [visible, text, placeNow]);
+  }, [activeVisible, activeText, alertActive, placeNow]);
 
   // Kill tweens and reset visibility state on unmount (StrictMode safe).
   useIsoLayoutEffect(() => {
@@ -181,22 +185,28 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
     };
   }, []);
 
-  const rootClass = `r83-bubble${hasExtra ? " has-extra" : ""}${visible ? " is-visible" : ""}${className ? ` ${className}` : ""}`;
+  const rootClass = `r83-bubble${hasExtra ? " has-extra" : ""}${activeVisible ? " is-visible" : ""}${className ? ` ${className}` : ""}`;
   return (
     <div
       ref={bubbleRef}
       className={rootClass}
       role="status"
       aria-live={ariaLive}
-      aria-hidden={!visible || undefined}
-      data-side={side ?? "left"}
-      data-anchor={anchor}
-      style={{ position: "fixed", zIndex: 46, pointerEvents: visible && hasExtra ? "auto" : "none" }}
+      aria-hidden={!activeVisible || undefined}
+      data-side={activeSide ?? "left"}
+      data-anchor={alertActive ? "top" : anchor}
+      data-hand-alert={alertActive ? "true" : undefined}
+      style={{ position: "fixed", zIndex: alertActive ? 63 : 49, pointerEvents: activeVisible && hasExtra ? "auto" : "none" }}
     >
       <div ref={textRef} className="r83-bubble__text">
         {segments.map((seg, idx) => (seg.bold ? <strong key={idx}>{seg.text}</strong> : seg.text))}
       </div>
-      {hasExtra ? <div className="r83-bubble__extra">{extra}{children}</div> : null}
+      {rawHasExtra ? (
+        <div className="r83-bubble__extra" style={alertActive ? { display: "none" } : undefined}>
+          {extra}
+          {children}
+        </div>
+      ) : null}
     </div>
   );
 });

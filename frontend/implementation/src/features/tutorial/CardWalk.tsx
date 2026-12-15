@@ -18,6 +18,8 @@ import {
 export interface CardWalkProps {
   readonly active: boolean;
   readonly onComplete: () => void;
+  readonly onProgress?: (pct: number, manEl: HTMLElement | null) => void;
+  readonly onJump?: () => void;
 }
 
 /**
@@ -26,7 +28,7 @@ export interface CardWalkProps {
  * - Joystick Aturan C (`useJoystick`) + panah keyboard ← → ↑ + drag fallback.
  * - Lompat tap/sentil atau ArrowUp, bendera berkibar & centang hijau saat mencapai 76%.
  */
-export function CardWalk({ active, onComplete }: CardWalkProps) {
+export function CardWalk({ active, onComplete, onProgress, onJump }: CardWalkProps) {
   const nui = useOptionalNui();
   const [done, setDone] = useState(false);
   const [moved, setMoved] = useState(false);
@@ -51,6 +53,10 @@ export function CardWalk({ active, onComplete }: CardWalkProps) {
   const dragRef = useRef<{ startX: number; anchorPos: number } | null>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onProgressRef = useRef(onProgress);
+  onProgressRef.current = onProgress;
+  const onJumpRef = useRef(onJump);
+  onJumpRef.current = onJump;
 
   const finishWalk = useCallback(() => {
     if (doneRef.current) return;
@@ -88,7 +94,9 @@ export function CardWalk({ active, onComplete }: CardWalkProps) {
       physRef.current.face = dx >= 0 ? 1 : -1;
       lastMoveRef.current = typeof performance !== "undefined" ? performance.now() : Date.now();
       posRef.current = p;
-      setPctDisplay(Math.round(((p - 14) / (WALK_END - 14)) * 100));
+      const pctNow = Math.round(((p - 14) / (WALK_END - 14)) * 100);
+      setPctDisplay(pctNow);
+      onProgressRef.current?.(pctNow, manRef.current);
       if (manRef.current) {
         manRef.current.style.left = `${p}%`;
         gsap.set(manRef.current, { xPercent: -50 });
@@ -105,6 +113,7 @@ export function CardWalk({ active, onComplete }: CardWalkProps) {
     const body = bodyRef.current;
     if (doneRef.current || !physRef.current.on || !body) return;
     physRef.current.on = false;
+    onJumpRef.current?.();
     physRef.current.vy = -420;
     gsap.fromTo(
       body,
@@ -238,7 +247,7 @@ export function CardWalk({ active, onComplete }: CardWalkProps) {
     >
       <div ref={hintRef} className="tut-handhint" aria-hidden="true">
         <span className="ha"><LegacyGlyph name="left" size={26} /></span>
-        <span ref={handRef} className="tut-handhint__hand"><OwnerIcon name="gesture-pinch" size={48} /></span>
+        <span ref={handRef} className="tut-handhint__hand"><OwnerIcon name="gesture-pinch-drag" size={48} /></span>
         <span className="ha"><LegacyGlyph name="right" size={26} /></span>
       </div>
       <svg className="tut-walk__ground" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">

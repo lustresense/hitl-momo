@@ -1,5 +1,8 @@
 # Project Memory — Durable Bootstrap
 
+## 2026-12-15 — Revisi Blackbox, Toolbar Snap, Brosur Interaktif Momo, & World D-pad (`0.37.0-alpha`, `main`)
+Implementasi `R-BT1211-01..-06` (`M-051`, `M-052`) aktif di `main` & DEV `https://dev.momominum.tech` sambil menjaga penuh `R-D1209` (`0.36.0-alpha` Dias), `#gate`, `DreamLoader`, dan aturan bebas emoji/kurung: `DreamLoader` Opsi 2 (`2400 ms`), 1 Momo alert, `CanvasCursor` adaptif cermin cam, lock 5 pita kanan toolbar (`220 ms`) + badge pinch `.nui-badge` di kiri luar pil tools, saran gambar laci krem horizontal (`r83-bubble--rec`), brosur bifold tutorial tanpa paragraf dengan Momo terbang interaktif di sisi luar `.tut-play` (`r83-bubble--tut`), pinch release `35 ms`/filter ringan, pemulihan kamera lintas tab (`localStorage`+`ended`), Kartu 3 opsional `Maju`, D-pad `Kiri/Kanan/Lompat` + joystick longgar + detektor stuck `3,5 dtk`.
+
 ## 2026-12-09 — Single-source r8.3 & Sampul (0.34.0-alpha, `ujang-monorepo`)
 UI r8.3 (`R83SketchbookShell.tsx` + `app/styles/110..114*.css`) kini satu-satunya antarmuka siswa; shell lama, CSS `00`–`105`, `NEXT_PUBLIC_UI_R83`, dan `proto-html/` sudah dihapus. Di sampul (`/onboarding/cam`), gerbang TNC hijau berada di kiri dan kartu kamera oranye + Momo berada di kanan (`cover-layout.ts`); seluruh fase `"SIAPA NAMAMU?"` (`NameStep`/`stt-lab`) dihapus total sehingga setelah membuka buku langsung lanjut ke `/onboarding/card` (Tutorial 3 Kartu) sementara nama panggilan tetap berasal dari `DreamLoader` (`D-20261126-03`).
 

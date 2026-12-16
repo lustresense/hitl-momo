@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.39.0-alpha | 2026-12-16 | Fitur | `(0.39.0-alpha)` |
 | 0.38.0-alpha | 2026-12-15 | Fitur | `(0.38.0-alpha)` |
 | 0.37.0-alpha | 2026-12-15 | Fitur | `(0.37.0-alpha)` |
 | 0.36.1-alpha | 2026-12-14 | Dokumen | `(0.36.1-alpha)` |
@@ -151,6 +152,22 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.39.0-alpha — 2026-12-16 — Fitur
+
+**Sumber:** Riset Psikologi UX SMP 2024-2026 / Owner 2026-12-16
+
+**Perubahan:**
+- Gerbang kamera dan kartu kamera menyediakan pilihan Kamera 1-langkah (startCameraDirect) dan Mouse/Sentuh setara sejak awal (sekaligus membersihkan r83_cam_wanted agar kamera tidak auto-reconnect).
+- Alur default melewati 3 kartu tutorial langsung ke Level 1 semi-tutorial (rute /onboarding/card tetap tersedia sebagai tombol opsional data-nui-off di Pilih Level).
+- Seluruh durasi hold NUI (termasuk lokasi hardcoded) dan jeda tersembunyi (introDrawLocked, PostPlaceGate, useIntroTimeline) dipangkas, serta pesan gagal/rekap ditambah refleksi metakognitif HITL bebas kata penilaian.
+- 26 ikon UI umum di owner-icons.data.ts diperbarui memakai path statis bergaya sketchbook (oreo-design/doodle-icons MIT) dengan tetap menjaga 9 ikon gestur NUI (6 aksen #E86435) dan seluruh invarian 48x48.
+
+**Commit:** commit berjudul `(0.39.0-alpha)`
+
+**Bukti:** tsc --noEmit 0 error, next lint 0 warning, Vitest 51/51 suite (341/341 tes lulus termasuk owner-icons.test.ts 6/6, cover, classroom-join, tutorial, level-select, world, ending, NUI core)
 
 ---
 

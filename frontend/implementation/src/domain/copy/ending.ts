@@ -67,7 +67,7 @@ export const ENDING_COPY = {
     lines: ENDING_AI_TALK_LINES,
     moods: ENDING_AI_TALK_MOODS,
     understandLabel: "Aku mengerti",
-    understandHoldMs: 1000,
+    understandHoldMs: 700,
   },
   rekap: {
     label: "Rekap",
@@ -76,14 +76,14 @@ export const ENDING_COPY = {
     introLines: ENDING_RECAP_LINES,
     emptyMessage: "Belum ada catatan gambar di sesi ini.",
     nextLabel: "Lanjut",
-    nextHoldMs: 1000,
+    nextHoldMs: 700,
   },
   akhir: {
     label: "Akhir",
-    hint: "Tidak ada loop otomatis · Kembali ke sampul: cubit dan tahan 2 detik di mana aja",
+    hint: "Tidak ada loop otomatis · Kembali ke sampul: cubit dan tahan sebentar di mana aja",
     lines: ENDING_FINISH_LINES,
     backToCoverLabel: "Kembali ke sampul",
-    backToCoverHoldMs: 2000,
+    backToCoverHoldMs: 900,
   },
 } as const;
 
@@ -116,5 +116,12 @@ export function formatEndingRecapCounts(totals: RecapTotals | null): string {
     totals.redraws === null
       ? `gambar ulang ${ENDING_NOT_RECORDED}`
       : `gambar ulang ${totals.redraws} kali`;
-  return `Kamu setuju sama tebakanku ${totals.accept} kali, pilih tebakan lain ${totals.correct} kali, tolak semua ${totals.override} kali, ${redrawPart}.`;
+  const counts = `Kamu setuju sama tebakanku ${totals.accept} kali, pilih tebakan lain ${totals.correct} kali, tolak semua ${totals.override} kali, ${redrawPart}.`;
+  if (totals.correct + totals.override > 0) {
+    return `${counts} Kamu memilih mengoreksi tebakanku dan mengecek sendiri, tidak asal ikut persentase.`;
+  }
+  if (totals.accept > 0) {
+    return `${counts} Kamu menyetujui tebakanku dan mengujinya langsung di dunia buku. Kapan pun ragu, kamu selalu bisa memilih atau menggambar ulang.`;
+  }
+  return counts;
 }

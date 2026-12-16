@@ -8,7 +8,7 @@ function capitalize(s: string): string {
 
 export const CANVAS_COPY = {
   screenLabel: (stage: number) => `Level ${stage} · Canvas`,
-  hint: "Cubit, tahan, geser di kertas = gambar · alat: tunjuk lalu cubit · Tebak Gambarku: tunjuk, cubit, tahan 2 detik",
+  hint: "Cubit, tahan, geser di kertas = gambar · alat: tunjuk lalu cubit · Tebak Gambarku: tunjuk, cubit, tahan sebentar",
   canvasAriaLabel: "Kanvas menggambar",
   toolbarAriaLabel: "Alat menggambar",
   tools: {
@@ -23,7 +23,9 @@ export const CANVAS_COPY = {
     recommendIntro: (stage: number) =>
       `Buat **Level ${stage}**, kamu bisa gambar salah satu benda ini.`,
     recommend: (stage: number) =>
-      `Untuk **Level ${stage}**, aku saranin kamu gambar ini ya! Langsung cubit dan geser di kertas.`,
+      stage === 1
+        ? `Buat **Level 1**, gambar satu pijakan seperti jembatan atau balok. Langsung cubit dan geser di kertas!`
+        : `Untuk **Level ${stage}**, aku saranin kamu gambar ini ya! Langsung cubit dan geser di kertas.`,
     empty: "Kanvasnya masih kosong. Gambar sesuatu dulu, ya.",
     emptyAlert: "Gambar dulu sebelum menebak.",
     askIdle: "Sudah selesai? Tunjuk **Tebak Gambarku**, lalu cubit dan tahan.",

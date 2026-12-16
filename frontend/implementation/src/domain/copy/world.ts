@@ -68,9 +68,9 @@ export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
 };
 
 const FAIL_REASONS: Record<WorldFailKind, string> = {
-  fall: "{character} jatuh ke celah. Coba tambahkan pijakan, atau geser bendanya.",
-  spike: "{character} kena duri. Cari jalan yang lebih aman.",
-  danger: "Benda itu berbahaya buat {character}. Mungkin tebakanku keliru, atau kamu bisa menggambar ulang.",
+  fall: "{character} belum sampai ke seberang. Coba geser posisinya atau tambah pijakan baru.",
+  spike: "{character} menyentuh duri. Coba bikin jalur aman di atasnya.",
+  danger: "Benda ini bikin {character} celaka. Bisa jadi tebakan AI tadi kurang pas. Yuk cek lagi atau gambar ulang!",
 };
 
 export function classifyWorldFailReason(rawReason?: string | null): WorldFailKind {
@@ -130,7 +130,7 @@ export const WORLD_COPY = {
     goalReachedChip: "Sampai!",
     playBubble: (characterDisplayName?: string | null): string =>
       formatCharacterText(
-        "Antar {character} ke papan petunjuk pakai tombol arah atau cubit dan geser.",
+        "Antar {character} ke papan petunjuk: pakai tombol arah atau cubit-geser, cubit cepat buat lompat.",
         characterDisplayName,
       ),
     stuckBubble: (characterDisplayName?: string | null): string =>

@@ -129,10 +129,17 @@ export function coverReducer(state: CoverMachineState, action: CoverAction): Cov
     }
 
     case "CAMERA_REQUEST": {
-      const canRequestFromGate = state.phase === "gate" && state.gateState === 2;
-      const canRetryFromCam = state.phase === "camera-on";
-      if (!canRequestFromGate && !canRetryFromCam) return state;
-      return { ...state, phase: "camera-on", cameraStatus: "requesting", cameraError: null, gateNudge: null };
+      const canRequest =
+        state.phase === "sleep" || state.phase === "gate" || state.phase === "camera-on";
+      if (!canRequest) return state;
+      return {
+        ...state,
+        phase: "camera-on",
+        gateState: 2,
+        cameraStatus: "requesting",
+        cameraError: null,
+        gateNudge: null,
+      };
     }
 
     case "CAMERA_READY": {
@@ -170,10 +177,17 @@ export function coverReducer(state: CoverMachineState, action: CoverAction): Cov
 
     case "CONTINUE_WITHOUT_CAMERA": {
       const canFallback =
-        state.phase === "camera-on" ||
-        (state.phase === "gate" && state.gateState === 2 && state.fallbackAvailable);
+        state.phase === "sleep" || state.phase === "gate" || state.phase === "camera-on";
       if (!canFallback) return state;
-      return { ...state, phase: "wake", fallbackAvailable: true, fallbackMode: true };
+      return {
+        ...state,
+        phase: "wake",
+        gateState: 2,
+        gateNudge: null,
+        cameraError: null,
+        fallbackAvailable: true,
+        fallbackMode: true,
+      };
     }
 
     case "WAKE_DONE": {

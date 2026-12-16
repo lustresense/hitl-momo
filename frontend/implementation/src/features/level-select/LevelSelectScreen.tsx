@@ -21,6 +21,8 @@ export interface LevelSelectScreenProps extends LevelEntryScreenProps {
   readonly levels?: readonly LevelDefinition[];
   /** Override tahap yang baru terbuka (opsional; default memakai `consumeFreshUnlock()`). */
   readonly freshUnlockStage?: number | null;
+  /** Pintu opsional menuju `/onboarding/card` (Latihan Gestur). */
+  readonly onOpenTutorial?: () => void;
 }
 
 function computeSpiralRingCount(vw: number): number {
@@ -36,6 +38,7 @@ function LevelSelectInner({
   studentName,
   levels = LEVELS,
   freshUnlockStage,
+  onOpenTutorial,
 }: LevelSelectScreenProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [spiralRingCount, setSpiralRingCount] = useState(20);
@@ -139,6 +142,18 @@ function LevelSelectInner({
           <div ref={hintRef} className="r83-hint" role="note" data-testid="r83-level-hint">
             {LEVEL_SELECT_COPY.hint}
           </div>
+        ) : null}
+        {onOpenTutorial && !entryHold ? (
+          <button
+            type="button"
+            className="nb-btn bm-tutorial-btn"
+            data-nui-off="true"
+            data-testid="r83-level-open-tutorial"
+            onClick={onOpenTutorial}
+          >
+            <OwnerIcon name="book" size={16} />
+            Latihan Gestur
+          </button>
         ) : null}
       </div>
       {!entryHold ? <HandLegend /> : null}

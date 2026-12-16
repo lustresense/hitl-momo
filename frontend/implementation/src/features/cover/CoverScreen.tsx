@@ -144,8 +144,12 @@ function CoverScreenInner({
           gateRef={refs.gate} gateState={state.gateState} gateNudge={state.gateNudge}
           cameraStatus={effectiveCameraStatus} cameraError={state.cameraError} visible={gateVisible && !isRequestLaunching}
           onToggleCheck={(checked) => dispatch({ type: "GATE_CHECK", checked })}
-          onConfirmGo={() => dispatch({ type: "GATE_CONFIRM" })}
-          onFallbackContinue={() => dispatch({ type: "CONTINUE_WITHOUT_CAMERA" })}
+          onConfirmGo={() => void cam.startCameraDirect()}
+          onStartCamera={() => void cam.startCameraDirect()}
+          onFallbackContinue={() => {
+            void onCameraToggle?.(false);
+            dispatch({ type: "CONTINUE_WITHOUT_CAMERA" });
+          }}
         />
 
         <CoverCameraCard

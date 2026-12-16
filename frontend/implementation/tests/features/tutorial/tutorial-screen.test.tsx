@@ -98,7 +98,7 @@ describe("tutorial-machine pure state & layout", () => {
   });
 
   it("enforces CARD_READ_MS (3333) + practice before card unlocks, Card 2 needs no practice", () => {
-    expect(CARD_READ_MS).toBe(3333);
+    expect(CARD_READ_MS).toBe(600);
     expect(TUTORIAL_TOOLS_REQUIRED).toBe(4);
 
     let s = createTutorialFlowState(0);
@@ -389,7 +389,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     expect(bubble?.textContent).toBe(stripBold(doneLines[0]));
 
     // Before CARD_READ_MS (3333ms) completes, ring stays hidden and done line is shown (not overwritten by stale intro timer)
-    await advanceTimers(2500);
+    await advanceTimers(350);
     expect(screen.queryByTestId("r83-tut-thumb")).toBeNull();
     expect(bubble?.textContent).toBe(finalDone);
 
@@ -486,7 +486,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     const finalDone = stripBold(doneLines[doneLines.length - 1]);
     expect(bubble?.textContent).toBe(stripBold(doneLines[0]));
 
-    await advanceTimers(2400);
+    await advanceTimers(350);
     expect(screen.queryByTestId("r83-tut-thumb")).toBeNull();
     expect(bubble?.textContent).toBe(finalDone);
 

@@ -127,11 +127,19 @@ describe("cover-machine", () => {
     expect(state.fallbackMode).toBe(true);
   });
 
-  it("ignores invalid out-of-phase transitions", () => {
+  it("ignores invalid out-of-phase transitions and supports 1-step camera/fallback from sleep", () => {
     const state = createInitialCoverState({ hasJoinToken: false });
     expect(coverReducer(state, { type: "AYO_CONFIRMED" }).phase).toBe("sleep");
-    expect(coverReducer(state, { type: "CAMERA_REQUEST" }).phase).toBe("sleep");
     expect(coverReducer(state, { type: "BOOK_CURL_DONE" }).phase).toBe("sleep");
+
+    const camDirect = coverReducer(state, { type: "CAMERA_REQUEST" });
+    expect(camDirect.phase).toBe("camera-on");
+    expect(camDirect.gateState).toBe(2);
+
+    const mouseDirect = coverReducer(state, { type: "CONTINUE_WITHOUT_CAMERA" });
+    expect(mouseDirect.phase).toBe("wake");
+    expect(mouseDirect.fallbackMode).toBe(true);
+    expect(mouseDirect.gateState).toBe(2);
   });
 
   it("allows unchecking consent before Lanjut and cleanly resets from any phase", () => {

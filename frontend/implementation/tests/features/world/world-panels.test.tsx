@@ -160,10 +160,10 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     expect(WORLD_COPY.win.unlockedChip(3)).toBe("Pusat Halaman terbuka");
     expect(WORLD_COPY.placement.placeRingLabel).toBe("Taruh di sini");
     expect(formatWorldFailReason("Jatuh ke lantai duri!", "Thinman")).toBe(
-      "Thinman kena duri. Cari jalan yang lebih aman.",
+      "Thinman menyentuh duri. Coba bikin jalur aman di atasnya.",
     );
-    expect(formatWorldFailReason("Jatuh ke jurang!", "Thinman")).toContain("jatuh ke celah");
-    expect(formatWorldFailReason("Menyentuh objek berbahaya (kaktus)!", "Thinman")).toContain("berbahaya");
+    expect(formatWorldFailReason("Jatuh ke jurang!", "Thinman")).toContain("belum sampai ke seberang");
+    expect(formatWorldFailReason("Menyentuh objek berbahaya (kaktus)!", "Thinman")).toContain("celaka");
   });
 
   it("WorldIntroOverlay groups beats like intro.js, shows .r83-hint immediately, hides skip in production, and supports devTools skip", () => {

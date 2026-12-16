@@ -105,7 +105,7 @@ export function CanvasScreen({
     const id = window.setTimeout(() => {
       setIntroDrawLocked(false);
       setMomoFlapKey((k) => k + 1);
-    }, 1350);
+    }, 800);
     return () => window.clearTimeout(id);
   }, [isCanvasPage, level.levelId, snapshot.cyclesCompleted, drawingRevision]);
 

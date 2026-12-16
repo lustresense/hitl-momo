@@ -68,7 +68,7 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
 
     await new Promise((r) => setTimeout(r, 20));
     expect(unhandled).not.toHaveBeenCalled();
-    expect(window.location.pathname).toBe("/onboarding/card");
+    expect(window.location.pathname).toBe("/level1");
     expect(result.current.studentName).toBe("Rani Putri");
 
     window.removeEventListener("unhandledrejection", unhandled);
@@ -220,7 +220,7 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
     act(() => {
       result.current.handleCoverComplete({ studentName: "Sari", needsRuler: false });
     });
-    expect(window.location.pathname).toBe("/onboarding/card");
+    expect(window.location.pathname).toBe("/level1");
 
     act(() => {
       result.current.handleEndingChoose();

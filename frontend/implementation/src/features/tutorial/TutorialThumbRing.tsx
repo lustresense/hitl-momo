@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
-import { RING_SVG_RADIUS_PX } from "@/src/nui/core/constants";
+import { HOLD_MS_DEFAULT, RING_SVG_RADIUS_PX } from "@/src/nui/core/constants";
 import { NuiRing, useNuiStatus, useOptionalNui } from "@/src/nui/react";
 
 export interface TutorialThumbRingProps {
@@ -48,7 +48,7 @@ function NuiTutorialRingInner({
 export function TutorialThumbRing({
   unlocked,
   ctaLabel,
-  holdMs = 1000,
+  holdMs = HOLD_MS_DEFAULT,
   onConfirm,
 }: TutorialThumbRingProps) {
   const hasNui = useOptionalNui() !== null;

@@ -16,9 +16,9 @@ describe("placement-controller (pure, no DOM)", () => {
 
   it("matches sandbox parity constants (DRAG_START_PX=12, PLACE_RING_DELAY_MS=700, hold=1500)", () => {
     expect(DRAG_START_PX).toBe(12);
-    expect(PLACE_RING_DELAY_MS).toBe(700);
+    expect(PLACE_RING_DELAY_MS).toBe(450);
     expect(PLACE_RING_HOLD_MS).toBe(HOLD_MS_PLACE);
-    expect(PLACE_RING_HOLD_MS).toBe(1500);
+    expect(PLACE_RING_HOLD_MS).toBe(750);
   });
 
   it("clamps placement inside stage bounds and converts screen delta to world delta", () => {

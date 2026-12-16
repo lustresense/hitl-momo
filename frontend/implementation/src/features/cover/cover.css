@@ -236,7 +236,7 @@
 [data-ui="r83"] .gate-check .box svg { width: 15px; height: 15px; opacity: 0; transform: scale(.4); transition: opacity .15s ease, transform .22s var(--nb-ease-pop); }
 [data-ui="r83"] .gate-check input:checked + .box svg { opacity: 1; transform: scale(1); }
 [data-ui="r83"] .gate-go { width: 100%; min-height: 42px; font-size: 14px; }
-[data-ui="r83"] #gate[data-state="1"] .gate-go:not(:disabled) { background: var(--nb-orange); }
+[data-ui="r83"] .gate-go:not(:disabled) { background: var(--nb-orange); color: var(--nb-ink); }
 [data-ui="r83"] #gate[data-state="2"] .gate-go { background: var(--nb-leaf); opacity: 1; color: var(--lc-ink); }
 [data-ui="r83"] .gate-fallback { width: 100%; min-height: 40px; margin-top: 8px; font-size: 13px; }
 @media (max-width: 699px) {

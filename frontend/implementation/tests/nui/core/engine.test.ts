@@ -20,12 +20,12 @@ describe("NuiEngine rules A/B/C/D and latch (port hand.js)", () => {
 
     // Pinch far outside target rect
     engine.feed(sample({ x: 10, y: 10, pinch: true }));
-    advance(500);
+    advance(350);
     expect(h.state.holding).toBe(true);
     expect(h.state.p).toBeCloseTo(0.5, 6);
     expect(onFire).not.toHaveBeenCalled();
 
-    advance(500);
+    advance(350);
     expect(h.state.p).toBe(1);
     expect(h.state.done).toBe(true);
     expect(h.state.holding).toBe(false);

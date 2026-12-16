@@ -12,7 +12,7 @@ import { R83Bubble, type R83BubbleHandle } from "@/src/features/shared/R83Bubble
 import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
 import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 import { getStageGeometry } from "@/src/game/stage-geometry";
-import { NuiProvider, NuiRing, useOptionalNui } from "@/src/nui";
+import { HOLD_MS_DEFAULT, NuiProvider, NuiRing, useOptionalNui } from "@/src/nui";
 import { useIntroTimeline } from "./useIntroTimeline";
 import { elementRect, mapWorldMood, usePinnedRingPosition, worldNextStageLabel } from "./world-ui-helpers";
 import "./world.css";
@@ -140,7 +140,7 @@ function WorldIntroContent({
         <div ref={ringHostRef} className="r83-ring-pinned">
           <NuiRing
             label={WORLD_COPY.intro.understandRingLabel}
-            holdMs={1000}
+            holdMs={HOLD_MS_DEFAULT}
             mode="any"
             testId="r83-intro-understand"
             onFire={intro.triggerRise}

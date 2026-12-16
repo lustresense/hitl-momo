@@ -163,6 +163,7 @@ function R83ActiveView() {
             finished={s.hasFinishedAll}
             isLevelUnlocked={isLevelUnlocked}
             onSelectLevel={s.handleSelectLevel}
+            onOpenTutorial={s.handleOpenTutorial}
           />
           <R83SkipBar
             visible={dev}

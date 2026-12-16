@@ -186,11 +186,12 @@ export function useR83AppState() {
       if (!demoName && classroomRef.current.joinToken && !classroomRef.current.isJoined) {
         void classroomRef.current.joinClass(selectedNumberRef.current, finalName || "Siswa").catch(() => undefined);
       }
-      navigateTo("/onboarding/card");
+      navigateTo("/level1");
     },
     [navigateTo, studentName],
   );
 
+  const handleOpenTutorial = useCallback(() => navigateTo("/onboarding/card"), [navigateTo]);
   const handleTutorialStart = useCallback(() => navigateTo("/levels"), [navigateTo]);
 
   const handleSelectLevel = useCallback(
@@ -301,7 +302,7 @@ export function useR83AppState() {
     stamp, missionOpen: session.missionOpen, setMissionOpen: session.setMissionOpen,
     creations: session.creationsRef.current, recaps,
     handleDreamNickname, handleLoadReady, handleRulerConfirm, handleCoverComplete,
-    handleTutorialStart, handleSelectLevel, handleIntroFinish, handleSubmitDrawing,
+    handleOpenTutorial, handleTutorialStart, handleSelectLevel, handleIntroFinish, handleSubmitDrawing,
     handleExitCanvas, handleBumpDrawingRevision, handleBackFromWorld, handleWon,
     handleEndingChoose, handleCreationsChange: session.handleCreationsChange, markDemoAttempt,
   };

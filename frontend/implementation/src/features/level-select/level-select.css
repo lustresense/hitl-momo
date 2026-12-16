@@ -143,3 +143,24 @@
 [data-ui="r83"] .page-edge-walkers__momo { margin-bottom: 30px; }
 @keyframes r83-page-edge-walk { from { transform: translateX(-140px); } to { transform: translateX(calc(100vw + 20px)); } }
 @media (prefers-reduced-motion: reduce) { [data-ui="r83"] .page-edge-walkers__pair { animation: none; left: 24px; } }
+
+[data-ui="r83"] .bm-tutorial-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 16px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.92;
+}
+[data-ui="r83"] .bm-tutorial-btn:hover {
+  opacity: 1;
+}
+[data-ui="r83"] .bm-tutorial-btn::after {
+  display: none;
+}

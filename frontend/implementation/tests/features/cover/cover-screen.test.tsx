@@ -85,34 +85,23 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(screen.getByTestId("r83-cover-screen").getAttribute("data-ui")).toBe("r83");
     expect(screen.getByTestId("r83-cover-screen").getAttribute("data-variant")).toBe("cover");
     expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
-    expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(true);
+    expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(false);
     expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[0]);
     expect(screen.getByText(COVER_GATE_COPY.noteBody)).toBeDefined();
 
-    // Locked camera toggle nudges instead of waking Momo
-    fireEvent.click(screen.getByTestId("r83-camera-toggle"));
-    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.flashUnchecked);
-    expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
+    // Both equal 1-step choices are immediately enabled from start
+    const goBtn = screen.getByTestId("r83-gate-go") as HTMLButtonElement;
+    const fallbackBtn = screen.getByTestId("r83-camera-fallback-btn") as HTMLButtonElement;
+    expect(goBtn.disabled).toBe(false);
+    expect(goBtn.textContent).toBe(COVER_GATE_COPY.startCameraLabel);
+    expect(fallbackBtn.textContent).toBe(COVER_GATE_COPY.cameraFallbackButton);
 
-    // Check consent -> state 1 -> click Lanjut -> state 2
-    fireEvent.click(screen.getByTestId("r83-gate-checkbox"));
-    expect(screen.getByTestId("r83-camera-gate").getAttribute("data-state")).toBe("1");
-    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[1]);
-
-    fireEvent.click(screen.getByTestId("r83-camera-toggle"));
-    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.flashNeedContinue);
-
-    fireEvent.click(screen.getByTestId("r83-gate-go"));
-    expect(screen.getByTestId("r83-camera-gate").getAttribute("data-state")).toBe("2");
-    expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(false);
-
-    // Toggle camera -> denied -> fallback button shown (zero dead-end)
+    // 1-click camera start -> denied -> retry + fallback stay available (zero dead-end)
     await act(async () => {
-      fireEvent.click(screen.getByTestId("r83-camera-toggle"));
+      fireEvent.click(goBtn);
     });
     expect(getUserMedia).toHaveBeenCalledTimes(1);
-    const fallbackBtn = screen.getByTestId("r83-camera-fallback-btn");
-    expect(fallbackBtn.textContent).toBe(COVER_GATE_COPY.cameraFallbackButton);
+    expect(screen.getByTestId("r83-gate-go").textContent).toBe(COVER_GATE_COPY.retryCameraLabel);
     expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
 
     // Clicking fallback wakes Momo and progresses without camera
@@ -275,14 +264,13 @@ describe("CoverScreen & r8.3 cover parity", () => {
         getUserMedia: vi.fn().mockRejectedValue(Object.assign(new Error("Denied"), { name: "NotAllowedError" })),
       },
     });
-    const { container } = render(<CoverScreen hasJoinToken={false} onComplete={vi.fn()} />);
+    const onCamToggle = vi.fn();
+    const { container } = render(
+      <CoverScreen hasJoinToken={false} onCameraToggle={onCamToggle} onComplete={vi.fn()} />,
+    );
 
-    fireEvent.click(screen.getByTestId("r83-gate-checkbox"));
-    fireEvent.click(screen.getByTestId("r83-gate-go"));
-    await act(async () => {
-      fireEvent.click(screen.getByTestId("r83-camera-toggle"));
-    });
     fireEvent.click(screen.getByTestId("r83-camera-fallback-btn"));
+    expect(onCamToggle).toHaveBeenCalledWith(false);
 
     // Skip wake -> intro
     act(() => {
@@ -352,10 +340,8 @@ describe("CoverScreen & r8.3 cover parity", () => {
     });
 
     const { container } = render(<CoverScreen hasJoinToken={false} onComplete={vi.fn()} />);
-    fireEvent.click(screen.getByTestId("r83-gate-checkbox"));
-    fireEvent.click(screen.getByTestId("r83-gate-go"));
 
-    // Click toggle while getUserMedia is still pending (never resolved yet)
+    // Click 1-step camera toggle while getUserMedia is still pending (never resolved yet)
     act(() => {
       fireEvent.click(screen.getByTestId("r83-camera-toggle"));
     });

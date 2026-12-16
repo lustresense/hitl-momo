@@ -14,9 +14,9 @@ export const SOURCE_ARBITER_WINDOW_MS = 500;
 export const MOVE_CANCEL_PX = 26;
 
 /** hand.js:215 msFor. */
-export const HOLD_MS_DEFAULT = 1000;
-export const HOLD_MS_DECISION = 2000;
-export const HOLD_MS_PLACE = 1500;
+export const HOLD_MS_DEFAULT = 700;
+export const HOLD_MS_DECISION = 900;
+export const HOLD_MS_PLACE = 750;
 export const TOOLBAR_TOOL_HOLD_MS = 220;
 export const HOLD_DECISION_PREFIXES: readonly string[] = ["Tebak Gambarku", "Kembali ke sampul", "Ya,"];
 export const HOLD_PLACE_PREFIXES: readonly string[] = ["Taruh di sini"];
@@ -58,22 +58,22 @@ export const STICKER_FLICK_WINDOW_MS = 160;
 /** place.js:82 tarik relatif. */
 export const DRAG_START_PX = 12;
 /** place.js:71 jeda sebelum ring "Taruh di sini" muncul setelah diam. */
-export const PLACE_RING_DELAY_MS = 700;
+export const PLACE_RING_DELAY_MS = 450;
 
 /** stamp.js:11. */
 export const STAMP_THROW_MS = 1200;
 export const THROW_TRAVEL = 0.6;
 /** Efektif setelah msFor (STAMP_HOLD_MS 2000 di stamp.js:11 dipotong menjadi 1000). */
-export const STICKER_RING_MS = 1000;
+export const STICKER_RING_MS = 700;
 
 /** O-14, canvas.js:9 waktu diam sebelum Momo bertanya & ring muncul. */
-export const GUESS_IDLE_MS = 1000;
+export const GUESS_IDLE_MS = 800;
 /** canvas.js:9 hanya dipakai bila O-13 = nyala. */
 export const PROVISIONAL_MS = 500;
 export const MUMBLE_POLL_MS = 100;
 
 /** kartu.js:15,148-151 gerbang baca dan jumlah alat wajib di kartu tutorial. */
-export const CARD_READ_MS = 3333;
+export const CARD_READ_MS = 600;
 export const TUTORIAL_REQUIRED_TOOLS = ["pencil", "eraser", "undo", "clear"] as const;
 export const TUTORIAL_TOOLS_REQUIRED = TUTORIAL_REQUIRED_TOOLS.length;
 

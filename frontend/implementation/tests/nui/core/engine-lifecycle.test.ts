@@ -150,9 +150,9 @@ describe("NuiEngine timing, chrome, keyboard, and lifecycle", () => {
     advance(50);
 
     engine.feed(sample({ x: 50, y: 50, pinch: true }));
-    advance(750);
+    advance(375);
     expect(place.state.p).toBeCloseTo(0.5, 6);
-    advance(750);
+    advance(375);
     expect(place.state.done).toBe(true);
   });
 });

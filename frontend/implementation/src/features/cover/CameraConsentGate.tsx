@@ -11,15 +11,16 @@ export interface CameraConsentGateProps {
   readonly cameraError: string | null;
   readonly visible: boolean;
   readonly gateRef?: RefObject<HTMLDivElement>;
-  readonly onToggleCheck: (checked: boolean) => void;
-  readonly onConfirmGo: () => void;
+  readonly onToggleCheck?: (checked: boolean) => void;
+  readonly onConfirmGo?: () => void;
+  readonly onStartCamera?: () => void;
   readonly onFallbackContinue: () => void;
 }
 
 /**
- * Gerbang izin kamera + mik (`proto-html/r83/index.html:500-506, 824-886`).
- * Chrome murni (`[data-nui-off]`): mouse/sentuh tetap bekerja sebelum NUI aktif,
- * serta menyediakan tombol fallback tanpa dead-end saat kamera ditolak/tidak tersedia.
+ * Gerbang izin kamera 1-langkah & setara (`[P2]`):
+ * menampilkan catatan privasi lokal + dua pilihan langsung sejak awal ("Mulai pakai Kamera" & "Main pakai Mouse / Sentuh").
+ * Chrome murni (`[data-nui-off]`): mouse/sentuh tetap bekerja sebelum NUI aktif.
  */
 export function CameraConsentGate({
   gateState,
@@ -28,11 +29,12 @@ export function CameraConsentGate({
   cameraError,
   visible,
   gateRef,
-  onToggleCheck,
   onConfirmGo,
+  onStartCamera,
   onFallbackContinue,
 }: CameraConsentGateProps) {
   const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
+  const cameraOpening = cameraStatus === "requesting";
   const mumbleText = cameraFailed
     ? `${cameraError ? `${cameraError} ` : ""}${COVER_GATE_COPY.cameraDeniedMumble}`
     : gateNudge === "unchecked"
@@ -40,6 +42,11 @@ export function CameraConsentGate({
       : gateNudge === "need-go"
         ? COVER_GATE_COPY.flashNeedContinue
         : COVER_GATE_COPY.mumbleLines[gateState];
+
+  const handlePrimaryClick = () => {
+    if (onStartCamera) onStartCamera();
+    else onConfirmGo?.();
+  };
 
   return (
     <div
@@ -59,7 +66,7 @@ export function CameraConsentGate({
         {mumbleText}
       </div>
 
-      <div className="gate-note-collapse" aria-hidden={gateState >= 2 || undefined}>
+      <div className="gate-note-collapse">
         <div className="gate-note-collapse__inner">
           <div className="gate-note">
             <div className="gate-note__title">{COVER_GATE_COPY.noteTitle}</div>
@@ -68,53 +75,31 @@ export function CameraConsentGate({
         </div>
       </div>
 
-      <label className="gate-check" data-nui-off="true">
-        <input
-          type="checkbox"
-          id="gate-ok"
-          data-testid="r83-gate-checkbox"
-          checked={gateState >= 1}
-          disabled={gateState >= 2}
-          onChange={(e) => onToggleCheck(e.target.checked)}
-        />
-        <span className="box" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#111"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
-          </svg>
-        </span>
-        <span>{COVER_GATE_COPY.checkLabel}</span>
-      </label>
-
       <button
         type="button"
         id="gate-go"
-        className="nb-btn gate-go"
+        className="nb-btn primary gate-go"
         data-nui-off="true"
         data-testid="r83-gate-go"
-        disabled={gateState !== 1}
-        onClick={onConfirmGo}
+        disabled={cameraOpening}
+        onClick={handlePrimaryClick}
       >
-        {gateState >= 2 ? COVER_GATE_COPY.doneLabel : COVER_GATE_COPY.goLabel}
+        {cameraOpening
+          ? COVER_GATE_COPY.cameraOpeningLabel
+          : cameraFailed
+            ? COVER_GATE_COPY.retryCameraLabel
+            : COVER_GATE_COPY.startCameraLabel}
       </button>
 
-      {cameraFailed ? (
-        <button
-          type="button"
-          className="nb-btn primary gate-fallback"
-          data-nui-off="true"
-          data-testid="r83-camera-fallback-btn"
-          onClick={onFallbackContinue}
-        >
-          {COVER_GATE_COPY.cameraFallbackButton}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className="nb-btn gate-fallback"
+        data-nui-off="true"
+        data-testid="r83-camera-fallback-btn"
+        onClick={onFallbackContinue}
+      >
+        {COVER_GATE_COPY.cameraFallbackButton}
+      </button>
     </div>
   );
 }

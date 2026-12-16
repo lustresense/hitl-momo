@@ -58,7 +58,7 @@ export function CoverCameraCard({
   const optionalNui = useOptionalNui();
   const hasStream = Boolean(stream);
   const isOn = cameraStatus === "requesting" || cameraStatus === "live";
-  const locked = gateState < 2 && !pipMode;
+  const locked = false;
 
   useEffect(() => {
     const video = videoRef.current;

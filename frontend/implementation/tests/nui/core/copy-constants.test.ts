@@ -113,17 +113,17 @@ import {
 describe("Lampiran A & R1 parity constants", () => {
   it("matches every sandbox r8.3 parity value (plus O-5 and O-14)", () => {
     expect(MOVE_CANCEL_PX).toBe(26);
-    expect([HOLD_MS_DEFAULT, HOLD_MS_DECISION, HOLD_MS_PLACE]).toEqual([1000, 2000, 1500]);
+    expect([HOLD_MS_DEFAULT, HOLD_MS_DECISION, HOLD_MS_PLACE]).toEqual([700, 900, 750]);
     expect(RING_DRAIN_RATIO).toBe(0.5);
     expect(RING_DT_CAP_MS).toBe(50);
     expect([JOY_DEADZONE_PX, JOY_BASE, JOY_SPAN_PX, JOY_GAIN]).toEqual([14, 0.7, 65, 0.65]);
     expect([TAP_JUMP_MS, TAP_MAX_MOVE_PX]).toEqual([350, 26]);
     expect([JOY_FLICK_UP_PX, JOY_FLICK_WINDOW_MS, JOY_FLICK_COOLDOWN_MS]).toEqual([24, 140, 420]);
     expect([STICKER_FLICK_UP_PX, STICKER_FLICK_WINDOW_MS]).toEqual([50, 160]);
-    expect([DRAG_START_PX, PLACE_RING_DELAY_MS]).toEqual([12, 700]);
-    expect([STAMP_THROW_MS, THROW_TRAVEL, STICKER_RING_MS]).toEqual([1200, 0.6, 1000]);
-    expect([GUESS_IDLE_MS, PROVISIONAL_MS, MUMBLE_POLL_MS]).toEqual([1000, 500, 100]);
-    expect([CARD_READ_MS, TUTORIAL_TOOLS_REQUIRED]).toEqual([3333, 4]);
+    expect([DRAG_START_PX, PLACE_RING_DELAY_MS]).toEqual([12, 450]);
+    expect([STAMP_THROW_MS, THROW_TRAVEL, STICKER_RING_MS]).toEqual([1200, 0.6, 700]);
+    expect([GUESS_IDLE_MS, PROVISIONAL_MS, MUMBLE_POLL_MS]).toEqual([800, 500, 100]);
+    expect([CARD_READ_MS, TUTORIAL_TOOLS_REQUIRED]).toEqual([600, 4]);
     expect([CURSOR_PENCIL_OFFSET_X, CURSOR_PENCIL_OFFSET_Y, CURSOR_PENCIL_SIZE_PX]).toEqual([-7, -29, 36]);
     expect([ERASER_DIAMETER_PX, ERASER_STROKE_PX]).toEqual([44, 2.5]);
     expect([LEGEND_BOTTOM_PX, LEGEND_HIDE_MS]).toEqual([136, 7000]);

@@ -24,9 +24,9 @@ export const COVER_GATE_COPY = {
   gateAriaLabel: "Izin kamera",
   speakerName: "Momo",
   mumbleLines: [
-    "Yuk, nyalakan kameranya dulu.",
-    "Sip! Sekarang tekan Lanjut, ya.",
-    "Satu langkah lagi! Geser saklar kamera di kartu sebelah.",
+    "Pilih cara mainmu: nyalakan kamera atau pakai mouse dan sentuh.",
+    "Siap! Klik tombol kamera atau main pakai mouse dan sentuh.",
+    "Geser saklar kamera di sebelah, atau langsung main pakai mouse dan sentuh.",
   ] as const,
   flashUnchecked: "Centang persetujuan dulu, ya.",
   flashNeedContinue: "Pencet Lanjut dulu, ya.",
@@ -35,6 +35,8 @@ export const COVER_GATE_COPY = {
     "Kamera dipakai buat baca gerakan tanganmu. Videonya nggak direkam dan diproses langsung di browser.",
   checkLabel: "Aku ngerti dan setuju kameranya dinyalakan.",
   goLabel: "Lanjut",
+  startCameraLabel: "Mulai pakai Kamera",
+  retryCameraLabel: "Coba lagi kamera",
   doneLabel: "Sudah",
   cameraCardLabel: "Kamera",
   cameraCardAriaLabel: "Kartu kamera Sketchbook Universe",
@@ -49,7 +51,7 @@ export const COVER_GATE_COPY = {
   toggleLockedTitle: "Centang dan pencet Lanjut dulu",
   cameraOffNudge: "Aku belum bisa lihat kamu nih. Coba nyalakan kameranya, ya.",
   cameraDeniedMumble: "Kameranya belum bisa nyala, nggak apa-apa! Kita tetap bisa lanjut pakai mouse atau sentuh.",
-  cameraFallbackButton: "Lanjut tanpa kamera",
+  cameraFallbackButton: "Main pakai Mouse / Sentuh",
   logoAriaLabel: "Sketchbook Universe",
 } as const;
 

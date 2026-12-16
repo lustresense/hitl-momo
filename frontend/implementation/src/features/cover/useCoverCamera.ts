@@ -108,38 +108,7 @@ export function useCoverCamera({
     [dispatch, stopLocalStream],
   );
 
-  const toggleCamera = useCallback(async () => {
-    if (pipMode) {
-      const nextOn = (cameraState?.status ?? (localStream ? "live" : "idle")) !== "live";
-      if (onCameraToggle) {
-        await onCameraToggle(nextOn, selectedDeviceId || undefined);
-      } else if (nextOn) {
-        await startStandaloneCamera(selectedDeviceId);
-      } else {
-        stopLocalStream();
-        dispatch({ type: "CAMERA_STOPPED" });
-      }
-      return;
-    }
-
-    if (gateState < 2) {
-      dispatch({ type: "CAMERA_TOGGLE_LOCKED" });
-      return;
-    }
-    if (phase !== "gate" && phase !== "camera-on") return;
-
-    const currentStatus = cameraState?.status ?? cameraStatus ?? (localStream ? "live" : "idle");
-    const isOn = currentStatus === "requesting" || currentStatus === "live";
-    if (phase === "camera-on" && isOn) {
-      if (onCameraToggle) {
-        await onCameraToggle(false, selectedDeviceId || undefined);
-      } else {
-        stopLocalStream();
-      }
-      dispatch({ type: "CAMERA_STOPPED" });
-      return;
-    }
-
+  const startCameraDirect = useCallback(async () => {
     dispatch({ type: "CAMERA_REQUEST" });
     if (onCameraToggle) {
       try {
@@ -157,7 +126,38 @@ export function useCoverCamera({
       return;
     }
     await startStandaloneCamera(selectedDeviceId);
-  }, [cameraState?.status, cameraStatus, dispatch, gateState, localStream, onCameraToggle, phase, pipMode, selectedDeviceId, startStandaloneCamera, stopLocalStream]);
+  }, [dispatch, onCameraToggle, selectedDeviceId, startStandaloneCamera]);
+
+  const toggleCamera = useCallback(async () => {
+    if (pipMode) {
+      const nextOn = (cameraState?.status ?? (localStream ? "live" : "idle")) !== "live";
+      if (onCameraToggle) {
+        await onCameraToggle(nextOn, selectedDeviceId || undefined);
+      } else if (nextOn) {
+        await startStandaloneCamera(selectedDeviceId);
+      } else {
+        stopLocalStream();
+        dispatch({ type: "CAMERA_STOPPED" });
+      }
+      return;
+    }
+
+    if (phase !== "sleep" && phase !== "gate" && phase !== "camera-on") return;
+
+    const currentStatus = cameraState?.status ?? cameraStatus ?? (localStream ? "live" : "idle");
+    const isOn = currentStatus === "requesting" || currentStatus === "live";
+    if (phase === "camera-on" && isOn) {
+      if (onCameraToggle) {
+        await onCameraToggle(false, selectedDeviceId || undefined);
+      } else {
+        stopLocalStream();
+      }
+      dispatch({ type: "CAMERA_STOPPED" });
+      return;
+    }
+
+    await startCameraDirect();
+  }, [cameraState?.status, cameraStatus, dispatch, localStream, onCameraToggle, phase, pipMode, selectedDeviceId, startCameraDirect, startStandaloneCamera, stopLocalStream]);
 
   const changeDevice = useCallback(
     (devId: string) => {
@@ -171,6 +171,7 @@ export function useCoverCamera({
     stream: cameraState?.stream !== undefined ? cameraState.stream : localStream,
     devices: cameraState?.devices ?? devices,
     selectedDeviceId: cameraState?.selectedDeviceId ?? selectedDeviceId,
+    startCameraDirect,
     toggleCamera,
     changeDevice,
   };

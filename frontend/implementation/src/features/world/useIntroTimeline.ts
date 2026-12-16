@@ -278,7 +278,7 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
 
       if (cancelled || risingRef.current) return;
       const finalBeat = beats[beats.length - 1];
-      await sleep(INTRO_CLAMP((finalBeat?.lines[0]?.length ?? 20) * 45, 1500, 3000));
+      await sleep(INTRO_CLAMP((finalBeat?.lines[0]?.length ?? 20) * 45, 900, 1800));
       if (!cancelled && !risingRef.current) setRingVisible(true);
     };
 

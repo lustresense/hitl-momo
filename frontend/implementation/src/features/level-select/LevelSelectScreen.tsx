@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LevelEntryScreenProps } from "@/src/features/shared/screen-types";
 import { PageEdgeWalkers } from "@/src/components/level/PageEdgeWalkers";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
@@ -23,7 +23,9 @@ export interface LevelSelectScreenProps extends LevelEntryScreenProps {
   readonly freshUnlockStage?: number | null;
 }
 
-const SPIRAL_RING_COUNT = 28;
+function computeSpiralRingCount(vw: number): number {
+  return Math.max(12, Math.min(34, Math.round(vw / 68)));
+}
 
 function LevelSelectInner({
   entryHold,
@@ -31,10 +33,18 @@ function LevelSelectInner({
   isLevelUnlocked,
   finished = false,
   completedStages,
+  studentName,
   levels = LEVELS,
   freshUnlockStage,
 }: LevelSelectScreenProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const [spiralRingCount, setSpiralRingCount] = useState(20);
+  useEffect(() => {
+    const syncRings = () => setSpiralRingCount(computeSpiralRingCount(window.innerWidth || 1280));
+    syncRings();
+    window.addEventListener("resize", syncRings);
+    return () => window.removeEventListener("resize", syncRings);
+  }, []);
   const statusChipRef = useRef<HTMLSpanElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
@@ -48,6 +58,7 @@ function LevelSelectInner({
     isLevelUnlocked,
     completedStages,
     freshUnlockStage,
+    studentName,
     entryHold,
     onSelectLevel,
   });
@@ -66,11 +77,12 @@ function LevelSelectInner({
       >
         <div className="bm-logo-slot" aria-hidden="true" />
         <div className="bm-binding" aria-hidden="true">
-          {Array.from({ length: SPIRAL_RING_COUNT }, (_, idx) => (
+          {Array.from({ length: spiralRingCount }, (_, idx) => (
             <i key={idx} />
           ))}
         </div>
 
+        <div className="bm-sheet">
         <div
           className="bm-shelf level-list"
           role="group"
@@ -109,12 +121,16 @@ function LevelSelectInner({
             ) : null}
           </div>
         </div>
+        </div>
+        <div className="bm-turn-shade" aria-hidden="true" />
 
         {finished && !entryHold ? <PageEdgeWalkers /> : null}
-        <MomoStage ref={momoRef} at="strip" expression={shelf.momoExpression} hidden={entryHold} />
+        <MomoStage ref={momoRef} at="corner" expression={shelf.momoExpression} flapKey={shelf.momoFlapKey} pointKey={shelf.momoPointKey} pointSide={shelf.momoPointSide} gazeTarget={shelf.gazeTarget} hidden={entryHold} />
         <R83Bubble
           momoRef={momoRef}
           anchor="strip"
+          side={shelf.momoBubbleSide}
+          maxWidth={260}
           text={shelf.bubbleText}
           visible={!entryHold && shelf.bubbleVisible}
           ariaLive="polite"

@@ -17,6 +17,7 @@ import {
   type TutorialDomRefs,
 } from "./tutorial-animations";
 import {
+  CARD_READ_MS,
   TUTORIAL_BUBBLE_HIDE_MS,
   TUTORIAL_CARD_INDICES,
   TUTORIAL_MOMO_GREET_MS,
@@ -154,12 +155,12 @@ export function useTutorialTimeline({
     (
       target: TutorialMomoTarget,
       cardIdx: CardIndex,
-      opts?: { ms?: number; action?: "point" | "flap" | "wave"; mood?: MomoExpression },
+      opts?: { ms?: number; action?: "point" | "flap" | "wave"; mood?: MomoExpression; focusEl?: HTMLElement | null },
     ) => {
       const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
       const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
       const cardEl = domRefsRef.current.cardRefs.current[cardIdx] ?? null;
-      const spot = computeMomoSpotForTarget(target, cardEl, { w: vw, h: vh });
+      const spot = computeMomoSpotForTarget(target, cardEl, { w: vw, h: vh }, opts?.focusEl);
       gazeElRef.current = spot.gazeEl;
       setMomoAnchor("side");
       setBubbleSide(spot.bubbleSide);
@@ -368,6 +369,17 @@ export function useTutorialTimeline({
     return runSpeechLines(doneLines, (line) => setBubbleText(line), () => dispatch({ type: "MOMO_DONE", index: idx }));
   }, [flow.stage, flow.activeCard, openedCard, practiceDoneForActive, closingForActive, characterName, flyMomoToTarget]);
 
+  // Timer baca kartu berjalan otomatis tanpa perlu tombol terkunci di dalam kartu
+  useEffect(() => {
+    if (flow.stage !== "card-active" || openedCard !== flow.activeCard || closingForActive) return;
+    if (activePhase !== "reading") return;
+    const idx = flow.activeCard;
+    const id = setTimeout(() => {
+      dispatch({ type: "READ_DONE", index: idx });
+    }, CARD_READ_MS);
+    return () => clearTimeout(id);
+  }, [flow.stage, flow.activeCard, openedCard, closingForActive, activePhase]);
+
   // Card 1 (Safety) unlock: Momo swoops beside Lanjut ring and invites pinch
   useEffect(() => {
     if (flow.stage !== "card-active" || openedCard !== 1 || flow.activeCard !== 1 || closingForActive) return;
@@ -377,20 +389,19 @@ export function useTutorialTimeline({
     flyMomoToTarget("cta", 1, { ms: 640, action: "wave", mood: "Senang" });
   }, [flow.stage, flow.activeCard, openedCard, closingForActive, activePhase, flyMomoToTarget]);
 
-  // Live interactive reactions during Card 0 Walk (di bawah/samping brosur, tidak menutupi lintasan Thinman)
+  // Live interactive reactions during Card 0 Walk: Momo flies dynamically following Thinman progress & jump
   const handleWalkProgress = useCallback(
     (pct: number, manEl: HTMLElement | null) => {
       if (openedRef.current !== 0) return;
       if (manEl) gazeElRef.current = manEl;
-      if (pct >= 30 && walkStageRef.current < 1) {
+      if (pct >= 22 && walkStageRef.current < 1) {
         walkStageRef.current = 1;
         setBubbleText(TUTORIAL_COPY.walkEncourageLine);
         setBubbleVisible(true);
-        flyMomoToTarget("flag", 0, { ms: 520, action: "flap", mood: "Semangat" });
-      } else if (pct >= 62 && walkStageRef.current < 2) {
+        flyMomoToTarget("walk-mid", 0, { ms: 540, action: "flap", mood: "Semangat", focusEl: manEl });
+      } else if (pct >= 58 && walkStageRef.current < 2) {
         walkStageRef.current = 2;
-        setMomoFlapKey((k) => k + 1);
-        momoRef.current?.squash();
+        flyMomoToTarget("flag", 0, { ms: 520, action: "wave", mood: "Bangga", focusEl: manEl });
       }
     },
     [flyMomoToTarget],
@@ -398,25 +409,25 @@ export function useTutorialTimeline({
 
   const handleWalkJump = useCallback(() => {
     if (openedRef.current !== 0) return;
-    setMomoExpr("Semangat");
-    setMomoFlapKey((k) => k + 1);
-    momoRef.current?.squash();
     if (walkStageRef.current < 2) {
       setBubbleText(TUTORIAL_COPY.walkJumpLine);
       setBubbleVisible(true);
     }
-  }, []);
+    flyMomoToTarget("walk-jump", 0, { ms: 460, action: "wave", mood: "Semangat" });
+  }, [flyMomoToTarget]);
 
-  // Live interactive reactions during Card 2 Canvas & 5 Tools (tetap di luar kertas & toolbar agar tidak menutup goresan)
+  // Live interactive reactions during Card 2 Canvas & 5 Tools: flies left for drawing, right aligned to each tool button
   const handleToolEvent = useCallback(
     (tool: CanvasToolId, btnEl: HTMLElement | null) => {
       if (openedRef.current !== 2) return;
       setBubbleText(TUTORIAL_COPY.toolFeedback[tool]);
       setBubbleVisible(true);
-      flyMomoToTarget("tools", 2, {
-        ms: 520,
+      const target: TutorialMomoTarget = tool === "pencil" ? "paper" : "tools";
+      flyMomoToTarget(target, 2, {
+        ms: 540,
         action: tool === "pencil" ? "flap" : "point",
         mood: tool === "pencil" ? "Semangat" : "Senang",
+        focusEl: btnEl,
       });
       if (btnEl) gazeElRef.current = btnEl;
     },
@@ -436,6 +447,7 @@ export function useTutorialTimeline({
       if (idx < 2) {
         const nextIdx = (idx + 1) as CardIndex;
         targetCardRef.current = nextIdx;
+        setBubbleVisible(false);
         setSegment(nextIdx);
         setHintText(cards[nextIdx]!.hint);
         flyMomoToTarget("top-center", nextIdx, { ms: 620, action: "flap", mood: "Semangat" });

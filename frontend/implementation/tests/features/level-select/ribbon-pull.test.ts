@@ -42,10 +42,17 @@ describe("ribbon-pull pure mechanics (bab.js parity)", () => {
     expect(shelfGap(1200)).toBe(60);
     expect(shelfGap(2000)).toBe(76);
 
+    for (const [w, h] of [[1920, 1080], [1536, 756], [1366, 668], [1280, 616], [1024, 768], [820, 1180]] as const) {
+      const dims = shelfLayout(3, w, h);
+      expect(dims.perRow).toBe(3);
+      const ratio = dims.w / dims.h;
+      expect(ratio).toBeGreaterThanOrEqual(0.37);
+      expect(ratio).toBeLessThanOrEqual(0.41);
+    }
     const desktop = shelfLayout(3, 1280, 720);
     expect(desktop.perRow).toBe(3);
-    expect(desktop.h).toBe(270);
-    expect(desktop.w).toBe(Math.round(Math.min(184, 270 * 0.4)));
+    expect(desktop.h).toBe(403);
+    expect(desktop.w).toBe(Math.round(403 * 0.391));
 
     const mobile = shelfLayout(3, 375, 700);
     expect(mobile.perRow).toBe(2);

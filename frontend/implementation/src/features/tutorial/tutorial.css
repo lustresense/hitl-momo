@@ -627,3 +627,312 @@
   border: 2px solid var(--nb-ink);
   border-radius: 999px;
 }
+
+/* =====================================================================
+ * Visual Modern di atas Brosur Bifold 3D (< 0.34 / 0.37.0):
+ * - Daun kiri (.tut-back): judul Hanken Grotesk 800 bersih + ruang tengah untuk Momo + ring cubit di bawah.
+ * - Daun kanan (.tut-play): arsir/dot-grid penuh, 20 benda teks datar bertitik non-tombol, 5 ikon alat lengkap.
+ * ===================================================================== */
+[data-ui="r83"] .tut-back .guide-title {
+  margin: 18px 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 2.35vw, 32px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--nb-ink);
+}
+
+[data-ui="r83"] .tut-back .brochure-cta--thumb {
+  margin-top: auto;
+  padding-bottom: 4px;
+}
+
+/* Kartu 2: arsir diagonal/dot-grid + badge informatif non-tombol + 20 benda inline dot */
+[data-ui="r83"] .tut-safety {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+[data-ui="r83"] .tut-safety .tut-zone {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 14px 14px 6px;
+  min-height: 0;
+}
+
+[data-ui="r83"] .tut-safety .tut-zone__badge {
+  position: static;
+  transform: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+[data-ui="r83"] .tut-safety .tut-zone__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: 176px;
+  margin-top: auto;
+}
+
+[data-ui="r83"] .tut-objects__list,
+[data-ui="r83"] .tut-zone--neutral .tut-objects__list {
+  display: block;
+  flex-basis: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+[data-ui="r83"] .tut-objects__item {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--nb-ink);
+}
+
+[data-ui="r83"] .tut-objects__item + .tut-objects__item::before {
+  content: " \00b7 ";
+  font-weight: 700;
+  color: rgba(17, 17, 17, 0.48);
+}
+
+[data-ui="r83"] .tut-zone--neutral {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px 10px;
+  padding: 9px 14px;
+  background: rgba(255, 250, 240, 0.94);
+  border-top: 2.5px dashed rgba(17, 17, 17, 0.32);
+}
+
+[data-ui="r83"] .tut-zone--neutral .tut-objects__list {
+  text-align: left;
+}
+
+[data-ui="r83"] .tut-zone__badge--neutral {
+  flex: none;
+  position: static;
+  transform: none;
+  padding: 3px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--nb-ink);
+  background: var(--nb-sky, #a8c8d8);
+  border: 0;
+  border-radius: 999px;
+}
+
+/* Kartu 3: kertas dot-grid + 5 alat lengkap dengan ikon & label */
+[data-ui="r83"] .tut-draw {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px;
+}
+
+[data-ui="r83"] .tut-draw__paper {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+}
+
+[data-ui="r83"] .tut-draw .tut-tools {
+  position: static;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  overflow: visible;
+}
+
+[data-ui="r83"] .tut-draw .tut-tools .nb-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+[data-ui="r83"] .tut-draw .tut-tools .nb-tool .g {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-ui="r83"] .tut-draw .tut-tools .nb-tool .g svg {
+  width: 22px;
+  height: 22px;
+}
+
+[data-ui="r83"] .tut-draw .tut-tools .nb-tool__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+[data-ui="r83"] .r83-bubble--tut {
+  box-sizing: border-box;
+  width: 240px;
+  max-width: 240px;
+  font-size: 14px;
+  line-height: 1.36;
+  padding: 11px 14px;
+}
+
+/* ========== PAKET 5 OPEN CARD + MOMO BUBBLE CONFIRM (0.38.0) ========== */
+/* Saat flip transisi: .tut-back tampil sebagai kertas dot-grid + header hijau tipis (nol daun hijau kiri penuh) */
+[data-ui="r83"] .tut-card .tut-back {
+  padding: 0;
+  border-radius: 20px;
+  background: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, 0.2) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    #fffaf0;
+}
+[data-ui="r83"] .tut-back__bar {
+  height: 58px;
+  width: 100%;
+  background: var(--nb-leaf, #c8d9a4);
+  border-bottom: 1.5px solid rgba(29, 29, 27, 0.08);
+}
+
+/* Panel terbuka penuh Paket 5 (membentang utuh selebar gw + pw tanpa seam kiri hijau) */
+[data-ui="r83"] .tut-card .tut-play {
+  left: 0;
+  width: calc(var(--gw) + var(--pw));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 0;
+  box-shadow: var(--lc-sh, 0 18px 40px rgba(24, 24, 24, 0.16));
+  background: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, 0.2) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    #fffaf0;
+}
+[data-ui="r83"] .tut-card .tut-play::before {
+  content: none;
+  display: none;
+}
+
+/* Header hijau tipis Paket 5: judul kiri + 3 bar step kanan */
+[data-ui="r83"] .tut-hdr {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  padding: 12px 24px;
+  box-sizing: border-box;
+  background: var(--nb-leaf, #c8d9a4);
+  border-radius: 20px 20px 0 0;
+}
+[data-ui="r83"] .tut-hdr__title {
+  margin: 0;
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--nb-ink, #1d1d1b);
+}
+[data-ui="r83"] .tut-hdr .tut-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+[data-ui="r83"] .tut-hdr .tut-steps i {
+  width: 28px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+/* Badan kartu penuh dot-grid di bawah header */
+[data-ui="r83"] .tut-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  border-radius: 0 0 20px 20px;
+  overflow: hidden;
+}
+
+/* Kartu 1 di lebar penuh Paket 5 */
+[data-ui="r83"] .tut-body .tut-walk__man {
+  width: clamp(56px, calc(var(--gw) * 0.18), 86px);
+}
+[data-ui="r83"] .tut-body .tut-walk__flag {
+  right: 8%;
+  width: 78px;
+}
+
+/* Kartu 2 di lebar penuh Paket 5: 2 kolom lega + strip Hiasan bersih */
+[data-ui="r83"] .tut-body .tut-safety {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+}
+[data-ui="r83"] .tut-body .tut-safety .tut-zone__stage {
+  max-height: 205px;
+}
+
+/* Kartu 3 di lebar penuh Paket 5: kanvas lega + 5 alat ikon asli di rail kanan */
+[data-ui="r83"] .tut-body .tut-draw {
+  padding: 16px 18px;
+  gap: 16px;
+}
+
+/* Confirm ring menyatu langsung di dalam bubble Momo (.r83-bubble--tut) */
+[data-ui="r83"] .r83-bubble.r83-bubble--tut {
+  box-sizing: border-box;
+  width: min(216px, calc(100vw - 24px));
+  max-width: min(216px, calc(100vw - 24px));
+  font-size: clamp(14px, 1vw, 15.5px);
+  line-height: 1.38;
+  padding: 12px 15px;
+}
+[data-ui="r83"] .r83-bubble.r83-bubble--tut.r83-bubble--tut-confirm {
+  width: min(228px, calc(100vw - 24px));
+  max-width: min(228px, calc(100vw - 24px));
+  padding: 13px 16px 14px;
+}
+[data-ui="r83"] .r83-bubble.r83-bubble--tut > .r83-bubble__extra {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed rgba(29, 29, 27, 0.16);
+  display: flex;
+  justify-content: center;
+}
+[data-ui="r83"] .r83-bubble.r83-bubble--tut .tut-thumb-slot {
+  min-height: 0;
+  padding: 2px 0 0;
+}
+[data-ui="r83"] .r83-bubble.r83-bubble--tut .thumb-confirm {
+  gap: 6px;
+}

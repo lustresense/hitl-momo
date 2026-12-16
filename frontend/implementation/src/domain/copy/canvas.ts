@@ -20,11 +20,13 @@ export const CANVAS_COPY = {
   },
   momo: {
     cue: "Gambar bendamu di kertas: cubit, tahan, lalu geser.",
+    recommendIntro: (stage: number) =>
+      `Buat **Level ${stage}**, kamu bisa gambar salah satu benda ini.`,
     recommend: (stage: number) =>
       `Untuk **Level ${stage}**, aku saranin kamu gambar ini ya! Langsung cubit dan geser di kertas.`,
     empty: "Kanvasnya masih kosong. Gambar sesuatu dulu, ya.",
     emptyAlert: "Gambar dulu sebelum menebak.",
-    askIdle: "Sudah selesai? Tunjuk **Tebak Gambarku** di kiri atas, lalu cubit dan tahan.",
+    askIdle: "Sudah selesai? Tunjuk **Tebak Gambarku**, lalu cubit dan tahan.",
     predicting: "Hmm... ini gambar apa, ya?",
     guessRingLabel: "Tebak Gambarku",
   },

@@ -17,7 +17,7 @@
   display: flex; flex-direction: column; gap: 10px; align-self: center; padding: 10px;
   background: var(--nb-leaf); border: 3px solid transparent; border-radius: 30px; box-shadow: var(--lc-sh);
 }
-[data-ui="r83"] .draw-tools { position: absolute; z-index: 5; right: 26px; top: 58%; transform: translateY(-50%); transition: opacity 0.25s ease; }
+[data-ui="r83"] .draw-tools { position: absolute; z-index: 5; right: 26px; top: 54%; max-height: calc(100dvh - 110px); transform: translateY(-50%); transition: opacity 0.25s ease; }
 [data-ui="r83"] .draw-tools.is-hidden,
 [data-ui="r83"] .tut-tools.is-hidden { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -25,7 +25,7 @@
 }
 [data-ui="r83"] .nb-tool {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 4px; width: 72px; min-height: 68px; padding: 6px 4px; font: inherit; font-weight: 700;
+  gap: 4px; width: clamp(62px, 5vw, 72px); min-height: clamp(50px, 7.6dvh, 68px); padding: 6px 4px; font: inherit; font-weight: 700;
   color: var(--nb-ink); cursor: pointer; background: transparent; border: 2.5px solid transparent; border-radius: 22px;
   transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
 }
@@ -42,8 +42,8 @@
 }
 [data-ui="r83"] .tut-tool__tick.is-used { transform: scale(1); }
 [data-ui="r83"] .tut-tool__tick svg { width: 14px; height: 14px; }
-[data-ui="r83"] .tut-draw .tut-tools { position: relative; z-index: 2; gap: 6px; padding: 8px; }
-[data-ui="r83"] .tut-draw .tut-tools .nb-tool { min-height: 54px; width: 62px; }
+[data-ui="r83"] .tut-draw .tut-tools { position: relative; z-index: 2; gap: 4px; padding: 6px; }
+[data-ui="r83"] .tut-draw .tut-tools .nb-tool { flex: 1 1 0; min-height: 0; width: clamp(56px, calc(var(--card-w, 680px) * 0.092), 68px); }
 
 /* ---------- Ring "Tebak Gambarku" ---------- */
 [data-ui="r83"] .r83-guess-ring-host { position: fixed; z-index: 47; left: 0; top: 0; }
@@ -121,7 +121,7 @@
 /* ---------- Stiker hasil gambar ---------- */
 [data-ui="r83"] .r83-sticker-stage { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 [data-ui="r83"] .r83-sticker-stage .sticker {
-  position: absolute; left: calc(50% + 18vw); top: 46%; width: min(46vh, 38vw, 440px);
+  position: absolute; left: clamp(52%, calc(50% + 14vw), calc(100vw - 260px)); top: 46%; width: min(44dvh, 34vw, 420px);
   aspect-ratio: 1.25; z-index: 3; pointer-events: none; transform: none;
 }
 [data-ui="r83"] .sticker .sheet { position: absolute; inset: 0; background: var(--lc-pill); border: 4px solid transparent; border-radius: 18px; box-shadow: var(--lc-sh); }
@@ -136,3 +136,4 @@
   font-weight: 900; font-size: clamp(20px, 2.2vw, 30px); letter-spacing: -0.02em;
 }
 [data-ui="r83"] .stamp-rings { position: fixed; z-index: 47; display: flex; flex-direction: column; gap: 14px; align-items: center; pointer-events: auto; }
+[data-ui="r83"] .r83-throw-clouds { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; will-change: transform, opacity; }

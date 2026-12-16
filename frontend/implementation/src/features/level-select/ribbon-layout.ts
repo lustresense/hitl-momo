@@ -55,18 +55,28 @@ export function shelfLayout(count: number, vw: number, vh: number): ShelfDims {
   if (count <= 0) return { w: MIN_RIBBON_W, h: 250, perRow: 1 };
   const gap = shelfGap(vw);
   const room = vw - 2 * PAGE_GUTTER - 2 * NOTCH_ROOM;
-  const widestInRow = (n: number): number => {
+  const widestClean = (n: number): number => {
+    const budget = room - gap * (n - 1) - RIBBON_SHADOW_PX * n;
+    return Math.floor(budget / Math.max(1, n));
+  };
+  // Desktop & Tablet (>= 700px): selalu 1 baris penuh proporsi 0.391 : 1 (bebas bug vh - 450).
+  if (vw >= 700) {
+    const perRow = count;
+    const topMargin = clamp(vh * 0.075, 44, 88);
+    const footReserve = clamp(vh * 0.21, 132, 188);
+    const availH = Math.max(250, vh - topMargin - footReserve);
+    const h = Math.round(clamp(Math.min(vh * 0.56, availH), 290, 470));
+    const w = Math.round(clamp(Math.min(h * 0.391, widestClean(perRow)), 118, 184));
+    return { w, h, perRow };
+  }
+  const widestLegacy = (n: number): number => {
     const budget = room - gap * (n - 1) - RIBBON_SHADOW_PX * n;
     return Math.floor(Math.min(budget / n, (budget - THUMB_PILL_W) / Math.max(1, n - 1)));
   };
-  const perRow = widestInRow(count) >= MIN_RIBBON_W ? count : Math.min(count, 2);
+  const perRow = widestLegacy(count) >= MIN_RIBBON_W ? count : Math.min(count, 2);
   const rows = Math.ceil(count / perRow);
-  const h = Math.round(
-    rows > 1
-      ? clamp(vh * 0.42, 250, 330)
-      : Math.max(250, Math.min(clamp(vh * 0.58, 290, 470), vh - 450)),
-  );
-  const w = Math.max(1, Math.round(Math.min(184, h * 0.4, widestInRow(perRow))));
+  const h = Math.round(rows > 1 ? clamp(vh * 0.42, 250, 330) : clamp(vh * 0.52, 250, 400));
+  const w = Math.max(1, Math.round(Math.min(184, h * 0.4, widestLegacy(perRow))));
   return { w, h, perRow };
 }
 

@@ -2,8 +2,8 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import gsap from "gsap";
 import {
-  BUBBLE_REPLACE_MS, clamp, createPlacementThrottle, parseBubbleSegments, placeBubble, placementSignature,
-  type AnchorName, type BubbleLayout, type BubbleSide, type Pose, type Rect,
+  clamp, parseBubbleSegments, placeBubble, poseRect,
+  type AnchorName, type Base, type BubbleLayout, type BubbleSide, type Pose, type Rect,
 } from "./bubble-placement";
 import { useHandReacquireAlert } from "./hand-reacquire-alert";
 import type { MomoStageHandle } from "./MomoStage";
@@ -11,49 +11,30 @@ import type { MomoStageHandle } from "./MomoStage";
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface R83BubbleHandle {
-  /** Underlying `.r83-bubble` DOM element (for ring placement & avoid checks). */
   element(): HTMLDivElement | null;
-  /** Current bounding rect of the bubble, or null if hidden or unmounted. */
   rect(): Rect | null;
-  /** Active tail side (`"left" | "right" | "up" | "down"`). */
   side(): BubbleSide;
-  /** Force immediate placement recalculation (bypasses 200 ms throttle). */
   reposition(): void;
 }
 
 export interface R83BubbleProps {
-  /** Bubble message; `**bold**` spans render safely as `<strong>` React nodes without raw HTML injection. */
   text: string;
-  /** Visibility state; animates entrance/text swap/exit matching ui.js:84-94. */
   visible?: boolean;
-  /** Momo's active anchor (determines width & side rules from ui.js:95-117). */
   anchor?: AnchorName;
-  /** Optional ref to MomoStageHandle (provides both rect and zero-reflow pose signature). */
   momoRef?: RefObject<MomoStageHandle | null>;
-  /** Optional custom getter for Momo's viewport rect (takes precedence over `momoRef`). */
   getMomoRect?: () => Rect | null;
-  /** Optional custom getter for Momo's pose (used in placement signature to avoid reflows). */
   getMomoPose?: () => Readonly<Pose> | null;
-  /** Optional explicit tail side override (`"left" | "right" | "up" | "down"`). */
   side?: BubbleSide;
-  /** Optional interactive slot inside the bubble (e.g. BackToCoverRing, GuessPanel, FailPanel). */
+  maxWidth?: number;
   extra?: ReactNode;
-  /** Alternative JSX children slot rendered inside `.r83-bubble__extra`. */
   children?: ReactNode;
   className?: string;
   ariaLive?: "polite" | "assertive" | "off";
-  /** Optional coarse notification whenever layout placement runs. */
   onLayout?: (layout: BubbleLayout) => void;
 }
 
-/**
- * Port of proto-html/r83/shared/ui.js `#su-bubble` (`.r83-bubble`).
- * Renders safe React bold nodes without raw HTML injection, supports an optional
- * interactive extra/ring slot, and updates position via `placeBubble` +
- * `createPlacementThrottle(200)` in rAF through refs (0 React state commits per frame).
- */
 export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R83Bubble(
-  { text, visible = true, anchor = "corner", momoRef, getMomoRect, getMomoPose, side, extra, children, className, ariaLive = "polite", onLayout },
+  { text, visible = true, anchor = "corner", momoRef, getMomoRect, getMomoPose, side, maxWidth, extra, children, className, ariaLive = "polite", onLayout },
   ref,
 ) {
   const handAlert = useHandReacquireAlert();
@@ -71,43 +52,89 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
 
   const cfgRef = useRef({
     visible: activeVisible, anchor, momoRef, getMomoRect, getMomoPose,
-    side: activeSide, textLength: activeText.length, hasExtra, onLayout, alertActive,
+    side: activeSide, maxWidth, textLength: activeText.length, hasExtra, onLayout, alertActive,
   });
   cfgRef.current = {
     visible: activeVisible, anchor, momoRef, getMomoRect, getMomoPose,
-    side: activeSide, textLength: activeText.length, hasExtra, onLayout, alertActive,
+    side: activeSide, maxWidth, textLength: activeText.length, hasExtra, onLayout, alertActive,
   };
 
   const segments = useMemo(() => parseBubbleSegments(activeText), [activeText]);
 
+  /** Cached DOM box of the bubble; only refreshed on text/extra/viewport change or ResizeObserver (R12 PERF-1). */
+  const boxRef = useRef<{ width: number; height: number; extra: number; renderedWidth: number } | null>(null);
+  const widthRef = useRef(0);
+
+  /** The only function allowed to read bubble layout: writes width, then reads offsetWidth/offsetHeight. */
+  const measureBox = useCallback((mr: Rect) => {
+    const el = bubbleRef.current, cfg = cfgRef.current;
+    if (!el || !cfg.visible || typeof window === "undefined") return;
+    const vp = { w: window.innerWidth, h: window.innerHeight };
+    const isVertical = cfg.side === "up" || cfg.side === "down" || (!cfg.side && cfg.anchor === "bottom");
+    if (isVertical) {
+      const bwCap = cfg.maxWidth ? Math.min(cfg.maxWidth, vp.w - 24) : clamp(vp.w * 0.42, 360, 600);
+      const bw0 = Math.min(bwCap, vp.w - 24);
+      el.style.width = `${bw0}px`;
+      widthRef.current = bw0;
+      const h = el.offsetHeight;
+      boxRef.current = { width: bw0, height: h, extra: 0, renderedWidth: el.offsetWidth || bw0 };
+      return;
+    }
+    const maxH = cfg.maxWidth ?? 420;
+    const bw0 = Math.min(clamp(vp.w * 0.24, Math.min(300, maxH), maxH), vp.w - 24);
+    el.style.width = `${bw0}px`;
+    const borderPad = Math.max(0, el.offsetWidth - bw0);
+    const draft = placeBubble({ anchor: cfg.anchor, momo: mr, vp, extra: borderPad, height: 0, sideOverride: cfg.side });
+    const fitW = cfg.maxWidth
+      ? Math.max(150, Math.min(cfg.maxWidth - borderPad, vp.w - 24 - borderPad))
+      : draft.width;
+    el.style.width = `${fitW}px`;
+    widthRef.current = fitW;
+    boxRef.current = {
+      width: fitW,
+      height: el.offsetHeight,
+      extra: borderPad,
+      renderedWidth: el.offsetWidth || fitW,
+    };
+  }, []);
+
+  /** Momo's rect from pose math (0 layout reads) or the provided getter as a fallback. */
+  const momoRect = useCallback((): Rect | null => {
+    const cfg = cfgRef.current;
+    const direct = cfg.getMomoRect?.();
+    if (direct) return direct;
+    const handle = cfg.momoRef?.current;
+    if (!handle) return null;
+    const pose = cfg.getMomoPose?.() ?? handle.pose();
+    const base: Readonly<Base> | undefined = handle.base?.();
+    if (pose && base && base.w > 0 && base.h > 0) return poseRect(pose, base);
+    const r = handle.rect();
+    return r && (r.width > 0 || r.height > 0) ? r : null;
+  }, []);
+
+  /**
+   * Frame placement is pure math over the cached box + pose rect, then a single compositor-only
+   * `transform: translate3d(...)` write. No layout read, no layout write (R12 PERF-1).
+   */
   const placeNow = useCallback(() => {
     const el = bubbleRef.current, cfg = cfgRef.current;
     if (!el || !cfg.visible || typeof window === "undefined") return;
-    const mr = cfg.getMomoRect?.() ?? cfg.momoRef?.current?.rect() ?? null;
-    if (!mr || (mr.width === 0 && mr.height === 0)) return;
-
+    const mr = momoRect();
+    if (!mr) return;
+    if (!boxRef.current) measureBox(mr);
+    const box = boxRef.current;
+    if (!box) return;
     const vp = { w: window.innerWidth, h: window.innerHeight };
-    const isVertical = cfg.side === "up" || cfg.side === "down" || (!cfg.side && cfg.anchor === "bottom");
-    let layout: BubbleLayout;
-    if (isVertical) {
-      const bw0 = Math.min(clamp(vp.w * 0.42, 360, 600), vp.w - 24);
-      el.style.width = `${bw0}px`;
-      layout = placeBubble({ anchor: cfg.anchor, momo: mr, vp, extra: 0, height: el.offsetHeight, sideOverride: cfg.side });
-    } else {
-      const bw0 = Math.min(clamp(vp.w * 0.24, 300, 420), vp.w - 24);
-      el.style.width = `${bw0}px`;
-      const borderPad = Math.max(0, el.offsetWidth - bw0);
-      const draft = placeBubble({ anchor: cfg.anchor, momo: mr, vp, extra: borderPad, height: 0, sideOverride: cfg.side });
-      el.style.width = `${draft.width}px`;
-      layout = placeBubble({
-        anchor: cfg.anchor, momo: mr, vp, extra: borderPad,
-        height: el.offsetHeight, renderedWidth: el.offsetWidth, sideOverride: cfg.side,
-      });
+    const layout = placeBubble({
+      anchor: cfg.anchor, momo: mr, vp, extra: box.extra,
+      height: box.height, renderedWidth: box.renderedWidth, sideOverride: cfg.side,
+    });
+    const nextWidth = cfg.maxWidth ? Math.min(layout.width, box.width) : layout.width;
+    if (widthRef.current !== nextWidth) {
+      widthRef.current = nextWidth;
+      el.style.width = `${nextWidth}px`;
     }
-
-    el.style.width = `${layout.width}px`;
-    el.style.left = `${layout.left}px`;
-    el.style.top = `${layout.top}px`;
+    el.style.transform = `translate3d(${layout.left}px,${layout.top}px,0)`;
     el.dataset.side = layout.side;
     activeSideRef.current = layout.side;
     if (layout.tailX !== undefined) {
@@ -118,7 +145,7 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
       el.style.removeProperty("--tail-x");
     }
     cfg.onLayout?.(layout);
-  }, []);
+  }, [measureBox, momoRect]);
 
   useImperativeHandle(ref, () => ({
     element: () => bubbleRef.current,
@@ -131,27 +158,42 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
     reposition: () => placeNow(),
   }), [placeNow]);
 
-  // Throttled rAF placement while visible (200 ms or immediate on signature change, §5.6).
+  /**
+   * Measurement effect: the only place that touches layout, re-run on text / extra / side / viewport change and by
+   * ResizeObserver. Placement itself is pure math afterwards.
+   */
+  useIsoLayoutEffect(() => {
+    const el = bubbleRef.current;
+    if (!el || !activeVisible || typeof window === "undefined") return;
+    const mr = momoRect();
+    if (mr) measureBox(mr);
+    placeNow();
+    const remeasure = () => { const m = momoRect(); if (m) measureBox(m); else boxRef.current = null; placeNow(); };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(remeasure) : null;
+    ro?.observe(el);
+    const onResize = remeasure;
+    window.addEventListener("resize", onResize);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", onResize); };
+  }, [activeVisible, activeText, hasExtra, activeSide, maxWidth, anchor, measureBox, momoRect, placeNow]);
+
+  /** Per-frame follow: pure math + one transform write, no layout access at all (R12 PERF-1). */
   useIsoLayoutEffect(() => {
     if (!activeVisible || typeof window === "undefined") return;
-    const throttle = createPlacementThrottle(BUBBLE_REPLACE_MS);
     let raf = 0;
-    const tick = (now: number) => {
-      const cfg = cfgRef.current;
-      const pose = cfg.getMomoPose?.() ?? cfg.momoRef?.current?.pose() ?? null;
-      const sig = placementSignature({
-        pose, anchor: cfg.anchor, visible: cfg.visible, textLength: cfg.textLength,
-        hasExtra: cfg.hasExtra, vp: { w: window.innerWidth, h: window.innerHeight },
-        extraKey: `${cfg.side ?? ""}:${cfg.alertActive ? 1 : 0}`,
-      });
-      if (throttle(now, sig)) placeNow();
+    let lastKey = "";
+    const tick = () => {
+      const handle = cfgRef.current.momoRef?.current;
+      const pose = cfgRef.current.getMomoPose?.() ?? handle?.pose() ?? null;
+      const key = pose
+        ? `${pose.x.toFixed(1)},${pose.y.toFixed(1)},${pose.s.toFixed(3)},${cfgRef.current.side ?? ""}`
+        : "no-pose";
+      if (key !== lastKey) { lastKey = key; placeNow(); }
       raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
   }, [activeVisible, placeNow]);
 
-  // Visibility & content swap GSAP animation matching ui.js:84-94, StrictMode safe.
   useIsoLayoutEffect(() => {
     const el = bubbleRef.current, txt = textRef.current;
     if (!el || !txt) return;
@@ -170,13 +212,26 @@ export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R8
     placeNow();
     gsap.killTweensOf([el, txt]);
     if (first) {
-      gsap.fromTo(el, { opacity: 0, y: 10, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.7)" });
+      gsap.fromTo(
+        el,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.32, ease: "power2.out", clearProps: "opacity" }
+      );
+      gsap.fromTo(
+        txt,
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power2.out", clearProps: "opacity,transform" }
+      );
     } else {
-      gsap.fromTo(txt, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" });
+      gsap.set(el, { opacity: 1, clearProps: "opacity" });
+      gsap.fromTo(
+        txt,
+        { opacity: 0, y: 5 },
+        { opacity: 1, y: 0, duration: 0.24, ease: "power2.out", clearProps: "opacity,transform" }
+      );
     }
   }, [activeVisible, activeText, alertActive, placeNow]);
 
-  // Kill tweens and reset visibility state on unmount (StrictMode safe).
   useIsoLayoutEffect(() => {
     const el = bubbleRef.current, txt = textRef.current;
     return () => {

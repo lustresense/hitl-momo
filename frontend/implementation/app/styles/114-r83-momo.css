@@ -61,6 +61,7 @@
   font-size: clamp(15px, 1.1vw, 18px);
   font-weight: 600;
   line-height: 1.4;
+  will-change: transform;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -160,7 +161,7 @@
 
 /* Saran gambar tiap level: bubble hijau di atas + laci krem menempel di bawah tanpa kotak tombol per item. */
 [data-ui="r83"] .r83-bubble.r83-bubble--rec {
-  width: min(clamp(500px, 48vw, 660px), calc(100vw - 180px)) !important;
+  width: min(clamp(380px, 46vw, 640px), calc(100vw - 230px)) !important;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -649,3 +650,14 @@
   background: rgba(55, 48, 38, 0.9);
 }
 
+/* Bubble Momo tutorial: lega di koridor kanan kartu Paket 5 dan menyatu dengan ring konfirmasi saat unlock. */
+[data-ui="r83"] .r83-bubble.r83-bubble--tut {
+  box-sizing: border-box;
+  width: min(216px, calc(100vw - 24px));
+  max-width: min(216px, calc(100vw - 24px));
+  font-size: clamp(14px, 1vw, 15.5px);
+}
+[data-ui="r83"] .r83-bubble.r83-bubble--tut.r83-bubble--tut-confirm {
+  width: min(228px, calc(100vw - 24px));
+  max-width: min(228px, calc(100vw - 24px));
+}

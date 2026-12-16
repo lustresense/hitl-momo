@@ -59,6 +59,7 @@ export interface R83TutorialLayout {
   readonly pw: number;
   readonly oh: number;
   readonly fit: number;
+  readonly openShiftX: number;
   readonly s0: number;
   readonly gap: number;
   readonly mini: number;
@@ -68,7 +69,12 @@ export interface R83TutorialLayout {
   readonly vh: number;
 }
 
-/** Exact port of sandbox kartu.js:18-23 layout math (46px top room for hint chip, rowCentre - 10). */
+/**
+ * Geometri kartu tutorial:
+ * - Tertutup & dock bawah mempertahankan proporsi potret oranye tinggi (`gw x oh`, `mini = 46/gw`).
+ * - Saat terbuka membentang penuh (`gw + pw`) dengan layout visual Paket 5 (header hijau tipis + panggung dot-grid),
+ *   digeser sedikit ke kiri pada desktop agar koridor kanan lega untuk Momo + bubble konfirmasi.
+ */
 export function computeTutorialLayout(vw: number, vh: number): R83TutorialLayout {
   const safeVw = Math.max(320, vw);
   const safeVh = Math.max(360, vh);
@@ -77,7 +83,10 @@ export function computeTutorialLayout(vw: number, vh: number): R83TutorialLayout
   const oh = Math.round(clamp(safeVh * 0.76, 480, 720));
   const top = Math.max(safeVh * 0.04, TUTORIAL_TOP_ROOM_PX);
   const freeH = safeVh - safeVh * TUTORIAL_BOTTOM_RESERVE - top;
-  const fit = Math.min(1, (safeVw * 0.94) / (gw + pw), freeH / oh);
+  const wideDesktop = safeVw >= 960;
+  const widthBudget = wideDesktop ? 0.64 : 0.92;
+  const fit = Math.min(1, (safeVw * widthBudget) / (gw + pw), freeH / oh);
+  const openShiftX = 0;
   const cy = top + (oh * fit) / 2;
   const closedW = Math.min(214, Math.max(150, safeVw * 0.17));
   const rowCentre = safeVh * (1 - TUTORIAL_BOTTOM_RESERVE / 2) - 10;
@@ -86,6 +95,7 @@ export function computeTutorialLayout(vw: number, vh: number): R83TutorialLayout
     pw,
     oh,
     fit,
+    openShiftX,
     s0: closedW / gw,
     gap: closedW * 1.1,
     mini: 46 / gw,

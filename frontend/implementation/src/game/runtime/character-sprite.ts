@@ -25,6 +25,8 @@ interface CharacterSpriteOptions {
   stage: number;
   /** Source-art -> world scale of the stage (used to size the sprite from the collider). */
   sceneScale: number;
+  /** When crisp SVG vector overlay renders Thinman above the canvas, keep WebGL sprite invisible. */
+  hideCanvasSprite?: boolean;
   isDestroyed: () => boolean;
 }
 
@@ -32,11 +34,28 @@ export class CharacterSpriteLayer {
   private readonly k: KAPLAYCtx;
   private readonly bridge: CharacterRuntimeBridge;
   private readonly frameSprites: Map<string, string>;
+  private readonly transform: ReturnType<CharacterRuntimeBridge["computeVisualTransform"]>;
   private sprite: GameObj<PosComp & SpriteComp> | null = null;
 
-  constructor({ k, canvas, player, bridge, stage, sceneScale, isDestroyed }: CharacterSpriteOptions) {
+  constructor({ k, canvas, player, bridge, stage, sceneScale, hideCanvasSprite = false, isDestroyed }: CharacterSpriteOptions) {
     this.k = k;
     this.bridge = bridge;
+    const transform = bridge.computeVisualTransform({
+      colliderWidth: PLAYER_WIDTH,
+      colliderHeight: PLAYER_HEIGHT,
+      sceneScale,
+      textureScale: TEXTURE_SCALE,
+      visualScale: CHARACTER_VISUAL_SCALE,
+    });
+    this.transform = transform;
+
+    if (hideCanvasSprite) {
+      this.frameSprites = new Map();
+      canvas.dataset.characterRenderer = "character-a";
+      canvas.dataset.characterRenderHeight = String(transform.spriteHeight * transform.scale);
+      return;
+    }
+
     const svg = stickmanSvg().replace(
       /width="[^"]+" height="[^"]+"/,
       `width="${STICKMAN_ASSET.width * TEXTURE_SCALE}" height="${STICKMAN_ASSET.height * TEXTURE_SCALE}"`,
@@ -51,13 +70,6 @@ export class CharacterSpriteLayer {
       manifest.map((frame) => [frame.frameId, `integrated-character-${stage}-${frame.frameId}`]),
     );
     const frameLoads = manifest.map((frame) => k.loadSprite(this.frameSprites.get(frame.frameId)!, frame.dataUri));
-    const transform = bridge.computeVisualTransform({
-      colliderWidth: PLAYER_WIDTH,
-      colliderHeight: PLAYER_HEIGHT,
-      sceneScale,
-      textureScale: TEXTURE_SCALE,
-      visualScale: CHARACTER_VISUAL_SCALE,
-    });
 
     void recoverCharacterSpriteLoad(
       kaplayAssetToPromise(legacyAsset).then(() => undefined),
@@ -91,6 +103,15 @@ export class CharacterSpriteLayer {
         canvas.dataset.characterLoadError = error instanceof Error ? error.message : String(error);
         console.error("Character A and legacy fallback sprite load failed", error);
       });
+  }
+
+  getVisualBox() {
+    return {
+      offsetX: this.transform.offsetX,
+      offsetY: this.transform.offsetY,
+      width: this.transform.spriteWidth * this.transform.scale,
+      height: this.transform.spriteHeight * this.transform.scale,
+    };
   }
 
   /** Show the keyframe and facing the animation bridge currently reports. */

@@ -11,12 +11,14 @@ import { WORLD_COPY, formatWorldFailReason, normalizeWorldStage } from "@/src/do
 import { recordCompletedStage } from "@/src/app/level-progress";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { R83Bubble, type R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import { collectScreenObstacles, padRect, resolveSafeMomoSpot } from "@/src/features/shared/momo-safe-flight";
 import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
 import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 import type { AnchorName } from "@/src/features/shared/bubble-placement";
 import { NuiProvider, useOptionalNui } from "@/src/nui";
 import { FailPanel } from "./FailPanel";
 import { FallFxOverlay } from "./FallFxOverlay";
+import { WorldVectorLayer, type WorldVectorLayerHandle } from "./WorldVectorLayer";
 import { GameplayHud } from "./GameplayHud";
 import { Placement } from "./Placement";
 import { PostPlaceGate, getPostPlaceBubbleSpec, type PostPlaceMode } from "./PostPlaceGate";
@@ -59,12 +61,14 @@ function WorldScreenInner({
   const nearRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const worldRef = useRef<HTMLDivElement | null>(null);
+  const vectorLayerRef = useRef<WorldVectorLayerHandle | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
   const bubbleRef = useRef<R83BubbleHandle | null>(null);
 
   const runtime = useWorldRuntime({
     canvasRef, level, snapshot, controller, creations,
     onCreationsChange, onBumpDrawingRevision, onBackToLevels,
+    onVisualSync: (visual) => vectorLayerRef.current?.sync(visual),
   });
 
   const [winLine, setWinLine] = useState("");
@@ -73,6 +77,11 @@ function WorldScreenInner({
   const prevPhaseRef = useRef(phase);
   const cameFromRepositionRef = useRef(false);
   const risingActionRef = useRef<"createAnother" | "redraw">("createAnother");
+  const lastEscortAtRef = useRef(0);
+  const lastPlayerYRef = useRef<number | null>(null);
+  const [momoFlapKey, setMomoFlapKey] = useState(0);
+  const [momoPointKey, setMomoPointKey] = useState(0);
+  const [momoPointSide, setMomoPointSide] = useState<"left" | "right">("left");
   const [bubble, setBubble] = useState<BubbleState>(() => ({
     anchor: "corner",
     mood: mapWorldMood("Semangat"),
@@ -131,9 +140,20 @@ function WorldScreenInner({
       return;
     }
     const dur = SKY_TRANSITION_DURATIONS.nextRiseS;
+    const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
     const ctx = gsap.context(() => {
       gsap.fromTo(cam, { yPercent: 0 }, { yPercent: -CAMERA_WORLD_Y_PERCENT, duration: dur, ease: "power2.inOut" });
-      if (near) gsap.fromTo(near, { y: -220 }, { y: 260, duration: dur, ease: "power1.inOut" });
+      if (near) {
+        gsap.set(near, { y: -vh * 1.05, opacity: 0 });
+        gsap.to(near, { y: vh * 1.08, duration: dur, ease: "power2.inOut" });
+        gsap.to(near, {
+          keyframes: [
+            { opacity: 1, duration: dur * 0.14 },
+            { opacity: 1, duration: dur * 0.66 },
+            { opacity: 0, duration: dur * 0.2 },
+          ],
+        });
+      }
     }, root);
     const hideId = window.setTimeout(() => setRiseBubbleHidden(true), Math.round(dur * 1000));
     return () => { window.clearTimeout(hideId); ctx.revert(); };
@@ -145,6 +165,35 @@ function WorldScreenInner({
       setBubble(getPostPlaceBubbleSpec("rising", 1, level.minDrawings ?? 2, stage, characterDisplayName));
       return;
     }
+    const flySafe = (desiredX: number, desiredY: number, focusPoint?: { x: number; y: number }, durMs = 680) => {
+      if (typeof window === "undefined") return;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      const mBase = momoRef.current?.base() ?? { w: 176, h: 261 };
+      const tm = canvasRef.current ? (() => {
+        const px = Number(canvasRef.current?.dataset.playerX);
+        const py = Number(canvasRef.current?.dataset.playerY);
+        const rect = canvasRef.current?.getBoundingClientRect();
+        if (!rect || !Number.isFinite(px) || !Number.isFinite(py)) return null;
+        const scale = Number(canvasRef.current?.dataset.worldScale) || Math.min(rect.width / DEFAULT_WORLD_BOUNDS.width, rect.height / DEFAULT_WORLD_BOUNDS.height);
+        const ox = Number(canvasRef.current?.dataset.worldOffsetX) || (rect.width - DEFAULT_WORLD_BOUNDS.width * scale) / 2;
+        const oy = Number(canvasRef.current?.dataset.worldOffsetY) || (rect.height - DEFAULT_WORLD_BOUNDS.height * scale) / 2;
+        return { left: rect.left + ox + px * scale, top: rect.top + oy + py * scale, width: 24 * scale, height: 40 * scale };
+      })() : null;
+      const extra = tm ? [padRect({ ...tm, right: tm.left + tm.width, bottom: tm.top + tm.height }, 72, 56)] : [];
+      const spot = resolveSafeMomoSpot({
+        vp: { w: vw, h: vh },
+        momoBase: mBase,
+        bubbleSize: { w: 300, h: 86 },
+        desired: { x: desiredX, y: desiredY, scale: 0.62, preferredBubbleSide: desiredX < vw * 0.45 ? "left" : "right" },
+        focusPoint,
+        obstacles: collectScreenObstacles(extra),
+      });
+      setMomoPointSide(spot.pointSide);
+      setMomoFlapKey((k) => k + 1);
+      void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, durMs).then(() => momoRef.current?.squash());
+    };
+
     if (runtime.outcome === "fail") {
       void momoRef.current?.moveTo("mid", 650);
       setBubble({ anchor: "mid", mood: mapWorldMood("Berpikir"), text: formatWorldFailReason(runtime.failReason, characterDisplayName) });
@@ -155,20 +204,65 @@ function WorldScreenInner({
       setBubble({ anchor: "side", mood: mapWorldMood("Bangga"), text: winLine || WORLD_COPY.win.lines(stage, characterDisplayName)[0]! });
       return;
     }
-    void momoRef.current?.moveTo("corner", phase === "falling" ? 1100 : 700);
+    const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
+    const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
     if (phase === "falling") {
+      flySafe(vw * 0.14, vh * 0.2, undefined, 950);
       setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: WORLD_COPY.placement.fallingBubble });
     } else if (phase === "placing") {
+      flySafe(vw * 0.14, vh * 0.18, undefined, 680);
       setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: WORLD_COPY.placement.landedBubble });
     } else if (postPlaceMode !== "none") {
+      flySafe(vw * 0.15, vh * 0.22, undefined, 680);
       const placedCount = Math.max(1, creations.snapshot().length);
       setBubble(getPostPlaceBubbleSpec(postPlaceMode, placedCount, level.minDrawings ?? 2, stage, characterDisplayName));
     } else if (runtime.stuck) {
+      flySafe(vw * 0.72, vh * 0.18, { x: vw - 110, y: 40 }, 620);
+      setMomoPointKey((k) => k + 1);
       setBubble({ anchor: "corner", mood: mapWorldMood("Berpikir"), text: WORLD_COPY.gameplay.stuckBubble(characterDisplayName) });
     } else {
+      flySafe(vw * 0.14, vh * 0.18, undefined, 680);
       setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: WORLD_COPY.gameplay.playBubble(characterDisplayName) });
     }
   }, [phase, postPlaceMode, runtime.outcome, runtime.failReason, runtime.stuck, characterDisplayName, stage, winLine, creations, level.minDrawings]);
+
+  useEffect(() => {
+    if (phase !== "gameplay" || postPlaceMode !== "none" || runtime.outcome !== null) return;
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const px = Number(canvas.dataset.playerX);
+      const py = Number(canvas.dataset.playerY);
+      const rect = canvas.getBoundingClientRect();
+      if (!Number.isFinite(px) || !Number.isFinite(py) || rect.width <= 0) return;
+      if (lastPlayerYRef.current !== null && py - lastPlayerYRef.current < -8) {
+        setMomoFlapKey((k) => k + 1);
+      }
+      lastPlayerYRef.current = py;
+      if (now - lastEscortAtRef.current < 2500) return;
+      const xRatio = px / DEFAULT_WORLD_BOUNDS.width;
+      const zoneX = xRatio < 0.35 ? rect.width * 0.16 : xRatio < 0.7 ? rect.width * 0.44 : rect.width * 0.64;
+      const scale = Number(canvas.dataset.worldScale) || Math.min(rect.width / DEFAULT_WORLD_BOUNDS.width, rect.height / DEFAULT_WORLD_BOUNDS.height);
+      const ox = Number(canvas.dataset.worldOffsetX) || (rect.width - DEFAULT_WORLD_BOUNDS.width * scale) / 2;
+      const oy = Number(canvas.dataset.worldOffsetY) || (rect.height - DEFAULT_WORLD_BOUNDS.height * scale) / 2;
+      const tmRect = { left: rect.left + ox + px * scale, top: rect.top + oy + py * scale, width: 24 * scale, height: 40 * scale };
+      const spot = resolveSafeMomoSpot({
+        vp: { w: window.innerWidth || 1280, h: window.innerHeight || 720 },
+        momoBase: momoRef.current?.base() ?? { w: 176, h: 261 },
+        bubbleSize: { w: 280, h: 78 },
+        desired: { x: rect.left + zoneX, y: Math.max(96, window.innerHeight * 0.17), scale: 0.6 },
+        focusPoint: { x: tmRect.left + tmRect.width / 2, y: tmRect.top + tmRect.height / 2 },
+        obstacles: collectScreenObstacles([padRect({ ...tmRect, right: tmRect.left + tmRect.width, bottom: tmRect.top + tmRect.height }, 72, 56)]),
+      });
+      if (Math.hypot(spot.x - (momoRef.current?.pose().x ?? 0), spot.y - (momoRef.current?.pose().y ?? 0)) > 64) {
+        lastEscortAtRef.current = now;
+        setMomoPointSide(spot.pointSide);
+        void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, 750);
+      }
+    }, 650);
+    return () => window.clearInterval(id);
+  }, [phase, postPlaceMode, runtime.outcome]);
 
   const getThinmanRect = useCallback(() => {
     const canvas = canvasRef.current;
@@ -246,6 +340,7 @@ function WorldScreenInner({
                 data-testid="r83-game-canvas"
                 aria-label={`Dunia ${characterDisplayName} 2D`}
               />
+              <WorldVectorLayer ref={vectorLayerRef} />
               <FallFxOverlay phase={phase} canvasRef={canvasRef} />
               <Placement
                 active={phase === "placing" && runtime.outcome === null}
@@ -305,6 +400,9 @@ function WorldScreenInner({
         ref={momoRef}
         at={phase === "falling" ? "side" : "corner"}
         expression={bubble.mood}
+        flapKey={momoFlapKey}
+        pointKey={momoPointKey}
+        pointSide={momoPointSide}
         gazeTarget={getThinmanRect}
       />
 

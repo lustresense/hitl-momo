@@ -46,12 +46,26 @@ function readLiveBox(canvas: HTMLCanvasElement | null): { pos: PlacementPoint; b
   };
 }
 
-function applyBoxDom(el: HTMLDivElement | null, pos: PlacementPoint, box: PlacementBox): void {
+/**
+ * Applies box dimensions (only when size changes) and GPU-composited translate3d position
+ * using the cached surface size (0 layout reads, 0 left/top layout reflow during drag).
+ */
+function applyBoxDomGpu(
+  el: HTMLDivElement | null,
+  pos: PlacementPoint,
+  box: PlacementBox,
+  surface: { width: number; height: number },
+  scale: number,
+  rotationDeg: number,
+): void {
   if (!el) return;
-  el.style.left = `${(pos.x / DEFAULT_WORLD_BOUNDS.width) * 100}%`;
-  el.style.top = `${(pos.y / DEFAULT_WORLD_BOUNDS.height) * 100}%`;
-  el.style.width = `${(box.w / DEFAULT_WORLD_BOUNDS.width) * 100}%`;
-  el.style.height = `${(box.h / DEFAULT_WORLD_BOUNDS.height) * 100}%`;
+  const wPct = `${(box.w / DEFAULT_WORLD_BOUNDS.width) * 100}%`;
+  const hPct = `${(box.h / DEFAULT_WORLD_BOUNDS.height) * 100}%`;
+  if (el.style.width !== wPct) el.style.width = wPct;
+  if (el.style.height !== hPct) el.style.height = hPct;
+  const tx = (pos.x / DEFAULT_WORLD_BOUNDS.width) * surface.width;
+  const ty = (pos.y / DEFAULT_WORLD_BOUNDS.height) * surface.height;
+  el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale}) rotate(${rotationDeg}deg)`;
 }
 
 /**
@@ -62,25 +76,47 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
   const [ringVisible, setRingVisible] = useState(false);
   const [draggingUi, setDraggingUi] = useState(false);
   const [illegalError, setIllegalError] = useState("");
+  const illegalErrorRef = useRef("");
 
   const ctrlRef = useRef<PlacementController | null>(null);
   const lastValidRef = useRef<PlacementPoint>({ x: 360, y: 200 });
   const boxRef = useRef<PlacementBox>({ w: 80, h: 20 });
+  const surfaceRef = useRef<{ width: number; height: number }>({ width: DEFAULT_WORLD_BOUNDS.width, height: DEFAULT_WORLD_BOUNDS.height });
   const boxElRef = useRef<HTMLDivElement | null>(null);
   const ringHostRef = useRef<HTMLDivElement | null>(null);
   const visualDegRef = useRef(0);
   const subQuarterDegRef = useRef(0);
+  const dragScaleRef = useRef(1);
+
+  const setIllegalOnce = useCallback((msg: string) => {
+    if (illegalErrorRef.current !== msg) {
+      illegalErrorRef.current = msg;
+      setIllegalError(msg);
+    }
+  }, []);
+
+  const measureSurface = useCallback(() => {
+    const r = worldRef.current?.getBoundingClientRect() ?? canvasRef.current?.getBoundingClientRect();
+    if (r && r.width > 0 && r.height > 0) {
+      surfaceRef.current = { width: r.width, height: r.height };
+    }
+    return surfaceRef.current;
+  }, [worldRef, canvasRef]);
+
+  const paintBox = useCallback((pos: PlacementPoint, box: PlacementBox) => {
+    applyBoxDomGpu(boxElRef.current, pos, box, surfaceRef.current, dragScaleRef.current, subQuarterDegRef.current);
+  }, []);
 
   useIsoLayoutEffect(() => {
     if (!active) {
       setRingVisible(false);
       setDraggingUi(false);
-      setIllegalError("");
+      setIllegalOnce("");
       visualDegRef.current = 0;
       subQuarterDegRef.current = 0;
+      dragScaleRef.current = 1;
       if (boxElRef.current) {
         gsap.killTweensOf(boxElRef.current);
-        gsap.set(boxElRef.current, { scale: 1, rotation: 0 });
         boxElRef.current.dataset.rotationDeg = "0";
       }
       ctrlRef.current?.dispose();
@@ -88,13 +124,21 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
       return;
     }
 
+    measureSurface();
     const live = readLiveBox(canvasRef.current);
     lastValidRef.current = live.pos;
     boxRef.current = live.box;
     visualDegRef.current = 0;
     subQuarterDegRef.current = 0;
+    dragScaleRef.current = 1;
     if (boxElRef.current) boxElRef.current.dataset.rotationDeg = "0";
-    applyBoxDom(boxElRef.current, live.pos, live.box);
+    paintBox(live.pos, live.box);
+
+    const onResize = () => {
+      measureSurface();
+      paintBox(lastValidRef.current, boxRef.current);
+    };
+    window.addEventListener("resize", onResize);
 
     const ctrl = createPlacementController({ initial: live.pos, box: live.box, bounds: DEFAULT_WORLD_BOUNDS });
     ctrlRef.current = ctrl;
@@ -106,24 +150,27 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
 
     if (env.testHooksEnabled && typeof window !== "undefined") {
       window.__skbMovePlacement = (x: number, y: number) => {
+        measureSurface();
         const currentBox = readLiveBox(canvasRef.current).box;
         if (gameRef.current?.setPlacement(x, y)) {
           lastValidRef.current = { x, y };
+          boxRef.current = currentBox;
           ctrl.setResolvedPosition(x, y);
-          applyBoxDom(boxElRef.current, { x, y }, currentBox);
-          setIllegalError("");
+          paintBox({ x, y }, currentBox);
+          setIllegalOnce("");
         } else {
-          setIllegalError(WORLD_COPY.placement.illegalPlacement);
+          setIllegalOnce(WORLD_COPY.placement.illegalPlacement);
         }
       };
     }
 
     return () => {
+      window.removeEventListener("resize", onResize);
       unsub();
       ctrl.dispose();
       if (ctrlRef.current === ctrl) ctrlRef.current = null;
     };
-  }, [active, canvasRef, gameRef]);
+  }, [active, canvasRef, gameRef, measureSurface, paintBox, setIllegalOnce]);
 
   const tryMoveRuntime = useCallback(
     (target: PlacementPoint) => {
@@ -131,7 +178,7 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
       const commit = (p: PlacementPoint) => {
         lastValidRef.current = p;
         ctrlRef.current?.setResolvedPosition(p.x, p.y);
-        applyBoxDom(boxElRef.current, p, boxRef.current);
+        paintBox(p, boxRef.current);
       };
       if (!game) {
         commit(target);
@@ -140,14 +187,14 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
       const prev = lastValidRef.current;
       if (game.setPlacement(target.x, target.y)) {
         commit(target);
-        setIllegalError("");
+        setIllegalOnce("");
       } else if (game.setPlacement(target.x, prev.y)) {
         commit({ x: target.x, y: prev.y });
       } else if (game.setPlacement(prev.x, target.y)) {
         commit({ x: prev.x, y: target.y });
       }
     },
-    [gameRef],
+    [gameRef, paintBox, setIllegalOnce],
   );
 
   useDragRelative({
@@ -155,27 +202,23 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
     threshold: PLACEMENT_DRAG_START_PX,
     ignore: "[data-nui-off],button,a,.thumb-confirm",
     onStart: () => {
+      measureSurface();
       const live = readLiveBox(canvasRef.current);
       lastValidRef.current = live.pos;
       boxRef.current = live.box;
-      setIllegalError("");
-      if (boxElRef.current) {
-        gsap.to(boxElRef.current, { scale: 1.08, duration: prefersReducedMotion() ? 0 : 0.15, overwrite: "auto" });
-      }
+      dragScaleRef.current = 1.04;
+      setIllegalOnce("");
+      paintBox(live.pos, live.box);
       ctrlRef.current?.beginDrag(live.pos.x, live.pos.y, live.box);
     },
     onMove: (screenDx, screenDy) => {
-      const surfaceRect =
-        worldRef.current?.getBoundingClientRect() ??
-        canvasRef.current?.getBoundingClientRect() ?? { width: 800, height: 450 };
-      const delta = screenDeltaToWorldDelta(screenDx, screenDy, surfaceRect, DEFAULT_WORLD_BOUNDS);
+      const delta = screenDeltaToWorldDelta(screenDx, screenDy, surfaceRef.current, DEFAULT_WORLD_BOUNDS);
       const next = ctrlRef.current?.moveByDelta(delta.dx, delta.dy);
       if (next) tryMoveRuntime(next);
     },
     onEnd: () => {
-      if (boxElRef.current) {
-        gsap.to(boxElRef.current, { scale: 1, duration: prefersReducedMotion() ? 0 : 0.15, overwrite: "auto" });
-      }
+      dragScaleRef.current = 1;
+      paintBox(lastValidRef.current, boxRef.current);
       ctrlRef.current?.endDrag();
     },
   });
@@ -183,33 +226,43 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
   const handleRotate = useCallback(
     (dir: TurnDirection, stepDeg: 15 | 90 = 90) => {
       if (!active || ctrlRef.current?.getState().dragging) return;
+      measureSurface();
       const boxEl = boxElRef.current;
-      const dur = prefersReducedMotion() ? 0 : 0.2;
       const nextSub = stepDeg === 90 ? 0 : subQuarterDegRef.current + dir * ROTATE_STEP_DEG;
       const crossedQuarter = stepDeg === 90 || nextSub >= 90 || nextSub <= -90;
       if (crossedQuarter && !gameRef.current?.rotate(dir)) {
-        setIllegalError(WORLD_COPY.placement.illegalPlacement);
+        setIllegalOnce(WORLD_COPY.placement.illegalPlacement);
         return;
       }
       if (crossedQuarter) {
         const live = readLiveBox(canvasRef.current);
         lastValidRef.current = live.pos;
         boxRef.current = live.box;
-        applyBoxDom(boxEl, live.pos, live.box);
       }
       const wrappedSub = stepDeg === 90 ? 0 : nextSub >= 90 ? nextSub - 90 : nextSub <= -90 ? nextSub + 90 : nextSub;
       subQuarterDegRef.current = wrappedSub;
       visualDegRef.current = (visualDegRef.current + dir * stepDeg + 360) % 360;
       if (boxEl) {
         boxEl.dataset.rotationDeg = String(visualDegRef.current);
-        const tweenVars = { rotation: wrappedSub, duration: dur, ease: "back.out(2)", overwrite: "auto" as const };
-        if (crossedQuarter) gsap.fromTo(boxEl, { rotation: wrappedSub - dir * stepDeg }, tweenVars);
-        else gsap.to(boxEl, tweenVars);
+        const startRot = crossedQuarter ? wrappedSub - dir * stepDeg : wrappedSub;
+        const animObj = { rot: startRot };
+        if (prefersReducedMotion() || startRot === wrappedSub) {
+          paintBox(lastValidRef.current, boxRef.current);
+        } else {
+          gsap.to(animObj, {
+            rot: wrappedSub,
+            duration: 0.2,
+            ease: "back.out(2)",
+            onUpdate: () => {
+              applyBoxDomGpu(boxElRef.current, lastValidRef.current, boxRef.current, surfaceRef.current, dragScaleRef.current, animObj.rot);
+            },
+          });
+        }
       }
-      setIllegalError("");
+      setIllegalOnce("");
       ctrlRef.current?.notifyRotated(lastValidRef.current, boxRef.current);
     },
-    [active, canvasRef, gameRef],
+    [active, canvasRef, gameRef, measureSurface, paintBox, setIllegalOnce],
   );
 
   useEffect(() => {
@@ -235,10 +288,10 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
   const handleCommit = useCallback(() => {
     const live = readLiveBox(canvasRef.current);
     if (!(gameRef.current?.commitPlacementAt(live.pos.x, live.pos.y) ?? false)) {
-      setIllegalError(WORLD_COPY.placement.illegalPlacement);
+      setIllegalOnce(WORLD_COPY.placement.illegalPlacement);
       ctrlRef.current?.markLanded(live.pos.x, live.pos.y, live.box);
     }
-  }, [canvasRef, gameRef]);
+  }, [canvasRef, gameRef, setIllegalOnce]);
 
   const getObjectAnchorRect = useCallback(
     () => elementRect(boxElRef.current) ?? elementRect(canvasRef.current),

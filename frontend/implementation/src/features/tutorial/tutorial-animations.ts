@@ -26,6 +26,7 @@ export function resetCardsForDeal(refs: TutorialDomRefs, layout: R83TutorialLayo
     }
     if (f) gsap.set(f, { rotationY: 0 });
     if (c) {
+      c.classList.remove("is-open");
       gsap.set(c, {
         scale: layout.s0 * 0.9,
         x: (k - 1) * layout.gap,
@@ -44,15 +45,19 @@ export function forceOpenCardDom(refs: TutorialDomRefs, layout: R83TutorialLayou
     const f = refs.flipRefs.current[j];
     const p = refs.playRefs.current[j];
     if (!c || !f || !p) return;
+    c.classList.toggle("is-open", j === idx);
     gsap.set(c, { zIndex: j === idx ? 60 : j < idx ? 10 + j : 30 - j });
     if (j < idx) {
       gsap.set(c, cardRestTransform(j, layout));
       gsap.set(f, { rotationY: 0 });
+      gsap.set(p, { rotationY: -92, opacity: 0 });
       c.classList.add("is-done");
       const doneEl = refs.doneRefs.current[j];
       if (doneEl) gsap.set(doneEl, { scale: 1 });
     } else if (j > idx) {
       gsap.set(c, cardRestTransform(j, layout));
+      gsap.set(f, { rotationY: 0 });
+      gsap.set(p, { rotationY: -92, opacity: 0 });
     }
     if (j !== idx) p.style.pointerEvents = "none";
   });
@@ -60,9 +65,9 @@ export function forceOpenCardDom(refs: TutorialDomRefs, layout: R83TutorialLayou
   const activeFlip = refs.flipRefs.current[idx];
   const activePlay = refs.playRefs.current[idx];
   if (activeEl && activeFlip && activePlay) {
-    gsap.set(activeEl, { x: (-layout.pw / 2) * layout.fit, y: 0, rotation: 0, scale: layout.fit, opacity: 1 });
+    gsap.set(activeEl, { x: (-layout.pw / 2) * layout.fit + layout.openShiftX, y: 0, rotation: 0, scale: layout.fit, opacity: 1 });
     gsap.set(activeFlip, { rotationY: 180 });
-    gsap.set(activePlay, { rotationY: 0, opacity: 1 });
+    gsap.set(activePlay, { transformPerspective: 1800, transformOrigin: "0% 50%", rotationY: 0, opacity: 1 });
     activePlay.style.pointerEvents = "auto";
   }
 }
@@ -85,7 +90,10 @@ export function buildOpenCardTimeline(
   tl.add(() => {
     TUTORIAL_CARD_INDICES.forEach((j) => {
       const el = refs.cardRefs.current[j];
-      if (el) gsap.set(el, { zIndex: j === idx ? 60 : j < idx ? 10 + j : 30 - j });
+      if (el) {
+        el.classList.toggle("is-open", j === idx);
+        gsap.set(el, { zIndex: j === idx ? 60 : j < idx ? 10 + j : 30 - j });
+      }
     });
   }, 0);
   for (let j = idx + 1; j < 3; j++) {
@@ -106,7 +114,7 @@ export function buildOpenCardTimeline(
     .to(flip, { rotationY: 180, duration: O.flip, ease: "power2.inOut" }, 0)
     .set(play, { opacity: 1 }, O.pageShowAt)
     .to(play, { rotationY: 0, duration: O.bifold, ease: "power3.out" }, O.bifoldAt)
-    .to(card, { x: (-layout.pw / 2) * layout.fit, duration: O.bifold, ease: "power3.out" }, O.bifoldAt)
+    .to(card, { x: (-layout.pw / 2) * layout.fit + layout.openShiftX, duration: O.bifold, ease: "power3.out" }, O.bifoldAt)
     .add(() => {
       forceOpenCardDom(refs, layout, idx);
       onComplete();
@@ -165,6 +173,9 @@ export function buildCloseCardTimeline(
     .to(play, { rotationY: -92, duration: C.foldDuration, ease: C.foldEase }, 0)
     .to(card, { x: 0, duration: C.toCentreDuration, ease: "power2.inOut" }, 0)
     .set(play, { opacity: 0 }, C.foldDuration)
+    .add(() => {
+      card.classList.remove("is-open");
+    }, C.flipAt)
     .to(flip, { rotationY: 0, duration: C.flipDuration, ease: C.easeTuck }, C.flipAt)
     .to(card, { ...cardRestTransform(idx, layout), duration: C.flipDuration, ease: C.easeTuck }, C.flipAt);
   if (doneEl) {

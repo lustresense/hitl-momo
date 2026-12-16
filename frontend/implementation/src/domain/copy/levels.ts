@@ -46,7 +46,7 @@ export const LEVEL_SELECT_COPY = {
   ribbonTag: "Level",
   footTitle: "Pilih level",
   footTitleAllDone: "Semua level selesai",
-  hint: "Dekatkan tangan ke pita (yang dekat menyala) · cubit lalu tarik ke bawah = mulai level",
+  hint: "Arahkan tangan ke pita · cubit lalu tarik ke bawah buat mulai",
   lockedDefault: "Belum bisa dipilih",
   stateLockedSuffix: ", terkunci",
   stateDoneSuffix: ", sudah selesai",
@@ -92,15 +92,20 @@ export interface MomoLevelPromptOptions {
   readonly freshStage?: number | null;
   readonly allDone: boolean;
   readonly nextStage?: number | null;
+  readonly studentName?: string;
 }
 
-/** Port 1:1 kalimat Momo pada bab.js:171. */
-export function formatMomoLevelPrompt({ freshStage, allDone, nextStage }: MomoLevelPromptOptions): string {
+/** Sapaan Momo ringkas pada layar Pilih Level. */
+export function formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentName }: MomoLevelPromptOptions): string {
   if (freshStage) {
     return `Level ${freshStage} sudah kebuka! Dekatkan tangan ke pitanya, lalu cubit dan tarik ke bawah.`;
   }
   if (allDone) {
     return LEVEL_SELECT_COPY.momoAllDone;
   }
-  return `Ini daftar levelnya. Dekatkan tangan ke pita **Level ${nextStage ?? 1}**, lalu cubit dan tarik ke bawah.`;
+  const targetStage = nextStage ?? 1;
+  const cleaned = studentName?.trim();
+  return cleaned
+    ? `Yuk **${cleaned}**, tarik pita **Level ${targetStage}** ke bawah buat mulai!`
+    : `Tarik pita **Level ${targetStage}** ke bawah buat mulai, yuk!`;
 }

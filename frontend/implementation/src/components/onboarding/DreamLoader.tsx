@@ -575,11 +575,11 @@ export function DreamLoader({
       const isWorker = warmRuntime === "monui-worker";
       if (status.kind === "loading" || status.kind === "idle") {
         setLoadFailed(false);
-        setStatusText(isWorker ? "Mengunduh model & WASM NUI…" : "Memuat pengenal tangan…");
+        setStatusText(isWorker ? "Menyiapkan sensor tangan…" : "Memuat sensor tangan…");
         animateProgress(45);
       } else if (status.kind === "warming") {
         setLoadFailed(false);
-        setStatusText(isWorker ? "Memanaskan model NUI (coldstart)…" : `Menyiapkan pengenal tangan (${status.delegate})…`);
+        setStatusText("Sebentar ya, sensor tangan lagi disiapkan…");
         animateProgress(75);
       } else if (status.kind === "failed") {
         setStatusText(isWorker ? "Model NUI gagal dimuat. Coba lagi atau pakai mouse." : "Pelacak gagal dimuat. Coba lagi atau gunakan pointer.");

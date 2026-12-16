@@ -212,7 +212,7 @@ describe("NUI copy (src/domain/copy/nui.ts)", () => {
   it("matches sandbox hand.js legend text verbatim and provides camera + non-dev variants (SEDANG-1)", () => {
     expect(NUI_LEGEND.simOnSegments.map((s) => s.text).join("")).toBe(NUI_LEGEND.simOnPlain);
     expect(NUI_LEGEND.simOnPlain).toBe(
-      "Simulasi tangan · mouse = tangan (lihat kartu kamera) · tahan klik = cubit-tahan · tahan lalu geser = tarik · kursor cuma ada di kanvas · H = mouse biasa",
+      "Simulasi tangan · gerak mouse = gerak tangan · tahan klik = cubit dan tahan · tahan lalu geser = tarik · H = mouse biasa",
     );
     expect(NUI_LEGEND.simOnBaseSegments.map((s) => s.text).join("") + NUI_LEGEND.simOnDevSuffix).toBe(
       NUI_LEGEND.simOnPlain,
@@ -221,7 +221,7 @@ describe("NUI copy (src/domain/copy/nui.ts)", () => {
     expect(NUI_LEGEND.simOffPlain).toBe("Simulasi tangan mati · kursor mouse biasa · H = nyalakan lagi");
     expect(NUI_LEGEND.handSegments.map((s) => s.text).join("")).toBe(NUI_LEGEND.handPlain);
     expect(NUI_LEGEND.handPlain).toBe(
-      "Tangan kamera aktif · cubit dan tahan = pilih · cubit lalu geser = tarik · kursor cuma ada di kanvas",
+      "Kamera tangan aktif · cubit dan tahan = pilih · cubit lalu geser = tarik",
     );
   });
 

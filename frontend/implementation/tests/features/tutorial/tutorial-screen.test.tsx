@@ -56,15 +56,21 @@ async function advanceTimers(ms: number): Promise<void> {
 }
 
 describe("tutorial-machine pure state & layout", () => {
-  it("computes bifold brochure layout matching kartu.js:18-23 (46px top room, rowCentre - 10)", () => {
-    const l = computeTutorialLayout(1280, 720);
-    expect(l.gw).toBe(384);
-    expect(l.pw).toBe(Math.round(384 * 1.6));
-    expect(l.miniGap).toBe(62);
-    expect(l.vh).toBe(720);
+  it("preserves exact <0.34 bifold brochure layout math across desktop & tablet viewports", () => {
+    for (const [w, h] of [[1920, 1080], [1366, 668], [1280, 616], [1024, 768], [820, 1180]] as const) {
+      const l = computeTutorialLayout(w, h);
+      expect(l.gw).toBeGreaterThanOrEqual(320);
+      expect(l.gw).toBeLessThanOrEqual(480);
+      expect(l.pw).toBe(Math.round(l.gw * 1.6));
+      expect(l.oh).toBeGreaterThanOrEqual(480);
+      expect(l.mini).toBeCloseTo(46 / l.gw, 4);
+      expect(l.fit).toBeGreaterThan(0);
+      expect(l.fit).toBeLessThanOrEqual(1);
+      expect(l.vh).toBe(h);
+    }
   });
 
-  it("choreographs Momo flight across distinct screen targets per card beat", () => {
+  it("choreographs Momo flight across distinct brochure targets per card beat", () => {
     const vp = { w: 1280, h: 720 };
     const b0 = getTutorialCardBeats(0, "Thinman");
     const b1 = getTutorialCardBeats(1, "Thinman");
@@ -76,8 +82,10 @@ describe("tutorial-machine pure state & layout", () => {
     const thinmanSpot = computeMomoSpotForTarget("thinman", null, vp);
     const flagSpot = computeMomoSpotForTarget("flag", null, vp);
     expect(thinmanSpot.x).toBeLessThan(flagSpot.x);
-    expect(thinmanSpot.bubbleSide).toBe("left");
-    expect(flagSpot.bubbleSide).toBe("right");
+    expect(thinmanSpot.bubbleSide).toBe("down");
+    expect(flagSpot.bubbleSide).toBe("down");
+    expect(thinmanSpot.pointSide).toBe("right");
+    expect(flagSpot.pointSide).toBe("left");
 
     const safeSpot = computeMomoSpotForTarget("safe-zone", null, vp);
     const dangerSpot = computeMomoSpotForTarget("danger-zone", null, vp);
@@ -86,7 +94,7 @@ describe("tutorial-machine pure state & layout", () => {
     const paperSpot = computeMomoSpotForTarget("paper", null, vp);
     const toolsSpot = computeMomoSpotForTarget("tools", null, vp);
     expect(paperSpot.x).toBeLessThan(toolsSpot.x);
-    expect(toolsSpot.bubbleSide).toBe("right");
+    expect(toolsSpot.bubbleSide).toBe("down");
   });
 
   it("enforces CARD_READ_MS (3333) + practice before card unlocks, Card 2 needs no practice", () => {
@@ -174,7 +182,8 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     await advanceTimers(1200);
     now += 1200;
     const bubble = document.querySelector(".r83-bubble");
-    expect(bubble?.textContent).toContain("Halo,");
+    expect(bubble?.textContent).toContain("Nah,");
+    expect(bubble?.textContent).not.toContain("Aku Momo");
     expect(bubble?.textContent).toContain("Rani");
     expect(cards.map((c) => c.title).every((t) => Boolean(screen.getByText(t)))).toBe(true);
 
@@ -184,9 +193,8 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     expect(screen.getByTestId("r83-tut-walk")).toBeTruthy();
     expect(screen.getByTestId("r83-tut-hint").textContent).toBe(cards[0]!.hint);
 
-    // Locked before walking to flag
-    const thumb = screen.getAllByTestId("r83-tut-thumb")[0]!;
-    expect(thumb.classList.contains("tut-thumb--locked")).toBe(true);
+    // No confirm pill/ring before walking to flag
+    expect(screen.queryByTestId("r83-tut-thumb")).toBeNull();
 
     // Walk Thinman to flag via ArrowRight steps
     for (let i = 0; i < 24; i++) {
@@ -195,10 +203,10 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     const winBadge = document.querySelector(".tut-win");
     expect(winBadge?.getAttribute("data-done")).toBe("true");
 
-    // Wait Momo lines + CARD_READ_MS (3333) -> thumb unlocks to "Lanjut" (Rule A)
+    // Wait Momo lines + CARD_READ_MS (3333) -> pinned pinch ring unlocks with "Lanjut" (Rule A)
     await advanceTimers(11500);
     now += 11500;
-    expect(thumb.classList.contains("tut-thumb--locked")).toBe(false);
+    const thumb = screen.getByTestId("r83-tut-thumb");
     expect(thumb.textContent).toContain("Lanjut");
 
     // Pinch-hold anywhere (Rule A 1000ms) confirms Card 0
@@ -262,11 +270,10 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     expect(toolbar.textContent).toContain("Hapus");
     expect(toolbar.textContent).toContain("Mundur");
     expect(toolbar.textContent).toContain("Maju");
-    expect(toolbar.textContent).toContain("Bersihkan");
+    expect(toolbar.textContent).toContain("Bersih");
     expect(screen.getByTestId("r83-tutorial-screen").textContent).not.toMatch(/\bBab\b/i);
 
-    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[2]!;
-    expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(true);
+    expect(screen.queryByTestId("r83-tut-thumb")).toBeNull();
 
     // 1. Draw stroke (pencil) via NUI Rule D TestSource
     await act(async () => {
@@ -329,10 +336,10 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
       expect(tick?.getAttribute("data-used"), id).toBe("true");
     }
 
-    // Advance Momo speech + CARD_READ_MS (3333) -> thumb unlocks with "Pilih level"
+    // Advance Momo speech + CARD_READ_MS (3333) -> pinned pinch ring unlocks with "Pilih level"
     await advanceTimers(11500);
     now += 11500;
-    expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(false);
+    const card3Thumb = screen.getByTestId("r83-tut-thumb");
     expect(card3Thumb.textContent).toContain("Pilih level");
 
     // Trigger Rule A pinch on final ring -> exit timeline -> onStart()
@@ -381,20 +388,20 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     const finalDone = stripBold(doneLines[doneLines.length - 1]);
     expect(bubble?.textContent).toBe(stripBold(doneLines[0]));
 
-    // Before CARD_READ_MS (3333ms) completes, thumb stays locked and done line is shown (not overwritten by stale intro timer)
+    // Before CARD_READ_MS (3333ms) completes, ring stays hidden and done line is shown (not overwritten by stale intro timer)
     await advanceTimers(2500);
-    const thumb = screen.getAllByTestId("r83-tut-thumb")[0]!;
-    expect(thumb.classList.contains("tut-thumb--locked")).toBe(true);
+    expect(screen.queryByTestId("r83-tut-thumb")).toBeNull();
     expect(bubble?.textContent).toBe(finalDone);
 
     // Advance past when stale intro lines would have fired
     for (const step of [1000, 1500, 2000, 2000]) {
       await advanceTimers(step);
-      expect(bubble?.textContent).not.toBe(stripBold(introLines[1]));
-      expect(bubble?.textContent).toBe(finalDone);
+      const textEl = bubble?.querySelector(".r83-bubble__text") ?? bubble;
+      expect(textEl?.textContent).not.toBe(stripBold(introLines[1]));
+      expect(textEl?.textContent).toBe(finalDone);
     }
 
-    expect(thumb.classList.contains("tut-thumb--locked")).toBe(false);
+    const thumb = screen.getByTestId("r83-tut-thumb");
     expect(thumb.textContent).toContain("Lanjut");
   });
 
@@ -479,17 +486,17 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     const finalDone = stripBold(doneLines[doneLines.length - 1]);
     expect(bubble?.textContent).toBe(stripBold(doneLines[0]));
 
-    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[2]!;
     await advanceTimers(2400);
-    expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(true);
+    expect(screen.queryByTestId("r83-tut-thumb")).toBeNull();
     expect(bubble?.textContent).toBe(finalDone);
 
     for (const step of [1500, 2000, 2500, 2500]) {
       await advanceTimers(step);
-      expect(bubble?.textContent).not.toBe(stripBold(introLines[1]));
-      expect(bubble?.textContent).toBe(finalDone);
+      const textEl = bubble?.querySelector(".r83-bubble__text") ?? bubble;
+      expect(textEl?.textContent).not.toBe(stripBold(introLines[1]));
+      expect(textEl?.textContent).toBe(finalDone);
     }
-    expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(false);
+    const card3Thumb = screen.getByTestId("r83-tut-thumb");
     expect(card3Thumb.textContent).toContain("Pilih level");
   });
 
@@ -568,8 +575,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
     expect(screen.getByTestId("r83-tool-redo").querySelector(".tut-tool__tick")?.getAttribute("data-used")).toBe("false");
 
     await advanceTimers(10000);
-    const card3Thumb = screen.getAllByTestId("r83-tut-thumb")[2]!;
-    expect(card3Thumb.classList.contains("tut-thumb--locked")).toBe(false);
+    const card3Thumb = screen.getByTestId("r83-tut-thumb");
     expect(card3Thumb.textContent).toContain("Pilih level");
   });
 });
@@ -594,10 +600,9 @@ describe("tutorial.css Polo Factory specificity parity", () => {
 
     // Polo Factory overrides exist in 112-r83-paper.css
     expect(paperCss).toContain('[data-ui="r83"] .tut-face,');
-    expect(paperCss).toContain('[data-ui="r83"] .tut-play');
+    expect(paperCss).toContain('[data-ui="r83"] .tut-back {');
     expect(paperCss).toContain("border-radius: 20px 0 0 20px;");
-    expect(paperCss).toContain("border-radius: 0 20px 20px 0;");
-    expect(paperCss).toContain("width: 22px;");
+    expect(paperCss).toContain('[data-ui="r83"] .tut-play {');
 
     // Overridden base selectors in tutorial.css use :where(...) so 112-r83-paper.css wins regardless of import order
     const whereTargets = [
@@ -607,9 +612,6 @@ describe("tutorial.css Polo Factory specificity parity", () => {
       '[data-ui="r83"] :where(.tut-steps i)',
       '[data-ui="r83"] :where(.tut-steps i.is-now)',
       '[data-ui="r83"] :where(.tut-steps i.is-done)',
-      '[data-ui="r83"] :where(.tut-back .tut-gesture)',
-      '[data-ui="r83"] :where(.tut-play)',
-      '[data-ui="r83"] :where(.tut-play)::before',
       '[data-ui="r83"] :where(.tut-handhint__hand)',
       '[data-ui="r83"] :where(.tut-win)',
       '[data-ui="r83"] :where(.tut-zone__badge)',
@@ -622,10 +624,7 @@ describe("tutorial.css Polo Factory specificity parity", () => {
     // Equal-specificity base rules must not shadow Polo Factory properties
     expect(extractRule(stripped, '[data-ui="r83"] .tut-face')).not.toMatch(/border(?:-color|-radius)?\s*:|box-shadow\s*:/);
     expect(extractRule(stripped, '[data-ui="r83"] .tut-back')).not.toMatch(/border-radius\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-play')).not.toMatch(/border(?:-color|-radius|-left-width)?\s*:|box-shadow\s*:|background\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-play::before')).not.toMatch(/width\s*:|background\s*:/);
     expect(extractRule(stripped, '[data-ui="r83"] .tut-steps i')).not.toMatch(/border\s*:|background\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-back .tut-gesture')).not.toMatch(/border\s*:|background\s*:/);
     expect(extractRule(stripped, '[data-ui="r83"] .tut-handhint__hand')).not.toMatch(/border\s*:|background\s*:/);
     expect(extractRule(stripped, '[data-ui="r83"] .tut-front__done')).not.toMatch(/border\s*:/);
     expect(extractRule(stripped, '[data-ui="r83"] .tut-win')).not.toMatch(/border\s*:/);

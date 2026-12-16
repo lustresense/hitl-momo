@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import { LegacyGlyph, OwnerIcon } from "@/src/components/ui/owner-icons";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
 import { CharacterAnimationAdapter } from "@/src/game/character/character-animation-adapter";
@@ -36,54 +35,17 @@ export function CardSafeDanger({ active }: CardSafeDangerProps) {
   const hopRef = useRef<HTMLDivElement | null>(null);
   const ouchRef = useRef<HTMLDivElement | null>(null);
 
+  // Pose statis (tanpa animasi loncat/goyang) agar perhatian siswa fokus ke panduan Momo.
   useEffect(() => {
-    const root = rootRef.current;
     const hop = hopRef.current;
     const ouch = ouchRef.current;
-    if (!root || !hop || !ouch) return;
-
+    if (!hop || !ouch) return;
     const hopAd = new CharacterAnimationAdapter({ variant: "A" });
     const ouchAd = new CharacterAnimationAdapter({ variant: "A" });
-    let lastHop = "";
-    let lastOuch = "";
-    let acc = 0;
-    let last = typeof performance !== "undefined" ? performance.now() : Date.now();
-    let rafId = 0;
-    const minStep = 1 / FIGURE_FPS;
-
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-      last = now;
-      acc += dt;
-      if (acc >= minStep) {
-        const step = Math.min(0.066, acc);
-        acc = 0;
-        hopAd.update({ x: 0, y: 0, vx: 0, vy: -250, grounded: false, facing: 1 }, step);
-        ouchAd.update({ x: 0, y: 0, vx: 0, vy: 0, grounded: true, facing: 1, terminalPhase: "fail" }, step);
-        const hopSvg = hopAd.renderSvg(1);
-        const ouchSvg = ouchAd.renderSvg(1);
-        if (hopSvg !== lastHop) {
-          lastHop = hopSvg;
-          hop.innerHTML = hopSvg;
-        }
-        if (ouchSvg !== lastOuch) {
-          lastOuch = ouchSvg;
-          ouch.innerHTML = ouchSvg;
-        }
-      }
-      if (active) rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-
-    const ctx = gsap.context(() => {
-      gsap.to(hop, { yPercent: -34, duration: 0.5, ease: "power2.out", yoyo: true, repeat: -1, repeatDelay: 0.1 });
-      gsap.to(ouch, { x: 3, rotation: 3, duration: 0.125, ease: "none", yoyo: true, repeat: -1 });
-    }, root);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      ctx.revert();
-    };
+    hopAd.update({ x: 0, y: 0, vx: 0, vy: 0, grounded: true, facing: 1 }, 1 / FIGURE_FPS);
+    ouchAd.update({ x: 0, y: 0, vx: 0, vy: 0, grounded: true, facing: 1, terminalPhase: "fail" }, 1 / FIGURE_FPS);
+    hop.innerHTML = hopAd.renderSvg(1);
+    ouch.innerHTML = ouchAd.renderSvg(1);
   }, [active]);
 
   return (
@@ -138,7 +100,6 @@ export function CardSafeDanger({ active }: CardSafeDangerProps) {
         <ObjectChips behavior="neutral" />
       </section>
 
-      <i className="tut-tear" aria-hidden="true" />
     </div>
   );
 }

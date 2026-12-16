@@ -91,6 +91,16 @@ export function momoBase(vp: Viewport): Base {
   return { w, h: Math.round((w * 2058) / 1389) };
 }
 
+/**
+ * On-screen rect of Momo from pose math alone: base * scale around the pose centre. No DOM read, so the bubble
+ * can reposition every frame without a forced reflow (R12 PERF-1).
+ */
+export function poseRect(pose: Readonly<Pose>, base: Readonly<Base>): Rect {
+  const w = base.w * pose.s, h = base.h * pose.s;
+  const left = pose.x - w / 2, top = pose.y - h / 2;
+  return { left, top, right: left + w, bottom: top + h, width: w, height: h };
+}
+
 /** All 6 Momo anchor positions from ui.js:52-61 and end.js:145-148. */
 export function anchorPoint(name: AnchorName, vp: Viewport, b: Base, target?: EndingTarget): AnchorPoint {
   switch (name) {
@@ -175,7 +185,7 @@ export function placeBubble(i: BubbleInput): BubbleLayout {
         : null;
 
   if (verticalSide) {
-    const bw = Math.min(clamp(W * 0.42, 360, 600), W - 24);
+    const bw = i.renderedWidth ? Math.min(i.renderedWidth, W - 24) : Math.min(clamp(W * 0.42, 360, 600), W - 24);
     const left = clamp(mr.left + mr.width / 2 - bw / 2, 12, W - bw - 12);
     const top = clamp(verticalSide === "up" ? mr.top - i.height - 10 : mr.bottom + 10, 12, H - i.height - 12);
     return {
@@ -204,7 +214,7 @@ export function placeBubble(i: BubbleInput): BubbleLayout {
     bw = Math.min(bw, Math.max(200 - i.extra, mr.left - BUBBLE_GAP - 10 - i.extra));
     left = Math.max(10, mr.left - (i.renderedWidth ?? bw + i.extra) - BUBBLE_GAP);
   }
-  const top = clamp(mr.top + mr.height * 0.1, 12, H - i.height - 20);
+  const top = clamp(mr.top + mr.height * 0.1, 12, Math.max(12, H - i.height - 96));
   return {
     left: Math.round(left), top: Math.round(top), width: bw, side,
     tailY: Math.round(clamp(mr.top + mr.height * 0.3 - top, 34, Math.max(35, i.height - 34))),

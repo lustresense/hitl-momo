@@ -7,6 +7,7 @@ import type { LevelDefinition } from "@/src/domain/levels";
 import type { CreationStore, WorldCreation } from "@/src/game/creation-store";
 import type { GameController } from "@/src/game/game-controller";
 import type { GameOutcome } from "@/src/game/kaplay-runtime";
+import type { WorldVisualSyncState } from "@/src/game/runtime/types";
 
 export interface UseWorldRuntimeOptions {
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -17,6 +18,7 @@ export interface UseWorldRuntimeOptions {
   readonly onCreationsChange: (items: WorldCreation[]) => void;
   readonly onBumpDrawingRevision: () => void;
   readonly onBackToLevels: () => void;
+  readonly onVisualSync?: (state: WorldVisualSyncState) => void;
 }
 
 export interface WorldRuntimeHandle {
@@ -102,6 +104,10 @@ export function useWorldRuntime(options: UseWorldRuntimeOptions): WorldRuntimeHa
           },
           {
             integrated: true,
+            vectorOverlay: Boolean(cur.onVisualSync),
+            onVisualSync: (visual) => {
+              if (!cancelled) latestRef.current.onVisualSync?.(visual);
+            },
             creations: cur.creations.snapshot(),
             onCreationsChange: (items) => latestRef.current.onCreationsChange(items),
             onStuckChange: (nextStuck) => {

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { MomoEngine, MOMO_ASPECT, clampFog, type MomoExpression } from "./momo-engine";
 
 export interface MomoAvatarProps {
@@ -25,8 +25,17 @@ export interface MomoAvatarProps {
   label?: string;
 }
 
+export interface MomoAvatarHandle {
+  /** Pupil offset in art units, applied without a React render. */
+  setGaze(offset: { x: number; y: number } | null): void;
+  /** On-screen velocity in px/s, used for the tail/wing trail. */
+  setExternalVelocity(vx: number, vy: number): void;
+  /** Host height in px, so the engine never measures layout itself. */
+  setHostHeight(h: number): void;
+}
+
 /** The Owner's animated Momo as a React slot. Purely visual: no input, no decisions, no object creation. */
-export function MomoAvatar({ expression, height = 64, trackMotion = false, flapKey = 0, waveKey = 0, sleeping = false, fog = 0, pointKey = 0, pointSide = "right", gaze = null, className, label = "Momo" }: MomoAvatarProps) {
+export const MomoAvatar = forwardRef<MomoAvatarHandle, MomoAvatarProps>(function MomoAvatar({ expression, height = 64, trackMotion = false, flapKey = 0, waveKey = 0, sleeping = false, fog = 0, pointKey = 0, pointSide = "right", gaze = null, className, label = "Momo" }: MomoAvatarProps, ref) {
   const host = useRef<HTMLSpanElement>(null);
   const engine = useRef<MomoEngine | null>(null);
   const expressionRef = useRef(expression);
@@ -64,6 +73,15 @@ export function MomoAvatar({ expression, height = 64, trackMotion = false, flapK
   useEffect(() => { if (pointKey > 0) engine.current?.point(pointSide); }, [pointKey, pointSide]);
   useEffect(() => { if (waveKey > 0) engine.current?.wave(); }, [waveKey]);
 
+  // Per-frame consumers (gaze, velocity, host height) go straight to the engine: 0 React renders.
+  useImperativeHandle(ref, () => ({
+    setGaze: (offset) => engine.current?.setGaze(offset),
+    setExternalVelocity: (vx, vy) => engine.current?.setExternalVelocity(vx, vy),
+    setHostHeight: (h) => engine.current?.setHostHeight(h),
+  }), []);
+
+  useEffect(() => { engine.current?.setHostHeight(height); }, [height]);
+
   return (
     <span
       ref={host}
@@ -75,4 +93,4 @@ export function MomoAvatar({ expression, height = 64, trackMotion = false, flapK
       style={{ display: "inline-block", height, width: height * MOMO_ASPECT, flex: "0 0 auto", overflow: "visible" }}
     />
   );
-}
+});

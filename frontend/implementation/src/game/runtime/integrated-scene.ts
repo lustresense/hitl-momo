@@ -26,6 +26,7 @@ import type {
   KaplayGameHandle,
   KaplayGameOptions,
   SceneObject,
+  WorldVisualSyncState,
 } from "./types";
 import { buildStageWorld, playerSpawnPoint, type PlayerObject } from "./world-setup";
 
@@ -85,6 +86,11 @@ class IntegratedScene {
   private phase: GamePhase = "falling";
   private settled = false;
   private destroyed = false;
+  private readonly geometryJson: string;
+  private committedBoxes: WorldCreation[] = [];
+  private committedList: WorldCreation[] = [];
+  private committedJson = "[]";
+  private structureVersion = 0;
   private input: DirectionInput = noInput();
   private pending: WorldCreation;
   private pendingArt: SceneObject;
@@ -100,7 +106,9 @@ class IntegratedScene {
     const geometry = getStageGeometry(o.level.stage);
     this.geometry = geometry;
     this.sceneScale = (1.1 * geometry.world.width) / geometry.source.width;
+    this.geometryJson = JSON.stringify(geometry);
     this.creations = new Map((o.creations ?? []).map((item) => [item.id, cloneCreation(item)]));
+    this.rebuildCommittedCache();
     this.pending = createPendingCreation(o, geometry);
     // Find the nearest legal initial footprint without changing the placement rules.
     const initial = this.pending;
@@ -134,11 +142,13 @@ class IntegratedScene {
       bridge: this.characterBridge,
       stage: o.level.stage,
       sceneScale: this.sceneScale,
+      hideCanvasSprite: Boolean(o.vectorOverlay),
       isDestroyed: () => this.destroyed,
     });
 
     this.drawCreation = createCreationRenderer(k, labelFont, () => this.destroyed, {
       shapeCollider: Boolean(o.shapeCollider ?? true),
+      hideCanvasArt: Boolean(o.vectorOverlay),
     });
     for (const item of this.creations.values()) {
       this.rendered.set(item.id, this.drawCreation(item, true));
@@ -150,7 +160,10 @@ class IntegratedScene {
       this.pending.y,
       FALL_DURATION,
       (y) => {
-        if (!this.destroyed && this.phase === "falling") this.pendingArt.pos.y = y;
+        if (!this.destroyed && this.phase === "falling") {
+          this.pendingArt.pos.y = y;
+          this.emitVisualSync();
+        }
       },
       k.easings.easeOutCubic,
     );
@@ -163,6 +176,7 @@ class IntegratedScene {
     k.onFixedUpdate(() => this.fixedStep());
     k.onUpdate(() => this.update());
     this.writeTelemetry();
+    this.emitVisualSync();
   }
 
   /** The handle the GameController drives the scene with. */
@@ -321,13 +335,48 @@ class IntegratedScene {
     this.o.onFallComplete();
   }
 
+  private rebuildCommittedCache(): void {
+    this.committedList = [...this.creations.values()].map(cloneCreation);
+    this.committedBoxes = this.committedList.map(asBox);
+    this.committedJson = JSON.stringify(this.committedList);
+    this.structureVersion += 1;
+  }
+
+  private emitVisualSync(): void {
+    if (!this.o.onVisualSync || !this.playerAlive()) return;
+    const vbox = this.character.getVisualBox();
+    const artPos = this.pendingArt?.exists?.() && this.pendingArt.pos ? this.pendingArt.pos : null;
+    const state: WorldVisualSyncState = {
+      phase: this.phase,
+      player: {
+        x: this.player.pos.x,
+        y: this.player.pos.y,
+        frameId: this.characterBridge.getCurrentFrameId(),
+        facing: this.characterBridge.getFacing(),
+        offsetX: vbox.offsetX,
+        offsetY: vbox.offsetY,
+        width: vbox.width,
+        height: vbox.height,
+      },
+      pending: {
+        item: this.pending,
+        x: artPos ? artPos.x : this.pending.x,
+        y: artPos ? artPos.y : this.pending.y,
+        visible: this.phase !== "gameplay" && !this.creations.has(this.pending.id),
+      },
+      committed: this.committedList,
+      structureVersion: this.structureVersion,
+    };
+    this.o.onVisualSync(state);
+  }
+
   private setPlacement(x: number, y: number): boolean {
     if (
       this.phase !== "placing" ||
       !integratedPlacementAllowed(
         footprintOf({ ...this.pending, x, y }),
         this.geometry,
-        this.snapshot().map(asBox),
+        this.committedBoxes,
         this.pending.id,
       )
     ) {
@@ -335,7 +384,9 @@ class IntegratedScene {
     }
     this.pending = { ...this.pending, x, y };
     this.pendingArt.pos = this.k.vec2(x, y);
-    this.writeTelemetry();
+    this.o.canvas.dataset.objectX = String(x);
+    this.o.canvas.dataset.objectY = String(y);
+    this.emitVisualSync();
     return true;
   }
 
@@ -358,8 +409,10 @@ class IntegratedScene {
     this.pending = cloneCreation(item);
     this.pendingArt = this.drawCreation(this.pending, false);
     this.phase = "placing";
+    this.structureVersion += 1;
     this.resetPlayer();
     this.writeTelemetry();
+    this.emitVisualSync();
     this.o.onReposition();
     return true;
   }
@@ -388,9 +441,13 @@ class IntegratedScene {
     if (committed) {
       this.creations.set(turned.id, cloneCreation(turned));
       this.rendered.set(turned.id, this.pendingArt);
+      this.rebuildCommittedCache();
       this.o.onCreationsChange?.(this.snapshot());
+    } else {
+      this.structureVersion += 1;
     }
     this.writeTelemetry();
+    this.emitVisualSync();
     return true;
   }
 
@@ -408,6 +465,7 @@ class IntegratedScene {
     this.pendingArt = this.drawCreation(this.pending, true);
     this.rendered.set(this.pending.id, this.pendingArt);
     this.phase = "gameplay";
+    this.rebuildCommittedCache();
     this.resetPlayer();
     const { dataset } = this.o.canvas;
     Object.assign(dataset, {
@@ -417,6 +475,7 @@ class IntegratedScene {
       commitCount: String(Number(dataset.commitCount ?? 0) + 1),
     });
     this.writeTelemetry();
+    this.emitVisualSync();
     this.o.onCreationsChange?.(this.snapshot());
     this.o.onCommitPlacement();
     return true;
@@ -467,6 +526,7 @@ class IntegratedScene {
     if (this.phase === "gameplay" && !this.settled && this.player.pos.y > this.geometry.killY) {
       this.reportOutcome("fail", "Jatuh ke jurang!");
     }
+    this.emitVisualSync();
     this.writeTelemetry();
   }
 
@@ -481,8 +541,9 @@ class IntegratedScene {
       pendingArt,
       pending: asBox(this.pending),
       committed: this.creations,
-      committedSnapshot: this.snapshot(),
+      committedJson: this.committedJson,
       geometry: this.geometry,
+      geometryJson: this.geometryJson,
     });
   }
 }

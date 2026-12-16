@@ -1,7 +1,7 @@
 "use client";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { MomoAvatar } from "@/src/components/momo/MomoAvatar";
+import { MomoAvatar, type MomoAvatarHandle } from "@/src/components/momo/MomoAvatar";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import {
   anchorPoint, clamp, momoBase, momoPath, samplePath, topAlertAnchorPoint,
@@ -11,6 +11,8 @@ import { useHandReacquireAlert } from "./hand-reacquire-alert";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const ALERT_FLIGHT_MS = 420;
+/** Target rect re-read interval for gaze tracking. Cheap enough to stay smooth, rare enough to skip layout churn. */
+const GAZE_TARGET_MS = 180;
 const RETURN_FLIGHT_MS = 450;
 
 interface ActiveFlight { start: number; duration: number; points: readonly PathPoint[]; resolve: () => void }
@@ -30,6 +32,8 @@ export interface MomoStageHandle {
   rect(): Rect | null;
   anchor(): AnchorName;
   pose(): Readonly<Pose>;
+  /** Momo's unscaled art box; combine with pose() to get the on-screen rect without reading layout. */
+  base(): Readonly<Base>;
   element(): HTMLDivElement | null;
 }
 
@@ -89,36 +93,43 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
   const gazeFnRef = useRef(gazeTarget);
   gazeFnRef.current = gazeTarget;
   const hasGaze = Boolean(gazeTarget) && !alertActive;
-  const [gaze, setGaze] = useState<{ x: number; y: number } | null>(null);
+  const avatarRef = useRef<MomoAvatarHandle>(null);
 
+  /**
+   * Gaze runs entirely through the avatar handle: Momo's own centre comes from poseRef (no layout read) and the
+   * target rect is re-read at most every GAZE_TARGET_MS. Zero React renders per frame (R12 PERF-2).
+   */
   useEffect(() => {
-    if (!hasGaze || typeof window === "undefined") {
-      setGaze(null);
+    if (typeof window === "undefined") return;
+    if (!hasGaze) {
+      avatarRef.current?.setGaze(null);
       return;
     }
     let raf = 0;
     let lastX = Number.NaN;
     let lastY = Number.NaN;
-    const stepGaze = () => {
+    let target: { left: number; top: number; width: number; height: number } | null = null;
+    let targetAt = -Infinity;
+    const stepGaze = (now: number) => {
       const fn = gazeFnRef.current;
-      const el = hostRef.current;
-      if (fn && el) {
-        const t = fn();
-        const mr = el.getBoundingClientRect();
-        if (t && mr.width > 0 && mr.height > 0) {
-          const tx = t.left + t.width / 2;
-          const ty = t.top + t.height / 2;
-          const mx = mr.left + mr.width / 2;
-          const my = mr.top + mr.height * 0.34;
-          const angle = Math.atan2(ty - my, tx - mx);
-          const dist = Math.min(1, Math.hypot(tx - mx, ty - my) / 400);
-          const gx = Math.round(Math.cos(angle) * 34 * dist);
-          const gy = Math.round(Math.sin(angle) * 28 * dist);
-          if (gx !== lastX || gy !== lastY) {
-            lastX = gx;
-            lastY = gy;
-            setGaze({ x: gx, y: gy });
-          }
+      if (fn && now - targetAt >= GAZE_TARGET_MS) {
+        targetAt = now;
+        target = fn();
+      }
+      const b = baseRef.current, p = poseRef.current;
+      if (target && b.w > 0 && b.h > 0) {
+        const tx = target.left + target.width / 2;
+        const ty = target.top + target.height / 2;
+        const mx = p.x;
+        const my = p.y - (b.h * p.s) / 2 + (b.h * p.s) * 0.34;
+        const angle = Math.atan2(ty - my, tx - mx);
+        const dist = Math.min(1, Math.hypot(tx - mx, ty - my) / 400);
+        const gx = Math.round(Math.cos(angle) * 34 * dist);
+        const gy = Math.round(Math.sin(angle) * 28 * dist);
+        if (gx !== lastX || gy !== lastY) {
+          lastX = gx;
+          lastY = gy;
+          avatarRef.current?.setGaze({ x: gx, y: gy });
         }
       }
       raf = window.requestAnimationFrame(stepGaze);
@@ -126,6 +137,23 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
     raf = window.requestAnimationFrame(stepGaze);
     return () => { window.cancelAnimationFrame(raf); };
   }, [hasGaze]);
+
+  /** Screen-space velocity from the pose delta, pushed into the engine so it never measures layout (PERF-3). */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let raf = 0;
+    let last = { x: poseRef.current.x, y: poseRef.current.y, t: nowMs() };
+    const tick = () => {
+      const now = nowMs();
+      const p = poseRef.current;
+      const dt = Math.max(0.001, (now - last.t) / 1000);
+      avatarRef.current?.setExternalVelocity((p.x - last.x) / dt, (p.y - last.y) / dt);
+      last = { x: p.x, y: p.y, t: now };
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => { window.cancelAnimationFrame(raf); };
+  }, []);
 
   const computeAnchor = useCallback((name: AnchorName) => {
     if (typeof window === "undefined") return { x: 0, y: 0, s: 1 };
@@ -148,6 +176,8 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
     el.style.height = `${b.h}px`;
     el.style.transformOrigin = "50% 50%";
     el.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) translate(-50%,-50%) rotate(${p.r.toFixed(2)}deg) scale(${Math.max(0.015, p.s).toFixed(4)})`;
+    el.dataset.flying = flightRef.current ? "true" : "false";
+    avatarRef.current?.setHostHeight(b.h);
   }, []);
 
   const cancelFlight = useCallback(() => {
@@ -261,6 +291,7 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
     },
     anchor: () => anchorRef.current,
     pose: () => ({ ...poseRef.current }),
+    base: () => ({ ...baseRef.current }),
     element: () => hostRef.current,
   }), [applyPose, cancelFlight, computeAnchor, startFlight]);
 
@@ -358,7 +389,7 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
         position: "fixed",
         left: 0,
         top: 0,
-        zIndex: alertActive ? 62 : 48,
+        zIndex: alertActive ? 62 : undefined,
         pointerEvents: "none",
         display: visibleNow ? "flex" : "none",
         alignItems: "center",
@@ -366,6 +397,7 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
       }}
     >
       <MomoAvatar
+        ref={avatarRef}
         expression={activeExpression}
         height={base.h}
         trackMotion
@@ -375,7 +407,6 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
         fog={activeFog}
         pointKey={alertActive ? undefined : pointKey}
         pointSide={alertActive ? undefined : pointSide}
-        gaze={gaze}
         label={alertActive ? "Momo meminta tangan terbuka" : label}
       />
     </div>

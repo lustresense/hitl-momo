@@ -139,6 +139,9 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
     const { onOpenMission } = renderCanvasScreen();
 
     expect(screen.getByTestId("r83-canvas-screen").getAttribute("data-ui")).toBe("r83");
+    // Pencil is locked while Momo gives the opening instruction
+    expect(screen.queryByTestId("r83-canvas-cursor")).toBeNull();
+    advanceTimers(1400);
     expect(screen.getByTestId("r83-canvas-cursor")).toBeTruthy();
 
     for (const id of ["pencil", "eraser", "undo", "redo", "clear"]) {
@@ -176,6 +179,9 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
     expect(surfaceRef.current).not.toBeNull();
     expect(surfaceRef.current!.toDrawingInput().hasInk).toBe(false);
     expect(screen.queryByTestId("r83-guess-ring")).toBeNull();
+
+    // Wait for Momo opening instruction lock to release before drawing
+    advanceTimers(1400);
 
     // Draw stroke via TestSource
     act(() => {
@@ -598,7 +604,8 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
     const missionChips = screen.getByTestId("r83-mission-chips");
     expect(missionChips.querySelectorAll("svg").length).toBeGreaterThanOrEqual(4);
 
-    // Drawing first stroke dismisses Momo's intro recommendation chips
+    // Wait for Momo opening instruction lock to release, then draw first stroke
+    advanceTimers(1400);
     act(() => {
       ts.push({ x: 200, y: 200, pinch: true });
       ts.push({ x: 320, y: 210, pinch: true });

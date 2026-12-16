@@ -2,6 +2,7 @@
  * Public and shared types of the KAPLAY runtime.
  */
 import type { GameObj, PosComp } from "kaplay";
+import type { CharacterKeyframeFrameId } from "../character/character-runtime-bridge";
 import type { DrawingInput, LevelContext, ObjectBehavior } from "../../domain/types";
 import type { WorldCreation } from "../creation-store";
 import type { TurnDirection } from "./creations";
@@ -11,6 +12,28 @@ export type GamePhase = "falling" | "placing" | "gameplay";
 export type DirectionInput = { left: boolean; right: boolean; jump: boolean; axis?: number };
 /** Any positioned object of the scene (platform, hazard, creation art). */
 export type SceneObject = GameObj<PosComp>;
+
+export interface WorldVisualSyncState {
+  readonly phase: GamePhase;
+  readonly player: {
+    readonly x: number;
+    readonly y: number;
+    readonly frameId: CharacterKeyframeFrameId;
+    readonly facing: 1 | -1;
+    readonly offsetX: number;
+    readonly offsetY: number;
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly pending: {
+    readonly item: WorldCreation;
+    readonly x: number;
+    readonly y: number;
+    readonly visible: boolean;
+  };
+  readonly committed: readonly WorldCreation[];
+  readonly structureVersion: number;
+}
 
 export interface KaplayGameHandle {
   selectCreation?(id: string): boolean;
@@ -27,6 +50,8 @@ export interface KaplayGameHandle {
 
 export interface KaplayGameOptions {
   integrated?: boolean;
+  /** Render Thinman & student creations via crisp vector SVG layer above the KAPLAY physics canvas. */
+  vectorOverlay?: boolean;
   /** Use stroke-rasterised shape colliders (O-6 / P7b) instead of a single bounding rectangle. */
   shapeCollider?: boolean;
   creations?: WorldCreation[];
@@ -41,4 +66,5 @@ export interface KaplayGameOptions {
   onCommitPlacement(): void;
   onReposition(): void;
   onStuckChange?: (stuck: boolean) => void;
+  onVisualSync?: (state: WorldVisualSyncState) => void;
 }

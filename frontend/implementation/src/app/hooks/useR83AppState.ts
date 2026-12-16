@@ -47,7 +47,10 @@ export function useR83AppState() {
 
   const [pathname, setPathname] = useState<string>(readBrowserPathname);
   const [routeNotice, setRouteNotice] = useState<string | null>(null);
-  const [studentName, setStudentName] = useState("");
+  const [studentName, setStudentName] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try { return window.sessionStorage.getItem("r83_student_name") ?? ""; } catch { return ""; }
+  });
   const [fromName, setFromName] = useState(false);
   const [rulerConfirmed, setRulerConfirmed] = useState(false);
   const [drawingRevision, setDrawingRevision] = useState(0);
@@ -162,6 +165,7 @@ export function useR83AppState() {
         await cls.joinClass(undefined, cleaned);
       }
     }
+    try { window.sessionStorage.setItem("r83_student_name", cleaned); } catch { /* storage may be unavailable */ }
     setStudentName(cleaned);
     setFromName(true);
   }, [resetStudentProgress]);
@@ -173,6 +177,10 @@ export function useR83AppState() {
   const handleCoverComplete = useCallback(
     ({ studentName: pickedName, demoName }: CoverCompleteResult) => {
       const finalName = pickedName || studentName;
+      try {
+        if (finalName) window.sessionStorage.setItem("r83_student_name", finalName);
+        else window.sessionStorage.removeItem("r83_student_name");
+      } catch { /* storage may be unavailable */ }
       setStudentName(finalName);
       setFromName(true);
       if (!demoName && classroomRef.current.joinToken && !classroomRef.current.isJoined) {
@@ -269,6 +277,7 @@ export function useR83AppState() {
   const handleEndingChoose = useCallback(() => {
     classroomRef.current.leaveClass({ keepJoinInfo: true });
     resetStudentProgress();
+    try { window.sessionStorage.removeItem("r83_student_name"); } catch { /* storage may be unavailable */ }
     setStudentName("");
     setFromName(false);
     setRulerConfirmed(false);

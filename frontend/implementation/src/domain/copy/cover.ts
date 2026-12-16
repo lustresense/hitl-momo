@@ -24,9 +24,9 @@ export const COVER_GATE_COPY = {
   gateAriaLabel: "Izin kamera",
   speakerName: "Momo",
   mumbleLines: [
-    "Hai! Nyalakan kameranya dulu, yuk.",
-    "Sip! Tinggal pencet Lanjut untuk aktifkan kamera.",
-    "Satu langkah lagi! Nyalakan tombol kameranya di kartu sebelah.",
+    "Yuk, nyalakan kameranya dulu.",
+    "Sip! Sekarang tekan Lanjut, ya.",
+    "Satu langkah lagi! Geser saklar kamera di kartu sebelah.",
   ] as const,
   flashUnchecked: "Centang persetujuan dulu, ya.",
   flashNeedContinue: "Pencet Lanjut dulu, ya.",
@@ -59,10 +59,10 @@ export const COVER_CAMERA_ERROR_COPY: Readonly<Record<CameraFailureReason, strin
 /** proto-html/r83/index.html:793-798, 507 */
 export const COVER_INTRO_COPY = {
   lines: [
-    "Aku Momo, gambar satu-satunya yang hidup di dunia Sketchbook Universe.",
-    "Aku barusan menemukan **Thinman**.",
-    "Kayaknya dia butuh bantuanmu supaya bisa hidup juga sepertiku.",
-    "Yuk, antar dia ke tempat yang tepat.",
+    "Aku Momo, temanmu di dunia buku gambar ini!",
+    "Di dalam buku ini ada **Thinman** yang terjebak di halaman sobek.",
+    "Gambarmu bisa hidup jadi benda nyata buat bantu dia lewat!",
+    "Siap masuk ke bukunya?",
   ] as const,
   ayoLabel: "Ayo!",
   ayoAriaLabel: "Ayo, cubit dan tahan",
@@ -71,5 +71,5 @@ export const COVER_INTRO_COPY = {
 export function formatCoverIntroLine0(studentName?: string): string {
   const trimmed = studentName?.trim() ?? "";
   if (!trimmed) return COVER_INTRO_COPY.lines[0];
-  return `Hai, ${trimmed}! Aku Momo, gambar satu-satunya yang hidup di dunia Sketchbook Universe.`;
+  return `Aku Momo, temanmu di dunia buku gambar ini, **${trimmed}**!`;
 }

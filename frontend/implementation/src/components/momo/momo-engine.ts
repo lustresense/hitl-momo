@@ -147,6 +147,10 @@ export class MomoEngine {
   private i: MomoExpression = "Tenang";
   private sp: Record<"fL" | "fR" | "t1" | "t2" | "t3" | "bow", Spring> = { fL: { a: 0, v: 0 }, fR: { a: 0, v: 0 }, t1: { a: 0, v: 0 }, t2: { a: 0, v: 0 }, t3: { a: 0, v: 0 }, bow: { a: 0, v: 0 } };
   private prev = { x: 0, y: 0, r: 0 };
+  /** Host height in px, pushed down by MomoStage. Replaces the per-frame getBoundingClientRect(). */
+  private hostH = 0;
+  /** On-screen velocity in px/s, pushed down by MomoStage from the pose delta (no layout read). */
+  private extVel = { x: 0, y: 0 };
   private gazeOffset: { x: number; y: number } | null = null;
   private rm = reducedMotionFactor();
   /** Amplitude of the asleep motion (breath, float, nod, wing sag): full, or SLEEP_REDUCED with reduced motion. */
@@ -156,7 +160,6 @@ export class MomoEngine {
   private ft: gsap.core.Timeline | null = null;
   private wt: gsap.core.Timeline | null = null;
   private bt: gsap.core.Animation | null = null;
-  private lastRect: { x: number; y: number } | null = null;
   /** Asleep breath, 0..0.015: the body swells by this much and narrows by 0.6 times it (read in step()). */
   private breath = 0;
   /** Asleep float: px up/down and degrees of lean, read in step(). */
@@ -203,6 +206,16 @@ export class MomoEngine {
     gsap.to(this.mo, { ...MD, ...e.m, duration: instant ? 0 : 0.7, ease: "sine.inOut", overwrite: true });
     this.react(instant ? 1.2 + Math.random() * 3 : 0);
     if (instant) this.step(0.016);
+  }
+
+  /** Host height in px. MomoStage calls this once per base change; step() never reads layout. */
+  setHostHeight(h: number): void {
+    this.hostH = Number.isFinite(h) && h > 0 ? h : 0;
+  }
+
+  /** On-screen velocity in px/s for the tail/wing trail (0,0 freezes the trail). */
+  setExternalVelocity(vx: number, vy: number): void {
+    this.extVel = { x: Number.isFinite(vx) ? vx : 0, y: Number.isFinite(vy) ? vy : 0 };
   }
 
   /** Optional target-following pupil offset in SVG art units (`null` clears gaze). */
@@ -345,14 +358,14 @@ export class MomoEngine {
     const { P, F, mo, sp, g } = this;
     // Optional: derive velocity from how the host moves on screen so tail/wings trail behind real movement.
     let vx = 0, vy = 0, vxPx = 0;
-    const hostH = this.host.getBoundingClientRect();
+    const hostH = this.hostH;
     // The float is in screen px, the SVG in art units. Without a layout (hidden host, tests) it is 1:1.
-    const artPerPx = hostH.height > 0 ? MOMO_ART_HEIGHT / hostH.height : 1;
-    if (this.opts.trackMotion && hostH.height > 0) {
-      const art = MOMO_ART_HEIGHT / hostH.height;
-      const cx = hostH.left + hostH.width / 2, cy = hostH.top + hostH.height / 2;
-      if (this.lastRect) { vxPx = (cx - this.lastRect.x) / dt; vx = vxPx * art; vy = ((cy - this.lastRect.y) / dt) * art; }
-      this.lastRect = { x: cx, y: cy };
+    const artPerPx = hostH > 0 ? MOMO_ART_HEIGHT / hostH : 1;
+    // Velocity arrives from MomoStage as a pose delta, so no getBoundingClientRect() runs per frame.
+    if (this.opts.trackMotion) {
+      vxPx = this.extVel.x;
+      vx = vxPx * artPerPx;
+      vy = this.extVel.y * artPerPx;
     }
     this.ph += dt * mo.spd!;
     const T = this.ph, a = this.rm * mo.amp!;

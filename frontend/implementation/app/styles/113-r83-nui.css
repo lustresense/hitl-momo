@@ -553,8 +553,10 @@ html.hand-live [data-ui="r83"] .sk-cursor.erase.down::before,
 }
 
 [data-ui="r83"] .tut-draw .tut-tools .nb-tool {
+  flex: 1 1 0;
   min-height: 54px;
-  width: 62px;
+  width: 72px;
+  padding: 5px 4px;
 }
 
 [data-ui="r83"] .t3-row.nui-target {

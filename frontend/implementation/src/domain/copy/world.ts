@@ -18,7 +18,7 @@ export function normalizeWorldStage(stage: number): WorldStageNumber {
   return stage === 2 || stage === 3 ? stage : 1;
 }
 
-const TO_SKY_LINE = "Yuk kita ke langit, tempat kamu menggambar!";
+const TO_SKY_LINE = "Yuk naik ke langit buat gambar pijakannya!";
 
 export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
   1: {
@@ -26,16 +26,11 @@ export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
     name: "Halaman yang Sobek",
     signpostNextLabel: "Level 2",
     story: [
-      "Ini dunia {character}. Dia harus sampai ke papan petunjuk di seberang.",
-      "Kalau berhasil, dia bisa jalan sendiri tanpa bantuanmu.",
-      "Tapi ada celah di depan.",
+      "**{character}** harus nyebrang ke papan petunjuk di ujung sana.",
+      "Ups, halamannya sobek lebar di depan!",
     ],
-    focus: ["thinman", "thinman", "ahead"],
-    nudge: [
-      "Di dunia ini, cuma beberapa benda yang bisa hidup dari gambarmu.",
-      "{character} butuh pijakan buat nyebrang. Kamu mau gambar pijakannya di langit?",
-      TO_SKY_LINE,
-    ],
+    focus: ["thinman", "ahead"],
+    nudge: [TO_SKY_LINE],
     win: [
       "Kamu berhasil membuat jalur untuk {character} menyeberangi celah!",
       "AI hanya menebak. Kamu yang memutuskan.",
@@ -46,16 +41,11 @@ export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
     name: "Menara Lipatan",
     signpostNextLabel: "Level 3",
     story: [
-      "Halaman ini terlipat ke atas. {character} harus naik sampai dataran paling tinggi.",
-      "Setelah sampai, dia bisa jalan sendiri tanpa bantuanmu.",
-      "Dia butuh pijakan buat naik.",
+      "**{character}** harus naik ke dataran paling atas.",
+      "Tangga atau pijakannya belum ada di depan!",
     ],
-    focus: ["thinman", "thinman", "ahead"],
-    nudge: [
-      "Di dunia ini, cuma beberapa benda yang bisa hidup dari gambarmu.",
-      "{character} butuh pijakan buat naik. Kamu mau gambar pijakannya di langit?",
-      TO_SKY_LINE,
-    ],
+    focus: ["thinman", "ahead"],
+    nudge: ["Yuk naik ke langit buat gambar benda untuk naik!"],
     win: [
       "Kamu berhasil menemukan jalan ke halaman atas!",
       "Bandingkan ketiga tebakan. Persen tinggi belum tentu benar.",
@@ -65,17 +55,11 @@ export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
     title: "Level 3 · Lorong Kabut Penghapus",
     name: "Lorong Kabut Penghapus",
     story: [
-      "Lorong ini berkabut dan lantainya penuh duri.",
-      "{character} harus keluar sampai ke papan petunjuk.",
-      "Kalau selamat, dia bisa jalan sendiri tanpa bantuanmu.",
-      "Pilih benda yang aman buat dia.",
+      "Lorong ini berkabut dan lantainya penuh duri buat **{character}**.",
+      "Dia harus lewat dengan aman sampai papan petunjuk!",
     ],
-    focus: ["ahead", "thinman", "thinman", "ahead"],
-    nudge: [
-      "Di dunia ini, cuma beberapa benda yang bisa hidup dari gambarmu.",
-      "Lantainya penuh duri. Kamu mau gambar benda yang aman buat {character} di langit?",
-      TO_SKY_LINE,
-    ],
+    focus: ["thinman", "ahead"],
+    nudge: ["Yuk naik ke langit buat gambar benda yang aman!"],
     win: [
       "Kamu berhasil keluar dari Lorong Kabut!",
       "Persen tinggi tidak menjamin benar. Periksa gambar dan akibatnya.",

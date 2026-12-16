@@ -88,10 +88,14 @@ export function usePinnedRingPosition(
       const skipEl = document.getElementById("skipbar");
       const pipEl = document.getElementById("cam-pip");
       const bubbleEl = bubbleRef?.current?.element() ?? null;
+      const tutCardEl = document.querySelector(".tut-card.is-open .tut-back");
+      const momoEl = document.querySelector(".r83-momo");
       const avoid = [
         measureLiveRect(hintEl),
         measureLiveRect(skipEl),
         measureLiveRect(pipEl),
+        measureLiveRect(tutCardEl),
+        measureLiveRect(momoEl),
         anchorIsBubble ? null : measureLiveRect(bubbleEl),
       ];
       const bubbleUp = anchorIsBubble && bubbleRef?.current?.side() === "up";

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
-import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
 import {
   CanvasController,
@@ -28,7 +27,7 @@ function isTutorialPaperPoint(x: number, y: number, paper: HTMLElement | null): 
   if (typeof document.elementFromPoint === "function") {
     const el = document.elementFromPoint(x, y);
     if (!el) return true;
-    if (el.closest(".nui-target, button, .r83-bubble")) return false;
+    if (el.closest(".nui-target, button, .r83-bubble, .tut-cta-dock, .tut-thumb")) return false;
     return paper ? paper.contains(el) : true;
   }
   return true;
@@ -175,7 +174,7 @@ export function CardCanvasTools({ active, resizeKey, onComplete, onToolEvent }: 
           />
         </div>
         <div ref={ghostRef} className="tut-draw__ghost" aria-hidden="true">
-          <OwnerIcon name="gesture-pinch-drag" size={44} />
+          <span className="tut-draw__ghost-dot" />
         </div>
       </div>
       <Toolbar

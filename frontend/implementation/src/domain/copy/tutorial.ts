@@ -38,7 +38,7 @@ export function getTutorialCards(characterName: string): readonly TutorialCardCo
       copy: "",
       cta: "Lanjut",
       label: "Kartu 2 · Aman atau bahaya",
-      hint: "Hijau = aman dipijak · Merah = kertas sobek · Bawah = hiasan",
+      hint: "Aman = pijakan kuat · Sobek = bahaya · Bawah = hiasan",
       gestureIcon: "bulb",
       gestureLabel: "Lihat contoh benda aman dan bahaya.",
       unlockedHint: "Cubit dan tahan di mana aja untuk lanjut.",
@@ -62,20 +62,20 @@ export const TUTORIAL_COPY = {
   screenAriaLabel: "Tutorial tiga kartu",
   cardAriaLabel: (num: number) => `Kartu tutorial ${num}`,
   walkSceneAriaLabel: (pct: number) => `Latihan jalan ${pct}% menuju bendera`,
-  safeBadge: "Aman dipijak",
+  safeBadge: "Aman",
   objectsAriaLabel: "Daftar benda yang dikenal Momo",
   neutralBadge: "Hiasan",
   neutralNote: "Nggak bantu, nggak bahaya",
-  dangerBadge: "Kertas sobek",
+  dangerBadge: "Sobek",
   practiceCanvasAriaLabel: "Kanvas latihan",
   lockedRingAriaLabel: "Coba dulu, ya",
   lockedRingLabel: "Coba dulu, ya",
   unlockedRingAriaLabel: "Cubit",
-  introNamed: (studentName: string, charName: string) =>
-    `Halo, **${studentName}**! Aku Momo, sini aku tunjukin cara bantu **${charName}** lewat 3 kartu ini.`,
-  introAnon: (charName: string) =>
-    `Aku Momo! Sini aku tunjukin cara bantu **${charName}** lewat 3 kartu ini.`,
-  dealStartLine: "Kita mulai dari kartu pertama, ya!",
+  introNamed: (studentName: string, _charName: string) =>
+    `Nah, **${studentName}**, sebelum berpetualang kita pemanasan lewat 3 kartu singkat ini, yuk!`,
+  introAnon: (_charName: string) =>
+    "Sebelum berpetualang, kita pemanasan lewat 3 kartu singkat ini, yuk!",
+  dealStartLine: "Kartu pertama: cara gerakin **Thinman**!",
   walkEncourageLine: "Asyik, terus geser ke kanan sampai bendera!",
   walkJumpLine: "Wih, lompatnya mantap! Lanjut ke bendera, ya.",
   toolFeedback: {
@@ -83,15 +83,15 @@ export const TUTORIAL_COPY = {
     eraser: "Sip, **Hapus** udah dicoba!",
     undo: "Mantap, **Mundur** berhasil!",
     redo: "Asyik, **Maju** juga kamu coba!",
-    clear: "Beres, **Bersihkan** jalan!",
+    clear: "Beres, kertasnya bersih lagi!",
   },
   cardMomoLines: (index: CardIndex, charName: string): { mood: "Semangat" | "Berpikir" | "Senang"; lines: readonly string[] } => {
     if (index === 0) {
       return {
         mood: "Semangat",
         lines: [
-          `Kenalin, ini **${charName}**! Yuk antar dia sampai bendera.`,
-          "Cubit lalu geser ke **kanan** buat jalan. Cubit cepat buat **lompat**!",
+          `Ini **${charName}**! Cubit lalu geser ke **kanan** buat jalan.`,
+          "Cubit cepat buat **lompat**. Yuk antar dia sampai bendera!",
         ],
       };
     }
@@ -99,27 +99,27 @@ export const TUTORIAL_COPY = {
       return {
         mood: "Berpikir",
         lines: [
-          "Yang **hijau** ini aman dipijak, kayak tangga atau bangku.",
-          "Kalau yang **merah** bikin kertas sobek, hindari ya!",
-          "Aku kenal 20 benda ini. Gambar simpel aja udah kebaca!",
+          "Sisi **Aman** ini kuat dipijak buat jadi jembatan atau pijakan.",
+          `Sisi **Sobek** ini berbahaya, jangan sampai kena **${charName}**!`,
+          "Kalau **Hiasan** di bawah cuma dekorasi. Aku kenal 20 benda ini!",
         ],
       };
     }
     return {
       mood: "Semangat",
       lines: [
-        "Di kertas, tanganmu jadi **pensil**. Cubit dan geser buat nyoret!",
-        "Geser ke kanan buat pilih alat, lalu cubit. Coba **Pensil, Hapus, Mundur, Bersihkan**!",
+        "Di kertas ini, cubit lalu geser buat **menggambar**!",
+        "Geser ke kanan buat kunci pilihan alat, lalu cubit. Cobain alatnya, ya!",
       ],
     };
   },
-  card1UnlockedLine: "Sudah paham? Cubit dan tahan di mana aja buat **Lanjut**!",
+  card1UnlockedLine: "Udah kebayang kan? Yuk lanjut ke kartu terakhir!",
   cardDoneMomoLines: (index: CardIndex, charName: string): readonly string[] => {
     if (index === 0) {
       return [`Yeay, **${charName}** sampai! Cubit dan tahan di mana aja buat **Lanjut**.`];
     }
     if (index === 2) {
-      return ["Mantap, kamu sudah siap! Cubit dan tahan buat **Pilih level**."];
+      return ["Mantap, semua siap! Yuk masuk ke **Pilih level**."];
     }
     return [];
   },

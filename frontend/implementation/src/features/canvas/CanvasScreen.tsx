@@ -4,9 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DrawingFlowScreenProps } from "@/src/features/shared/screen-types";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import { getMissionConfigForLevel } from "@/src/domain/mission-config";
+import { takeFirstCorrectionRelief, type MomoBeat } from "@/src/domain/momo-script";
 import {
+  collectScreenObstacles,
   MomoStage,
+  padRect,
+  poseRect,
   R83Bubble,
+  rectIntersectionArea,
+  resolveSafeMomoSpot,
   ScreenFrame,
   type AnchorName,
   type MomoStageHandle,
@@ -32,7 +38,7 @@ export function resetCanvasRecommendationsForTest(): void {
 }
 
 const GUESS_HINT =
-  "Dekatkan tangan ke pilihan (yang dekat menyala) · cubit dan tahan = pilih · tombol 1 2 3 = pilih langsung";
+  "Arahkan tangan ke pilihan · cubit dan tahan = pilih · angka 1 2 3 = pilih cepat";
 const STICKER_HINT =
   "Cubit lalu sentil ke atas = Lempar · atau dekatkan tangan ke pilihan, cubit dan tahan · G = Gambar lagi";
 
@@ -84,13 +90,32 @@ export function CanvasScreen({
   }, [level]);
 
   const isCanvasPage = phase === "drawing" && !stamp;
-  const isDrawingLive = isCanvasPage && !missionOpen;
+  const [introDrawLocked, setIntroDrawLocked] = useState<boolean>(
+    () => isCanvasPage && !seenRecommendationLevels.has(level.levelId) && snapshot.cyclesCompleted === 0 && drawingRevision === 0,
+  );
+
+  useEffect(() => {
+    const shouldLock =
+      isCanvasPage && !seenRecommendationLevels.has(level.levelId) && snapshot.cyclesCompleted === 0 && drawingRevision === 0;
+    if (!shouldLock) {
+      setIntroDrawLocked(false);
+      return;
+    }
+    setIntroDrawLocked(true);
+    const id = window.setTimeout(() => {
+      setIntroDrawLocked(false);
+      setMomoFlapKey((k) => k + 1);
+    }, 1350);
+    return () => window.clearTimeout(id);
+  }, [isCanvasPage, level.levelId, snapshot.cyclesCompleted, drawingRevision]);
+
+  const isDrawingLive = isCanvasPage && !missionOpen && !introDrawLocked;
   const { nui, canvasCtrl, ctrlState } = useCanvasBridge({
     levelId: level.levelId,
     cyclesCompleted: snapshot.cyclesCompleted,
     drawingRevision,
     isDrawingLive,
-    isCanvasMode: isCanvasPage,
+    isCanvasMode: isCanvasPage && !introDrawLocked,
     paperRef,
     canvasRef,
     surfaceRef,
@@ -124,27 +149,142 @@ export function CanvasScreen({
   const [momoWaveKey, setMomoWaveKey] = useState(0);
   const [momoPointKey, setMomoPointKey] = useState(0);
   const [momoPointSide, setMomoPointSide] = useState<"left" | "right">("right");
+  const [quietWhileDrawing, setQuietWhileDrawing] = useState(false);
+  const [correctionRelief, setCorrectionRelief] = useState<MomoBeat | null>(null);
+  const brushPointRef = useRef<{ x: number; y: number } | null>(null);
+  const lastEvadeAtRef = useRef(0);
+  const reliefTimersRef = useRef<number[]>([]);
+
+  useEffect(() => () => {
+    for (const id of reliefTimersRef.current) window.clearTimeout(id);
+    reliefTimersRef.current = [];
+  }, []);
 
   useEffect(() => {
+    if (!stamp) setCorrectionRelief(null);
+  }, [stamp]);
+
+  const triggerCorrectionRelief = useCallback(() => {
+    const beats = takeFirstCorrectionRelief();
+    if (!beats || beats.length === 0) return;
+    for (const id of reliefTimersRef.current) window.clearTimeout(id);
+    reliefTimersRef.current = [];
+    setCorrectionRelief(beats[0]!);
+    if (beats[1]) reliefTimersRef.current.push(window.setTimeout(() => setCorrectionRelief(beats[1]!), 750));
+    if (beats[2]) reliefTimersRef.current.push(window.setTimeout(() => setCorrectionRelief(beats[2]!), 1500));
+    reliefTimersRef.current.push(window.setTimeout(() => setCorrectionRelief(null), 2300));
+  }, []);
+
+  const isGuessingPhase = !stamp && (phase === "predicting" || phase === "evaluating" || phase === "prediction-error");
+
+  const flySafeCanvas = useCallback((desiredX: number, desiredY: number, scale = 0.64, durMs = 640) => {
+    if (typeof window === "undefined") return;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    const mBase = momoRef.current?.base() ?? { w: 176, h: 261 };
+    const ink = canvasCtrl.getDrawingViewportRect();
+    const extra = ink ? [padRect(ink, 44)] : [];
+    const spot = resolveSafeMomoSpot({
+      vp: { w: vw, h: vh },
+      momoBase: mBase,
+      bubbleSize: isGuessingPhase
+        ? { w: 460, h: 420 }
+        : { w: showFirstRecommendation ? 420 : 300, h: showFirstRecommendation ? 130 : 80 },
+      desired: { x: desiredX, y: desiredY, scale, preferredBubbleSide: desiredX < vw * 0.5 ? "left" : "right" },
+      focusPoint: ink ? { x: (ink.left + ink.right) / 2, y: (ink.top + ink.bottom) / 2 } : undefined,
+      obstacles: collectScreenObstacles(extra),
+    });
+    setMomoPointSide(spot.pointSide);
+    void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, durMs, 6).then(() => momoRef.current?.squash());
+  }, [canvasCtrl, isGuessingPhase, showFirstRecommendation]);
+
+  useEffect(() => {
+    const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
+    const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
     if (showFirstRecommendation) {
-      const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
-      const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
       setMomoFlapKey((k) => k + 1);
       setMomoWaveKey((k) => k + 1);
-      void momoRef.current
-        ?.flyToPoint(
-          { x: Math.max(76, Math.min(132, vw * 0.085)), y: Math.max(96, Math.min(150, vh * 0.16)), s: 0.66 },
-          650,
-          6,
-        )
-        .then(() => momoRef.current?.squash());
+      flySafeCanvas(Math.max(76, Math.min(132, vw * 0.085)), Math.max(96, Math.min(150, vh * 0.16)), 0.64, 650);
       return;
     }
     setMomoFlapKey((k) => k + 1);
-    void momoRef.current?.moveTo(targetAnchor, 700, targetAnchor === "side" ? 6 : -6).then(() => {
-      momoRef.current?.squash();
+    if (targetAnchor === "side") {
+      flySafeCanvas(vw * 0.16, isGuessingPhase ? Math.max(125, vh * 0.28) : vh * 0.5, isGuessingPhase ? 0.68 : 0.72, 700);
+    } else {
+      flySafeCanvas(Math.max(82, vw * 0.08), Math.max(120, vh - 120), 0.66, 700);
+    }
+  }, [targetAnchor, isGuessingPhase, showFirstRecommendation, flySafeCanvas]);
+
+  // Auto-quiet bubble after > 1.2s active drawing + live brush gaze + auto-evade approaching strokes
+  useEffect(() => {
+    if (!isDrawingLive) {
+      setQuietWhileDrawing(false);
+      brushPointRef.current = null;
+      return;
+    }
+    let quietTimer: number | null = null;
+    let activeDraw = false;
+    const armQuiet = () => {
+      if (quietTimer !== null) return;
+      quietTimer = window.setTimeout(() => {
+        quietTimer = null;
+        if (activeDraw) setQuietWhileDrawing(true);
+      }, 1200);
+    };
+    const clearQuiet = () => {
+      activeDraw = false;
+      if (quietTimer !== null) { window.clearTimeout(quietTimer); quietTimer = null; }
+      setQuietWhileDrawing(false);
+    };
+    const maybeEvade = (px: number, py: number) => {
+      const now = performance.now();
+      if (now - lastEvadeAtRef.current < 480) return;
+      const mHandle = momoRef.current;
+      if (!mHandle) return;
+      const mRect = poseRect(mHandle.pose(), mHandle.base());
+      const ink = canvasCtrl.getDrawingViewportRect();
+      const nearBrush = Math.hypot(px - mHandle.pose().x, py - mHandle.pose().y) < Math.max(mRect.width, mRect.height) * 0.6 + 48;
+      const nearInk = ink ? rectIntersectionArea(mRect, padRect(ink, 48)) > 0 : false;
+      if (!nearBrush && !nearInk) return;
+      lastEvadeAtRef.current = now;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      setMomoFlapKey((k) => k + 1);
+      flySafeCanvas(px < vw * 0.5 ? vw * 0.16 : vw * 0.08, py > vh * 0.5 ? vh * 0.18 : vh - 120, 0.6, 520);
+    };
+
+    const canvas = canvasRef.current;
+    const onDown = (e: PointerEvent) => { activeDraw = true; brushPointRef.current = { x: e.clientX, y: e.clientY }; armQuiet(); maybeEvade(e.clientX, e.clientY); };
+    const onMove = (e: PointerEvent) => { if (!activeDraw) return; brushPointRef.current = { x: e.clientX, y: e.clientY }; maybeEvade(e.clientX, e.clientY); };
+    const onUp = () => clearQuiet();
+    canvas?.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    const unsubNui = nui?.subscribeSample((sample, chrome) => {
+      if (!sample.inFrame) return;
+      brushPointRef.current = { x: sample.x, y: sample.y };
+      if (sample.pinch && !chrome && ctrlState.activeTool === "pencil") {
+        activeDraw = true;
+        armQuiet();
+        maybeEvade(sample.x, sample.y);
+      } else if (!sample.pinch && activeDraw) {
+        clearQuiet();
+      }
     });
-  }, [targetAnchor, showFirstRecommendation]);
+    return () => {
+      clearQuiet();
+      unsubNui?.();
+      canvas?.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [isDrawingLive, nui, canvasCtrl, ctrlState.activeTool, flySafeCanvas]);
+
+  useEffect(() => {
+    setQuietWhileDrawing(false);
+  }, [ctrlState.activeTool, ctrlState.idleReady]);
 
   useEffect(() => {
     if (isDrawingLive && ctrlState.hasInk && ctrlState.idleReady) {
@@ -175,6 +315,8 @@ export function CanvasScreen({
       const st = document.querySelector<HTMLElement>('[data-testid="r83-sticker-stage"]');
       if (st) return st.getBoundingClientRect();
     }
+    const bp = brushPointRef.current;
+    if (bp) return { left: bp.x - 8, top: bp.y - 8, right: bp.x + 8, bottom: bp.y + 8, width: 16, height: 16 } as DOMRect;
     return paperRef.current?.getBoundingClientRect() ?? null;
   }, [missionOpen, isDrawingLive, ctrlState.hasInk, ctrlState.idleReady, stamp]);
   const prediction = controller?.prediction ?? null;
@@ -244,7 +386,7 @@ export function CanvasScreen({
 
   return (
     <ScreenFrame variant="page" testId="r83-canvas-screen" ariaLabel={CANVAS_COPY.screenLabel(level.stage)}>
-      {nui && isCanvasPage && <CanvasCursor tool={ctrlState.activeTool} paperRef={paperRef} />}
+      {nui && isCanvasPage && !introDrawLocked && <CanvasCursor tool={ctrlState.activeTool} paperRef={paperRef} />}
       {!stamp && (
         <div ref={paperRef} className="sk-wrap" id="skw" data-testid="r83-paper-wrap">
           <canvas
@@ -278,7 +420,7 @@ export function CanvasScreen({
       <MomoStage
         ref={momoRef}
         at="corner"
-        expression={momoVisual.expression}
+        expression={correctionRelief ? correctionRelief.mood : momoVisual.expression}
         fog={momoVisual.fog}
         flapKey={momoFlapKey}
         waveKey={momoWaveKey}
@@ -290,8 +432,14 @@ export function CanvasScreen({
         ref={bubbleRef}
         anchor={targetAnchor}
         momoRef={momoRef}
-        text={momoVisual.text}
-        visible={!hideForThrow}
+        text={
+          correctionRelief
+            ? correctionRelief.line
+            : introDrawLocked && showFirstRecommendation
+              ? CANVAS_COPY.momo.recommendIntro(level.stage)
+              : momoVisual.text
+        }
+        visible={!hideForThrow && !quietWhileDrawing}
         className={showFirstRecommendation ? "r83-bubble--rec" : undefined}
       >
         {showGuessPanel ? (
@@ -308,8 +456,8 @@ export function CanvasScreen({
               setGuessSubMode(next);
             }}
             onAccept={() => ignoreRefused(() => controller?.decideAccept())}
-            onCorrect={(rank) => ignoreRefused(() => controller?.decideCorrect(rank))}
-            onOverride={(label) => ignoreRefused(() => controller?.decideOverride(label))}
+            onCorrect={(rank) => { triggerCorrectionRelief(); ignoreRefused(() => controller?.decideCorrect(rank)); }}
+            onOverride={(label) => { triggerCorrectionRelief(); ignoreRefused(() => controller?.decideOverride(label)); }}
             onRedraw={handleRedraw}
             onRetry={() => {
               void controller?.retryPrediction();

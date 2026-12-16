@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import gsap from "gsap";
 import type { DrawingStamp } from "@/src/features/shared/screen-types";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
+import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import {
   BUBBLE_REPLACE_MS,
@@ -89,6 +90,7 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
   const hasNui = useOptionalNui() !== null;
   const stickerRef = useRef<HTMLDivElement | null>(null);
   const ringsRef = useRef<HTMLDivElement | null>(null);
+  const throwCloudsRef = useRef<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<"ready" | "throwing" | "redrawing">("ready");
   const committedRef = useRef(false);
   const onThrowRef = useRef(stamp.onThrow);
@@ -161,12 +163,19 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
     const st = stickerRef.current;
     const dur = STAMP_THROW_MS / 1000;
     const travel = typeof window !== "undefined" ? Math.round(window.innerHeight * THROW_TRAVEL) : 432;
+    const clouds = throwCloudsRef.current;
+    const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
     const ctx = st
       ? gsap.context(() => {
           gsap.set(st, { xPercent: -50, yPercent: -50 });
           gsap.to(st, { y: travel, rotation: 10, scale: 0.62, duration: dur, ease: "power2.in" });
           gsap.to(st, { opacity: 0, duration: 0.25, delay: Math.max(0, dur - 0.1) });
-        }, st)
+          if (clouds) {
+            gsap.set(clouds, { y: vh * 0.95, opacity: 0 });
+            gsap.to(clouds, { y: -vh * 0.95, duration: dur, ease: "power1.inOut" });
+            gsap.to(clouds, { keyframes: [{ opacity: 0.78, duration: dur * 0.2 }, { opacity: 0.78, duration: dur * 0.55 }, { opacity: 0, duration: dur * 0.25 }] });
+          }
+        })
       : null;
     const timer = window.setTimeout(() => onThrowRef.current(), STAMP_THROW_MS);
     return () => { window.clearTimeout(timer); ctx?.revert(); };
@@ -249,6 +258,12 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
   return (
     <div className="r83-sticker-stage" data-testid="r83-sticker-stage" data-state={stage}>
       {hasNui && <StickerFlickBinder enabled={stage === "ready"} onFlick={triggerThrow} />}
+
+      {stage === "throwing" ? (
+        <div ref={throwCloudsRef} className="r83-throw-clouds" aria-hidden="true">
+          <CloudBand layer="near" />
+        </div>
+      ) : null}
 
       <div
         ref={stickerRef}

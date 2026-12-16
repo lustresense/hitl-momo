@@ -128,26 +128,70 @@ export function useRibbonAnimations({
       }
       gsap.killTweensOf(lenObj);
       const tl = gsap.timeline();
+      // Tactile release snap on the pulled bookmark without slamming it into the top spiral
       tl.to(lenObj, {
-        length: restLength + 24,
-        duration: 0.12,
+        length: restLength + 14,
+        duration: 0.09,
         ease: "power2.out",
         onUpdate: () => paintRibbon(level.stage, lenObj.length),
       }).to(lenObj, {
         length: restLength,
-        duration: 0.18,
-        ease: "power1.in",
+        duration: 0.16,
+        ease: "power2.inOut",
         onUpdate: () => paintRibbon(level.stage, lenObj.length),
       });
-      tl.fromTo(refs.btn, { y: 0 }, { y: -Math.round(shelfHeight * 0.22), duration: 0.42, ease: "back.out(2.2)" }, 0.12)
-        .to(refs.btn, { y: 0, duration: 0.5, ease: "bounce.out" }, 0.62);
+
+      const badge = refs.btn.querySelector<HTMLElement>(".bm-badge");
+      if (badge) {
+        tl.fromTo(badge, { scale: 1 }, { scale: 1.16, duration: 0.12, ease: "power2.out" }, 0.02)
+          .to(badge, { scale: 1, duration: 0.14, ease: "power2.inOut" }, 0.14);
+      }
+
+      const sheet = rootRef.current?.querySelector<HTMLElement>(".bm-sheet") ?? rootRef.current;
+      const shade = rootRef.current?.querySelector<HTMLElement>(".bm-turn-shade") ?? null;
+      const momoEl = rootRef.current?.querySelector<HTMLElement>(".r83-momo") ?? null;
+      const otherSlots = rootRef.current
+        ? Array.from(rootRef.current.querySelectorAll<HTMLElement>(".bm-slot")).filter(
+            (slot) => !slot.contains(refs.btn),
+          )
+        : [];
+
+      if (otherSlots.length > 0) {
+        tl.to(otherSlots, { opacity: 0.42, y: -6, duration: 0.18, ease: "power2.out" }, 0.06);
+      }
+
+      tl.add(() => hideBubble(), 0.08);
+      if (hintRef.current) {
+        tl.to(hintRef.current, { opacity: 0, y: 8, duration: 0.18, ease: "power2.in" }, 0.08);
+      }
+      if (momoEl) {
+        tl.to(momoEl, { opacity: 0, y: -32, duration: 0.24, ease: "power2.in" }, 0.10);
+      }
+
+      // Smooth upward page-lift through the spiral rings revealing the clean dot-paper underneath
+      if (sheet) {
+        tl.add(() => sheet.classList.add("is-turning"), 0.15);
+        tl.to(
+          sheet,
+          {
+            yPercent: -102,
+            duration: 0.48,
+            ease: "power3.inOut",
+          },
+          0.16,
+        );
+      }
+      if (shade) {
+        tl.to(shade, { opacity: 0.75, duration: 0.2, ease: "power1.out" }, 0.16)
+          .to(shade, { opacity: 0, duration: 0.28, ease: "power1.in" }, 0.36);
+      }
       tl.add(() => {
         hideBubble();
         onSelectLevel(level);
-      }, 0.5);
+      }, 0.65);
       trackTween(tl);
     },
-    [refsByStage, lenMapRef, shelfHeight, hideBubble, onSelectLevel, paintRibbon, trackTween],
+    [rootRef, hintRef, refsByStage, lenMapRef, hideBubble, onSelectLevel, paintRibbon, trackTween],
   );
 
   const autoPullRibbon = useCallback(

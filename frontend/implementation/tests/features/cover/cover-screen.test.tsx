@@ -161,7 +161,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
       />,
     );
 
-    expect(screen.getByTestId("r83-cover-bubble").textContent).toContain(formatCoverIntroLine0("Rani"));
+    expect(screen.getByTestId("r83-cover-bubble").textContent).toContain(formatCoverIntroLine0("Rani").replaceAll("**", ""));
     expect(screen.getByTestId("r83-inside-page").textContent).toBe("");
     expect(screen.queryByTestId("r83-book-inside-bubble")).toBeNull();
     expect(screen.queryByTestId("r83-name-card")).toBeNull();

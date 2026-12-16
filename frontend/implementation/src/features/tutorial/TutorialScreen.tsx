@@ -41,6 +41,7 @@ function TutorialScreenInner({
   cameraSlot,
 }: TutorialScreenProps) {
   const charName = resolveCharacterDisplayName(characterDisplayName);
+
   const initialPose = useMemo(() => {
     if (!fromName || initialCard > 0 || typeof window === "undefined") return undefined;
     const vw = window.innerWidth || 1280;
@@ -53,6 +54,7 @@ function TutorialScreenInner({
       r: 0,
     };
   }, [fromName, initialCard]);
+
   const tl = useTutorialTimeline({
     characterName: charName,
     studentName,
@@ -60,6 +62,14 @@ function TutorialScreenInner({
     initialCard,
     onStart,
   });
+
+  const activeOpenedIdx =
+    tl.openedCard >= 0 && tl.flow.stage === "card-active" && tl.flow.activeCard === tl.openedCard
+      ? (tl.openedCard as CardIndex)
+      : null;
+  const activeUnlocked =
+    activeOpenedIdx !== null && cardPhase(tl.flow.gates[activeOpenedIdx]) === "ackEligible";
+  const activeCard = activeOpenedIdx !== null ? tl.cards[activeOpenedIdx] : null;
 
   return (
     <ScreenFrame variant="page" testId="r83-tutorial-screen" ariaLabel={TUTORIAL_COPY.screenAriaLabel}>
@@ -71,11 +81,7 @@ function TutorialScreenInner({
         <main className="tut-stage" aria-label={TUTORIAL_COPY.screenAriaLabel}>
           {TUTORIAL_CARD_INDICES.map((idx) => {
             const card = tl.cards[idx]!;
-            const gate = tl.flow.gates[idx];
-            const phase = cardPhase(gate);
             const isOpened = tl.openedCard === idx;
-            const unlocked = phase === "ackEligible";
-            const reading = isOpened && phase === "reading";
 
             return (
               <article
@@ -83,7 +89,7 @@ function TutorialScreenInner({
                 ref={(el) => {
                   tl.cardRefs.current[idx] = el;
                 }}
-                className={`tut-card${tl.flow.completedCards[idx] ? " is-done" : ""}`}
+                className={`tut-card${tl.flow.completedCards[idx] ? " is-done" : ""}${isOpened ? " is-open" : ""}`}
                 data-i={idx}
                 data-testid={`r83-tut-card-${idx}`}
                 aria-label={TUTORIAL_COPY.cardAriaLabel(idx + 1)}
@@ -118,27 +124,8 @@ function TutorialScreenInner({
                     </span>
                   </section>
 
-                  <section className="tut-face tut-back">
-                    <div className="tut-steps">
-                      {TUTORIAL_CARD_INDICES.map((stepIdx) => (
-                        <i
-                          key={stepIdx}
-                          className={
-                            stepIdx === idx ? "is-now" : stepIdx < idx ? "is-done" : undefined
-                          }
-                        />
-                      ))}
-                    </div>
-                    <h2 className="guide-title">{card.title}</h2>
-                    <div className="brochure-cta brochure-cta--thumb">
-                      <TutorialThumbRing
-                        reading={reading}
-                        unlocked={unlocked}
-                        ctaLabel={card.cta}
-                        onReadComplete={() => tl.markReadDone(idx)}
-                        onConfirm={() => tl.confirmCard(idx)}
-                      />
-                    </div>
+                  <section className="tut-face tut-back" aria-hidden="true">
+                    <div className="tut-back__bar" />
                   </section>
                 </div>
 
@@ -149,23 +136,38 @@ function TutorialScreenInner({
                   className="tut-play"
                   aria-label={card.label}
                 >
-                  {isOpened && idx === 0 ? (
-                    <CardWalk
-                      active={isOpened}
-                      onComplete={() => tl.markPracticeDone(0)}
-                      onProgress={tl.handleWalkProgress}
-                      onJump={tl.handleWalkJump}
-                    />
-                  ) : null}
-                  {isOpened && idx === 1 ? <CardSafeDanger active={isOpened} /> : null}
-                  {isOpened && idx === 2 ? (
-                    <CardCanvasTools
-                      active={isOpened}
-                      resizeKey={tl.resizeKey}
-                      onComplete={() => tl.markPracticeDone(2)}
-                      onToolEvent={tl.handleToolEvent}
-                    />
-                  ) : null}
+                  <header className="tut-hdr">
+                    <h2 className="tut-hdr__title guide-title">{card.title}</h2>
+                    <div className="tut-steps" aria-hidden="true">
+                      {TUTORIAL_CARD_INDICES.map((stepIdx) => (
+                        <i
+                          key={stepIdx}
+                          className={
+                            stepIdx === idx ? "is-now" : stepIdx < idx ? "is-done" : undefined
+                          }
+                        />
+                      ))}
+                    </div>
+                  </header>
+                  <div className="tut-body">
+                    {isOpened && idx === 0 ? (
+                      <CardWalk
+                        active={isOpened}
+                        onComplete={() => tl.markPracticeDone(0)}
+                        onProgress={tl.handleWalkProgress}
+                        onJump={tl.handleWalkJump}
+                      />
+                    ) : null}
+                    {isOpened && idx === 1 ? <CardSafeDanger active={isOpened} /> : null}
+                    {isOpened && idx === 2 ? (
+                      <CardCanvasTools
+                        active={isOpened}
+                        resizeKey={tl.resizeKey}
+                        onComplete={() => tl.markPracticeDone(2)}
+                        onToolEvent={tl.handleToolEvent}
+                      />
+                    ) : null}
+                  </div>
                 </section>
               </article>
             );
@@ -194,10 +196,20 @@ function TutorialScreenInner({
         momoRef={tl.momoRef}
         anchor={tl.momoAnchor}
         side={tl.bubbleSide}
+        maxWidth={activeUnlocked ? 228 : 216}
         text={tl.bubbleText}
         visible={tl.bubbleVisible}
-        className="r83-bubble--tut"
+        className={`r83-bubble--tut${activeUnlocked ? " r83-bubble--tut-confirm" : ""}`}
         ariaLive="polite"
+        extra={
+          activeUnlocked && activeOpenedIdx !== null && activeCard ? (
+            <TutorialThumbRing
+              unlocked={activeUnlocked}
+              ctaLabel={activeCard.cta}
+              onConfirm={() => tl.confirmCard(activeOpenedIdx)}
+            />
+          ) : undefined
+        }
       />
       <HandLegend />
       <R83SkipBar visible={devTools} label={tl.skipLabel} onSkip={tl.skip} />
@@ -207,10 +219,10 @@ function TutorialScreenInner({
 
 /**
  * Layar Tutorial 3 Kartu r8.3 (`/` -> `/onboarding/card`).
- * Drop-in menerima `TutorialBrochureProps`, dapat di-mount di dalam `AppShell` (NuiProvider root) atau mandiri.
+ * Drop-in menerima `TutorialBrochureProps`, dapat di-mount di dalam atau luar `NuiProvider`.
  */
 export function TutorialScreen(props: TutorialScreenProps) {
   const hasParentNui = useOptionalNui() !== null;
-  const inner = <TutorialScreenInner {...props} />;
-  return hasParentNui ? inner : <NuiProvider devTools={Boolean(props.devTools)}>{inner}</NuiProvider>;
+  const content = <TutorialScreenInner {...props} />;
+  return hasParentNui ? content : <NuiProvider>{content}</NuiProvider>;
 }

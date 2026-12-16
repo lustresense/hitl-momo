@@ -11,9 +11,9 @@ export interface LegendSegment {
 
 const SIM_ON_BASE_SEGMENTS: readonly LegendSegment[] = [
   { text: "Simulasi tangan", bold: true },
-  { text: " · mouse = tangan (lihat kartu kamera) · " },
+  { text: " · gerak mouse = gerak tangan · " },
   { text: "tahan klik", bold: true },
-  { text: " = cubit-tahan · tahan lalu geser = tarik · kursor cuma ada di kanvas" },
+  { text: " = cubit dan tahan · tahan lalu geser = tarik" },
 ];
 const SIM_ON_DEV_SUFFIX = " · H = mouse biasa";
 const SIM_ON_SEGMENTS: readonly LegendSegment[] = [...SIM_ON_BASE_SEGMENTS, { text: SIM_ON_DEV_SUFFIX }];
@@ -22,8 +22,8 @@ const SIM_OFF_SEGMENTS: readonly LegendSegment[] = [
   { text: " · kursor mouse biasa · H = nyalakan lagi" },
 ];
 const HAND_SEGMENTS: readonly LegendSegment[] = [
-  { text: "Tangan kamera aktif", bold: true },
-  { text: " · cubit dan tahan = pilih · cubit lalu geser = tarik · kursor cuma ada di kanvas" },
+  { text: "Kamera tangan aktif", bold: true },
+  { text: " · cubit dan tahan = pilih · cubit lalu geser = tarik" },
 ];
 
 const joinSegments = (segments: readonly LegendSegment[]): string => segments.map((s) => s.text).join("");

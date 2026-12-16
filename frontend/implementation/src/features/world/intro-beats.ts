@@ -57,11 +57,11 @@ export function computeMomoIntroSpot(
     if (thinmanRect && thinmanRect.width > 0) {
       return {
         x: INTRO_CLAMP(
-          thinmanRect.right + momoBase.w * s * 0.55 + 40,
+          thinmanRect.right + momoBase.w * s * 0.65 + 48,
           (momoBase.w * s) / 2 + 16,
           vp.w - (momoBase.w * s) / 2 - 16,
         ),
-        y: INTRO_CLAMP(thinmanRect.top - momoBase.h * s * 0.32, (momoBase.h * s) / 2 + 12, vp.h * 0.5),
+        y: INTRO_CLAMP(thinmanRect.top - momoBase.h * s * 0.38, (momoBase.h * s) / 2 + 12, vp.h * 0.48),
         s,
       };
     }

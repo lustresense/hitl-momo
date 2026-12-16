@@ -38,6 +38,7 @@ function WorldIntroContent({
   const cameraRef = useRef<HTMLDivElement | null>(null);
   const nearRef = useRef<HTMLDivElement | null>(null);
   const dimRef = useRef<HTMLDivElement | null>(null);
+  const spotElRef = useRef<HTMLDivElement | null>(null);
   const chipRef = useRef<HTMLDivElement | null>(null);
   const thinmanRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
@@ -51,6 +52,7 @@ function WorldIntroContent({
     cameraRef,
     nearRef,
     dimRef,
+    spotElRef,
     chipRef,
     thinmanRef,
     momoRef,
@@ -110,7 +112,7 @@ function WorldIntroContent({
       <div ref={nearRef} className="intro-near">
         <CloudBand layer="near" />
       </div>
-      <div ref={dimRef} className="intro-dim" data-testid="r83-intro-dim" aria-hidden="true" />
+      <div ref={dimRef} className="intro-dim" data-testid="r83-intro-dim" aria-hidden="true"><div ref={spotElRef} className="intro-dim__spot" /></div>
 
       <div ref={chipRef} className="hud tr">
         <span className="k-chip" data-testid="r83-intro-title">
@@ -120,7 +122,7 @@ function WorldIntroContent({
 
       <MomoStage
         ref={momoRef}
-        at="side"
+        at="corner"
         expression={mapWorldMood(intro.mood)}
         flapKey={intro.flapKey}
         gazeTarget={getThinmanRect}

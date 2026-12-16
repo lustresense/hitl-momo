@@ -5,7 +5,7 @@ import gsap from "gsap";
 import type { MomoStageHandle } from "@/src/features/shared/MomoStage";
 import type { PathPoint } from "@/src/features/shared/bubble-placement";
 import type { WorldIntroFocus } from "@/src/domain/copy/world";
-import { CAMERA_WORLD_Y_PERCENT, SKY_TRANSITION_DURATIONS } from "./sky-transition";
+import { CAMERA_WORLD_Y_PERCENT } from "./sky-transition";
 import { useIsoLayoutEffect } from "./world-ui-helpers";
 import {
   INTRO_CLAMP,
@@ -20,7 +20,8 @@ const FLY_IN_MS = 950;
 const GLIDE_MS = 1100;
 const SPOT_S = 0.9;
 const BOOK_OPEN_PAUSE_MS = 500;
-const RISE_FINISH_MS = 2600;
+const INTRO_RISE_DURATION_S = 1.65;
+const RISE_FINISH_MS = 1800;
 /** "Lewati" sandbox mempercepat adegan 7x (`ui.js` `globalTimeline.timeScale(7)`). */
 const SKIP_SPEED = 7;
 
@@ -31,6 +32,7 @@ export interface UseIntroTimelineOptions {
   readonly cameraRef: RefObject<HTMLDivElement | null>;
   readonly nearRef: RefObject<HTMLDivElement | null>;
   readonly dimRef: RefObject<HTMLDivElement | null>;
+  readonly spotElRef?: RefObject<HTMLDivElement | null>;
   readonly chipRef: RefObject<HTMLDivElement | null>;
   readonly thinmanRef: RefObject<HTMLDivElement | null>;
   readonly momoRef: RefObject<MomoStageHandle | null>;
@@ -50,7 +52,7 @@ export interface IntroTimelineState {
 }
 
 export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelineState {
-  const { stage, characterDisplayName, rootRef, cameraRef, nearRef, dimRef, chipRef, thinmanRef, momoRef } = options;
+  const { stage, characterDisplayName, rootRef, cameraRef, nearRef, dimRef, spotElRef, chipRef, thinmanRef, momoRef } = options;
   const finishRef = useRef(options.onFinish);
   finishRef.current = options.onFinish;
   const revealRef = useRef(options.onReveal);
@@ -96,12 +98,13 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
   }, [clearTimers]);
 
   const paintSpot = useCallback(() => {
-    const dim = dimRef.current;
-    if (!dim) return;
-    dim.style.setProperty("--spot-x", `${spotRef.current.x}px`);
-    dim.style.setProperty("--spot-y", `${spotRef.current.y}px`);
-    dim.style.setProperty("--spot-r", `${spotRef.current.r}px`);
-  }, [dimRef]);
+    const spotEl = spotElRef?.current ?? dimRef.current?.firstElementChild as HTMLDivElement | null;
+    if (spotEl) {
+      const { x, y, r } = spotRef.current;
+      const sc = r <= 0 ? 0.01 : Math.max(0.05, r / 140);
+      spotEl.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+    }
+  }, [dimRef, spotElRef]);
 
   const spotFor = useCallback(
     (focus: WorldIntroFocus) => {
@@ -141,12 +144,23 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
     if (root && cam) {
       gsap.killTweensOf(spotRef.current);
       const play = () => {
-        const dur = SKY_TRANSITION_DURATIONS.introRiseS;
+        const dur = INTRO_RISE_DURATION_S;
+        const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
         const tl = gsap.timeline();
-        tl.to(cam, { yPercent: 0, duration: dur, ease: "power2.inOut" }, 0.36);
-        if (near) tl.fromTo(near, { y: -220 }, { y: 260, duration: dur, ease: "power1.inOut" }, 0.36);
-        tl.to(spotRef.current, { r: 0, duration: 0.6, onUpdate: paintSpot }, 0);
-        if (chip) tl.to(chip, { opacity: 0, duration: 0.4 }, 0);
+        tl.to(cam, { yPercent: 0, duration: dur, ease: "power2.inOut" }, 0);
+        if (near) {
+          gsap.set(near, { y: -vh * 1.05, opacity: 0 });
+          tl.to(near, { y: vh * 1.08, duration: dur, ease: "power2.inOut" }, 0)
+            .to(near, {
+              keyframes: [
+                { opacity: 1, duration: dur * 0.14 },
+                { opacity: 1, duration: dur * 0.66 },
+                { opacity: 0, duration: dur * 0.2 },
+              ],
+            }, 0);
+        }
+        tl.to(spotRef.current, { r: 0, duration: 0.45, onUpdate: paintSpot }, 0);
+        if (chip) tl.to(chip, { opacity: 0, duration: 0.35 }, 0);
         tl.timeScale(speed);
       };
       if (speed !== 1 && ctxRef.current) {
@@ -158,7 +172,7 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
       }
     }
 
-    void momoRef.current?.moveTo("corner", Math.round(1900 / speed));
+    void momoRef.current?.moveTo("corner", Math.round((INTRO_RISE_DURATION_S * 1000) / speed));
     const id = setTimeout(() => {
       timersRef.current.delete(id);
       setPhase("sky");
@@ -196,6 +210,7 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
 
     ctxRef.current = gsap.context(() => {
       gsap.set(cam, { yPercent: CAMERA_WORLD_Y_PERCENT });
+      gsap.fromTo(cam, { opacity: 0.15 }, { opacity: 1, duration: 0.32, ease: "power2.out" });
       if (chip) gsap.from(chip, { opacity: 0, y: -14, duration: 0.5, delay: 0.3 + SCENE_ENTER_DELAY_MS / 1000 });
     }, root);
 
@@ -206,7 +221,7 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
     const run = async () => {
       await sleep(SCENE_ENTER_DELAY_MS + BOOK_OPEN_PAUSE_MS);
       if (cancelled || risingRef.current) return;
-      await momoRef.current?.moveTo("side", 0);
+      await momoRef.current?.moveTo("corner", 0);
       const first = spotFor(beats[0]?.focus ?? "thinman");
       const pose = momoRef.current?.pose() ?? { x: first.x, y: first.y, s: first.s, r: 0 };
       const flyPts: PathPoint[] = [

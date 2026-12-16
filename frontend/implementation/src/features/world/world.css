@@ -3,7 +3,12 @@
 
 /* ===== stage surface (level.css:31-57) ===== */
 [data-ui="r83"] .stage { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; }
-[data-ui="r83"] .world { position: relative; width: min(100vw, 177.7778vh); aspect-ratio: 16 / 9; flex: none; }
+[data-ui="r83"] .world {
+  position: relative;
+  width: min(100vw, 177.7778dvh);
+  aspect-ratio: 16 / 9;
+  flex: none;
+}
 [data-ui="r83"] .stage[data-l="1"] .world,
 [data-ui="r83"] .stage[data-l="3"] .world { width: 100vw; }
 @media (min-aspect-ratio: 16 / 9) {
@@ -13,6 +18,7 @@
 [data-ui="r83"] .world > svg.art-svg {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   overflow: visible; shape-rendering: geometricPrecision; text-rendering: optimizeLegibility;
+  transform: translateZ(0); contain: layout paint;
 }
 [data-ui="r83"] .world .r83-world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 2; }
 [data-ui="r83"] .world .actors { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
@@ -101,15 +107,25 @@
 [data-ui="r83"] .cam-screen.world-screen .stage { position: absolute; inset: 0; }
 [data-ui="r83"] .cloud-band { position: absolute; inset: 0; pointer-events: none; }
 [data-ui="r83"] .sky-cloud { position: absolute; display: block; height: auto; }
-[data-ui="r83"] .intro-near { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0; }
-[data-ui="r83"] .level-intro[data-phase="rise"] .intro-near,
-[data-ui="r83"] .intro-near.on { opacity: 1; }
+[data-ui="r83"] .intro-near { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0; will-change: transform, opacity; }
 [data-ui="r83"] .intro-dim {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease;
-  background: radial-gradient(circle var(--spot-r, 0px) at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, .55) 100%);
+  position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .5s ease;
+}
+[data-ui="r83"] .intro-dim__spot {
+  position: absolute; left: 0; top: 0; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, .55) 72%, rgba(0, 0, 0, .55) 100%);
+  box-shadow: 0 0 0 3000px rgba(0, 0, 0, .55);
+  transform-origin: 50% 50%; will-change: transform;
 }
 [data-ui="r83"] .level-intro[data-phase="story"] .intro-dim,
 [data-ui="r83"] .level-intro[data-phase="nudge"] .intro-dim { opacity: 1; }
+[data-ui="r83"] .level-intro[data-phase="rise"] .world .cloud-motion,
+[data-ui="r83"] .level-intro[data-phase="rise"] .world .fog-motion,
+[data-ui="r83"] .level-intro[data-phase="rise"] .world .mist-motion,
+[data-ui="r83"] .level-intro[data-phase="sky"] .world .cloud-motion,
+[data-ui="r83"] .r83-world-root[data-postplace="rising"] .world .cloud-motion,
+[data-ui="r83"] .r83-world-root[data-postplace="rising"] .world .fog-motion,
+[data-ui="r83"] .r83-world-root[data-postplace="rising"] .world .mist-motion { animation-play-state: paused; }
 [data-ui="r83"] .r83-intro-skip { position: fixed; right: 16px; bottom: 16px; z-index: 60; }
 
 /* ===== placement & objects (level.css:9-15, 99-101) ===== */
@@ -119,7 +135,7 @@
 [data-ui="r83"] .obj.bad { outline: 3px dashed var(--nb-danger); outline-offset: 3px; }
 [data-ui="r83"] .obj.fresh { cursor: grab; }
 [data-ui="r83"] .obj.fresh.sel { cursor: grabbing; }
-[data-ui="r83"] .r83-place-box { position: absolute; pointer-events: none; box-sizing: border-box; border-radius: 8px; }
+[data-ui="r83"] .r83-place-box { position: absolute; left: 0; top: 0; pointer-events: none; box-sizing: border-box; border-radius: 8px; transform-origin: 50% 50%; will-change: transform; }
 [data-ui="r83"] .r83-ring-pinned { position: fixed; z-index: 47; left: 0; top: 0; }
 [data-ui="r83"] .r83-place-error { position: fixed; top: 148px; right: 14px; z-index: 50; }
 
@@ -130,3 +146,82 @@
 [data-ui="r83"] .land-shadow { position: absolute; display: block; aspect-ratio: 7 / 1; border-radius: 50%; background: rgba(26, 26, 26, .55); pointer-events: none; z-index: 0; transform: translate(-50%, -50%); }
 [data-ui="r83"] .dust { position: absolute; display: block; width: .9%; aspect-ratio: 1; border-radius: 50%; background: #efe6cc; box-shadow: 0 0 0 1.5px rgba(26, 26, 26, .35); pointer-events: none; transform: translate(-50%, -50%); }
 [data-ui="r83"] .r83-fall-sway { position: absolute; pointer-events: none; border: none; opacity: 0; }
+
+
+/* ===== Crisp Vector SVG Layer for Thinman (0.36) & Student Creations ===== */
+[data-ui="r83"] .r83-world-vector {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+  contain: layout style;
+}
+[data-ui="r83"] .r83-vec-thinman {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform;
+}
+[data-ui="r83"] .r83-vec-thinman__inner {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+}
+[data-ui="r83"] .r83-vec-thinman__inner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+}
+[data-ui="r83"] .r83-vec-creation {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+[data-ui="r83"] .r83-vec-creation__fill,
+[data-ui="r83"] .r83-vec-creation__ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-ui="r83"] .r83-vec-creation__fill svg,
+[data-ui="r83"] .r83-vec-creation__ink svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+}
+[data-ui="r83"] .r83-vec-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 2.5px solid #181818;
+  background: #fffaf0;
+  color: #181818;
+  font-family: var(--nb-font, "Hanken Grotesk", sans-serif);
+  font-size: clamp(11px, 1.15vw, 15px);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(24, 24, 24, 0.14);
+}
+[data-ui="r83"] .r83-vec-label.is-warn {
+  background: #ef7a37;
+}
+[data-ui="r83"] .r83-vec-label__bang {
+  font-weight: 900;
+}

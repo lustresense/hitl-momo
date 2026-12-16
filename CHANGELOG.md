@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.38.0-alpha | 2026-12-15 | Fitur | `(0.38.0-alpha)` |
 | 0.37.0-alpha | 2026-12-15 | Fitur | `(0.37.0-alpha)` |
 | 0.36.1-alpha | 2026-12-14 | Dokumen | `(0.36.1-alpha)` |
 | 0.36.0-alpha | 2026-12-10 | Perbaikan | `(0.36.0-alpha)` |
@@ -150,6 +151,23 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.38.0-alpha — 2026-12-15 — Fitur
+
+**Sumber:** Revisi Owner rev-from0.37.0.pdf, rev-from0.38.0.pdf, & penyelarasan final kartu Paket 5, /levels, aset vektor 0.36, & drag placement
+
+**Perubahan:**
+- Rekonsiliasi narasi Momo end-to-end tanpa kenalan dua kali, persistensi r83_student_name di sessionStorage, WorldIntroOverlay 3 beat, dan nol tanda kurung ().
+- Kartu tutorial (/onboarding/card): dock bawah & animasi 3D flip/buka-tutup mempertahankan size potret oranye lama (46x57); saat terbuka kartu duduk presisi di tengah memakai visual wireframe Paket 5 (header hijau tipis judul kiri + 3 bar step kanan, badan dot-grid penuh tanpa tombol pil web, tekstur kertas & ikon asli 0.36, Kartu 2 Thinman statis + 20 benda inline dot + strip Hiasan, Kartu 3 lengkap 5 ikon alat SVG asli), Momo terbang interaktif multi-sisi mengikuti progres/lompatan Thinman & alat yang dipilih, dan ring confirm cubit 0.37.0 menyatu langsung di dalam bubble Momo.
+- Transisi /levels -> /level1..3: lembaran kertas dot-grid .bm-sheet penuh terangkat mulus melewati ring spiral (yPercent -102, bayangan tepi bawah realistis) tanpa perspektif trapesium miring; responsif Desktop & Tablet (768px-2560px, 0.391:1, ground /level1 & /level3 mepet tepi layar).
+- Kualitas aset tinggi (0.36) & drag placement halus: tambah WorldVectorLayer.tsx (Thinman 16 keyframe character-a-svg.ts, kreasi siswa generateSketchSvg, & pill label 100% vektor SVG tajam anti-burik di atas physics KAPLAY), cache committedBoxes/JSON di integrated-scene.ts & telemetry.ts, drag zero-reflow translate3d + cache surfaceRect di Placement.tsx, serta promosi GPU svg.art-svg anti-repaint feTurbulence.
+- /canvas1..3 & HITL: kunci pensil/kursor selama instruksi awal Momo (1350 ms), fix permanen opacity bubble Momo (opacity 1), Top-3 GuessPanel bebas tabrak .r83-hint, dan optimasi compositor PERF-1..PERF-5 + momo-safe-flight.ts.
+
+**Commit:** commit berjudul `(0.38.0-alpha)`
+
+**Bukti:** bump_version.py --check OK (0.38.0-alpha), tsc 0 error, next lint 0 warning, Vitest R8.3 & runtime 27/27 (184/184), next build 28/28 (partner), & live Chromium E2E https://dev.momominum.tech (0 console/page/HTTP error, real Dias POST /predict HTTP 200)
 
 ---
 

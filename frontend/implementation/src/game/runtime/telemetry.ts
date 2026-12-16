@@ -16,34 +16,39 @@ export interface IntegratedTelemetrySource {
   pendingArt: SceneObject | null;
   pending: WorldCreation;
   committed: ReadonlyMap<string, WorldCreation>;
-  /** Deep copy of the committed creations. */
-  committedSnapshot: WorldCreation[];
+  /** Deep copy of the committed creations (used if committedJson is not pre-serialized). */
+  committedSnapshot?: WorldCreation[];
+  committedJson?: string;
   geometry: StageGeometry;
+  geometryJson?: string;
+}
+
+function setDataIfChanged(ds: DOMStringMap, key: string, value: string): void {
+  if (ds[key] !== value) ds[key] = value;
 }
 
 export function writeIntegratedTelemetry(source: IntegratedTelemetrySource): void {
-  const { canvas, phase, settled, player, pendingArt, pending, committed, committedSnapshot, geometry } = source;
-  Object.assign(canvas.dataset, {
-    rendererMode: "integrated",
-    phase,
-    playerX: String(player.pos.x),
-    playerY: String(player.pos.y),
-    playerFootX: String(player.pos.x + 12),
-    playerFootY: String(player.pos.y + 40),
-    playerWidth: "24",
-    playerHeight: "40",
-    playerVelocityX: String(player.vel?.x ?? 0),
-    playerVelocityY: String(player.vel?.y ?? 0),
-    grounded: String(Boolean(player.isGrounded?.())),
-    objectX: pendingArt?.pos?.x != null ? String(pendingArt.pos.x) : "0",
-    objectY: pendingArt?.pos?.y != null ? String(pendingArt.pos.y) : "0",
-    objectWidth: String(pending.w),
-    objectHeight: String(pending.h),
-    objectId: pending.id,
-    objectCount: String(committed.size + (phase === "gameplay" || committed.has(pending.id) ? 0 : 1)),
-    committedCount: String(committed.size),
-    creations: JSON.stringify(committedSnapshot),
-    geometry: JSON.stringify(geometry),
-    settled: String(settled),
-  });
+  const { canvas, phase, settled, player, pendingArt, pending, committed, committedSnapshot, committedJson, geometry, geometryJson } = source;
+  const ds = canvas.dataset;
+  setDataIfChanged(ds, "rendererMode", "integrated");
+  setDataIfChanged(ds, "phase", phase);
+  setDataIfChanged(ds, "playerX", String(player.pos.x));
+  setDataIfChanged(ds, "playerY", String(player.pos.y));
+  setDataIfChanged(ds, "playerFootX", String(player.pos.x + 12));
+  setDataIfChanged(ds, "playerFootY", String(player.pos.y + 40));
+  setDataIfChanged(ds, "playerWidth", "24");
+  setDataIfChanged(ds, "playerHeight", "40");
+  setDataIfChanged(ds, "playerVelocityX", String(player.vel?.x ?? 0));
+  setDataIfChanged(ds, "playerVelocityY", String(player.vel?.y ?? 0));
+  setDataIfChanged(ds, "grounded", String(Boolean(player.isGrounded?.())));
+  setDataIfChanged(ds, "objectX", pendingArt?.pos?.x != null ? String(pendingArt.pos.x) : "0");
+  setDataIfChanged(ds, "objectY", pendingArt?.pos?.y != null ? String(pendingArt.pos.y) : "0");
+  setDataIfChanged(ds, "objectWidth", String(pending.w));
+  setDataIfChanged(ds, "objectHeight", String(pending.h));
+  setDataIfChanged(ds, "objectId", pending.id);
+  setDataIfChanged(ds, "objectCount", String(committed.size + (phase === "gameplay" || committed.has(pending.id) ? 0 : 1)));
+  setDataIfChanged(ds, "committedCount", String(committed.size));
+  setDataIfChanged(ds, "creations", committedJson ?? JSON.stringify(committedSnapshot ?? []));
+  setDataIfChanged(ds, "geometry", geometryJson ?? JSON.stringify(geometry));
+  setDataIfChanged(ds, "settled", String(settled));
 }

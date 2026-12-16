@@ -586,6 +586,7 @@
 
 [data-ui="r83"] .k-title,
 [data-ui="r83"] .guide-title,
+[data-ui="r83"] .tut-hdr__title,
 [data-ui="r83"] .g-head b,
 [data-ui="r83"] .ending-recap__chapter,
 [data-ui="r83"] .sticker .lab,
@@ -705,6 +706,11 @@
   filter: drop-shadow(0 2px 2px rgba(30, 60, 15, .40)) drop-shadow(0 12px 14px rgba(30, 60, 15, .32));
 }
 
+[data-ui="r83"] .r83-momo[data-flying="true"] {
+  filter: drop-shadow(0 6px 8px rgba(30, 60, 15, .26));
+  will-change: transform;
+}
+
 [data-ui="r83"] #dr-momo {
   filter: drop-shadow(0 2px 2px rgba(30, 60, 15, .40)) drop-shadow(0 12px 14px rgba(30, 60, 15, .30));
 }
@@ -715,7 +721,9 @@
 
 /* ---------- 14. pita level (lc.css:156-170) ---------- */
 [data-ui="r83"] .bm-outer--shadow {
-  display: none;
+  display: block;
+  fill: rgba(55, 31, 13, 0.16);
+  stroke: none;
 }
 
 [data-ui="r83"] .bm-outer--body {
@@ -736,7 +744,7 @@
 }
 
 [data-ui="r83"] .bm-shape {
-  filter: drop-shadow(0 12px 12px rgba(55, 31, 13, .24));
+  filter: none;
 }
 
 [data-ui="r83"] .bm-stitch {
@@ -799,6 +807,7 @@
 
 [data-ui="r83"] .tut-draw__paper {
   border-color: transparent;
+  border-radius: 16px;
   background-color: #fff;
   box-shadow: var(--lc-sh-sm);
 }
@@ -874,7 +883,8 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
-  height: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
   overflow: hidden;
 }
 

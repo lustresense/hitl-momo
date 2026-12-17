@@ -1,5 +1,8 @@
 # Project Memory — Durable Bootstrap
 
+## 2026-12-17 — Style 2.0 docs sync (`0.39.1-alpha`, docs-only)
+Implementation baseline `0.39.0-alpha` at `e784c36` on `exp/style-2-on-0.39`; documentation sync is local and unpushed. Three pre-existing untracked groups (naskah PA, out-backup, prototypes) remain untouched. Full file/evidence map: `docs/report/2026-12-17-documentation-version-sync.md`.
+
 ## 2026-12-15 — Revisi Blackbox, Toolbar Snap, Brosur Interaktif Momo, & World D-pad (`0.37.0-alpha`, `main`)
 Implementasi `R-BT1211-01..-06` (`M-051`, `M-052`) aktif di `main` & DEV `https://dev.momominum.tech` sambil menjaga penuh `R-D1209` (`0.36.0-alpha` Dias), `#gate`, `DreamLoader`, dan aturan bebas emoji/kurung: `DreamLoader` Opsi 2 (`2400 ms`), 1 Momo alert, `CanvasCursor` adaptif cermin cam, lock 5 pita kanan toolbar (`220 ms`) + badge pinch `.nui-badge` di kiri luar pil tools, saran gambar laci krem horizontal (`r83-bubble--rec`), brosur bifold tutorial tanpa paragraf dengan Momo terbang interaktif di sisi luar `.tut-play` (`r83-bubble--tut`), pinch release `35 ms`/filter ringan, pemulihan kamera lintas tab (`localStorage`+`ended`), Kartu 3 opsional `Maju`, D-pad `Kiri/Kanan/Lompat` + joystick longgar + detektor stuck `3,5 dtk`.
 

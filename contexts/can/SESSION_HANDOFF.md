@@ -1,4 +1,11 @@
-# CAN Agent Session Checkpoint — 2026-12-15 (`0.37.0-alpha`, di-push ke `main`)
+# CAN Agent Session Checkpoint — 2026-12-17 (`0.39.1-alpha` docs-only; not pushed)
+
+- Repo `/home/user_06/projects/sketchbook-dev-main-20261126`, branch `exp/style-2-on-0.39`; implementation HEAD `e784c36` (`0.39.0-alpha`). Documentation sync is local/uncommitted; no commit, push, merge or deploy.
+- Root `VERSION`, both `package.json`, `backend/app/main.py` and `CHANGELOG.md` are synced to `0.39.1-alpha` by `scripts/bump_version.py` (docs-only; semantic product version unchanged). `scripts/bump_version.py --check` confirms agreement.
+- Touched active docs: root README/NOW/CHANGELOG; CAN NOW/WORKING_CONTEXT/PROJECT_MEMORY/SESSION_HANDOFF; frontend README/DESIGN/architecture/run guide; shared architecture; version metadata. Untracked thesis bundle, backup tree and prototypes untouched. Report: `docs/report/2026-12-17-documentation-version-sync.md`.
+
+---
+
 
 - **Status branch & kerja:** bekerja di `/home/user_06/projects/sketchbook-dev-main-20261126` (`main`), versi monorepo diselaraskan via `scripts/bump_version.py` ke **`0.37.0-alpha`** (`VERSION`, kedua `package.json`, `backend/app/main.py`, `CHANGELOG.md`) dan di-push ke `origin/main` atas izin eksplisit Owner (`M-052`).
 - **Yang aktif di `main` & DEV (`https://dev.momominum.tech`):** `R-BT1211-01` s.d. `-06` + `resolveToolbarSnap` 5 slot kanan (`220 ms`, magnet `44 px`, `right: 26px`) + badge pinch `.nui-badge` di kiri luar pil tools + saran gambar tiap level model laci krem horizontal menempel di bawah bubble Momo (`r83-bubble--rec`) + 3 kartu tutorial brosur bifold asli tanpa paragraf penjelasan dengan Momo terbang interaktif di sisi luar `.tut-play` (`r83-bubble--tut`) + satu Momo alert + `CanvasCursor` adaptif cermin cam tanpa multi `drop-shadow` + `DreamLoader` Opsi 2 non-"Zzz" (`2400 ms`) + kamera lintas tab (`localStorage` & `ended` liveness) + Kartu 3 opsional `Maju` + D-pad `Kiri/Kanan/Lompat` + detektor stuck `3,5 dtk` + pengaman flick anti double-jump.

@@ -1,5 +1,7 @@
 # Arsitektur Sketchbook Universe
 
+> Baseline dokumentasi: **0.39.1-alpha** (docs-only; implementasi `0.39.0-alpha`, source `e784c36`). Verifikasi arsitektur bersumber pada source saat ini.
+
 Dokumen ini menjelaskan bagaimana game siswa (Can) dan backend serta dashboard (Dias) tersambung. Tujuannya supaya satu orang bisa membaca ini dan paham bagian mana yang ia miliki, bagian mana yang milik orang lain, dan lewat apa keduanya berbicara.
 
 Semua klaim di sini diperiksa terhadap kode di repo ini. Yang belum terbukti diberi tanda **belum terbukti**.

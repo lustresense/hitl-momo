@@ -1,5 +1,7 @@
 # Sketchbook Universe
 
+> Dokumentasi aktif: **0.39.1-alpha** (docs-only, branch `exp/style-2-on-0.39`, basis `e784c36`; belum commit/push). Versi produk aktif tetap `0.39.0-alpha`.
+
 Game belajar AI untuk siswa SMP kelas 7–9. Siswa menggambar objek, AI menebak (tiga tebakan beserta tingkat keyakinan), lalu **siswa yang memutuskan**: terima, koreksi, atau ganti. Keputusan itu menentukan perilaku objek di dunia game 2D. Guru memantau keputusan siswa lewat dashboard.
 
 Repo ini menggabungkan dua pekerjaan yang tadinya terpisah:
@@ -155,7 +157,7 @@ docker compose up -d --build   # BELUM DIUJI: lingkungan pengujian tidak punya d
 
 ## Kontrol interaksi game (Style 2.0)
 
-Baseline aktif `0.38.0-alpha` (**Style 2.0** `[data-ui="style-2"]` sebagai sistem visual & UI tunggal tanpa legacy neobrutalism/override; riwayat penamaan fase awal dicatat di [DECISIONS.md](contexts/can/DECISIONS.md) `D-20261217-01`); keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06, dan D-20261217-01. Nama panggilan diketik di DreamLoader, tanpa STT, `NameStep` sampul, atau penggaris (sampul langsung membuka buku menuju tiga kartu tutorial). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
+Baseline aktif `0.39.0-alpha` (**Style 2.0** `[data-ui="style-2"]` sebagai sistem visual & UI tunggal tanpa legacy neobrutalism/override; riwayat penamaan fase awal dicatat di [DECISIONS.md](contexts/can/DECISIONS.md) `D-20261217-01`); keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06, dan D-20261217-01. Nama panggilan diketik di DreamLoader, tanpa STT, `NameStep` sampul, atau penggaris (sampul langsung membuka buku menuju tiga kartu tutorial). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
 
 | Interaksi | Desain yang berlaku |
 |---|---|

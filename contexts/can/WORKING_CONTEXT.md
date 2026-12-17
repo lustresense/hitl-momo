@@ -1,5 +1,9 @@
 # Working Context
 
+### 2026-12-17 — Style 2.0 docs sync (`0.39.1-alpha`, docs-only; source `0.39.0-alpha`, `e784c36`)
+- Branch `exp/style-2-on-0.39`; baseline implementation clean at `e784c36` before docs edits, three pre-existing untracked groups preserved. Documentation changes are local, not committed/pushed.
+- `scripts/bump_version.py` synchronized metadata/changelog; `--check` to verify after edits. Details: `docs/report/2026-12-17-documentation-version-sync.md`.
+
 ### 2026-12-15 — Rilis `0.37.0-alpha` (`main` & DEV)
 - Seluruh revisi P0/P1 `R-BT1211-01..-06` + `resolveToolbarSnap` 5 pita kanan + badge pinch `.nui-badge` di kiri luar pil tools, saran gambar laci krem horizontal `r83-bubble--rec`, brosur bifold tutorial tanpa paragraf dengan Momo terbang interaktif di luar `.tut-play` (`r83-bubble--tut`), satu Momo alert, `CanvasCursor` adaptif cermin cam tanpa multi `drop-shadow`, `DreamLoader` Opsi 2 non-"Zzz", kamera lintas tab (`localStorage` + `ended`), Kartu 3 opsional `Maju`, World D-pad `Kiri/Kanan/Lompat`, joystick longgar (`JOY_BASE=0.70`), dan detektor stuck `3,5 dtk` aktif di `/home/user_06/projects/sketchbook-dev-main-20261126` (`https://dev.momominum.tech`).
 - Perbaikan Dias `0.36.0-alpha` (`WorkerOwnerGuard`, `pinchRatio` 3D, YOLO OFF, `R1_OUTLIER_JUMP`, sprite 3x, prefetch KAPLAY, Kartu 2) serta `#gate` & `DreamLoader` tetap utuh. Kamera webcam & perangkat tablet fisik belum diuji nyata.

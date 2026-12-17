@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.39.1-alpha | 2026-12-17 | Dokumen | `(0.39.1-alpha)` |
 | 0.39.0-alpha | 2026-12-16 | Fitur | `(0.39.0-alpha)` |
 | 0.38.0-alpha | 2026-12-15 | Fitur | `(0.38.0-alpha)` |
 | 0.37.0-alpha | 2026-12-15 | Fitur | `(0.37.0-alpha)` |
@@ -152,6 +153,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.39.1-alpha — 2026-12-17 — Dokumen
+
+**Sumber:** Owner: sinkronisasi dokumentasi aktif Sketchbook Style 2.0, branch exp/style-2-on-0.39
+
+**Perubahan:**
+- Selaraskan baseline dokumentasi aktif ke Style 2.0 dan 0.39.1-alpha; rekonsiliasi CHANGELOG, README, konteks CAN, panduan arsitektur/desain/run, serta checkpoint tanpa mengubah arsip atau keputusan produk.
+
+**Commit:** commit berjudul `(0.39.1-alpha)`
+
+**Bukti:** HEAD e784c36 (Style 2.0); pemeriksaan dokumentasi aktif + scripts/bump_version.py --check sebelum perubahan; tidak ada tes aplikasi dijalankan untuk dokumentasi ini
 
 ---
 

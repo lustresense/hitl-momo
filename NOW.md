@@ -1,5 +1,9 @@
 # NOW.md — Status integrasi bersama
 
+## Status aktif — Style 2.0 (`0.39.0-alpha`; dokumentasi lokal `0.39.1-alpha`)
+- Branch `exp/style-2-on-0.39`, source `e784c36`; perubahan Style 2.0 telah di-commit. Dokumentasi sinkronisasi ini lokal, belum commit/push. Root `VERSION`, kedua `package.json`, `backend/app/main.py`, dan `CHANGELOG.md` ikut disinkronkan ke `0.39.1-alpha` oleh `bump_version.py` (docs-only; versi produk tidak berubah semantik, hanya metadata).
+- Lihat laporan `docs/report/2026-12-17-documentation-version-sync.md`. Tiga kelompok untracked sebelum sinkronisasi dibiarkan utuh.
+
 ## 2026-12-17 — Konsolidasi Resmi **Style 2.0** Zero-Overlap (`D-20261217-01`, patch lokal — belum di-push)
 - **Sistem Visual Tunggal (`frontend/implementation/`):** seluruh stylesheet global direname ke `app/styles/200-style2-fonts.css`..`204-style2-momo.css`, root scope diseragamkan ke `[data-ui="style-2"]`, sisa neobrutalism lama (`--nb-shadow*`, `:where(...)` fallback, border tinta hitam tebal, dead selector prototipe) serta **180+ tumpang-tindih/timpaan CSS lintas-file dan intra-file dihapus total** sehingga tiap komponen memiliki tepat satu pemilik CSS tanpa timpaan, dengan paritas visual 100% terhadap `https://dev.momominum.tech`.
 - **Dokumentasi & Tata Kelola:** keputusan resmi penamaan **Style 2.0** dan riwayat evolusi dari fase sebelumnya dicatat di `contexts/can/DECISIONS.md` (`D-20261217-01`), `frontend/implementation/DESIGN.md`, `AGENTS.md`, `README.md`, `NOW.md`, dan `contexts/can/*`.

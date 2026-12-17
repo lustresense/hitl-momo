@@ -1,5 +1,7 @@
 # Actual architecture (derived from source, not from proposals)
 
+> Documentation baseline: **0.39.1-alpha** (docs-only; implementation baseline `0.39.0-alpha`, source `e784c36`).
+
 ## UI r8.3 (baseline 0.32.1-alpha) — tampilan bawaan
 
 Identitas aktif: `src/components/onboarding/DreamLoader.tsx` → `src/app/hooks/useR83AppState.ts` → `R83SketchbookShell.tsx` (`skipNameStep`). Provider STT di `src/features/cover/name/providers/stt-lab.ts` masih stub; route eksternal DEV bukan dependency produk (D-20261126-03). Keputusan -04/-05/-06 membedakan onboarding aktif, lab/legacy dan tiga tingkat interaksi. Perilaku ring baru adalah desain disetujui, bukan klaim implementasi. Tools kanvas tetap; webcam fisik NOT_TESTED.

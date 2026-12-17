@@ -1,5 +1,7 @@
 # Sketchbook Universe — Official Style 2.0 Design System
 
+> Documentation baseline: **0.39.1-alpha** (docs-only; implementation baseline `0.39.0-alpha`, source `e784c36`).
+
 This document describes the active **Style 2.0** visual system used by `frontend/implementation/`.
 For historical context on earlier explorations (Style 1.0, transitional `r8.3` / neobrutalist base, and external interaction references), see `contexts/can/DECISIONS.md` (`D-20261217-01`).
 

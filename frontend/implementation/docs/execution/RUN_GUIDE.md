@@ -1,5 +1,7 @@
 # Run guide
 
+> Documentation baseline: **0.39.1-alpha** (docs-only; implementation baseline `0.39.0-alpha`, source `e784c36`).
+
 ## UI r8.3 (baseline 0.32.1-alpha)
 Nama panggilan diketik di DreamLoader; tidak memerlukan STT Lab atau penggaris. Uji tiga kartu dan NUI produk sesuai D-20261126-01/-03/-04/-05; uji ring sesuai -06 setelah revisi source tersedia, tanpa mengubah tools kanvas. Bagian run lama di bawah hanya untuk legacy/lab atau komponen bersama yang masih relevan.
 ```bash

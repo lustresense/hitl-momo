@@ -242,7 +242,7 @@ export function R83SketchbookShell() {
 
   return (
     <div
-      data-ui="r83"
+      data-ui="style-2"
       data-variant={hydrated ? undefined : "page"}
       data-testid="r83-shell-root"
       className={hydrated ? "r83-shell-root" : "r83-shell-root r83-screen-frame r83-screen-frame--paper"}

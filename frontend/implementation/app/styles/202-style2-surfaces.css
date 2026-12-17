@@ -1,0 +1,624 @@
+/*
+ * Sketchbook Universe — Style 2.0 Surfaces & Paper-Cutout Textures
+ * Canonical Style 2.0 visual layer: soft paper-cutout shadows, Momo paper-cutout skin,
+ * level ribbons, cover fiber texture, inner dot-grid, and static 256px grain overlay.
+ * Performance guardrails: no live fullscreen SVG filter, no mix-blend-mode on
+ * fullscreen overlay layer, no new backdrop-filter.
+ */
+
+/* ---------- Style 2.0 surface tokens & cover fiber texture ---------- */
+[data-ui="style-2"] {
+  --lc-ink: var(--nb-ink);
+  --lc-pill: #fff;
+  --lc-soft: var(--nb-leaf-soft);
+  --lc-tone: color-mix(in srgb, var(--nb-leaf) 42%, #fff);
+  --lc-mute: color-mix(in srgb, var(--nb-ink) 70%, transparent);
+  --lc-sh: 0 1px 2px rgba(55, 31, 13, .10), 0 12px 24px -12px rgba(55, 31, 13, .34);
+  --lc-sh-sm: 0 1px 2px rgba(55, 31, 13, .10), 0 7px 14px -9px rgba(55, 31, 13, .32);
+  --lc-line: color-mix(in srgb, var(--nb-orange-deep) 55%, var(--nb-ink));
+  --lc-deep-green: color-mix(in srgb, var(--nb-green-press) 70%, var(--nb-ink));
+  --su-paper-texture: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyMDAnIGhlaWdodD0nMjAwJyB2aWV3Qm94PScwIDAgMjAwIDIwMCc+PGcgZmlsbD0nJTIzNmI1MzM1JyBvcGFjaXR5PScwLjA2Jz48Y2lyY2xlIGN4PScxMjUnIGN5PScxODgnIHI9JzI2Jy8+PGNpcmNsZSBjeD0nMTU3JyBjeT0nNDgnIHI9JzQyJy8+PGNpcmNsZSBjeD0nMTAyJyBjeT0nMTI0JyByPSc0MicvPjxjaXJjbGUgY3g9JzEzMScgY3k9JzU3JyByPSczNycvPjxjaXJjbGUgY3g9Jzc5JyBjeT0nNDAnIHI9JzMyJy8+PGNpcmNsZSBjeD0nMTg1JyBjeT0nMTYwJyByPSczNicvPjxjaXJjbGUgY3g9JzE0NCcgY3k9JzI2JyByPSc0MScvPjxjaXJjbGUgY3g9JzE4NycgY3k9JzE2NScgcj0nMjUnLz48L2c+PGcgZmlsbD0nJTIzMmExODBhJyBvcGFjaXR5PScwLjA5Jz48Y2lyY2xlIGN4PScxMjEuNScgY3k9JzEzLjInIHI9JzEnLz48Y2lyY2xlIGN4PScxMzUuMicgY3k9Jzk2LjcnIHI9JzAuOCcvPjxjaXJjbGUgY3g9JzE5OS4xJyBjeT0nMTE5LjMnIHI9JzAuNCcvPjxjaXJjbGUgY3g9JzYuOCcgY3k9Jzk0LjQnIHI9JzAuNCcvPjxjaXJjbGUgY3g9JzExMC4zJyBjeT0nMzkuNycgcj0nMC43Jy8+PGNpcmNsZSBjeD0nMzguNScgY3k9Jzg2LjcnIHI9JzAuNicvPjxjaXJjbGUgY3g9JzEzOC43JyBjeT0nNjQuOScgcj0nMC44Jy8+PGNpcmNsZSBjeD0nMTEwLjgnIGN5PSc0My43JyByPScwLjUnLz48Y2lyY2xlIGN4PScxNDguNicgY3k9JzUxLjcnIHI9JzAuNycvPjxjaXJjbGUgY3g9JzE5My43JyBjeT0nMTMwLjEnIHI9JzAuNCcvPjxjaXJjbGUgY3g9JzQ0LjknIGN5PScxMzcuOScgcj0nMC41Jy8+PC9nPjwvc3ZnPg==");
+}
+
+/* ---------- 1. Tombol ---------- */
+[data-ui="style-2"] .nb-btn {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  gap: 14px;
+  padding-right: 10px;
+  color: var(--lc-ink);
+  background: var(--lc-pill);
+  border-color: transparent;
+  border-radius: 14px;
+  box-shadow: var(--lc-sh-sm);
+  transition: transform .14s ease, box-shadow .14s ease, background .16s ease, color .16s ease;
+}
+
+[data-ui="style-2"] .nb-btn::after {
+  content: "\2197";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--lc-ink);
+  color: var(--nb-paper);
+  font: 800 15px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-ui="style-2"] .nb-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: transparent;
+  box-shadow: var(--lc-sh);
+  background: var(--lc-pill);
+}
+
+[data-ui="style-2"] .nb-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(.985);
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(55, 31, 13, .14);
+}
+
+[data-ui="style-2"] .nb-btn.primary {
+  background: var(--nb-orange);
+  border-color: transparent;
+  box-shadow: var(--lc-sh-sm);
+}
+
+[data-ui="style-2"] .nb-btn.primary:hover:not(:disabled),
+[data-ui="style-2"] #gate[data-state="1"] .gate-go:hover:not(:disabled) {
+  background: var(--nb-orange-press);
+  border-color: transparent;
+  box-shadow: var(--lc-sh);
+}
+
+[data-ui="style-2"] .nb-btn.ghost,
+[data-ui="style-2"] .nb-btn.ghost:hover:not(:disabled) {
+  background: var(--lc-tone);
+  border-color: transparent;
+  box-shadow: none;
+  border-style: solid;
+}
+
+[data-ui="style-2"] .nb-btn.ghost::after {
+  display: none;
+}
+
+[data-ui="style-2"] .nb-btn:disabled {
+  background: var(--lc-tone);
+  color: var(--lc-mute);
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+}
+
+[data-ui="style-2"] .nb-btn:disabled::after {
+  background: color-mix(in srgb, var(--nb-ink) 12%, #fff);
+  color: var(--lc-mute);
+}
+
+[data-ui="style-2"] .dream-skip-btn {
+  text-transform: none;
+  letter-spacing: 0;
+  border-color: transparent;
+  background: var(--lc-pill);
+  box-shadow: var(--lc-sh-sm);
+}
+
+/* ---------- 3. Cincin cubit / jempol ---------- */
+[data-ui="style-2"] .thumb-confirm__face {
+  background: var(--lc-pill);
+  border-color: transparent;
+  box-shadow: var(--lc-sh);
+}
+
+[data-ui="style-2"] .thumb-confirm__label {
+  border-color: transparent;
+  background: var(--nb-leaf);
+  box-shadow: var(--lc-sh-sm);
+}
+
+[data-ui="style-2"] .thumb-confirm.is-holding .thumb-confirm__face {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-yellow) 75%, transparent), var(--lc-sh);
+}
+
+[data-ui="style-2"] .thumb-confirm.is-holding .thumb-confirm__label {
+  background: var(--lc-ink);
+  color: var(--nb-paper);
+}
+
+[data-ui="style-2"] .thumb-confirm__thumb svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+/* ---------- 4. Container tebakan Momo ---------- */
+[data-ui="style-2"] .momo-guess {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+}
+
+/* ---------- 5. Kartu tutorial & recap ---------- */
+
+[data-ui="style-2"] .tut-face,
+[data-ui="style-2"] .tut-play {
+  border-color: transparent;
+  box-shadow: var(--lc-sh);
+}
+
+[data-ui="style-2"] .tut-front__done,
+[data-ui="style-2"] .tut-win {
+  border-color: transparent;
+  box-shadow: var(--lc-sh-sm);
+}
+
+[data-ui="style-2"] .tut-steps i {
+  box-sizing: content-box;
+  border-color: transparent;
+  background: var(--lc-pill);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--nb-ink) 18%, transparent);
+}
+
+[data-ui="style-2"] .tut-steps i.is-now {
+  background: var(--nb-orange);
+  box-shadow: none;
+}
+
+[data-ui="style-2"] .tut-steps i.is-done {
+  background: var(--nb-green);
+  box-shadow: none;
+}
+
+[data-ui="style-2"] .tut-zone__badge {
+  border-color: transparent;
+  box-shadow: var(--lc-sh-sm);
+}
+
+[data-ui="style-2"] .tut-handhint__hand {
+  border-color: transparent;
+  background: var(--lc-pill);
+  box-shadow: var(--lc-sh);
+}
+
+[data-ui="style-2"] .ending-recap {
+  border-color: transparent;
+  border-radius: 30px;
+  box-shadow: var(--lc-sh);
+  background: color-mix(in srgb, var(--nb-paper) 94%, transparent);
+}
+
+[data-ui="style-2"] .ending-recap__counts li {
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--lc-soft);
+}
+
+[data-ui="style-2"] .ending-recap__card {
+  border-color: transparent;
+  border-radius: 16px;
+  box-shadow: var(--lc-sh-sm);
+}
+
+/* ---------- 8. Cover: kartu kamera, toggle, select ---------- */
+[data-ui="style-2"] .camera-prototype-root .camera-widget-card.toggle-card:not(.pip) {
+  border-color: transparent !important;
+  box-shadow: 0 9px 0 0 var(--nb-orange), var(--lc-sh) !important;
+}
+
+[data-ui="style-2"] .camera-prototype-root .camera-widget-card.toggle-card.morphing,
+[data-ui="style-2"] .camera-prototype-root .camera-widget-card.toggle-card.on {
+  box-shadow: var(--lc-sh) !important;
+}
+
+[data-ui="style-2"] .camera-prototype-root .toggle-card:not(.pip)::before,
+[data-ui="style-2"] .camera-prototype-root .toggle-card:not(.pip)::after {
+  display: none !important;
+}
+
+[data-ui="style-2"] .camera-prototype-root .cam-badge {
+  border-color: transparent;
+  background: var(--lc-pill);
+}
+
+[data-ui="style-2"] .camera-prototype-root .camera-select {
+  border-color: transparent;
+  border-radius: 14px;
+  background: var(--lc-pill);
+  box-shadow: none;
+  color: var(--nb-green-press);
+}
+
+[data-ui="style-2"] .camera-prototype-root .camera-select:disabled {
+  -webkit-text-fill-color: var(--nb-green-press);
+}
+
+[data-ui="style-2"] .camera-prototype-root .toggle-card.morphing {
+  box-shadow: var(--lc-sh);
+}
+
+[data-ui="style-2"] .camera-prototype-root .toggle-card.pip,
+[data-ui="style-2"] .camera-prototype-root .toggle-card.pip.on {
+  border-color: transparent;
+  box-shadow: var(--lc-sh);
+}
+
+/* ---------- 9. loader (Style 2.0) ---------- */
+[data-ui="style-2"] .dream-shared {
+  border-color: transparent;
+  box-shadow: var(--lc-sh);
+  background-color: var(--lc-pill);
+}
+
+[data-ui="style-2"] .dream-bar-ui {
+  border-color: transparent;
+  background: var(--lc-pill);
+}
+
+[data-ui="style-2"] .dream-bar-fill {
+  background: var(--nb-orange);
+  border-right-color: transparent;
+}
+
+[data-ui="style-2"] .dream-bar-text {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-shadow: none;
+}
+
+/* ---------- 10. kontras WCAG AA (Style 2.0) ---------- */
+[data-ui="style-2"] .nb-btn:focus-visible,
+[data-ui="style-2"] .nb-tool:focus-visible,
+[data-ui="style-2"] .nb-iconbtn:focus-visible,
+[data-ui="style-2"] .t3-row:focus-visible {
+  outline: 3px solid var(--nb-green-press);
+  outline-offset: 3px;
+}
+
+/* ---------- 11. Stiker bersama (Kanvas & World) & judul kartu (Style 2.0) ---------- */
+[data-ui="style-2"] .sticker .sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--lc-pill);
+  border: 4px solid transparent;
+  border-radius: 18px;
+  box-shadow: var(--lc-sh);
+}
+
+[data-ui="style-2"] .sticker .tape {
+  position: absolute;
+  left: 50%;
+  top: -16px;
+  width: 96px;
+  height: 30px;
+  margin-left: -48px;
+  background: rgba(240, 212, 135, 0.92);
+  border: 2.5px solid transparent;
+  box-shadow: var(--lc-sh-sm);
+  transform: rotate(-3deg);
+}
+
+[data-ui="style-2"] .k-title,
+[data-ui="style-2"] .guide-title,
+[data-ui="style-2"] .g-head b,
+[data-ui="style-2"] .ending-recap__chapter {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+/* ---------- 12. Momo Style 2.0 Paper-Cutout Skin (MomoEngine & DreamLoader SVG) ---------- */
+[data-ui="style-2"] #momo .root > path[fill="#2E0D06" i],
+[data-ui="style-2"] #momo .fL > path[fill="#2E0D06" i],
+[data-ui="style-2"] #momo .fR > path[fill="#2E0D06" i],
+[data-ui="style-2"] .r83-momo .root > path[fill="#2E0D06" i],
+[data-ui="style-2"] .r83-momo .fL > path[fill="#2E0D06" i],
+[data-ui="style-2"] .r83-momo .fR > path[fill="#2E0D06" i],
+[data-ui="style-2"] #dr-mg > g:not([id]) > path[fill="#2e0d06"],
+[data-ui="style-2"] #dr-wl > path[fill="#2e0d06"],
+[data-ui="style-2"] #dr-wr > path[fill="#2e0d06"] {
+  display: none;
+}
+
+[data-ui="style-2"] #momo .tA path,
+[data-ui="style-2"] #momo .tA circle,
+[data-ui="style-2"] #momo .bow path,
+[data-ui="style-2"] .r83-momo .tA path,
+[data-ui="style-2"] .r83-momo .tA circle,
+[data-ui="style-2"] .r83-momo .bow path,
+[data-ui="style-2"] #dr-tail path {
+  fill: var(--lc-deep-green);
+}
+
+[data-ui="style-2"] #momo path[fill="#b5da93"],
+[data-ui="style-2"] .r83-momo path[fill="#b5da93"],
+[data-ui="style-2"] #momo path[fill="#b5da93" i],
+[data-ui="style-2"] .r83-momo path[fill="#b5da93" i],
+[data-ui="style-2"] #momo path[fill="#B2DB8E" i],
+[data-ui="style-2"] .r83-momo path[fill="#B2DB8E" i],
+[data-ui="style-2"] #dr-momo path[fill="#b5da93"] {
+  fill: url(#lc-body) #b5da93;
+}
+
+[data-ui="style-2"] #momo path[fill="#e4551b"],
+[data-ui="style-2"] .r83-momo path[fill="#e4551b"],
+[data-ui="style-2"] #momo path[fill="#E4551B" i],
+[data-ui="style-2"] .r83-momo path[fill="#E4551B" i],
+[data-ui="style-2"] #dr-momo path[fill="#e4551b"] {
+  fill: url(#lc-wing) #e4551b;
+}
+
+[data-ui="style-2"] #momo .root > path[fill="#E4551B" i]:nth-of-type(3),
+[data-ui="style-2"] #momo .root > path[fill="#E4551B" i]:nth-of-type(4),
+[data-ui="style-2"] #momo .fL > path[fill="#E4551B" i],
+[data-ui="style-2"] #momo .fR > path[fill="#E4551B" i],
+[data-ui="style-2"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(3),
+[data-ui="style-2"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(4),
+[data-ui="style-2"] .r83-momo .fL > path[fill="#E4551B" i],
+[data-ui="style-2"] .r83-momo .fR > path[fill="#E4551B" i],
+[data-ui="style-2"] #dr-mg > g:not([id]) > path[fill="#e4551b"]:nth-of-type(3),
+[data-ui="style-2"] #dr-mg > g:not([id]) > path[fill="#e4551b"]:nth-of-type(4),
+[data-ui="style-2"] #dr-wl > path[fill="#e4551b"],
+[data-ui="style-2"] #dr-wr > path[fill="#e4551b"] {
+  stroke: url(#lc-wing) #e4551b;
+  stroke-width: 46;
+  stroke-linejoin: round;
+}
+
+[data-ui="style-2"] #momo path[fill="#380c02"],
+[data-ui="style-2"] #momo ellipse[fill="#380c02"],
+[data-ui="style-2"] #momo path[fill="#380C02"],
+[data-ui="style-2"] #momo ellipse[fill="#380C02"],
+[data-ui="style-2"] .r83-momo path[fill="#380c02"],
+[data-ui="style-2"] .r83-momo ellipse[fill="#380c02"],
+[data-ui="style-2"] .r83-momo path[fill="#380C02"],
+[data-ui="style-2"] .r83-momo ellipse[fill="#380C02"],
+[data-ui="style-2"] #momo path[fill="#380C02" i],
+[data-ui="style-2"] #momo ellipse[fill="#380C02" i],
+[data-ui="style-2"] .r83-momo path[fill="#380C02" i],
+[data-ui="style-2"] .r83-momo ellipse[fill="#380C02" i],
+[data-ui="style-2"] #dr-momo path[fill="#380c02"] {
+  fill: var(--lc-deep-green);
+}
+
+[data-ui="style-2"] #momo [stroke="#380C02"],
+[data-ui="style-2"] #momo [stroke="#2E0D06"],
+[data-ui="style-2"] .r83-momo [stroke="#380C02"],
+[data-ui="style-2"] .r83-momo [stroke="#2E0D06"],
+[data-ui="style-2"] #momo [stroke="#380C02" i],
+[data-ui="style-2"] #momo [stroke="#2E0D06" i],
+[data-ui="style-2"] .r83-momo [stroke="#380C02" i],
+[data-ui="style-2"] .r83-momo [stroke="#2E0D06" i] {
+  stroke: var(--lc-deep-green);
+}
+
+[data-ui="style-2"] #momo,
+[data-ui="style-2"] .r83-momo {
+  filter: drop-shadow(0 2px 2px rgba(30, 60, 15, .40)) drop-shadow(0 12px 14px rgba(30, 60, 15, .32));
+}
+
+[data-ui="style-2"] .r83-momo[data-flying="true"] {
+  filter: drop-shadow(0 6px 8px rgba(30, 60, 15, .26));
+  will-change: transform;
+}
+
+[data-ui="style-2"] #dr-momo {
+  filter: drop-shadow(0 2px 2px rgba(30, 60, 15, .40)) drop-shadow(0 12px 14px rgba(30, 60, 15, .30));
+}
+
+/* ---------- 13. Pita level ---------- */
+[data-ui="style-2"] .bm-outer--shadow {
+  display: block;
+  fill: rgba(55, 31, 13, 0.16);
+  stroke: none;
+}
+
+[data-ui="style-2"] .bm-outer--body {
+  fill: url(#lc-rib-or) #ef7a37;
+  stroke: color-mix(in srgb, var(--nb-orange) 55%, var(--nb-orange-deep));
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+[data-ui="style-2"] .bm-done .bm-outer--body {
+  fill: url(#lc-rib-gr) #7fbf4a;
+  stroke: color-mix(in srgb, #7fbf4a 50%, var(--nb-green-press));
+}
+
+[data-ui="style-2"] .bm-locked .bm-outer--body {
+  fill: url(#lc-rib-lk) #cfc9bb;
+  stroke: #948c78;
+}
+
+[data-ui="style-2"] .bm-shape {
+  filter: none;
+}
+
+[data-ui="style-2"] .bm-stitch {
+  stroke: rgba(255, 250, 240, .55);
+}
+
+[data-ui="style-2"] .bm-locked .bm-stitch {
+  stroke: rgba(55, 31, 13, .22);
+}
+
+[data-ui="style-2"] .bm-ring-clip,
+[data-ui="style-2"] .bm-badge,
+[data-ui="style-2"] .bm-ring {
+  box-sizing: content-box;
+  border-color: transparent;
+  box-shadow: var(--lc-sh-sm);
+}
+
+[data-ui="style-2"] .bm-notches i {
+  box-sizing: content-box;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(55, 31, 13, .22);
+}
+
+[data-ui="style-2"] .bm-binding i {
+  box-sizing: content-box;
+  border-color: transparent;
+  background: linear-gradient(90deg, #fff 0 38%, #dcd7c8 38% 100%);
+  box-shadow: 0 6px 8px -5px rgba(55, 31, 13, .34);
+}
+
+/* ---------- 14. Kartu tutorial ---------- */
+[data-ui="style-2"] .tut-back {
+  border-radius: 20px 0 0 20px;
+}
+
+[data-ui="style-2"] .tut-play {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0 20px 20px 0;
+  background-color: color-mix(in srgb, var(--nb-orange) 11%, var(--nb-paper));
+}
+
+[data-ui="style-2"] .tut-play::before {
+  width: 22px;
+  background: linear-gradient(90deg, rgba(55, 31, 13, .13), transparent);
+}
+
+/* ---------- 15. Dunia level ---------- */
+[data-ui="style-2"] .art-svg [stroke="#1e2126"] {
+  stroke: var(--lc-line);
+}
+
+[data-ui="style-2"] .art-svg [fill="#1e2126"] {
+  fill: var(--lc-line);
+}
+
+[data-ui="style-2"] .olabel {
+  border-color: transparent;
+  box-shadow: var(--lc-sh-sm);
+}
+
+/* ---------- 16. Cover wordmark & layout ---------- */
+[data-ui="style-2"] #stage::before,
+[data-ui="style-2"] #book::before {
+  display: none;
+}
+
+[data-ui="style-2"] #cover-hero h1 {
+  color: var(--lc-deep-green) !important;
+  text-shadow: none !important;
+}
+
+[data-ui="style-2"] #cover-hero p {
+  color: var(--lc-deep-green) !important;
+}
+
+@media (min-width: 900px) {
+  [data-ui="style-2"] #cover-hero h1 {
+    line-height: .98 !important;
+  }
+  [data-ui="style-2"] #cover-hero h1:not(.h2) {
+    order: 1 !important;
+  }
+  [data-ui="style-2"] #cover-hero h1.h2 {
+    order: 2 !important;
+  }
+  [data-ui="style-2"] #cover-hero p {
+    order: 3 !important;
+    margin: calc(var(--fs) * .17) 0 0 !important;
+  }
+}
+
+/* ---------- 17. Panel gagal di dalam bubble Momo ---------- */
+[data-ui="style-2"] .fail-ask {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 10px;
+}
+
+[data-ui="style-2"] .fail-ask .k-title {
+  margin: 0;
+  font-size: var(--nb-h2);
+  line-height: 1.05;
+}
+
+[data-ui="style-2"] .fail-ask .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+/* ---------- 18. Tekstur kertas autentik & grid dots ---------- */
+[data-ui="style-2"].r83-screen-frame {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Cover (sampul): tekstur serat kertas abu-abu autentik + dot grid */
+[data-ui="style-2"][data-variant="cover"],
+[data-ui="style-2"] #stage {
+  background-color: var(--nb-paper) !important;
+  background-image: var(--su-paper-texture), radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .18) 1.1px, transparent 1.5px) !important;
+  background-size: 200px 200px, 22px 22px !important;
+}
+
+[data-ui="style-2"][data-variant="cover"]::after,
+[data-ui="style-2"] #stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: block;
+  background-image: var(--su-paper-texture), radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .18) 1.1px, transparent 1.5px);
+  background-size: 200px 200px, 22px 22px;
+  opacity: .55;
+}
+
+[data-ui="style-2"] #stage::after {
+  z-index: 0;
+}
+
+[data-ui="style-2"][data-variant="cover"]::after {
+  z-index: -1;
+}
+
+/* Semua halaman setelah cover: murni kertas krem + dot grid 22px */
+[data-ui="style-2"][data-variant="page"],
+[data-ui="style-2"] .paper,
+[data-ui="style-2"] .cam-screen,
+[data-ui="style-2"] #ruler-page,
+[data-ui="style-2"] #book,
+[data-ui="style-2"] #app {
+  background-color: var(--nb-paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .20) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* Grain overlay statis 256px (tanpa live filter, tanpa mix-blend-mode) */
+[data-ui="style-2"] #lc-paper-overlay,
+[data-ui="style-2"] .r83-paper-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: .32;
+  overflow: hidden;
+  background-size: 256px 256px;
+  background-repeat: repeat;
+}

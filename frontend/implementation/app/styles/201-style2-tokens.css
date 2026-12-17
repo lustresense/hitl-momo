@@ -1,0 +1,207 @@
+/*
+ * Sketchbook Universe — Style 2.0 Core Tokens & Typography Base
+ * Clean paper-cutout palette, type scale, motion curves, and structural base rules.
+ * Legacy hard-offset shadows and ink border frames
+ * and unused prototype tokens have been removed; see contexts/can/DECISIONS.md (D-20261217-01).
+ */
+
+/* ---------- Core palette, scale, and motion tokens ---------- */
+[data-ui="style-2"] {
+  --paper: #f7f5ea;
+  --ink: #23211d;
+  --green-strong: #4a8c1f;
+  --orange: #df6930;
+  --nb-ink: #111111;
+  --nb-paper: #fffaf0;
+  --nb-bg: #f7f5ea;
+  --nb-orange: #ef7a37;
+  --nb-orange-press: #df6930;
+  --nb-orange-deep: #ba4c10;
+  --nb-leaf: #c8d9a4;
+  --nb-leaf-soft: #eff3db;
+  --nb-green: #4a8c1f;
+  --nb-green-press: #3e771a;
+  --nb-yellow: #f0d487;
+  --nb-sky: #a8c8d8;
+  --nb-border: 3px;
+  --nb-ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --nb-ring-track: color-mix(in srgb, var(--nb-ink) 22%, transparent);
+  --nb-ring-fill: #4a8c1f;
+  --nb-ring-halo: #f0d487;
+  --nb-ring-focus: #111111;
+  --nb-body: 16px;
+  --nb-danger: #d94336;
+  --nb-h1: clamp(28px, 3.6vw, 44px);
+  --nb-h2: clamp(22px, 2.6vw, 32px);
+}
+
+/* ---------- Scoped container base ---------- */
+[data-ui="style-2"] {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--nb-ink);
+  background: var(--nb-paper);
+}
+
+/* ---------- Button structural base (visual surface in 202-style2-surfaces.css) ---------- */
+[data-ui="style-2"] .nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  line-height: 1.1;
+  border: var(--nb-border) solid transparent;
+}
+
+/* ---------- Hold-to-confirm ring structural base ---------- */
+[data-ui="style-2"] .thumb-confirm {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--nb-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+
+[data-ui="style-2"] .thumb-confirm:focus-visible {
+  outline: 3px solid var(--nb-ring-focus);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+[data-ui="style-2"] .thumb-confirm__face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: var(--nb-border) solid transparent;
+  transition: transform .15s var(--nb-ease-pop);
+}
+
+[data-ui="style-2"] .thumb-confirm__ring {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+}
+
+[data-ui="style-2"] .thumb-confirm__track {
+  fill: none;
+  stroke: var(--nb-ring-track);
+  stroke-width: 5;
+}
+
+[data-ui="style-2"] .thumb-confirm__fill {
+  fill: none;
+  stroke: var(--nb-ring-fill);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+[data-ui="style-2"] .thumb-confirm__thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+[data-ui="style-2"] .thumb-confirm__label {
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+  padding: 4px 12px;
+  border: var(--nb-border) solid transparent;
+  border-radius: 999px;
+  color: var(--nb-ink);
+}
+
+[data-ui="style-2"] .thumb-confirm.is-holding .thumb-confirm__face {
+  transform: scale(1.06);
+}
+
+[data-ui="style-2"] .thumb-confirm.is-confirmed .thumb-confirm__face {
+  animation: style2-thumb-confirm-pulse .45s var(--nb-ease-pop);
+}
+
+@keyframes style2-thumb-confirm-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--nb-ring-fill);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="style-2"] .thumb-confirm__face,
+  [data-ui="style-2"] .thumb-confirm.is-confirmed .thumb-confirm__face {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- Display & body typography ---------- */
+[data-ui="style-2"] h1,
+[data-ui="style-2"] h2,
+[data-ui="style-2"] h3,
+[data-ui="style-2"] .part b {
+  font-family: var(--font-head);
+  font-weight: 400;
+  letter-spacing: .012em;
+  text-transform: none;
+}
+
+[data-ui="style-2"] .k-text,
+[data-ui="style-2"] .ending-recap__line,
+[data-ui="style-2"] .part span,
+[data-ui="style-2"] .lead {
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* ---------- Logo & copy sizing ---------- */
+[data-ui="style-2"] .logo-slot .su-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-ui="style-2"] .su-logo .lg-ink {
+  fill: var(--nb-ink);
+}
+
+[data-ui="style-2"] .su-logo .lg-pap {
+  fill: var(--nb-paper);
+}
+
+[data-ui="style-2"] .part span {
+  font-size: 15px;
+}
+
+[data-ui="style-2"] .ending-recap__line {
+  font-size: 15px;
+}
+
+[data-ui="style-2"] .k-text b,
+[data-ui="style-2"] .k-text strong {
+  font-weight: 700;
+}

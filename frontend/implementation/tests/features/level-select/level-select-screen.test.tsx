@@ -84,7 +84,7 @@ describe("LevelSelectScreen (r8.3)", () => {
     );
 
     const frame = screen.getByTestId("r83-level-select-screen");
-    expect(frame.getAttribute("data-ui")).toBe("r83");
+    expect(frame.getAttribute("data-ui")).toBe("style-2");
 
     const card1 = screen.getByTestId("r83-level-card-1");
     const card2 = screen.getByTestId("r83-level-card-2");

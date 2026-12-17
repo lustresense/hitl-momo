@@ -52,7 +52,7 @@ export function NuiHarness({ initialScenario = "A", testHooks = env.testHooksEna
 
   const content = (
     <main
-      data-ui="r83"
+      data-ui="style-2"
       data-testid="r83-nui-harness"
       style={{
         minHeight: "100vh",

@@ -138,7 +138,7 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
   it("renders 5 tools with Owner icons, MissionBulb using 'Level' (not 'Bab'), and CanvasCursor", () => {
     const { onOpenMission } = renderCanvasScreen();
 
-    expect(screen.getByTestId("r83-canvas-screen").getAttribute("data-ui")).toBe("r83");
+    expect(screen.getByTestId("r83-canvas-screen").getAttribute("data-ui")).toBe("style-2");
     // Pencil is locked while Momo gives the opening instruction
     expect(screen.queryByTestId("r83-canvas-cursor")).toBeNull();
     advanceTimers(1400);
@@ -570,15 +570,15 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
     expect(commits).toHaveLength(0);
   });
 
-  it("canvas.css is 100% scoped under [data-ui='r83'] with no mix-blend-mode or backdrop-filter", () => {
+  it("canvas.css is 100% scoped under [data-ui='style-2'] with no mix-blend-mode or backdrop-filter", () => {
     const css = readFileSync(
       resolve(process.cwd(), "src/features/canvas/canvas.css"),
       "utf8",
     );
     expect(css).not.toMatch(/mix-blend-mode\s*:/i);
     expect(css).not.toMatch(/backdrop-filter\s*:/i);
-    expect(css).toContain('[data-ui="r83"] :where(.nb-iconbtn--accent)');
-    expect(css).toContain('[data-ui="r83"] .t3-row.sel');
+    expect(css).toContain('[data-ui="style-2"] :where(.nb-iconbtn--accent)');
+    expect(css).toContain('[data-ui="style-2"] .t3-row.sel');
     const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
     const headers = [...clean.matchAll(/([^{}]+)\{/g)]
       .map((m) => m[1]!.trim())
@@ -586,7 +586,7 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
     expect(headers.length).toBeGreaterThan(0);
     for (const block of headers) {
       for (const sel of block.split(",").map((s) => s.trim()).filter(Boolean)) {
-        expect(sel).toContain('[data-ui="r83"]');
+        expect(sel).toContain('[data-ui="style-2"]');
       }
     }
   });

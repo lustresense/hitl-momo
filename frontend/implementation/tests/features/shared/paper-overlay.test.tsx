@@ -15,11 +15,11 @@ import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 
 const ROOT_DIR = path.resolve(__dirname, "../../..");
 const R83_CSS_FILES = [
-  "app/styles/110-r83-fonts.css",
-  "app/styles/111-r83-tokens.css",
-  "app/styles/112-r83-paper.css",
-  "app/styles/113-r83-nui.css",
-  "app/styles/114-r83-momo.css",
+  "app/styles/200-style2-fonts.css",
+  "app/styles/201-style2-tokens.css",
+  "app/styles/202-style2-surfaces.css",
+  "app/styles/203-style2-nui.css",
+  "app/styles/204-style2-momo.css",
 ] as const;
 
 function splitSelectors(prelude: string): string[] {
@@ -77,7 +77,7 @@ afterEach(() => {
 });
 
 describe("PaperOverlay", () => {
-  it("renders lc-defs with all 5 Polo Factory gradients and static 256px grain overlay", () => {
+  it("renders lc-defs with all 5 Style 2.0 gradients and static 256px grain overlay", () => {
     render(<PaperOverlay />);
 
     const defs = document.getElementById("lc-defs");
@@ -150,7 +150,7 @@ describe("PaperOverlay", () => {
 });
 
 describe("ScreenFrame", () => {
-  it("sets data-ui='r83', default variant='page', r83- testid, and embeds PaperOverlay", () => {
+  it("sets data-ui='style-2', default variant='page', r83- testid, and embeds PaperOverlay", () => {
     render(
       <ScreenFrame ariaLabel="Halaman uji">
         <p>Isi halaman</p>
@@ -158,7 +158,7 @@ describe("ScreenFrame", () => {
     );
 
     const frame = screen.getByTestId("r83-screen-frame");
-    expect(frame.getAttribute("data-ui")).toBe("r83");
+    expect(frame.getAttribute("data-ui")).toBe("style-2");
     expect(frame.getAttribute("data-variant")).toBe("page");
     expect(frame.getAttribute("aria-label")).toBe("Halaman uji");
     expect(frame.textContent).toContain("Isi halaman");
@@ -174,7 +174,7 @@ describe("ScreenFrame", () => {
     );
 
     const frame = screen.getByTestId("r83-cover-frame");
-    expect(frame.getAttribute("data-ui")).toBe("r83");
+    expect(frame.getAttribute("data-ui")).toBe("style-2");
     expect(frame.getAttribute("data-variant")).toBe("cover");
     expect(frame.className).toContain("r83-screen-frame--cover");
   });
@@ -207,37 +207,37 @@ describe("r8.3 fonts & CSS performance guardrails", () => {
     }
   });
 
-  it("keeps 112-r83-paper.css free of mix-blend-mode and backdrop-filter (§5.6)", () => {
+  it("keeps 202-style2-surfaces.css free of mix-blend-mode and backdrop-filter (§5.6)", () => {
     const paperCss = fs.readFileSync(
-      path.join(ROOT_DIR, "app/styles/112-r83-paper.css"),
+      path.join(ROOT_DIR, "app/styles/202-style2-surfaces.css"),
       "utf8",
     );
     expect(paperCss).not.toMatch(/mix-blend-mode\s*:/i);
     expect(paperCss).not.toMatch(/backdrop-filter\s*:/i);
   });
 
-  it("keeps all 5 r8.3 CSS partials 100% scoped to [data-ui=\"r83\"] without mix-blend-mode or backdrop-filter", () => {
+  it("keeps all 5 Style 2.0 CSS partials 100% scoped to [data-ui=\"style-2\"] without mix-blend-mode or backdrop-filter", () => {
     for (const rel of R83_CSS_FILES) {
       const css = fs.readFileSync(path.join(ROOT_DIR, rel), "utf8");
       expect(css, `${rel} must not use mix-blend-mode`).not.toMatch(/mix-blend-mode\s*:/i);
       expect(css, `${rel} must not use backdrop-filter`).not.toMatch(/backdrop-filter\s*:/i);
       const selectors = collectCssSelectors(css);
       expect(selectors.length, `${rel} should have scoped selectors`).toBeGreaterThan(0);
-      const leaked = selectors.filter((sel) => !sel.includes('[data-ui="r83"]'));
+      const leaked = selectors.filter((sel) => !sel.includes('[data-ui="style-2"]'));
       expect(leaked, `${rel} has unscoped selectors`).toEqual([]);
     }
   });
 });
 
 describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => {
-  it("BERAT-5: MomoStage uses .r83-momo without inline zIndex override and matches Polo Factory SVG selectors", () => {
+  it("BERAT-5: MomoStage uses .r83-momo without inline zIndex override and matches Style 2.0 SVG selectors", () => {
     const { container } = render(
       <ScreenFrame>
         <MomoStage expression="Tenang" />
       </ScreenFrame>,
     );
 
-    const momo = container.querySelector<HTMLDivElement>('[data-ui="r83"] .r83-momo');
+    const momo = container.querySelector<HTMLDivElement>('[data-ui="style-2"] .r83-momo');
     expect(momo).not.toBeNull();
     expect(container.querySelector(".r83-momo-stage")).toBeNull();
     expect(momo?.style.zIndex).toBe("");
@@ -245,101 +245,100 @@ describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => 
     expect(momo?.style.pointerEvents).toBe("none");
 
     // Verify real MomoEngine SVG elements match the 112/114 CSS selectors
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .root > path[fill="#2E0D06" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .fL > path[fill="#2E0D06" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .fR > path[fill="#2E0D06" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .tA path').length).toBeGreaterThanOrEqual(3);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .tA circle').length).toBeGreaterThanOrEqual(2);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .bow path')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo path[fill="#B2DB8E" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo path[fill="#E4551B" i]')).toHaveLength(6);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(3)')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(4)')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .fL > path[fill="#E4551B" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .fR > path[fill="#E4551B" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .cL')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo .cR')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo [stroke="#2E0D06" i]').length).toBeGreaterThan(0);
-    expect(container.querySelectorAll('[data-ui="r83"] .r83-momo [stroke="#380C02" i]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .root > path[fill="#2E0D06" i]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fL > path[fill="#2E0D06" i]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fR > path[fill="#2E0D06" i]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .tA path').length).toBeGreaterThanOrEqual(3);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .tA circle').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .bow path')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo path[fill="#B2DB8E" i]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo path[fill="#E4551B" i]')).toHaveLength(6);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(3)')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(4)')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fL > path[fill="#E4551B" i]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fR > path[fill="#E4551B" i]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .cL')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .cR')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo [stroke="#2E0D06" i]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo [stroke="#380C02" i]').length).toBeGreaterThan(0);
 
-    const paperCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/112-r83-paper.css"), "utf8");
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/114-r83-momo.css"), "utf8");
+    const paperCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/202-style2-surfaces.css"), "utf8");
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
 
     // Preserve existing sandbox selectors & add MomoEngine selectors
-    expect(paperCss).toContain('[data-ui="r83"] #momo .sleep-breath > path[fill="#2e0d06"]');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo .root > path[fill="#2E0D06" i]');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo .fL > path[fill="#2E0D06" i]');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo .fR > path[fill="#2E0D06" i]');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo .tA path');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo .bow path');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo path[fill="#B2DB8E" i]');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo path[fill="#b5da93" i]');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo path[fill="#E4551B" i]');
-    expect(paperCss).toContain('[data-ui="r83"] .r83-momo [stroke="#2E0D06" i]');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .root > path[fill="#2E0D06" i]');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .fL > path[fill="#2E0D06" i]');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .fR > path[fill="#2E0D06" i]');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .tA path');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .bow path');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo path[fill="#B2DB8E" i]');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo path[fill="#b5da93" i]');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo path[fill="#E4551B" i]');
+    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo [stroke="#2E0D06" i]');
     expect(paperCss).toContain("fill: url(#lc-body) #b5da93;");
     expect(paperCss).toContain("fill: url(#lc-wing) #e4551b;");
     expect(paperCss).toContain("stroke: url(#lc-wing) #e4551b;");
 
-    expect(momoCss).toMatch(/\[data-ui="r83"\] \.r83-momo,\s*\[data-ui="r83"\] #momo\s*\{[^}]*z-index:\s*30;/);
-    expect(momoCss).toContain('[data-ui="r83"] .r83-momo .cL');
-    expect(momoCss).toContain('[data-ui="r83"] .r83-momo .cR');
-    expect(momoCss).toContain('[data-ui="r83"] .r83-momo .root');
+    expect(momoCss).toMatch(/\[data-ui="style-2"\] \.r83-momo,\s*\[data-ui="style-2"\] #momo\s*\{[^}]*z-index:\s*30;/);
+    expect(momoCss).toContain('[data-ui="style-2"] .r83-momo .cL');
+    expect(momoCss).toContain('[data-ui="style-2"] .r83-momo .cR');
+    expect(momoCss).toContain('[data-ui="style-2"] .r83-momo .root');
   });
 
-  it("SEDANG-2: 114-r83-momo.css defines [data-side=\"down\"]::after, .is-visible, .has-extra, and .r83-bubble__extra", () => {
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/114-r83-momo.css"), "utf8");
+  it("SEDANG-2: 204-style2-momo.css defines [data-side=\"down\"]::after, .is-visible, .has-extra, and .r83-bubble__extra", () => {
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
 
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] \.r83-bubble\[data-side="down"\]::after,\s*\[data-ui="r83"\] #su-bubble\[data-side="down"\]::after\s*\{[^}]*top:\s*-11px;[^}]*bottom:\s*auto;[^}]*left:\s*var\(--tail-x,\s*50%\);|\[data-ui="r83"\] \.r83-bubble\[data-side="down"\]::after,\s*\[data-ui="r83"\] #su-bubble\[data-side="down"\]::after\s*\{[^}]*left:\s*var\(--tail-x,\s*50%\);[^}]*top:\s*-11px;[^}]*bottom:\s*auto;[^}]*transform:\s*translateX\(-50%\) rotate\(45deg\);[^}]*border-left:[^}]*border-top:/,
+      /\[data-ui="style-2"\] \.r83-bubble\[data-side="down"\]::after\s*\{[^}]*top:\s*-11px;[^}]*bottom:\s*auto;[^}]*left:\s*var\(--tail-x,\s*50%\);|\[data-ui="style-2"\] \.r83-bubble\[data-side="down"\]::after\s*\{[^}]*left:\s*var\(--tail-x,\s*50%\);[^}]*top:\s*-11px;[^}]*bottom:\s*auto;[^}]*transform:\s*translateX\(-50%\) rotate\(45deg\);[^}]*border-left:[^}]*border-top:/,
     );
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] \.r83-bubble\.is-visible,\s*\[data-ui="r83"\] #su-bubble\.is-visible\s*\{[^}]*opacity:\s*1;[^}]*pointer-events:\s*auto;/,
+      /\[data-ui="style-2"\] \.r83-bubble\.is-visible\s*\{[^}]*opacity:\s*1;[^}]*pointer-events:\s*auto;/,
     );
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] \.r83-bubble\.has-extra,\s*\[data-ui="r83"\] #su-bubble\.has-extra\s*\{[^}]*pointer-events:\s*auto;[^}]*width:\s*min\(clamp\(340px,\s*30vw,\s*460px\),\s*calc\(100vw - 24px\)\)\s*!important;/,
+      /\[data-ui="style-2"\] \.r83-bubble\.has-extra\s*\{[^}]*pointer-events:\s*auto;[^}]*width:\s*min\(clamp\(340px,\s*30vw,\s*460px\),\s*calc\(100vw - 24px\)\)\s*!important;/,
     );
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] \.r83-bubble__extra,\s*\[data-ui="r83"\] #su-bubble-extra\s*\{[^}]*margin-top:\s*10px;[^}]*font-weight:\s*700;/,
+      /\[data-ui="style-2"\] \.r83-bubble__extra\s*\{[^}]*margin-top:\s*10px;[^}]*font-weight:\s*700;/,
     );
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] \.r83-bubble__extra:empty,\s*\[data-ui="r83"\] #su-bubble-extra:empty\s*\{[^}]*display:\s*none;/,
+      /\[data-ui="style-2"\] \.r83-bubble__extra:empty\s*\{[^}]*display:\s*none;/,
     );
   });
 
-  it("SEDANG-3: 113-r83-nui.css dims/grays .r83-cursor-pencil and .r83-cursor-eraser when #hand-cursor is lost or frozen", () => {
-    const nuiCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/113-r83-nui.css"), "utf8");
+  it("SEDANG-3: 203-style2-nui.css dims/grays .r83-cursor-pencil and .r83-cursor-eraser when #hand-cursor is lost or frozen", () => {
+    const nuiCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/203-style2-nui.css"), "utf8");
 
-    expect(nuiCss).toContain('[data-ui="r83"] #hand-cursor.is-lost .hc-ring');
-    expect(nuiCss).toContain('[data-ui="r83"] #hand-cursor[data-frozen="true"] .hc-ring');
-    expect(nuiCss).toContain('[data-ui="r83"] #hand-cursor.is-lost .r83-cursor-pencil');
-    expect(nuiCss).toContain('[data-ui="r83"] #hand-cursor.is-lost .r83-cursor-eraser');
-    expect(nuiCss).toContain('[data-ui="r83"] #hand-cursor[data-frozen="true"] .r83-cursor-pencil');
-    expect(nuiCss).toContain('[data-ui="r83"] #hand-cursor[data-frozen="true"] .r83-cursor-eraser');
+    expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor.is-lost .hc-ring');
+    expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor[data-frozen="true"] .hc-ring');
+    expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor.is-lost .r83-cursor-pencil');
+    expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor.is-lost .r83-cursor-eraser');
+    expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor[data-frozen="true"] .r83-cursor-pencil');
+    expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor[data-frozen="true"] .r83-cursor-eraser');
     expect(nuiCss).toMatch(
       /\.r83-cursor-eraser\s*\{[^}]*color:\s*#9a968c\s*!important;[^}]*filter:\s*grayscale\(1\);[^}]*opacity:\s*\.55;/,
     );
   });
 
-  it("SEDANG-4: 114-r83-momo.css hides #cam-pip and .r83-cam-pip placeholder pseudo-elements when .has-video is active", () => {
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/114-r83-momo.css"), "utf8");
+  it("SEDANG-4: 204-style2-momo.css hides #cam-pip and .r83-cam-pip placeholder pseudo-elements when .has-video is active", () => {
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
 
-    expect(momoCss).toContain('[data-ui="r83"] .r83-cam-pip.has-video::before');
-    expect(momoCss).toContain('[data-ui="r83"] .r83-cam-pip.has-video::after');
-    expect(momoCss).toContain('[data-ui="r83"] #cam-pip.has-video::before');
-    expect(momoCss).toContain('[data-ui="r83"] #cam-pip.has-video::after');
+    expect(momoCss).toContain('[data-ui="style-2"] .r83-cam-pip.has-video::before');
+    expect(momoCss).toContain('[data-ui="style-2"] .r83-cam-pip.has-video::after');
+    expect(momoCss).toContain('[data-ui="style-2"] #cam-pip.has-video::before');
+    expect(momoCss).toContain('[data-ui="style-2"] #cam-pip.has-video::after');
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] \.r83-cam-pip\.has-video::before[\s\S]*?\[data-ui="r83"\] #cam-pip\.has-video::after[\s\S]*?\{[^}]*display:\s*none;/,
+      /\[data-ui="style-2"\] \.r83-cam-pip\.has-video::before[\s\S]*?\[data-ui="style-2"\] #cam-pip\.has-video::after[\s\S]*?\{[^}]*display:\s*none;/,
     );
   });
 
   it("overrides legacy #app constraints and restores content-box on .r83-bubble / #su-bubble", () => {
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/114-r83-momo.css"), "utf8");
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
 
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] #app\s*\{[^}]*max-width:\s*none;[^}]*margin:\s*0;[^}]*padding:\s*0;/,
+      /\[data-ui="style-2"\] #app\s*\{[^}]*max-width:\s*none;[^}]*margin:\s*0;[^}]*padding:\s*0;/,
     );
     expect(momoCss).toMatch(
-      /\[data-ui="r83"\] \.r83-bubble,\s*\[data-ui="r83"\] #su-bubble\s*\{[^}]*box-sizing:\s*content-box;/,
+      /\[data-ui="style-2"\] \.r83-bubble\s*\{[^}]*box-sizing:\s*content-box;/,
     );
   });
 });

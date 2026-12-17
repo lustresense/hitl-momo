@@ -111,7 +111,7 @@ function NuiHarness({
   clock: () => number;
 }) {
   return (
-    <div data-ui="r83">
+    <div data-ui="style-2">
       <NuiProvider testSource={ts} clock={clock}>
         <ControllerCapture onReady={onReady} />
         {children}
@@ -609,12 +609,16 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     expect(controller.recordGameplayAttempt).toHaveBeenCalledWith("fail");
   });
 
-  it("world.css wraps .sticker .sheet/.tape ink borders in :where(...) and stays scoped under [data-ui='r83']", () => {
+  it("world.css delegates shared .sticker .sheet/.tape to 202-style2-surfaces.css without legacy ink borders and stays scoped under [data-ui='style-2']", () => {
     const css = readFileSync(resolve(process.cwd(), "src/features/world/world.css"), "utf8");
+    const surfacesCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
     expect(css).not.toMatch(/mix-blend-mode\s*:/i);
     expect(css).not.toMatch(/backdrop-filter\s*:/i);
-    expect(css).toContain('[data-ui="r83"] :where(.sticker .sheet)');
-    expect(css).toContain('[data-ui="r83"] :where(.sticker .tape)');
+    expect(surfacesCss).toContain('[data-ui="style-2"] .sticker .sheet');
+    expect(surfacesCss).toContain('[data-ui="style-2"] .sticker .tape');
+    expect(css).not.toContain('.sticker .sheet');
+    expect(css).not.toContain('.sticker .tape');
+    expect(css).not.toMatch(/box-shadow:\s*8px 8px 0 var\(--nb-ink\)/);
     const clean = css
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/@(keyframes|media)[^{]*\{([\s\S]*?\})\s*\}/g, "");
@@ -622,7 +626,7 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     expect(headers.length).toBeGreaterThan(0);
     for (const block of headers) {
       for (const sel of block.split(",").map((s) => s.trim()).filter(Boolean)) {
-        expect(sel).toContain('[data-ui="r83"]');
+        expect(sel).toContain('[data-ui="style-2"]');
       }
     }
   });

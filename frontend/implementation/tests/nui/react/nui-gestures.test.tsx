@@ -73,7 +73,7 @@ describe("NUI Mode C hooks (useJoystick, useFlick, useDragRelative)", () => {
     expect(onDragEnd).toHaveBeenCalledTimes(1);
   });
 
-  it("mounts joystick overlay SVG inside [data-ui='r83'] when present and cleans up on unmount (BERAT-1)", () => {
+  it("mounts joystick overlay SVG inside [data-ui='style-2'] when present and cleans up on unmount (BERAT-1)", () => {
     let now = 0;
     const ts = new TestSource(() => now);
 
@@ -83,15 +83,15 @@ describe("NUI Mode C hooks (useJoystick, useFlick, useDragRelative)", () => {
     }
 
     const { unmount } = render(
-      <div data-ui="r83" data-testid="r83-root">
+      <div data-ui="style-2" data-testid="r83-root">
         <NuiProvider testSource={ts} clock={() => now}>
           <JoyStage />
         </NuiProvider>
       </div>,
     );
 
-    const root = document.querySelector('[data-ui="r83"]');
-    const scopedSvg = document.querySelector('[data-ui="r83"] .nui-joy');
+    const root = document.querySelector('[data-ui="style-2"]');
+    const scopedSvg = document.querySelector('[data-ui="style-2"] .nui-joy');
     expect(root).not.toBeNull();
     expect(scopedSvg).not.toBeNull();
     expect(scopedSvg?.parentElement).toBe(root);

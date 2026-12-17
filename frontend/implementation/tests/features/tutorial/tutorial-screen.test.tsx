@@ -175,7 +175,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
       </NuiProvider>,
     );
 
-    expect(screen.getByTestId("r83-tutorial-screen").getAttribute("data-ui")).toBe("r83");
+    expect(screen.getByTestId("r83-tutorial-screen").getAttribute("data-ui")).toBe("style-2");
     expect(screen.getByTestId("cam-pip")).toBeTruthy();
 
     // During Momo intro at mid, she greets the named student; cards stay hidden before dealing
@@ -580,55 +580,26 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
   });
 });
 
-describe("tutorial.css Polo Factory specificity parity", () => {
-  it("scopes all rules under [data-ui=\"r83\"] and lowers specificity via :where(...) for 112-r83-paper.css overrides", () => {
+describe("tutorial.css Style 2.0 cleanliness & scoping parity", () => {
+  it("scopes all rules under [data-ui=\"style-2\"] with zero legacy neobrutalist :where(...) fallbacks", () => {
     const tutCss = readFileSync(resolve(process.cwd(), "src/features/tutorial/tutorial.css"), "utf8");
-    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/112-r83-paper.css"), "utf8");
+    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
     const stripped = tutCss.replace(/\/\*[\s\S]*?\*\//g, "");
 
     const selectors = [...stripped.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim());
     expect(selectors.length).toBeGreaterThan(0);
     for (const sel of selectors) {
-      expect(sel.startsWith('[data-ui="r83"]'), sel).toBe(true);
+      expect(sel.startsWith('[data-ui="style-2"]'), sel).toBe(true);
     }
 
-    const extractRule = (css: string, selector: string) => {
-      const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const m = css.match(new RegExp(`^${esc}\\s*\\{([^}]*)\\}`, "m"));
-      return m ? m[1]! : "";
-    };
-
-    // Polo Factory overrides exist in 112-r83-paper.css
-    expect(paperCss).toContain('[data-ui="r83"] .tut-face,');
-    expect(paperCss).toContain('[data-ui="r83"] .tut-back {');
+    // Style 2.0 surfaces own card/tutorial visuals in 202-style2-surfaces.css
+    expect(paperCss).toContain('[data-ui="style-2"] .tut-face,');
+    expect(paperCss).toContain('[data-ui="style-2"] .tut-back {');
     expect(paperCss).toContain("border-radius: 20px 0 0 20px;");
-    expect(paperCss).toContain('[data-ui="r83"] .tut-play {');
+    expect(paperCss).toContain('[data-ui="style-2"] .tut-play {');
 
-    // Overridden base selectors in tutorial.css use :where(...) so 112-r83-paper.css wins regardless of import order
-    const whereTargets = [
-      '[data-ui="r83"] :where(.tut-face)',
-      '[data-ui="r83"] :where(.tut-front__done)',
-      '[data-ui="r83"] :where(.tut-back)',
-      '[data-ui="r83"] :where(.tut-steps i)',
-      '[data-ui="r83"] :where(.tut-steps i.is-now)',
-      '[data-ui="r83"] :where(.tut-steps i.is-done)',
-      '[data-ui="r83"] :where(.tut-handhint__hand)',
-      '[data-ui="r83"] :where(.tut-win)',
-      '[data-ui="r83"] :where(.tut-zone__badge)',
-      '[data-ui="r83"] :where(.tut-draw__paper)',
-    ];
-    for (const sel of whereTargets) {
-      expect(stripped, sel).toContain(sel);
-    }
-
-    // Equal-specificity base rules must not shadow Polo Factory properties
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-face')).not.toMatch(/border(?:-color|-radius)?\s*:|box-shadow\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-back')).not.toMatch(/border-radius\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-steps i')).not.toMatch(/border\s*:|background\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-handhint__hand')).not.toMatch(/border\s*:|background\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-front__done')).not.toMatch(/border\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-win')).not.toMatch(/border\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-zone__badge')).not.toMatch(/border\s*:/);
-    expect(extractRule(stripped, '[data-ui="r83"] .tut-draw__paper')).not.toMatch(/border\s*:|background\s*:/);
+    // Legacy neobrutalist :where(...) fallback rules must be completely removed
+    expect(stripped).not.toContain(":where(");
+    expect(stripped).not.toMatch(/box-shadow:\s*8px 8px 0 var\(--nb-ink\)/);
   });
 });

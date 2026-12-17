@@ -1,6 +1,6 @@
 # Sketchbook Universe — Author-Side Implementation
 
-**Baseline aktif:** R8.3 sebagai UI tunggal (`SketchbookApp` -> `R83SketchbookShell`), Next.js static export `0.34.0-alpha`. Baca [SETUP.md](../../SETUP.md) dan [Run guide](docs/execution/RUN_GUIDE.md) untuk konfigurasi aktual. Nama panggilan diketik saat DreamLoader, tanpa STT/penggaris/`NameStep` sampul; kontrol dan ring mengacu D-20261126-01 s.d. -06. Bagian berikut adalah riwayat vertical slice author-side lama (DEV/MOCK, Vite); bukan panduan menjalankan R8.3 atau bukti provider prediksi saat ini.
+**Baseline aktif:** **Style 2.0** (`[data-ui="style-2"]`, `D-20261217-01`) sebagai sistem visual & UI tunggal (`SketchbookApp` -> `R83SketchbookShell`, stylesheet `app/styles/200-style2-fonts.css`..`204-style2-momo.css`), Next.js static export `0.38.0-alpha`. Baca [SETUP.md](../../SETUP.md), [DESIGN.md](DESIGN.md), dan [Run guide](docs/execution/RUN_GUIDE.md) untuk konfigurasi aktual. Nama panggilan diketik saat DreamLoader, tanpa STT/penggaris/`NameStep` sampul; kontrol dan ring mengacu D-20261126-01 s.d. -06 & D-20261217-01. Bagian berikut adalah riwayat vertical slice author-side lama (DEV/MOCK, Vite); bukan panduan menjalankan Style 2.0 atau bukti provider prediksi saat ini.
 
 ## Run
 

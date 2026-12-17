@@ -82,7 +82,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
       />,
     );
 
-    expect(screen.getByTestId("r83-cover-screen").getAttribute("data-ui")).toBe("r83");
+    expect(screen.getByTestId("r83-cover-screen").getAttribute("data-ui")).toBe("style-2");
     expect(screen.getByTestId("r83-cover-screen").getAttribute("data-variant")).toBe("cover");
     expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
     expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(false);
@@ -314,15 +314,15 @@ describe("CoverScreen & r8.3 cover parity", () => {
 
     const coverCamCss = readFileSync(resolve(process.cwd(), "src/features/cover/cover-camera.css"), "utf8");
     const coverCss = readFileSync(resolve(process.cwd(), "src/features/cover/cover.css"), "utf8");
-    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/112-r83-paper.css"), "utf8");
+    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
 
-    expect(coverCamCss).toContain('[data-ui="r83"].r83-cover-root #camera.toggle-card');
-    expect(coverCamCss).not.toContain('[data-ui="r83"] .r83-cover-root');
+    expect(coverCamCss).toContain('[data-ui="style-2"].r83-cover-root #camera.toggle-card');
+    expect(coverCamCss).not.toContain('[data-ui="style-2"] .r83-cover-root');
     expect(coverCamCss).toContain(".camera-select-wrap::after");
-    expect(coverCss).toContain('[data-ui="r83"] #bubble .speaker, [data-ui="r83"] #gate .speaker { display: none !important; }');
+    expect(coverCss).toContain('[data-ui="style-2"] #bubble .speaker, [data-ui="style-2"] #gate .speaker { display: none !important; }');
     expect(coverCss).toContain("clamp(18px, var(--tail-y, 22px), 46px)");
-    expect(paperCss).toContain("[data-ui=\"r83\"][data-variant=\"cover\"]::after {\n  z-index: -1;\n}");
-    expect(paperCss).toContain('[data-ui="r83"] #book::before');
+    expect(paperCss).toContain("[data-ui=\"style-2\"][data-variant=\"cover\"]::after {\n  z-index: -1;\n}");
+    expect(paperCss).toContain('[data-ui="style-2"] #book::before');
     expect(paperCss).toContain("order: 3 !important;");
   });
 

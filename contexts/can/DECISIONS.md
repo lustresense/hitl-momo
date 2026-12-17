@@ -86,7 +86,7 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 | Copy \& kontras tutorial | Copy R8.3 pada `frontend/implementation/src/domain/copy/tutorial.ts`: **Kenalin Thinman** (nama dari parameter), **Pijakan aman, atau bahaya**, **Latihan kursor dan alat**. CTA: **Lanjut**, **Lanjut**, **Pilih level**. Jeda baca `CARD_READ_MS` 3,3 detik (D-20261126-01, -04); kontras mengikuti sistem visual yang berlaku. | Aktif |
 | Evaluasi | Gunakan log untuk menggambarkan pola keputusan yang teramati. Jangan mengklaim perubahan psikologis/kognitif atau hasil pre/post tanpa rancangan dan bukti evaluasi yang sah. | Aktif |
 | Metodologi | Fishbone: Concept, Design, Material Collecting, Assembly, User Testing, Distribution. | Aktif |
-| Sistem visual | Warna oranye/hijau, dots di belakang, outline dan bayangan yang ada sekarang **dikunci Owner**. "Anti-slop" = perbaikan detail, bukan ganti palet/tipografi (D-20261105-01). | Aktif |
+| Sistem visual | **Style 2.0** (`[data-ui="style-2"]`): gaya paper-cutout orisinal *Sketchbook Universe* (kertas krem dot-grid, tekstur serat sampul, bayangan lembut tanpa outline/bayangan neobrutalis lama, palet oranye & hijau daun, font Bowlby One & Hanken Grotesk). Penamaan lama `r8.3` dan referensi eksplorasi *Polo Factory* dicabut dari kode aktif dan disimpan hanya sebagai histori di `D-20261217-01`. | Aktif |
 | Pemicu bangun Momo di cover | Kamera OFF; Momo bangun setelah stream kamera benar-benar playable, morph ke PIP, lanjut panduan text bubble dan cincin cubit-tahan menuju tiga kartu. Nama sudah diisi di DreamLoader; tidak ada penggaris, STT atau syarat wave. Jika izin/stream gagal, jangan membangunkan Momo palsu; fallback pointer yang telah berlaku dipertahankan. (D-20261115-03, D-20261126-01/-03/-04.) | Aktif (webcam fisik NOT_TESTED) |
 | Ikon visual gestur | Ilustrasi tangan SVG khusus yang menerangkan aksi dengan jelas, bukan ikon generik yang salah arti, sesuai instruksi Owner 15 November 2026 (D-20261115-01). Warna dan sistem visual yang sudah dikunci tetap berlaku. | Aktif (desain), belum diuji pengguna |
 | Alur keputusan HITL di UI | Terima/Pilih lain/Bukan semua langsung berlaku (tanpa tombol "Wujudkan Objek"); lalu tawaran "Masukkan ke dunia" (D-20261105-02). Sejak 2026-11-11: gambar menjadi stiker lalu "Lempar" (D-20261110-08); submission dikirim saat cincin keputusan penuh (D-20261111-01). | Aktif |
@@ -116,6 +116,7 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 | Speech-to-text (STT) untuk nama siswa | Dicabut sebagai opsi produk (D-20261126-03). Bukan backlog integrasi; stub/route/lab eksternal tidak menjadi mandat implementasi. Tidak ada klaim STT pernah disahkan sebagai keputusan tersendiri. |
 | Mapping hitungan jari/pistol sebagai kontrol produk R8.3 | Digantikan oleh D-20261126-01/-05. Riwayat NUI Lab tetap tersimpan, tidak berlaku otomatis untuk game. |
 | "Escape the Sketchbook" sebagai nama/judul formal | Jangan gunakan. Hanya boleh disebut sebagai riwayat bila pengguna meminta. |
+| Penamaan aktif `r8.3` / `Polo Factory` / lapisan CSS neobrutalis lama (`bold.css`, `:where(...)` ink border) | Dicabut dari stylesheet dan dokumentasi aktif; seluruh sistem visual resmi menggunakan nama **Style 2.0** (`D-20261217-01`). Referensi *Polo Factory* dan fase `r8.3` hanya dicatat sebagai histori keputusan. |
 | Momo sebagai karakter yang dapat menggambar/menciptakan objek | Salah. Pencipta objek adalah pengguna/Illustrator. |
 | Chatbot, LLM/RAG/NLP, voice assistant, atau percakapan bebas sebagai fitur inti | Di luar scope inti saat ini. |
 | Tema space/planet dan variasi maskot lama | Eksplorasi historis sebelum arah Sketchbook Universe dimatangkan; jangan dihidupkan sebagai arah visual aktif tanpa keputusan baru. |
@@ -138,6 +139,24 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 | 2026-10-05 — Penegasan visual cover onboarding | Onboarding camera ditegaskan sebagai cover Sketchbook Universe sehingga dominasi hijau pada keseluruhan layar adalah treatment khusus cover, bukan aturan background global untuk page lain. | Aktif |
 
 ## Entri Perubahan Terbaru
+
+### D-20261217-01 — Aktif — Konsolidasi Sistem Visual **Style 2.0** & Pembersihan Total Lapisan CSS Lama (Histori `r8.3` / *Polo Factory*)
+- **Keputusan/ubahannya:** sistem visual resmi *Sketchbook Universe* dikunci dan dinamai ulang secara tunggal menjadi **Style 2.0** (`[data-ui="style-2"]`), menggantikan penamaan transisional `r8.3` dan menghapus seluruh label referensi luar (*Polo Factory*, `lc.css`, `bold.css`, *neobrutalism*) dari kode CSS, komponen aktif, test, dan `DESIGN.md`:
+  1. **Histori evolusi gaya (dicatat di sini sebagai riwayat, tidak dipakai sebagai nama gaya aktif):**
+     - **Style 1.0 (pra-redesain):** prototipe awal berbasis kertas sketsa dan lapisan *bold neobrutalism* (border tinta hitam tebal 3–4 px + *hard offset shadow* `5px 5px 0` / `8px 8px 0`).
+     - **Fase transisi `r8.3` (Nov–Des 2026):** eksplorasi peningkatan kualitas permukaan dan perilaku elemen yang terinspirasi perilaku interaksi *paper-cutout* (pernah merujuk referensi *Polo Factory* pada fase riset, dengan palet orisinal *Sketchbook Universe*). Pada fase migrasi ini, file `112-r83-paper.css` ditumpuk menimpa `111-r83-tokens.css` serta blok `:where(...)` neobrutalis di CSS fitur.
+     - **Style 2.0 (aktif sekarang):** konsolidasi satu lapis bersih tanpa warisan neobrutalis lama dan tanpa menempelkan nama referensi luar, sambil mempertahankan 100% tampilan visual yang sudah live di `dev.momominum.tech`.
+  2. **Pembersihan menyeluruh CSS & token mati:**
+     - Mengganti 5 stylesheet global `110-r83-fonts.css` s.d. `114-r83-momo.css` menjadi `200-style2-fonts.css`, `201-style2-tokens.css`, `202-style2-surfaces.css`, `203-style2-nui.css`, dan `204-style2-momo.css`.
+     - Menghapus total lapisan dasar neobrutalis lama di `201-style2-tokens.css` (border hitam dan hard shadow pada `.nb-btn`, `.thumb-confirm`, `.fc`, `.r83-bubble`, serta token mati `--nb-shadow`, `--nb-shadow-sm`, `--nb-radius`, `--font-hand`, `--ink-strong`, `--orange-deep`, `--paper-light`, `--shadow`, `--lc-deep-orange`).
+     - Menghapus seluruh 20 blok fallback neobrutalis `:where(...)` pada `tutorial.css` (11 blok), `level-select.css` (7 blok, dengan mempertahankan properti aktif `transition` dan `stroke-dasharray` langsung di aturan Style 2.0), dan `world.css` (2 blok `.sticker .sheet`/`.tape`).
+     - Menghapus selector mati sisa prototipe HTML lama (`#su-bubble`, `#su-bubble-extra`, `#su-ring`, `.r83-ring`, `#sk-hub`, `#sk-momo`, `.pinch-ring__*`, `.pinch-help__rail`, `.bm-hint__hand`, `.paperfull`, `.rc-title`, `.rc-text`, `.ruler-heading`, `.tut-gesture`, `.guide-copy`, `.skip-right`, `.leaf`, `.sk-cursor`, `.nui-cursor__hand`, `#eyes-closed`, `.sleep-breath`, `.wing-left`, `.wing-right`, `.tail-twirl`, `.momo-bow`).
+  3. **Jaminan paritas visual `dev.momominum.tech`:** seluruh properti visual aktif yang tampil di `dev.momominum.tech` (palet, gradien `#lc-body`/`#lc-wing`/pita, tekstur serat sampul, dot-grid halaman dalam, overlay grain 256 px, dan skin paper-cutout Momo) dipertahankan 100% identik.
+- **Mengubah entri lama:** memperbarui penamaan sistem visual aktif dari `D-20261126-01` dan `D-20261105-01` menjadi **Style 2.0** tanpa mengubah alur interaksi maupun tampilan live.
+- **Bukti:** instruksi eksplisit Owner 2026-12-17 + audit menyeluruh seluruh CSS/TSX/test terhadap live CSS `dev.momominum.tech`.
+- **Dampak:** `frontend/implementation/app/styles/*`, `app/globals.css`, `src/features/*/*.css`, `DESIGN.md`, `ScreenFrame`/`R83SketchbookShell`/`PaperOverlay`/NUI scope, serta unit test CSS. Tidak mengubah API/model/admin.
+- **Alasan status:** keputusan eksplisit Owner.
+- **Teknis:** patch lokal `style-2-cleanup.patch` (menunggu apply & push oleh Owner).
 
 ### D-20261211-01 — Diterapkan di DEV (Menunggu review Owner & SETUJUI) — Kendali Thinman Opsi 1 + Opsi 2 & detektor stuck 3,5 detik (P0/P1)
 - **Keputusan/ubahannya:** berdasarkan mandat implementasi penuh (`M-051`), **keduanya** diterapkan sekaligus agar jalur sentuh/mouse dan cubit-geser sama-sama mulus:

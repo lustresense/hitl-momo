@@ -21,9 +21,9 @@ function resetBrowserState(path = "/") {
 
 function assertCamPipScopedUnderR83() {
   const pip = screen.getByTestId("r83-cam-pip");
-  const scopedPip = document.querySelector('[data-ui="r83"] #cam-pip');
+  const scopedPip = document.querySelector('[data-ui="style-2"] #cam-pip');
   expect(scopedPip).toBe(pip);
-  const shellRoot = pip.closest('[data-ui="r83"].r83-shell-root');
+  const shellRoot = pip.closest('[data-ui="style-2"].r83-shell-root');
   expect(shellRoot).not.toBeNull();
   return pip;
 }
@@ -98,7 +98,7 @@ describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
     expect(assertCamPipScopedUnderR83().style.display).toBe("none");
     cleanup();
 
-    // 2. Tutorial on /onboarding/card (#cam-pip visible and scoped under [data-ui="r83"])
+    // 2. Tutorial on /onboarding/card (#cam-pip visible and scoped under [data-ui="style-2"])
     window.history.replaceState(null, "", "/onboarding/card");
     render(<SketchbookApp />);
     expect(screen.getByTestId("r83-tutorial-screen")).toBeTruthy();
@@ -132,16 +132,17 @@ describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
     expect(document.querySelectorAll("#cam-pip")).toHaveLength(1);
   });
 
-  it("styles #cam-pip as fixed bottom-left under [data-ui='r83'] in CSS", () => {
-    const momoCss = readFileSync(resolve(process.cwd(), "app/styles/114-r83-momo.css"), "utf8");
-    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/112-r83-paper.css"), "utf8");
-    expect(momoCss).toMatch(/\[data-ui="r83"\] \.r83-cam-pip,\s*\[data-ui="r83"\] #cam-pip\s*\{[^}]*position:\s*fixed;/);
-    expect(paperCss).toContain('[data-ui="r83"] #cam-pip');
+  it("styles #cam-pip as fixed bottom-left under [data-ui='style-2'] in 204-style2-momo.css (single owner)", () => {
+    const momoCss = readFileSync(resolve(process.cwd(), "app/styles/204-style2-momo.css"), "utf8");
+    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
+    expect(momoCss).toMatch(/\[data-ui="style-2"\] \.r83-cam-pip,\s*\[data-ui="style-2"\] #cam-pip\s*\{[^}]*position:\s*fixed;/);
+    expect(momoCss).toMatch(/\[data-ui="style-2"\] \.r83-cam-pip,\s*\[data-ui="style-2"\] #cam-pip\s*\{[^}]*box-shadow:\s*var\(--lc-sh\);/);
+    expect(paperCss).not.toContain('[data-ui="style-2"] #cam-pip');
   });
 
   it("hydrates prerendered SSR shell without #418/#423 mismatch across static routes", () => {
     const ssrHtml = renderToString(<SketchbookApp />);
-    expect(ssrHtml).toContain('data-ui="r83"');
+    expect(ssrHtml).toContain('data-ui="style-2"');
     expect(ssrHtml).toContain("r83-shell-root");
     expect(ssrHtml).toContain("r83-screen-frame--paper");
     expect(ssrHtml).not.toContain("r83-cover-screen");

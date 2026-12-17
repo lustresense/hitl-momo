@@ -1,10 +1,10 @@
 /*
- * Layar Tutorial Tiga Kartu (r8.3) — port persis dari proto-html/r83/shared/kartu/kartu.css:1-76,
- * 100% di-scope di bawah [data-ui="r83"].
- * Selektor yang ditimpa oleh 112-r83-paper.css (lc.css §7 & §15) memakai :where(...) agar urutan impor CSS aman.
+ * Layar Tutorial Tiga Kartu (Style 2.0) — port persis dari Style 2.0
+ * 100% di-scope di bawah [data-ui="style-2"].
+ * Seluruh permukaan kartu dan kontrol mengikuti Style 2.0 (202-style2-surfaces.css) tanpa fallback neobrutalis lama.
  */
 
-[data-ui="r83"] .tut {
+[data-ui="style-2"] .tut {
   --gw: 320px;
   --pw: 560px;
   --oh: 480px;
@@ -15,20 +15,20 @@
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .tut-shade {
+[data-ui="style-2"] .tut-shade {
   position: absolute;
   inset: 0;
   background: rgba(17, 17, 17, 0);
   pointer-events: none;
 }
 
-[data-ui="r83"] .tut-stage {
+[data-ui="style-2"] .tut-stage {
   position: absolute;
   inset: 0;
   perspective: 1700px;
 }
 
-[data-ui="r83"] .tut-card {
+[data-ui="style-2"] .tut-card {
   position: absolute;
   left: 50%;
   top: var(--cy, 50%);
@@ -39,48 +39,48 @@
   transform-style: preserve-3d;
 }
 
-[data-ui="r83"] .tut-flip {
+[data-ui="style-2"] .tut-flip {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
 }
 
-[data-ui="r83"] .tut-face {
+[data-ui="style-2"] .tut-face {
   position: absolute;
   inset: 0;
+  border-width: 4px;
+  border-style: solid;
+  border-radius: 20px;
   overflow: hidden;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
-[data-ui="r83"] :where(.tut-face) {
-  border: 4px solid var(--nb-ink);
-  border-radius: 20px;
-  box-shadow: 8px 8px 0 var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-front {
+[data-ui="style-2"] .tut-front {
   display: grid;
   place-items: center;
   background: var(--nb-orange);
 }
 
-[data-ui="r83"] .tut-front__stitch {
+[data-ui="style-2"] .tut-front__stitch {
   position: absolute;
   inset: 16px;
   border: 3px dashed rgba(255, 250, 240, 0.7);
   border-radius: 12px;
 }
 
-[data-ui="r83"] .tut-front__number {
+[data-ui="style-2"] .tut-front__number {
   position: relative;
+  font-family: var(--font-head);
   font-size: calc(var(--gw) * 0.66);
-  font-weight: 900;
+  font-weight: 400;
+  letter-spacing: .012em;
+  text-transform: none;
   line-height: 1;
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .tut-front__done {
+[data-ui="style-2"] .tut-front__done {
   position: absolute;
   right: 18px;
   top: 18px;
@@ -90,23 +90,21 @@
   aspect-ratio: 1;
   padding: 0;
   box-sizing: border-box;
+  border-width: 4px;
+  border-style: solid;
   color: #fffaf0;
   background: var(--nb-green);
   border-radius: 50%;
   transform: scale(0);
 }
 
-[data-ui="r83"] :where(.tut-front__done) {
-  border: 4px solid var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-front__done svg {
+[data-ui="style-2"] .tut-front__done svg {
   width: 60%;
   height: 60%;
   display: block;
 }
 
-[data-ui="r83"] .tut-card.is-done .tut-front__done {
+[data-ui="style-2"] .tut-card.is-done .tut-front__done {
   width: 44%;
   right: -4%;
   top: -3%;
@@ -114,13 +112,13 @@
   border-width: 0;
 }
 
-[data-ui="r83"] .tut-card.is-done .tut-front__done svg {
+[data-ui="style-2"] .tut-card.is-done .tut-front__done svg {
   width: 60%;
   height: 60%;
   display: block;
 }
 
-[data-ui="r83"] .tut-back {
+[data-ui="style-2"] .tut-back {
   transform: rotateY(180deg);
   display: flex;
   flex-direction: column;
@@ -128,119 +126,70 @@
   background: var(--nb-leaf);
 }
 
-[data-ui="r83"] :where(.tut-back) {
-  border-radius: 20px 6px 6px 20px;
-}
-
-[data-ui="r83"] .tut-steps {
+[data-ui="style-2"] .tut-steps {
   display: flex;
   gap: 8px;
 }
 
-[data-ui="r83"] .tut-steps i {
+[data-ui="style-2"] .tut-steps i {
   width: 30px;
   height: 11px;
+  border-width: 2px;
+  border-style: solid;
   border-radius: 7px;
 }
 
-[data-ui="r83"] :where(.tut-steps i) {
-  border: 2.5px solid var(--nb-ink);
-  background: var(--nb-paper);
-}
-
-[data-ui="r83"] :where(.tut-steps i.is-now) {
-  background: var(--nb-orange);
-}
-
-[data-ui="r83"] :where(.tut-steps i.is-done) {
-  background: var(--nb-green);
-}
-
-[data-ui="r83"] .tut-back .guide-title {
-  margin: 28px 0 0;
-  font-size: clamp(28px, 2.75vw, 38px);
-  font-weight: 900;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  color: var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-back .guide-copy {
-  margin: 14px 0 0;
-  font-size: var(--nb-body);
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-back .tut-gesture {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0 0;
-  padding: 9px 12px;
-  font-size: 15px;
+[data-ui="style-2"] .tut-back .guide-title {
+  margin: 18px 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 2.35vw, 32px);
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: var(--nb-ink);
-  border-radius: 14px;
 }
 
-[data-ui="r83"] :where(.tut-back .tut-gesture) {
-  background: var(--nb-paper);
-  border: 2.5px solid var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-back .tut-gesture > span.gi {
-  flex: none;
-}
-
-[data-ui="r83"] .tut-gesture .gi svg {
-  width: 22px;
-  height: 22px;
-  display: block;
-}
-
-[data-ui="r83"] .tut-back .brochure-cta--thumb {
+[data-ui="style-2"] .tut-back .brochure-cta--thumb {
   display: flex;
   align-items: center;
   gap: 12px;
   justify-content: center;
   margin-top: auto;
+  padding-bottom: 4px;
   min-height: 0;
   font-weight: 900;
   font-size: var(--nb-body);
 }
 
-[data-ui="r83"] .tut-thumb-slot {
+[data-ui="style-2"] .tut-thumb-slot {
   display: flex;
   justify-content: center;
   min-height: 104px;
 }
 
-[data-ui="r83"] .tut-thumb--locked {
+[data-ui="style-2"] .tut-thumb--locked {
   cursor: default;
 }
 
-[data-ui="r83"] .tut-thumb--locked .thumb-confirm__face {
+[data-ui="style-2"] .tut-thumb--locked .thumb-confirm__face {
   background: #e4dfd2;
   color: #5b564c;
 }
 
-[data-ui="r83"] .tut-thumb--locked .thumb-confirm__fill {
+[data-ui="style-2"] .tut-thumb--locked .thumb-confirm__fill {
   stroke: #8a8477;
 }
 
-[data-ui="r83"] .tut-thumb--locked .thumb-confirm__label {
+[data-ui="style-2"] .tut-thumb--locked .thumb-confirm__label {
   color: var(--nb-ink);
   background: var(--nb-paper);
 }
 
-[data-ui="r83"] .tut-thumb .thumb-confirm__label {
+[data-ui="style-2"] .tut-thumb .thumb-confirm__label {
   font-size: 16px;
 }
 
-[data-ui="r83"] .tut-play {
+[data-ui="style-2"] .tut-play {
   position: absolute;
   top: 0;
   left: 100%;
@@ -252,16 +201,7 @@
   backface-visibility: hidden;
 }
 
-[data-ui="r83"] :where(.tut-play) {
-  border: 4px solid var(--nb-ink);
-  border-left-width: 0;
-  border-radius: 6px 20px 20px 6px;
-  box-shadow: 8px 8px 0 var(--nb-ink);
-  background: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, 0.2) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
-    #fffaf0;
-}
-
-[data-ui="r83"] .tut-play::before {
+[data-ui="style-2"] .tut-play::before {
   content: "";
   position: absolute;
   z-index: 4;
@@ -269,23 +209,18 @@
   pointer-events: none;
 }
 
-[data-ui="r83"] :where(.tut-play)::before {
-  width: 30px;
-  background: linear-gradient(90deg, rgba(17, 17, 17, 0.24), transparent);
-}
-
-[data-ui="r83"] .tut-scene {
+[data-ui="style-2"] .tut-scene {
   position: absolute;
   inset: 0;
 }
 
 /* ---------- Card 1: walk ---------- */
-[data-ui="r83"] .tut-walk {
+[data-ui="style-2"] .tut-walk {
   touch-action: none;
   cursor: ew-resize;
 }
 
-[data-ui="r83"] .tut-handhint {
+[data-ui="style-2"] .tut-handhint {
   position: absolute;
   z-index: 2;
   left: 50%;
@@ -297,29 +232,26 @@
   pointer-events: none;
 }
 
-[data-ui="r83"] .tut-handhint__hand {
+[data-ui="style-2"] .tut-handhint__hand {
   display: grid;
   place-items: center;
   width: 68px;
   height: 68px;
+  border-width: 3px;
+  border-style: solid;
   border-radius: 50%;
 }
 
-[data-ui="r83"] :where(.tut-handhint__hand) {
-  background: var(--nb-paper);
-  border: 3px solid var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-handhint__hand svg {
+[data-ui="style-2"] .tut-handhint__hand svg {
   width: 48px;
   height: 48px;
 }
 
-[data-ui="r83"] .tut-handhint svg {
+[data-ui="style-2"] .tut-handhint svg {
   display: block;
 }
 
-[data-ui="r83"] .tut-walk__ground {
+[data-ui="style-2"] .tut-walk__ground {
   position: absolute;
   left: 3%;
   bottom: 22%;
@@ -327,7 +259,7 @@
   height: 40px;
 }
 
-[data-ui="r83"] .tut-walk__trail {
+[data-ui="style-2"] .tut-walk__trail {
   position: absolute;
   left: 14%;
   bottom: calc(22% + 18px);
@@ -336,39 +268,39 @@
   border-radius: 3px;
 }
 
-[data-ui="r83"] .tut-walk__man {
+[data-ui="style-2"] .tut-walk__man {
   position: absolute;
   bottom: calc(22% + 22px);
   width: clamp(48px, calc(var(--gw) * 0.17), 84px);
 }
 
-[data-ui="r83"] .wb {
+[data-ui="style-2"] .wb {
   display: block;
 }
 
-[data-ui="r83"] .wb svg,
-[data-ui="r83"] .tut-walk__man svg {
+[data-ui="style-2"] .wb svg,
+[data-ui="style-2"] .tut-walk__man svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-[data-ui="r83"] .tut-walk__flag {
+[data-ui="style-2"] .tut-walk__flag {
   position: absolute;
   right: 7%;
   bottom: calc(22% + 24px);
   width: 76px;
 }
 
-[data-ui="r83"] .tut-flag {
+[data-ui="style-2"] .tut-flag {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-[data-ui="r83"] .tut-win {
+[data-ui="style-2"] .tut-win {
   position: absolute;
   left: 50%;
   top: 44px;
@@ -377,28 +309,21 @@
   width: 68px;
   height: 68px;
   margin-left: -34px;
+  border-width: 4px;
+  border-style: solid;
   color: #fffaf0;
   background: var(--nb-green);
   border-radius: 50%;
   transform: scale(0);
 }
 
-[data-ui="r83"] :where(.tut-win) {
-  border: 4px solid var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-win svg {
+[data-ui="style-2"] .tut-win svg {
   width: 34px;
   height: 34px;
 }
 
 /* ---------- Card 2: safe vs danger ---------- */
-[data-ui="r83"] .tut-safety {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-[data-ui="r83"] .tut-zone {
+[data-ui="style-2"] .tut-zone {
   position: relative;
   display: flex;
   align-items: flex-end;
@@ -406,16 +331,16 @@
   padding: 70px 10px 18px;
 }
 
-[data-ui="r83"] .tut-zone--safe {
+[data-ui="style-2"] .tut-zone--safe {
   background: radial-gradient(circle at 1px 1px, rgba(74, 140, 31, 0.28) 1.2px, transparent 1.6px) 0 0 / 16px 16px,
     #eaf3d6;
 }
 
-[data-ui="r83"] .tut-zone--danger {
+[data-ui="style-2"] .tut-zone--danger {
   background: repeating-linear-gradient(135deg, rgba(239, 122, 55, 0.16) 0 9px, transparent 9px 18px), #ffe8d6;
 }
 
-[data-ui="r83"] .tut-zone__badge {
+[data-ui="style-2"] .tut-zone__badge {
   position: absolute;
   top: 16px;
   left: 50%;
@@ -430,62 +355,58 @@
   border-radius: 999px;
 }
 
-[data-ui="r83"] :where(.tut-zone__badge) {
-  border: 2.5px solid var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-zone__badge svg {
+[data-ui="style-2"] .tut-zone__badge svg {
   width: 16px;
   height: 16px;
 }
 
-[data-ui="r83"] .tut-zone__badge--ok {
+[data-ui="style-2"] .tut-zone__badge--ok {
   color: #fffaf0;
   background: var(--nb-green);
 }
 
-[data-ui="r83"] .tut-zone__badge--bad {
+[data-ui="style-2"] .tut-zone__badge--bad {
   color: var(--nb-ink);
   background: var(--nb-orange);
 }
 
-[data-ui="r83"] .tut-zone__stage {
+[data-ui="style-2"] .tut-zone__stage {
   position: relative;
   width: 100%;
   max-width: 280px;
   aspect-ratio: 1;
 }
 
-[data-ui="r83"] .tut-zone__art {
+[data-ui="style-2"] .tut-zone__art {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-[data-ui="r83"] .tut-zone__man {
+[data-ui="style-2"] .tut-zone__man {
   position: absolute;
   width: 17%;
 }
 
-[data-ui="r83"] .tut-zone__man svg {
+[data-ui="style-2"] .tut-zone__man svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-[data-ui="r83"] .tut-zone__man--hop {
+[data-ui="style-2"] .tut-zone__man--hop {
   left: 23.5%;
   bottom: 41.5%;
 }
 
-[data-ui="r83"] .tut-zone__man--ouch {
+[data-ui="style-2"] .tut-zone__man--ouch {
   left: 70%;
   bottom: 15%;
 }
 
-[data-ui="r83"] .tut-tear {
+[data-ui="style-2"] .tut-tear {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -497,33 +418,26 @@
 }
 
 /* ---------- Card 3: canvas & 5 tools ---------- */
-[data-ui="r83"] .tut-draw {
-  display: flex;
-  gap: 16px;
-  padding: 18px;
-}
-
-[data-ui="r83"] .tut-draw__paper {
+[data-ui="style-2"] .tut-draw__paper {
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  border-color: transparent;
   border-radius: 14px;
+  box-shadow: var(--lc-sh-sm);
+  background-color: var(--nb-paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .20) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
 }
 
-[data-ui="r83"] :where(.tut-draw__paper) {
-  border: 3px solid var(--nb-ink);
-  background: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, 0.16) 1.1px, transparent 1.5px) 0 0 / 16px 16px,
-    #fffdf6;
-}
-
-[data-ui="r83"] .tut-draw__paper .sk-wrap {
+[data-ui="style-2"] .tut-draw__paper .sk-wrap {
   position: absolute;
   inset: 0;
   border-radius: 11px;
   overflow: hidden;
 }
 
-[data-ui="r83"] .tut-draw__ghost {
+[data-ui="style-2"] .tut-draw__ghost {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -539,123 +453,29 @@
   pointer-events: none;
 }
 
-[data-ui="r83"] .tut-draw__ghost svg {
+[data-ui="style-2"] .tut-draw__ghost svg {
   width: 40px;
   height: 40px;
 }
 
-[data-ui="r83"] .r83-hint.is-visible {
+[data-ui="style-2"] .r83-hint.is-visible {
   opacity: 1;
 }
 
-/* ---------- Card 2: objects the model knows (Dias 2026-12-10) ---------- */
-[data-ui="r83"] .tut-safety {
-  grid-template-rows: minmax(0, 1fr) auto;
-}
-
-[data-ui="r83"] .tut-safety .tut-zone {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  padding: 16px 14px 8px 22px;
-  min-height: 0;
-}
-
-[data-ui="r83"] .tut-safety .tut-zone__badge {
-  position: static;
-  transform: none;
-}
-
-[data-ui="r83"] .tut-safety .tut-zone__stage {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: auto;
-  max-width: 100%;
-  height: 100%;
-  max-height: 190px;
-  margin-top: auto;
-}
-
-[data-ui="r83"] .tut-zone--neutral {
-  position: relative;
-  z-index: 5;
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  padding: 12px 18px 14px 26px;
-  background: #fffaf0;
-  border-top: 2.5px dashed rgba(17, 17, 17, 0.4);
-}
-
-[data-ui="r83"] .tut-zone__badge--neutral {
-  position: static;
-  transform: none;
-  color: var(--nb-ink);
-  background: var(--nb-sky);
-  padding-left: 14px;
-}
-
-[data-ui="r83"] .tut-objects__note {
+[data-ui="style-2"] .tut-objects__note {
   font-size: 13px;
   font-weight: 700;
   color: rgba(17, 17, 17, 0.7);
 }
 
-[data-ui="r83"] .tut-objects__list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-[data-ui="r83"] .tut-zone--neutral .tut-objects__list {
-  flex-basis: 100%;
-  justify-content: flex-start;
-}
-
-[data-ui="r83"] .tut-objects__item {
-  padding: 3px 10px;
-  font-size: clamp(12px, 1.1vw, 15px);
-  font-weight: 800;
-  background: #fffaf0;
-  border: 2px solid var(--nb-ink);
-  border-radius: 999px;
-}
-
-/* =====================================================================
- * Visual Modern di atas Brosur Bifold 3D (< 0.34 / 0.37.0):
- * - Daun kiri (.tut-back): judul Hanken Grotesk 800 bersih + ruang tengah untuk Momo + ring cubit di bawah.
- * - Daun kanan (.tut-play): arsir/dot-grid penuh, 20 benda teks datar bertitik non-tombol, 5 ikon alat lengkap.
- * ===================================================================== */
-[data-ui="r83"] .tut-back .guide-title {
-  margin: 18px 0 0;
-  font-family: var(--font-body);
-  font-size: clamp(24px, 2.35vw, 32px);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: var(--nb-ink);
-}
-
-[data-ui="r83"] .tut-back .brochure-cta--thumb {
-  margin-top: auto;
-  padding-bottom: 4px;
-}
-
 /* Kartu 2: arsir diagonal/dot-grid + badge informatif non-tombol + 20 benda inline dot */
-[data-ui="r83"] .tut-safety {
+[data-ui="style-2"] .tut-safety {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
-[data-ui="r83"] .tut-safety .tut-zone {
+[data-ui="style-2"] .tut-safety .tut-zone {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
@@ -664,14 +484,14 @@
   min-height: 0;
 }
 
-[data-ui="r83"] .tut-safety .tut-zone__badge {
+[data-ui="style-2"] .tut-safety .tut-zone__badge {
   position: static;
   transform: none;
   box-shadow: none;
   pointer-events: none;
 }
 
-[data-ui="r83"] .tut-safety .tut-zone__stage {
+[data-ui="style-2"] .tut-safety .tut-zone__stage {
   flex: 1 1 auto;
   min-height: 0;
   width: auto;
@@ -681,19 +501,22 @@
   margin-top: auto;
 }
 
-[data-ui="r83"] .tut-objects__list,
-[data-ui="r83"] .tut-zone--neutral .tut-objects__list {
+[data-ui="style-2"] .tut-objects__list,
+[data-ui="style-2"] .tut-zone--neutral .tut-objects__list {
   display: block;
   flex-basis: auto;
   margin: 0;
   padding: 0;
   list-style: none;
-  text-align: center;
   line-height: 1.5;
   text-wrap: balance;
 }
 
-[data-ui="r83"] .tut-objects__item {
+[data-ui="style-2"] .tut-objects__list {
+  text-align: center;
+}
+
+[data-ui="style-2"] .tut-objects__item {
   display: inline;
   padding: 0;
   margin: 0;
@@ -707,13 +530,13 @@
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .tut-objects__item + .tut-objects__item::before {
+[data-ui="style-2"] .tut-objects__item + .tut-objects__item::before {
   content: " \00b7 ";
   font-weight: 700;
   color: rgba(17, 17, 17, 0.48);
 }
 
-[data-ui="r83"] .tut-zone--neutral {
+[data-ui="style-2"] .tut-zone--neutral {
   grid-column: 1 / -1;
   position: relative;
   z-index: 5;
@@ -727,11 +550,11 @@
   border-top: 2.5px dashed rgba(17, 17, 17, 0.32);
 }
 
-[data-ui="r83"] .tut-zone--neutral .tut-objects__list {
+[data-ui="style-2"] .tut-zone--neutral .tut-objects__list {
   text-align: left;
 }
 
-[data-ui="r83"] .tut-zone__badge--neutral {
+[data-ui="style-2"] .tut-zone__badge--neutral {
   flex: none;
   position: static;
   transform: none;
@@ -745,7 +568,7 @@
 }
 
 /* Kartu 3: kertas dot-grid + 5 alat lengkap dengan ikon & label */
-[data-ui="r83"] .tut-draw {
+[data-ui="style-2"] .tut-draw {
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -753,23 +576,24 @@
   padding: 14px;
 }
 
-[data-ui="r83"] .tut-draw__paper {
-  flex: 1 1 auto;
-  min-width: 0;
-  position: relative;
-}
-
-[data-ui="r83"] .tut-draw .tut-tools {
+[data-ui="style-2"] .tut-draw .tut-tools {
   position: static;
+  z-index: 2;
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: stretch;
+  gap: 4px;
+  padding: 6px;
   overflow: visible;
 }
 
-[data-ui="r83"] .tut-draw .tut-tools .nb-tool {
+[data-ui="style-2"] .tut-draw .tut-tools .nb-tool {
+  flex: 1 1 0;
+  min-height: 0;
+  width: clamp(56px, calc(var(--card-w, 680px) * 0.092), 68px);
+  padding: 5px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -780,42 +604,33 @@
   line-height: 1.1;
 }
 
-[data-ui="r83"] .tut-draw .tut-tools .nb-tool .g {
+[data-ui="style-2"] .tut-draw .tut-tools .nb-tool .g {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-[data-ui="r83"] .tut-draw .tut-tools .nb-tool .g svg {
+[data-ui="style-2"] .tut-draw .tut-tools .nb-tool .g svg {
   width: 22px;
   height: 22px;
 }
 
-[data-ui="r83"] .tut-draw .tut-tools .nb-tool__label {
+[data-ui="style-2"] .tut-draw .tut-tools .nb-tool__label {
   display: block;
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
 }
 
-[data-ui="r83"] .r83-bubble--tut {
-  box-sizing: border-box;
-  width: 240px;
-  max-width: 240px;
-  font-size: 14px;
-  line-height: 1.36;
-  padding: 11px 14px;
-}
-
 /* ========== PAKET 5 OPEN CARD + MOMO BUBBLE CONFIRM (0.38.0) ========== */
 /* Saat flip transisi: .tut-back tampil sebagai kertas dot-grid + header hijau tipis (nol daun hijau kiri penuh) */
-[data-ui="r83"] .tut-card .tut-back {
+[data-ui="style-2"] .tut-card .tut-back {
   padding: 0;
   border-radius: 20px;
   background: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, 0.2) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
     #fffaf0;
 }
-[data-ui="r83"] .tut-back__bar {
+[data-ui="style-2"] .tut-back__bar {
   height: 58px;
   width: 100%;
   background: var(--nb-leaf, #c8d9a4);
@@ -823,7 +638,7 @@
 }
 
 /* Panel terbuka penuh Paket 5 (membentang utuh selebar gw + pw tanpa seam kiri hijau) */
-[data-ui="r83"] .tut-card .tut-play {
+[data-ui="style-2"] .tut-card .tut-play {
   left: 0;
   width: calc(var(--gw) + var(--pw));
   height: 100%;
@@ -835,13 +650,13 @@
   background: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, 0.2) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
     #fffaf0;
 }
-[data-ui="r83"] .tut-card .tut-play::before {
+[data-ui="style-2"] .tut-card .tut-play::before {
   content: none;
   display: none;
 }
 
 /* Header hijau tipis Paket 5: judul kiri + 3 bar step kanan */
-[data-ui="r83"] .tut-hdr {
+[data-ui="style-2"] .tut-hdr {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -853,28 +668,29 @@
   background: var(--nb-leaf, #c8d9a4);
   border-radius: 20px 20px 0 0;
 }
-[data-ui="r83"] .tut-hdr__title {
+[data-ui="style-2"] .tut-hdr__title {
   margin: 0;
+  font-family: var(--font-body);
   font-size: clamp(22px, 2.1vw, 30px);
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--nb-ink, #1d1d1b);
 }
-[data-ui="r83"] .tut-hdr .tut-steps {
+[data-ui="style-2"] .tut-hdr .tut-steps {
   display: flex;
   align-items: center;
   gap: 8px;
   flex: none;
 }
-[data-ui="r83"] .tut-hdr .tut-steps i {
+[data-ui="style-2"] .tut-hdr .tut-steps i {
   width: 28px;
   height: 10px;
   border-radius: 999px;
 }
 
 /* Badan kartu penuh dot-grid di bawah header */
-[data-ui="r83"] .tut-body {
+[data-ui="style-2"] .tut-body {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
@@ -884,55 +700,63 @@
 }
 
 /* Kartu 1 di lebar penuh Paket 5 */
-[data-ui="r83"] .tut-body .tut-walk__man {
+[data-ui="style-2"] .tut-body .tut-walk__man {
   width: clamp(56px, calc(var(--gw) * 0.18), 86px);
 }
-[data-ui="r83"] .tut-body .tut-walk__flag {
+[data-ui="style-2"] .tut-body .tut-walk__flag {
   right: 8%;
   width: 78px;
 }
 
 /* Kartu 2 di lebar penuh Paket 5: 2 kolom lega + strip Hiasan bersih */
-[data-ui="r83"] .tut-body .tut-safety {
+[data-ui="style-2"] .tut-body .tut-safety {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr auto;
 }
-[data-ui="r83"] .tut-body .tut-safety .tut-zone__stage {
+[data-ui="style-2"] .tut-body .tut-safety .tut-zone__stage {
   max-height: 205px;
 }
 
 /* Kartu 3 di lebar penuh Paket 5: kanvas lega + 5 alat ikon asli di rail kanan */
-[data-ui="r83"] .tut-body .tut-draw {
+[data-ui="style-2"] .tut-body .tut-draw {
   padding: 16px 18px;
   gap: 16px;
 }
 
-/* Confirm ring menyatu langsung di dalam bubble Momo (.r83-bubble--tut) */
-[data-ui="r83"] .r83-bubble.r83-bubble--tut {
+/* Bubble Momo tutorial & confirm ring menyatu langsung di dalam bubble (.r83-bubble--tut) */
+[data-ui="style-2"] .r83-bubble.r83-bubble--tut {
   box-sizing: border-box;
   width: min(216px, calc(100vw - 24px));
   max-width: min(216px, calc(100vw - 24px));
+  background: var(--nb-paper, #fffaf0);
+  border: 2px solid color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
+  border-radius: 20px;
+  box-shadow: var(--lc-sh);
   font-size: clamp(14px, 1vw, 15.5px);
   line-height: 1.38;
   padding: 12px 15px;
 }
-[data-ui="r83"] .r83-bubble.r83-bubble--tut.r83-bubble--tut-confirm {
+[data-ui="style-2"] .r83-bubble.r83-bubble--tut::after {
+  background: var(--nb-paper, #fffaf0);
+  border-color: color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
+}
+[data-ui="style-2"] .r83-bubble.r83-bubble--tut.r83-bubble--tut-confirm {
   width: min(228px, calc(100vw - 24px));
   max-width: min(228px, calc(100vw - 24px));
   padding: 13px 16px 14px;
 }
-[data-ui="r83"] .r83-bubble.r83-bubble--tut > .r83-bubble__extra {
+[data-ui="style-2"] .r83-bubble.r83-bubble--tut > .r83-bubble__extra {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1.5px dashed rgba(29, 29, 27, 0.16);
   display: flex;
   justify-content: center;
 }
-[data-ui="r83"] .r83-bubble.r83-bubble--tut .tut-thumb-slot {
+[data-ui="style-2"] .r83-bubble.r83-bubble--tut .tut-thumb-slot {
   min-height: 0;
   padding: 2px 0 0;
 }
-[data-ui="r83"] .r83-bubble.r83-bubble--tut .thumb-confirm {
+[data-ui="style-2"] .r83-bubble.r83-bubble--tut .thumb-confirm {
   gap: 6px;
 }

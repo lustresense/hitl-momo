@@ -163,7 +163,7 @@ export function bindJoystick(subscribeSample: SampleSubscribe, opts: JoystickBin
 
   const joyHost =
     opts.showOverlay !== false && typeof document !== "undefined"
-      ? (document.querySelector('[data-ui="r83"]') ?? document.body)
+      ? (document.querySelector('[data-ui="style-2"]') ?? document.body)
       : null;
   if (joyHost) {
     svg = document.createElementNS(SVG_NS, "svg");

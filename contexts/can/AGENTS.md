@@ -4,7 +4,7 @@
 
 ## Mandatory bootstrap (before planning, code edits, or delegation)
 
-For R8.3, resolve D-20261126-01 through -06 against the actual current source. Typed nickname in DreamLoader; no product STT or ruler. Do not reopen old finger-count/pistol mappings from lab/history. Three interaction levels are approved design; cursor-confirmation revisions are not proof of implemented behavior, and canvas tools are excluded. Use existing decision approval and verification rules; no extra permission to edit or push.
+For Style 2.0 (formerly R8.3; see D-20261217-01), resolve D-20261126-01 through -06 and D-20261217-01 against the actual current source. Typed nickname in DreamLoader; no product STT or ruler. Do not reopen old finger-count/pistol mappings from lab/history. Three interaction levels are approved design; cursor-confirmation revisions are not proof of implemented behavior, and canvas tools are excluded. Use existing decision approval and verification rules; no extra permission to edit or push.
 
 1. Read `contexts/can/SOUL.md`, **Part A and Part B**. This is CAN's one working and tone policy, including Cermin Jujur, anti-hallucination and document governance. **No `SOUL-SESSION.md`** is needed.
 2. Read `contexts/can/DECISIONS.md` and distinguish **Aktif**, **Direvisi**, **Dicabut**, **Belum dikunci** and proposals. New code or AI suggestions do not approve PA features. Read `contexts/can/SOURCE_OF_TRUTH.md` for evidence hierarchy and correct monorepo paths.

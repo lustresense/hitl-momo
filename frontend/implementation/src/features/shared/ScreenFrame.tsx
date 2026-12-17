@@ -19,7 +19,7 @@ export interface ScreenFrameProps {
 }
 
 /**
- * Root r8.3 visual scope container (`[data-ui="r83"]`).
+ * Root Style 2.0 visual scope container (`[data-ui="style-2"]`).
  * Isolates r8.3 CSS tokens, paper surfaces, and PaperOverlay from flag=0 legacy screens.
  */
 export function ScreenFrame({
@@ -42,7 +42,7 @@ export function ScreenFrame({
   return (
     <div
       id={id}
-      data-ui="r83"
+      data-ui="style-2"
       data-variant={variant}
       data-testid={testId}
       className={classes}

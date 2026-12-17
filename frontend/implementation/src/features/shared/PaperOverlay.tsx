@@ -17,7 +17,7 @@ export interface LinearGradientSpec {
   readonly stops: readonly GradientStopSpec[];
 }
 
-/* Exact gradients from proto-html/r83/shared/lc.js:14-18 */
+/* Style 2.0 paper-cutout SVG gradients (Momo body/wings & level ribbons) */
 export const LC_GRADIENTS: readonly LinearGradientSpec[] = [
   {
     id: "lc-body",
@@ -81,7 +81,7 @@ export const LC_GRADIENTS: readonly LinearGradientSpec[] = [
   },
 ];
 
-/* Exact 256px static paper grain tile from proto-html/r83/shared/lc.js:28-31 */
+/* Style 2.0 256px static paper grain tile */
 export const R83_PAPER_GRAIN_TILE_SVG =
   "<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'>" +
   "<filter id='g' x='0' y='0' width='100%' height='100%'>" +
@@ -214,7 +214,7 @@ export interface PaperOverlayProps {
 }
 
 /**
- * Port of proto-html/r83/shared/lc.js:
+ * Style 2.0 PaperOverlay:
  * - Renders `<svg id="lc-defs">` gradients once per document.
  * - Renders static 256px paper grain tile `<div id="lc-paper-overlay">` once per document.
  * - Guarded for SSR/static export and idempotent under React StrictMode.

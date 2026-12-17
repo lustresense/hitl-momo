@@ -153,9 +153,9 @@ docker compose config -q   # valid (sudah diuji)
 docker compose up -d --build   # BELUM DIUJI: lingkungan pengujian tidak punya daemon Docker
 ```
 
-## Kontrol interaksi game R8.3
+## Kontrol interaksi game (Style 2.0)
 
-Baseline aktif `0.34.0-alpha` (branch `ujang-monorepo`; r8.3 sebagai UI tunggal tanpa legacy flag/shell); keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06. Nama panggilan diketik di DreamLoader, tanpa STT, `NameStep` sampul, atau penggaris (sampul langsung membuka buku menuju tiga kartu tutorial). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
+Baseline aktif `0.38.0-alpha` (**Style 2.0** `[data-ui="style-2"]` sebagai sistem visual & UI tunggal tanpa legacy neobrutalism/override; riwayat penamaan fase awal dicatat di [DECISIONS.md](contexts/can/DECISIONS.md) `D-20261217-01`); keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06, dan D-20261217-01. Nama panggilan diketik di DreamLoader, tanpa STT, `NameStep` sampul, atau penggaris (sampul langsung membuka buku menuju tiga kartu tutorial). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
 
 | Interaksi | Desain yang berlaku |
 |---|---|
@@ -166,7 +166,7 @@ Baseline aktif `0.34.0-alpha` (branch `ujang-monorepo`; r8.3 sebagai UI tunggal 
 | Selesai gambar | Tebak Gambarku, ring 2 detik pada baseline D-20261126-01, baru model menebak |
 | Gameplay | Cubit-geser kiri/kanan, cubit cepat atau sentil ke atas untuk lompat; keyboard sebagai fallback sesuai baseline |
 
-Mapping hitungan jari, pistol dan eksperimen lama tidak berlaku sebagai kontrol produk R8.3. Jangan menyamakan desain ring yang disetujui dengan implementasi aktual. Webcam fisik NOT_TESTED; ambang prototype perlu verifikasi.
+Mapping hitungan jari, pistol dan eksperimen lama tidak berlaku sebagai kontrol produk Style 2.0. Jangan menyamakan desain ring yang disetujui dengan implementasi aktual. Webcam fisik NOT_TESTED; ambang prototype perlu verifikasi.
 
 ## Test
 

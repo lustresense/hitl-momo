@@ -205,7 +205,7 @@ export function RecapChat({
         ? createPortal(
             <div
               ref={flyLayerRef}
-              data-ui="r83"
+              data-ui="style-2"
               className={compact ? "compact" : undefined}
               aria-hidden="true"
               style={{

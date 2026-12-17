@@ -94,7 +94,7 @@ describe("EndingScreen & BackToCoverRing (r8.3 5 fase penutup)", () => {
     document.documentElement.className = "";
   });
 
-  it("mounts phase 1 (payung) with Pusat Halaman SVG, parachute, and Thinman under [data-ui='r83']", () => {
+  it("mounts phase 1 (payung) with Pusat Halaman SVG, parachute, and Thinman under [data-ui='style-2']", () => {
     const onChoose = vi.fn();
     render(
       <EndingScreen
@@ -105,7 +105,7 @@ describe("EndingScreen & BackToCoverRing (r8.3 5 fase penutup)", () => {
     );
 
     const frame = screen.getByTestId("r83-ending-screen");
-    expect(frame.getAttribute("data-ui")).toBe("r83");
+    expect(frame.getAttribute("data-ui")).toBe("style-2");
     expect(screen.getByTestId("r83-ending-app").getAttribute("data-phase")).toBe("payung");
     expect(screen.getByTestId("r83-ending-center-art")).toBeDefined();
     const chute = screen.getByTestId("r83-ending-chute");

@@ -70,7 +70,7 @@ async function readCamPipInfo(page) {
       height: Math.round(rect.height),
       hasMonuiMode: pip.hasAttribute("data-monui-mode"),
       monuiMode: pip.getAttribute("data-monui-mode"),
-      insideR83Scope: Boolean(pip.closest('[data-ui="r83"]') || pip.getAttribute("data-ui") === "r83"),
+      insideR83Scope: Boolean(pip.closest('[data-ui="style-2"]') || pip.getAttribute("data-ui") === "style-2"),
     };
   });
 }

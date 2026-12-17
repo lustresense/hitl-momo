@@ -16,7 +16,7 @@ export interface FailPanelProps {
 const FAIL_TARGET_HOLD_MS = HOLD_MS_DEFAULT;
 
 /**
- * Panel gagal di dalam bubble Momo (`play.js:76-85`, `112-r83-paper.css:857-875`).
+ * Panel gagal di dalam bubble Momo (`play.js:76-85`, `202-style2-surfaces.css:857-875`).
  * Tiga pilihan memakai Aturan B (terdekat menyala, kunci saat cubit, tahan 1000 ms).
  */
 export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {

@@ -1,0 +1,509 @@
+/*
+ * Sketchbook Universe — Style 2.0 NUI Visual Layer
+ * Hand cursor ring, gesture badge, legend, PIP hand indicator, and joystick HUD.
+ * Scoped under [data-ui="style-2"].
+ */
+
+/* ---------- hand.css:4-7 (hide native cursor in hand-sim & hand-live, keep chrome native) ---------- */
+html.hand-sim [data-ui="style-2"],
+html.hand-sim [data-ui="style-2"] *,
+html.hand-live [data-ui="style-2"],
+html.hand-live [data-ui="style-2"] *,
+[data-ui="style-2"].hand-sim,
+[data-ui="style-2"].hand-sim *,
+[data-ui="style-2"].hand-live,
+[data-ui="style-2"].hand-live * {
+  cursor: none !important;
+}
+
+html.hand-sim [data-ui="style-2"] #stage[data-phase="sleep"],
+html.hand-sim [data-ui="style-2"] #stage[data-phase="sleep"] *,
+html.hand-sim [data-ui="style-2"] #stage[data-phase="gate"],
+html.hand-sim [data-ui="style-2"] #stage[data-phase="gate"] *,
+html.hand-sim [data-ui="style-2"] #stage[data-phase="camera-on"],
+html.hand-sim [data-ui="style-2"] #stage[data-phase="camera-on"] *,
+html.hand-sim [data-ui="style-2"] #dream,
+html.hand-sim [data-ui="style-2"] #dream *,
+html.hand-sim [data-ui="style-2"] #skipbar,
+html.hand-sim [data-ui="style-2"] #skipbar *,
+html.hand-sim [data-ui="style-2"] #gate,
+html.hand-sim [data-ui="style-2"] #gate *,
+html.hand-sim [data-ui="style-2"] #name-type,
+html.hand-sim [data-ui="style-2"] #name-type *,
+html.hand-sim [data-ui="style-2"] [data-nui-off],
+html.hand-sim [data-ui="style-2"] [data-nui-off] *,
+html.hand-live [data-ui="style-2"] #stage[data-phase="sleep"],
+html.hand-live [data-ui="style-2"] #stage[data-phase="sleep"] *,
+html.hand-live [data-ui="style-2"] #stage[data-phase="gate"],
+html.hand-live [data-ui="style-2"] #stage[data-phase="gate"] *,
+html.hand-live [data-ui="style-2"] #stage[data-phase="camera-on"],
+html.hand-live [data-ui="style-2"] #stage[data-phase="camera-on"] *,
+html.hand-live [data-ui="style-2"] #dream,
+html.hand-live [data-ui="style-2"] #dream *,
+html.hand-live [data-ui="style-2"] #skipbar,
+html.hand-live [data-ui="style-2"] #skipbar *,
+html.hand-live [data-ui="style-2"] #gate,
+html.hand-live [data-ui="style-2"] #gate *,
+html.hand-live [data-ui="style-2"] #name-type,
+html.hand-live [data-ui="style-2"] #name-type *,
+html.hand-live [data-ui="style-2"] [data-nui-off],
+html.hand-live [data-ui="style-2"] [data-nui-off] *,
+[data-ui="style-2"].hand-sim #stage[data-phase="sleep"],
+[data-ui="style-2"].hand-sim #stage[data-phase="sleep"] *,
+[data-ui="style-2"].hand-sim #stage[data-phase="gate"],
+[data-ui="style-2"].hand-sim #stage[data-phase="gate"] *,
+[data-ui="style-2"].hand-sim #stage[data-phase="camera-on"],
+[data-ui="style-2"].hand-sim #stage[data-phase="camera-on"] *,
+[data-ui="style-2"].hand-sim #dream,
+[data-ui="style-2"].hand-sim #dream *,
+[data-ui="style-2"].hand-sim #skipbar,
+[data-ui="style-2"].hand-sim #skipbar *,
+[data-ui="style-2"].hand-sim #gate,
+[data-ui="style-2"].hand-sim #gate *,
+[data-ui="style-2"].hand-sim #name-type,
+[data-ui="style-2"].hand-sim #name-type *,
+[data-ui="style-2"].hand-sim [data-nui-off],
+[data-ui="style-2"].hand-sim [data-nui-off] *,
+[data-ui="style-2"].hand-live #stage[data-phase="sleep"],
+[data-ui="style-2"].hand-live #stage[data-phase="sleep"] *,
+[data-ui="style-2"].hand-live #stage[data-phase="gate"],
+[data-ui="style-2"].hand-live #stage[data-phase="gate"] *,
+[data-ui="style-2"].hand-live #stage[data-phase="camera-on"],
+[data-ui="style-2"].hand-live #stage[data-phase="camera-on"] *,
+[data-ui="style-2"].hand-live #dream,
+[data-ui="style-2"].hand-live #dream *,
+[data-ui="style-2"].hand-live #skipbar,
+[data-ui="style-2"].hand-live #skipbar *,
+[data-ui="style-2"].hand-live #gate,
+[data-ui="style-2"].hand-live #gate *,
+[data-ui="style-2"].hand-live #name-type,
+[data-ui="style-2"].hand-live #name-type *,
+[data-ui="style-2"].hand-live [data-nui-off],
+[data-ui="style-2"].hand-live [data-nui-off] * {
+  cursor: auto !important;
+}
+
+html.hand-sim [data-ui="style-2"] #stage[data-phase="sleep"] button:not(:disabled),
+html.hand-sim [data-ui="style-2"] #stage[data-phase="sleep"] label,
+html.hand-sim [data-ui="style-2"] #stage[data-phase="gate"] button:not(:disabled),
+html.hand-sim [data-ui="style-2"] #stage[data-phase="gate"] label,
+html.hand-sim [data-ui="style-2"] #stage[data-phase="gate"] select:not(:disabled),
+html.hand-sim [data-ui="style-2"] #stage[data-phase="camera-on"] button:not(:disabled),
+html.hand-sim [data-ui="style-2"] #stage[data-phase="camera-on"] select:not(:disabled),
+html.hand-sim [data-ui="style-2"] #camera.pip .toggle-switch,
+html.hand-sim [data-ui="style-2"] #cam-pip button,
+html.hand-sim [data-ui="style-2"] #skipbar button,
+html.hand-sim [data-ui="style-2"] #gate button:not(:disabled),
+html.hand-sim [data-ui="style-2"] #gate label,
+html.hand-sim [data-ui="style-2"] #replay,
+html.hand-sim [data-ui="style-2"] .name-typelink,
+html.hand-sim [data-ui="style-2"] #name-type button,
+html.hand-live [data-ui="style-2"] #stage[data-phase="sleep"] button:not(:disabled),
+html.hand-live [data-ui="style-2"] #stage[data-phase="sleep"] label,
+html.hand-live [data-ui="style-2"] #stage[data-phase="gate"] button:not(:disabled),
+html.hand-live [data-ui="style-2"] #stage[data-phase="gate"] label,
+html.hand-live [data-ui="style-2"] #stage[data-phase="gate"] select:not(:disabled),
+html.hand-live [data-ui="style-2"] #stage[data-phase="camera-on"] button:not(:disabled),
+html.hand-live [data-ui="style-2"] #stage[data-phase="camera-on"] select:not(:disabled),
+html.hand-live [data-ui="style-2"] #camera.pip .toggle-switch,
+html.hand-live [data-ui="style-2"] #cam-pip button,
+html.hand-live [data-ui="style-2"] #skipbar button,
+html.hand-live [data-ui="style-2"] #gate button:not(:disabled),
+html.hand-live [data-ui="style-2"] #gate label,
+html.hand-live [data-ui="style-2"] #replay,
+html.hand-live [data-ui="style-2"] .name-typelink,
+html.hand-live [data-ui="style-2"] #name-type button,
+[data-ui="style-2"].hand-sim #stage[data-phase="sleep"] button:not(:disabled),
+[data-ui="style-2"].hand-sim #stage[data-phase="sleep"] label,
+[data-ui="style-2"].hand-sim #stage[data-phase="gate"] button:not(:disabled),
+[data-ui="style-2"].hand-sim #stage[data-phase="gate"] label,
+[data-ui="style-2"].hand-sim #stage[data-phase="gate"] select:not(:disabled),
+[data-ui="style-2"].hand-sim #stage[data-phase="camera-on"] button:not(:disabled),
+[data-ui="style-2"].hand-sim #stage[data-phase="camera-on"] select:not(:disabled),
+[data-ui="style-2"].hand-sim #camera.pip .toggle-switch,
+[data-ui="style-2"].hand-sim #cam-pip button,
+[data-ui="style-2"].hand-sim #skipbar button,
+[data-ui="style-2"].hand-sim #gate button:not(:disabled),
+[data-ui="style-2"].hand-sim #gate label,
+[data-ui="style-2"].hand-sim #replay,
+[data-ui="style-2"].hand-sim .name-typelink,
+[data-ui="style-2"].hand-sim #name-type button,
+[data-ui="style-2"].hand-live #stage[data-phase="sleep"] button:not(:disabled),
+[data-ui="style-2"].hand-live #stage[data-phase="sleep"] label,
+[data-ui="style-2"].hand-live #stage[data-phase="gate"] button:not(:disabled),
+[data-ui="style-2"].hand-live #stage[data-phase="gate"] label,
+[data-ui="style-2"].hand-live #stage[data-phase="gate"] select:not(:disabled),
+[data-ui="style-2"].hand-live #stage[data-phase="camera-on"] button:not(:disabled),
+[data-ui="style-2"].hand-live #stage[data-phase="camera-on"] select:not(:disabled),
+[data-ui="style-2"].hand-live #camera.pip .toggle-switch,
+[data-ui="style-2"].hand-live #cam-pip button,
+[data-ui="style-2"].hand-live #skipbar button,
+[data-ui="style-2"].hand-live #gate button:not(:disabled),
+[data-ui="style-2"].hand-live #gate label,
+[data-ui="style-2"].hand-live #replay,
+[data-ui="style-2"].hand-live .name-typelink,
+[data-ui="style-2"].hand-live #name-type button {
+  cursor: pointer !important;
+}
+
+html.hand-sim [data-ui="style-2"] #stage[data-phase="sleep"] #camera.locked .toggle-switch,
+html.hand-sim [data-ui="style-2"] #stage[data-phase="gate"] #camera.locked .toggle-switch,
+html.hand-sim [data-ui="style-2"] #gate button:disabled,
+html.hand-live [data-ui="style-2"] #stage[data-phase="sleep"] #camera.locked .toggle-switch,
+html.hand-live [data-ui="style-2"] #stage[data-phase="gate"] #camera.locked .toggle-switch,
+html.hand-live [data-ui="style-2"] #gate button:disabled,
+[data-ui="style-2"].hand-sim #stage[data-phase="sleep"] #camera.locked .toggle-switch,
+[data-ui="style-2"].hand-sim #stage[data-phase="gate"] #camera.locked .toggle-switch,
+[data-ui="style-2"].hand-sim #gate button:disabled,
+[data-ui="style-2"].hand-live #stage[data-phase="sleep"] #camera.locked .toggle-switch,
+[data-ui="style-2"].hand-live #stage[data-phase="gate"] #camera.locked .toggle-switch,
+[data-ui="style-2"].hand-live #gate button:disabled {
+  cursor: not-allowed !important;
+}
+
+/* ---------- hand.css:10-27 (kursor kanvas D: ring, pensil, hapus) ---------- */
+[data-ui="style-2"] {
+  /* ikon Owner apa adanya: Pencil Fine (no. 14) dan Eraser (no. 11), garis 2.6, warna tinta game */
+  --sk-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%231d1d1b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32.5 9.8a3.2 3.2 0 0 1 4.5 0l1.2 1.2a3.2 3.2 0 0 1 0 4.5L17.8 36 9.5 38.5l2.5-8.3L32.5 9.8Z'/%3E%3Cpath d='m28.5 13.8 5.7 5.7'/%3E%3Cpath d='m25.5 16.8 5.7 5.7'/%3E%3C/svg%3E");
+  --sk-eraser: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%231d1d1b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M27.3 11.2a4 4 0 0 1 5.7 0l4.8 4.8a4 4 0 0 1 0 5.7L22.5 37a4 4 0 0 1-5.7 0l-4.8-4.8a4 4 0 0 1 0-5.7l15.3-15.3Z'/%3E%3Cpath d='m20 18.5 10.5 10.5'/%3E%3Cpath d='M10 38h7.5'/%3E%3C/svg%3E");
+}
+
+[data-ui="style-2"] #hand-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 10000;
+  pointer-events: none;
+  display: none;
+}
+
+[data-ui="style-2"] #hand-cursor .hc-ring {
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  color: var(--nb-ink, #1d1d1b);
+  transition: transform .12s, color .12s, opacity .12s;
+}
+
+[data-ui="style-2"] #hand-cursor[data-surface="light"] .hc-ring {
+  color: var(--nb-ink, #1d1d1b);
+}
+
+[data-ui="style-2"] #hand-cursor[data-surface="green-light"] .hc-ring {
+  color: var(--lc-deep-green, #1b3b09);
+}
+
+[data-ui="style-2"] #hand-cursor[data-surface="orange"] .hc-ring,
+[data-ui="style-2"] #hand-cursor[data-surface="green-dark"] .hc-ring,
+[data-ui="style-2"] #hand-cursor[data-surface="dark"] .hc-ring {
+  color: var(--nb-paper, #fffaf0);
+}
+
+[data-ui="style-2"] #hand-cursor[data-surface="orange"] .hc-ring circle[fill="#E86435" i] {
+  fill: var(--nb-ink, #111111);
+}
+
+[data-ui="style-2"] #hand-cursor .hc-ring svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+[data-ui="style-2"] #hand-cursor.is-pinch .hc-ring {
+  transform: scale(.92);
+}
+
+[data-ui="style-2"] #hand-cursor.is-lost .hc-ring,
+[data-ui="style-2"] #hand-cursor[data-frozen="true"] .hc-ring {
+  color: #9a968c;
+  background: transparent;
+  opacity: .55;
+}
+
+[data-ui="style-2"] #hand-cursor.is-lost .r83-cursor-pencil,
+[data-ui="style-2"] #hand-cursor.is-lost .r83-cursor-eraser,
+[data-ui="style-2"] #hand-cursor[data-frozen="true"] .r83-cursor-pencil,
+[data-ui="style-2"] #hand-cursor[data-frozen="true"] .r83-cursor-eraser {
+  color: #9a968c !important;
+  border-color: #9a968c !important;
+  filter: grayscale(1);
+  opacity: .55;
+}
+
+[data-ui="style-2"] .nui-pip-hand {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  z-index: 5;
+  pointer-events: none;
+  color: #f1efe8;
+  transition: opacity .2s;
+}
+
+[data-ui="style-2"] .nui-pip-hand svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+[data-ui="style-2"] .nui-pip-hand.is-pinch {
+  color: #fff;
+}
+
+/* ---------- hand.css:34-54 (target: nyala, ditahan, lencana, keterangan aturan) ---------- */
+[data-ui="style-2"] .nui-target {
+  transition: box-shadow .15s, outline-color .15s;
+}
+
+[data-ui="style-2"] .nui-target[data-nui="B"]:not(.thumb-confirm):not(.nui-lit) {
+  opacity: .76;
+}
+
+[data-ui="style-2"] .nui-target[data-nui="B"].nui-lit:not(.thumb-confirm) {
+  opacity: 1;
+  outline: 3.5px solid var(--nb-orange, #ef7a37);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange, #ef7a37) 26%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
+  transform: translateY(-2px) scale(1.03);
+}
+
+[data-ui="style-2"] .nui-target[data-nui="D"].nui-point-hover:not(.thumb-confirm) {
+  outline: 3px solid var(--nb-orange, #ef7a37);
+  outline-offset: 2px;
+  transform: scale(1.03);
+}
+
+[data-ui="style-2"] .nui-target[data-nui="D"].nui-point-hover:not(.thumb-confirm):not(.is-active) {
+  background: color-mix(in srgb, var(--nb-leaf-soft) 88%, transparent);
+}
+
+[data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"].nui-lit .thumb-confirm__face,
+[data-ui="style-2"] .thumb-confirm.nui-target[data-nui="D"].nui-point-hover .thumb-confirm__face {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange, #ef7a37) 45%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
+}
+
+[data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.nui-lit) {
+  opacity: .62;
+}
+
+[data-ui="style-2"] .nui-target.nui-holding:not(.thumb-confirm) {
+  transform: scale(.98);
+}
+
+[data-ui="style-2"] .thumb-confirm.nui-holding .thumb-confirm__face {
+  transform: scale(.94);
+}
+
+[data-ui="style-2"] .nui-badge {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(.8);
+  transition: opacity .15s, transform .15s;
+}
+
+[data-ui="style-2"] .nui-badge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+[data-ui="style-2"] .nui-badge .t {
+  fill: var(--nb-paper, #fffaf0);
+  stroke: color-mix(in srgb, var(--nb-ink, #1d1d1b) 25%, transparent);
+  stroke-width: 4;
+}
+
+[data-ui="style-2"] .nui-badge .f {
+  fill: none;
+  stroke: var(--nb-green, #4a8c1f);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+[data-ui="style-2"] .nui-badge .i {
+  position: absolute;
+  inset: 7px;
+  color: var(--nb-ink, #1d1d1b);
+}
+
+[data-ui="style-2"] .nui-badge .i svg {
+  width: 100%;
+  height: 100%;
+}
+
+[data-ui="style-2"] .nui-lit > .nui-badge,
+[data-ui="style-2"] .nui-holding > .nui-badge,
+[data-ui="style-2"] .nui-point-hover > .nui-badge {
+  opacity: 1;
+  transform: none;
+}
+
+/* Badge pinch toolbar ditempatkan di kiri luar pil alat agar tidak menumpuk kursor/ikon tombol. */
+[data-ui="style-2"] .nb-toolbar .nb-tool > .nui-badge,
+[data-ui="style-2"] .tut-tools .nb-tool > .nui-badge {
+  left: auto;
+  top: 50%;
+  margin-top: -17px;
+  border-radius: 50%;
+  box-shadow: var(--lc-sh-sm, 0 2px 6px rgba(29, 29, 27, 0.14));
+}
+
+[data-ui="style-2"] .nb-toolbar .nb-tool > .nui-badge {
+  right: calc(100% + 24px);
+}
+
+[data-ui="style-2"] .tut-tools .nb-tool > .nui-badge {
+  right: calc(100% + 20px);
+}
+
+[data-ui="style-2"] .thumb-confirm[data-nui] .thumb-confirm__label::after {
+  display: block;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.25;
+  opacity: .8;
+}
+
+[data-ui="style-2"] .thumb-confirm[data-nui="A"] .thumb-confirm__label::after {
+  content: "cubit dan tahan di mana aja";
+}
+
+[data-ui="style-2"] .thumb-confirm[data-nui="B"] .thumb-confirm__label::after {
+  content: "dekatkan tangan ke sini";
+}
+
+[data-ui="style-2"] .thumb-confirm[data-nui="B"].nui-lit .thumb-confirm__label::after {
+  content: "cubit dan tahan";
+}
+
+[data-ui="style-2"] .thumb-confirm[data-nui="D"] .thumb-confirm__label::after {
+  content: "tunjuk, cubit, tahan";
+}
+
+/* ---------- hand.css:56-61 (joystick tuntun C) ---------- */
+[data-ui="style-2"] .nui-joy {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9990;
+  display: none;
+  overflow: visible;
+}
+
+[data-ui="style-2"] .nui-joy.on {
+  display: block;
+}
+
+[data-ui="style-2"] .nui-joy .a {
+  fill: color-mix(in srgb, var(--nb-paper, #fffaf0) 50%, transparent);
+  stroke: var(--nb-ink, #1d1d1b);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 5;
+}
+
+[data-ui="style-2"] .nui-joy .l {
+  stroke: var(--nb-orange, #ef7a37);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+[data-ui="style-2"] .nui-joy .k {
+  fill: var(--nb-orange, #ef7a37);
+  stroke: var(--nb-paper, #fffaf0);
+  stroke-width: 2.5;
+}
+
+/* ---------- hand.css:63-67 (keterangan simulasi di atas kartu kamera) ---------- */
+[data-ui="style-2"] #hand-legend {
+  position: fixed;
+  left: clamp(16px, 1.6vw, 24px);
+  bottom: calc(clamp(14px, 2.6vh, 30px) + clamp(120px, 10.4vw, 190px) * 0.8 + 20px);
+  z-index: 9998;
+  max-width: 310px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--nb-ink, #1d1d1b);
+  color: var(--nb-paper, #fffaf0);
+  font: 600 12.5px/1.45 "Hanken Grotesk", system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+[data-ui="style-2"] #hand-legend.on {
+  opacity: 1;
+}
+
+[data-ui="style-2"] #hand-legend b {
+  color: var(--nb-yellow, #f6c945);
+  font-weight: 800;
+}
+
+/* ---------- hand.css:76-88 (kanvas, reduced-motion, pilih level, kartu 3, tebakan) ---------- */
+[data-ui="style-2"] .nb-tool[data-t="clear"] .g {
+  color: var(--nb-ink, #1d1d1b);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="style-2"] #hand-cursor .hc-ring,
+  [data-ui="style-2"] .nui-badge,
+  [data-ui="style-2"] .nui-target {
+    transition: none;
+  }
+}
+
+[data-ui="style-2"] .bm-ribbon.nui-lit .bm-badge {
+  background: var(--nb-orange, #ef7a37);
+  color: var(--nb-ink, #1d1d1b);
+  transform: scale(1.15);
+}
+
+[data-ui="style-2"] .bm-ribbon.nui-lit .bm-notches {
+  opacity: 1;
+}
+
+[data-ui="style-2"] .bm-ribbon.nui-lit .bm-name {
+  text-decoration: underline 3px var(--nb-orange, #ef7a37);
+  text-underline-offset: 4px;
+}
+
+[data-ui="style-2"] .t3-row.nui-target {
+  padding-right: 46px;
+}
+
+/* Loader (/): mouse normal sebelum kamera ON. Input = I-beam, tombol = pointer (menimpa daftar `#dream *` di atas). */
+html.hand-sim [data-ui="style-2"] #dream .dream-name-input,
+html.hand-live [data-ui="style-2"] #dream .dream-name-input,
+[data-ui="style-2"].hand-sim #dream .dream-name-input,
+[data-ui="style-2"].hand-live #dream .dream-name-input {
+  cursor: text !important;
+}
+html.hand-sim [data-ui="style-2"] #dream button:not(:disabled),
+html.hand-live [data-ui="style-2"] #dream button:not(:disabled),
+[data-ui="style-2"].hand-sim #dream button:not(:disabled),
+[data-ui="style-2"].hand-live #dream button:not(:disabled) {
+  cursor: pointer !important;
+}
+html.hand-sim [data-ui="style-2"] #dream button:disabled,
+html.hand-live [data-ui="style-2"] #dream button:disabled,
+[data-ui="style-2"].hand-sim #dream button:disabled,
+[data-ui="style-2"].hand-live #dream button:disabled {
+  cursor: not-allowed !important;
+}

@@ -1,12 +1,10 @@
 /*
- * r8.3 Momo stage, speech bubble (.r83-bubble / #su-bubble), ring host, hint, PIP, and shared layout kit.
- * Ported from proto-html/r83/shared/layout.css:1-53, scoped under [data-ui="r83"].
- * Because this partial imports after 111-r83-tokens.css (bold.css) and 112-r83-paper.css (lc.css),
- * properties overridden by bold.css / lc.css in sandbox retain their exact cascaded values here.
+ * Sketchbook Universe — Style 2.0 Momo Stage, Speech Bubble, PIP & Shared Layout Kit
+ * Scoped under [data-ui="style-2"].
  */
 
-/* ---------- layout.css:4-7 (fullscreen app + scene containers) ---------- */
-[data-ui="r83"] #app {
+/* ---------- Fullscreen app & scene containers ---------- */
+[data-ui="style-2"] #app {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -17,34 +15,29 @@
   isolation: isolate;
 }
 
-[data-ui="r83"] #app,
-[data-ui="r83"] #app *,
-[data-ui="r83"] .r83-bubble,
-[data-ui="r83"] #su-bubble,
-[data-ui="r83"] #skipbar,
-[data-ui="r83"] .r83-hint,
-[data-ui="r83"] #su-hint,
-[data-ui="r83"] .r83-ring,
-[data-ui="r83"] #su-ring {
+[data-ui="style-2"] #app,
+[data-ui="style-2"] #app *,
+[data-ui="style-2"] .r83-bubble,
+[data-ui="style-2"] #skipbar,
+[data-ui="style-2"] .r83-hint {
   -webkit-user-select: none;
   user-select: none;
 }
 
-[data-ui="r83"] #scene {
+[data-ui="style-2"] #scene {
   position: absolute;
   inset: 0;
   z-index: 2;
 }
 
-[data-ui="r83"] .sc {
+[data-ui="style-2"] .sc {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-/* ---------- layout.css:9-13 + bold.css:7-10,19 + lc.css:40-44 (Momo bubble) ---------- */
-[data-ui="r83"] .r83-bubble,
-[data-ui="r83"] #su-bubble {
+/* ---------- layout.css:9-13 + Style 2.0*/
+[data-ui="style-2"] .r83-bubble {
   position: fixed;
   z-index: 46;
   left: 0;
@@ -68,13 +61,11 @@
   --tail-y: 24px;
 }
 
-[data-ui="r83"] .r83-bubble[data-side="right"],
-[data-ui="r83"] #su-bubble[data-side="right"] {
+[data-ui="style-2"] .r83-bubble[data-side="right"] {
   border-radius: 22px;
 }
 
-[data-ui="r83"] .r83-bubble strong,
-[data-ui="r83"] #su-bubble strong {
+[data-ui="style-2"] .r83-bubble strong {
   background: var(--lc-ink);
   color: var(--nb-paper);
   font-weight: 700;
@@ -84,8 +75,7 @@
   box-decoration-break: clone;
 }
 
-[data-ui="r83"] .r83-bubble::after,
-[data-ui="r83"] #su-bubble::after {
+[data-ui="style-2"] .r83-bubble::after {
   content: "";
   position: absolute;
   width: 18px;
@@ -100,8 +90,7 @@
   border-radius: 0 0 0 7px;
 }
 
-[data-ui="r83"] .r83-bubble[data-side="right"]::after,
-[data-ui="r83"] #su-bubble[data-side="right"]::after {
+[data-ui="style-2"] .r83-bubble[data-side="right"]::after {
   left: auto;
   right: -11px;
   border-left: 0;
@@ -111,8 +100,7 @@
   border-radius: 0 7px 0 0;
 }
 
-[data-ui="r83"] .r83-bubble[data-side="up"]::after,
-[data-ui="r83"] #su-bubble[data-side="up"]::after {
+[data-ui="style-2"] .r83-bubble[data-side="up"]::after {
   left: var(--tail-x, 50%);
   top: auto;
   bottom: -11px;
@@ -123,8 +111,7 @@
   border-radius: 0 0 7px 0;
 }
 
-[data-ui="r83"] .r83-bubble[data-side="down"]::after,
-[data-ui="r83"] #su-bubble[data-side="down"]::after {
+[data-ui="style-2"] .r83-bubble[data-side="down"]::after {
   left: var(--tail-x, 50%);
   top: -11px;
   bottom: auto;
@@ -135,32 +122,28 @@
   border-radius: 7px 0 0 0;
 }
 
-[data-ui="r83"] .r83-bubble.is-visible,
-[data-ui="r83"] #su-bubble.is-visible {
+[data-ui="style-2"] .r83-bubble.is-visible {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-[data-ui="r83"] .r83-bubble.has-extra,
-[data-ui="r83"] #su-bubble.has-extra {
+[data-ui="style-2"] .r83-bubble.has-extra {
   pointer-events: auto;
   width: min(clamp(340px, 30vw, 460px), calc(100vw - 24px)) !important;
 }
 
-[data-ui="r83"] .r83-bubble__extra,
-[data-ui="r83"] #su-bubble-extra {
+[data-ui="style-2"] .r83-bubble__extra {
   margin-top: 10px;
   font-weight: 700;
 }
 
-[data-ui="r83"] .r83-bubble__extra:empty,
-[data-ui="r83"] #su-bubble-extra:empty {
+[data-ui="style-2"] .r83-bubble__extra:empty {
   display: none;
 }
 
 /* Saran gambar tiap level: bubble hijau di atas + laci krem menempel di bawah tanpa kotak tombol per item. */
-[data-ui="r83"] .r83-bubble.r83-bubble--rec {
+[data-ui="style-2"] .r83-bubble.r83-bubble--rec {
   width: min(clamp(380px, 46vw, 640px), calc(100vw - 230px)) !important;
   padding: 0;
   border: 0;
@@ -169,11 +152,11 @@
   box-shadow: none;
 }
 
-[data-ui="r83"] .r83-bubble.r83-bubble--rec::after {
+[data-ui="style-2"] .r83-bubble.r83-bubble--rec::after {
   display: none;
 }
 
-[data-ui="r83"] .r83-bubble.r83-bubble--rec > .r83-bubble__text {
+[data-ui="style-2"] .r83-bubble.r83-bubble--rec > .r83-bubble__text {
   position: relative;
   z-index: 2;
   padding: 15px 22px;
@@ -183,7 +166,7 @@
   box-shadow: var(--lc-sh);
 }
 
-[data-ui="r83"] .r83-bubble.r83-bubble--rec > .r83-bubble__text::after {
+[data-ui="style-2"] .r83-bubble.r83-bubble--rec > .r83-bubble__text::after {
   content: "";
   position: absolute;
   width: 18px;
@@ -198,7 +181,7 @@
   border-radius: 0 0 0 7px;
 }
 
-[data-ui="r83"] .r83-bubble.r83-bubble--rec[data-side="right"] > .r83-bubble__text::after {
+[data-ui="style-2"] .r83-bubble.r83-bubble--rec[data-side="right"] > .r83-bubble__text::after {
   left: auto;
   right: -11px;
   border-left: 0;
@@ -208,21 +191,7 @@
   border-radius: 0 7px 0 0;
 }
 
-/* Bubble Momo pada brosur tutorial: kertas krem kontras tinggi di atas daun hijau .tut-back maupun tepi brosur. */
-[data-ui="r83"] .r83-bubble.r83-bubble--tut {
-  background: var(--nb-paper, #fffaf0);
-  border: 2px solid color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
-  border-radius: 20px;
-  box-shadow: var(--lc-sh);
-  max-width: min(300px, calc(100vw - 24px));
-}
-
-[data-ui="r83"] .r83-bubble.r83-bubble--tut::after {
-  background: var(--nb-paper, #fffaf0);
-  border-color: color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
-}
-
-[data-ui="r83"] .r83-bubble.r83-bubble--rec > .r83-bubble__extra {
+[data-ui="style-2"] .r83-bubble.r83-bubble--rec > .r83-bubble__extra {
   position: relative;
   z-index: 1;
   margin: -6px 16px 0;
@@ -235,19 +204,9 @@
 }
 
 /* ---------- layout.css:15 (thumb/pinch ring directly under Momo's bubble) ---------- */
-[data-ui="r83"] .r83-ring,
-[data-ui="r83"] #su-ring {
-  position: fixed;
-  z-index: 47;
-  left: 0;
-  top: 0;
-  display: none;
-  opacity: 0;
-}
-
-/* ---------- layout.css:17-22, 49-53 + lc.css:36-37, 65-69 (hint + dev skipbar) ---------- */
-[data-ui="r83"] .r83-hint,
-[data-ui="r83"] #su-hint {
+/* ---------- layout.css:17-22, 49-53 + Style 2.0*/
+[data-ui="style-2"] .r83-hint,
+[data-ui="style-2"] #su-hint {
   position: fixed;
   z-index: 59;
   left: 50%;
@@ -268,26 +227,26 @@
   pointer-events: none;
 }
 
-[data-ui="r83"] .r83-hint:empty,
-[data-ui="r83"] #su-hint:empty {
+[data-ui="style-2"] .r83-hint:empty,
+[data-ui="style-2"] #su-hint:empty {
   display: none;
 }
 
-[data-ui="r83"] .r83-hint.top,
-[data-ui="r83"] #su-hint.top {
+[data-ui="style-2"] .r83-hint.top,
+[data-ui="style-2"] #su-hint.top {
   bottom: auto;
   top: 12px;
 }
 
-[data-ui="r83"] .r83-hint.tr,
-[data-ui="r83"] #su-hint.tr {
+[data-ui="style-2"] .r83-hint.tr,
+[data-ui="style-2"] #su-hint.tr {
   left: auto;
   right: 14px;
   transform: none;
   max-width: min(420px, calc(100vw - 520px));
 }
 
-[data-ui="r83"] #skipbar {
+[data-ui="style-2"] #skipbar {
   position: fixed;
   z-index: 100020;
   left: 50%;
@@ -304,13 +263,13 @@
   white-space: nowrap;
 }
 
-[data-ui="r83"] #skipbar.is-right {
+[data-ui="style-2"] #skipbar.is-right {
   left: auto;
   right: 14px;
   transform: none;
 }
 
-[data-ui="r83"] #sk-label {
+[data-ui="style-2"] #sk-label {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
@@ -318,7 +277,7 @@
   color: var(--lc-mute);
 }
 
-[data-ui="r83"] #skip {
+[data-ui="style-2"] #skip {
   min-height: 30px;
   padding: 4px 11px;
   font-size: 12px;
@@ -331,35 +290,17 @@
   letter-spacing: 0;
 }
 
-[data-ui="r83"] #skip:active {
+[data-ui="style-2"] #skip::after {
+  display: none;
+}
+
+[data-ui="style-2"] #skip:active {
   transform: translate(2px, 2px);
   box-shadow: none;
 }
 
-[data-ui="r83"] #sk-hub {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--nb-ink);
-  text-decoration: none;
-  padding: 5px 8px;
-  border-radius: 8px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-[data-ui="r83"] #sk-hub:hover {
-  background: rgba(17, 17, 17, .08);
-}
-
-[data-ui="r83"] .skip-right #skipbar,
-[data-ui="r83"].skip-right #skipbar {
-  left: auto;
-  right: 14px;
-  transform: none;
-}
-
-/* ---------- layout.css:24-36 + bold.css:12,16 + lc.css:31,34,70-71,94 (shared kit pieces) ---------- */
-[data-ui="r83"] .fc {
+/* ---------- layout.css:24-36 + Style 2.0*/
+[data-ui="style-2"] .fc {
   position: relative;
   background: #fffaf0;
   border: 4px solid transparent;
@@ -368,15 +309,11 @@
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .fc.dots {
+[data-ui="style-2"] .fc.dots {
   background: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .2) 1.2px, transparent 1.6px) 0 0 / 18px 18px, #fffaf0;
 }
 
-[data-ui="r83"] .fc.leaf {
-  background: var(--nb-leaf);
-}
-
-[data-ui="r83"] .k-kicker {
+[data-ui="style-2"] .k-kicker {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
@@ -392,25 +329,25 @@
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .k-title {
+[data-ui="style-2"] .k-title {
   margin: 10px 0 6px;
   font-size: var(--nb-h1);
   line-height: 1.05;
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .k-text {
+[data-ui="style-2"] .k-text {
   margin: 0;
   font-size: var(--nb-body);
   line-height: 1.4;
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .nb-btn:disabled {
+[data-ui="style-2"] .nb-btn:disabled {
   cursor: not-allowed;
 }
 
-[data-ui="r83"] .k-chip {
+[data-ui="style-2"] .k-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -425,19 +362,19 @@
   color: var(--nb-ink);
 }
 
-[data-ui="r83"] .k-chip.good {
+[data-ui="style-2"] .k-chip.good {
   background: var(--lc-tone);
 }
 
-[data-ui="r83"] .k-chip.bad {
+[data-ui="style-2"] .k-chip.bad {
   background: color-mix(in srgb, var(--nb-orange) 28%, #fff);
 }
 
-[data-ui="r83"] .k-chip.warn {
+[data-ui="style-2"] .k-chip.warn {
   background: color-mix(in srgb, var(--nb-yellow) 55%, #fff);
 }
 
-[data-ui="r83"] kbd {
+[data-ui="style-2"] kbd {
   font: 800 11px/1 Inter, system-ui, sans-serif;
   padding: 2px 5px;
   border: 1.5px solid var(--nb-ink);
@@ -446,7 +383,7 @@
   box-shadow: 1px 1px 0 var(--nb-ink);
 }
 
-[data-ui="r83"] .hud {
+[data-ui="style-2"] .hud {
   position: absolute;
   z-index: 6;
   display: flex;
@@ -454,17 +391,17 @@
   flex-wrap: wrap;
 }
 
-[data-ui="r83"] .hud.tl,
-[data-ui="r83"] .hud.tr {
+[data-ui="style-2"] .hud.tl,
+[data-ui="style-2"] .hud.tr {
   right: 14px;
   top: 14px;
 }
 
-[data-ui="r83"] .hud.tl + .hud.tr {
+[data-ui="style-2"] .hud.tl + .hud.tr {
   top: 58px;
 }
 
-[data-ui="r83"] .hud.bc {
+[data-ui="style-2"] .hud.bc {
   left: 0;
   right: 0;
   bottom: 100px;
@@ -472,9 +409,9 @@
   pointer-events: none;
 }
 
-/* ---------- layout.css:38-48 + lc.css:117 (Momo stage host + camera PIP) ---------- */
-[data-ui="r83"] .r83-momo,
-[data-ui="r83"] #momo {
+/* ---------- layout.css:38-48 + Style 2.0*/
+[data-ui="style-2"] .r83-momo,
+[data-ui="style-2"] #momo {
   position: fixed;
   left: 0;
   top: 0;
@@ -483,8 +420,8 @@
   transform-origin: 0 0;
 }
 
-[data-ui="r83"] .r83-momo svg,
-[data-ui="r83"] #momo svg {
+[data-ui="style-2"] .r83-momo svg,
+[data-ui="style-2"] #momo svg {
   width: 100%;
   height: 100%;
   display: block;
@@ -492,41 +429,31 @@
   shape-rendering: geometricPrecision;
 }
 
-[data-ui="r83"] .r83-momo #eyes-closed path,
-[data-ui="r83"] #momo #eyes-closed path,
-[data-ui="r83"] .r83-momo .cL,
-[data-ui="r83"] .r83-momo .cR,
-[data-ui="r83"] #momo .cL,
-[data-ui="r83"] #momo .cR {
+[data-ui="style-2"] .r83-momo .cL,
+[data-ui="style-2"] .r83-momo .cR,
+[data-ui="style-2"] #momo .cL,
+[data-ui="style-2"] #momo .cR {
   vector-effect: none;
   stroke-linecap: round;
 }
 
-[data-ui="r83"] .r83-momo .sleep-breath,
-[data-ui="r83"] .r83-momo .tail-twirl,
-[data-ui="r83"] .r83-momo .wing-left,
-[data-ui="r83"] .r83-momo .wing-right,
-[data-ui="r83"] .r83-momo .root,
-[data-ui="r83"] .r83-momo .tA,
-[data-ui="r83"] .r83-momo .fL,
-[data-ui="r83"] .r83-momo .fR,
-[data-ui="r83"] #momo .sleep-breath,
-[data-ui="r83"] #momo .tail-twirl,
-[data-ui="r83"] #momo .wing-left,
-[data-ui="r83"] #momo .wing-right,
-[data-ui="r83"] #momo .root,
-[data-ui="r83"] #momo .tA,
-[data-ui="r83"] #momo .fL,
-[data-ui="r83"] #momo .fR {
+[data-ui="style-2"] .r83-momo .root,
+[data-ui="style-2"] .r83-momo .tA,
+[data-ui="style-2"] .r83-momo .fL,
+[data-ui="style-2"] .r83-momo .fR,
+[data-ui="style-2"] #momo .root,
+[data-ui="style-2"] #momo .tA,
+[data-ui="style-2"] #momo .fL,
+[data-ui="style-2"] #momo .fR {
   will-change: transform;
 }
 
-[data-ui="r83"] #sleep-zzz {
+[data-ui="style-2"] #sleep-zzz {
   display: none;
 }
 
-[data-ui="r83"] .r83-cam-pip,
-[data-ui="r83"] #cam-pip {
+[data-ui="style-2"] .r83-cam-pip,
+[data-ui="style-2"] #cam-pip {
   box-sizing: content-box;
   position: fixed;
   z-index: 25;
@@ -541,8 +468,8 @@
   pointer-events: none;
 }
 
-[data-ui="r83"] .r83-cam-pip::before,
-[data-ui="r83"] #cam-pip::before {
+[data-ui="style-2"] .r83-cam-pip::before,
+[data-ui="style-2"] #cam-pip::before {
   content: "";
   position: absolute;
   inset: 12%;
@@ -550,8 +477,8 @@
   border-radius: 12px;
 }
 
-[data-ui="r83"] .r83-cam-pip::after,
-[data-ui="r83"] #cam-pip::after {
+[data-ui="style-2"] .r83-cam-pip::after,
+[data-ui="style-2"] #cam-pip::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -563,19 +490,19 @@
   border-radius: 12px;
 }
 
-[data-ui="r83"] .r83-cam-pip.has-video::before,
-[data-ui="r83"] .r83-cam-pip.has-video::after,
-[data-ui="r83"] #cam-pip.has-video::before,
-[data-ui="r83"] #cam-pip.has-video::after,
-[data-ui="r83"] .r83-cam-pip.is-live::before,
-[data-ui="r83"] .r83-cam-pip.is-live::after,
-[data-ui="r83"] #cam-pip.is-live::before,
-[data-ui="r83"] #cam-pip.is-live::after {
+[data-ui="style-2"] .r83-cam-pip.has-video::before,
+[data-ui="style-2"] .r83-cam-pip.has-video::after,
+[data-ui="style-2"] #cam-pip.has-video::before,
+[data-ui="style-2"] #cam-pip.has-video::after,
+[data-ui="style-2"] .r83-cam-pip.is-live::before,
+[data-ui="style-2"] .r83-cam-pip.is-live::after,
+[data-ui="style-2"] #cam-pip.is-live::before,
+[data-ui="style-2"] #cam-pip.is-live::after {
   display: none;
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-toggle,
-[data-ui="r83"] #cam-pip .r83-pip-toggle {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-toggle,
+[data-ui="style-2"] #cam-pip .r83-pip-toggle {
   position: absolute;
   right: 8px;
   bottom: 8px;
@@ -592,13 +519,13 @@
   transition: background 0.18s ease, transform 0.14s ease;
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-toggle.is-on,
-[data-ui="r83"] #cam-pip .r83-pip-toggle.is-on {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-toggle.is-on,
+[data-ui="style-2"] #cam-pip .r83-pip-toggle.is-on {
   background: var(--nb-green);
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-toggle::after,
-[data-ui="r83"] #cam-pip .r83-pip-toggle::after {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-toggle::after,
+[data-ui="style-2"] #cam-pip .r83-pip-toggle::after {
   content: "";
   position: absolute;
   left: 2px;
@@ -611,24 +538,24 @@
   transition: transform 0.18s ease;
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-toggle.is-on::after,
-[data-ui="r83"] #cam-pip .r83-pip-toggle.is-on::after {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-toggle.is-on::after,
+[data-ui="style-2"] #cam-pip .r83-pip-toggle.is-on::after {
   transform: translateX(12px);
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-toggle:hover,
-[data-ui="r83"] #cam-pip .r83-pip-toggle:hover {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-toggle:hover,
+[data-ui="style-2"] #cam-pip .r83-pip-toggle:hover {
   transform: scale(1.06);
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-toggle:focus-visible,
-[data-ui="r83"] #cam-pip .r83-pip-toggle:focus-visible {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-toggle:focus-visible,
+[data-ui="style-2"] #cam-pip .r83-pip-toggle:focus-visible {
   outline: 2px solid var(--nb-orange);
   outline-offset: 2px;
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-alert,
-[data-ui="r83"] #cam-pip .r83-pip-alert {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-alert,
+[data-ui="style-2"] #cam-pip .r83-pip-alert {
   position: absolute;
   left: 8px;
   right: 8px;
@@ -645,19 +572,60 @@
   pointer-events: none;
 }
 
-[data-ui="r83"] .r83-cam-pip .r83-pip-alert.is-connecting,
-[data-ui="r83"] #cam-pip .r83-pip-alert.is-connecting {
+[data-ui="style-2"] .r83-cam-pip .r83-pip-alert.is-connecting,
+[data-ui="style-2"] #cam-pip .r83-pip-alert.is-connecting {
   background: rgba(55, 48, 38, 0.9);
 }
 
-/* Bubble Momo tutorial: lega di koridor kanan kartu Paket 5 dan menyatu dengan ring konfirmasi saat unlock. */
-[data-ui="r83"] .r83-bubble.r83-bubble--tut {
-  box-sizing: border-box;
-  width: min(216px, calc(100vw - 24px));
-  max-width: min(216px, calc(100vw - 24px));
-  font-size: clamp(14px, 1vw, 15.5px);
+/* ---------- Shared stage & world actors (World & Ending) ---------- */
+[data-ui="style-2"] .stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
 }
-[data-ui="r83"] .r83-bubble.r83-bubble--tut.r83-bubble--tut-confirm {
-  width: min(228px, calc(100vw - 24px));
-  max-width: min(228px, calc(100vw - 24px));
+
+[data-ui="style-2"] .world > svg.art-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  text-rendering: optimizeLegibility;
+}
+
+[data-ui="style-2"] .world .actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-ui="style-2"] .tm {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%);
+}
+
+[data-ui="style-2"] .tm-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+[data-ui="style-2"] .tm.flip .tm-art {
+  transform: scaleX(-1);
+}
+
+[data-ui="style-2"] .spark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  pointer-events: none;
 }

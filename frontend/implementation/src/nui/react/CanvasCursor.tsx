@@ -313,7 +313,7 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
   );
 
   if (typeof document !== "undefined") {
-    const portalHost = document.querySelector('[data-ui="r83"]') ?? document.body;
+    const portalHost = document.querySelector('[data-ui="style-2"]') ?? document.body;
     if (portalHost) return createPortal(cursorNode, portalHost);
   }
   return cursorNode;

@@ -16,7 +16,7 @@ export default function DevNuiPage() {
 
   return (
     <div
-      data-ui="r83"
+      data-ui="style-2"
       data-variant="page"
       data-testid="r83-dev-nui-root"
       style={{ minHeight: "100vh", height: "auto", overflow: "visible" }}

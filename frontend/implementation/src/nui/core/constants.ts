@@ -96,7 +96,7 @@ export const BUBBLE_REPLACE_MS = 200;
 /** kartu.js:39-41 batas fps render figur Thinman. */
 export const FIGURE_FPS = 30;
 
-/** lc.js:22-33, lc.css:234 tile grain kertas statis. */
+/** Style 2.0 static paper grain tile (PaperOverlay.tsx & 202-style2-surfaces.css). */
 export const GRAIN_TILE_PX = 256;
 export const GRAIN_BASE_FREQ = 0.65;
 export const GRAIN_OCTAVES = 3;

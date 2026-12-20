@@ -55,7 +55,7 @@ const world = (rects: Rect[]) => buildWorld(2, rects.map((r) => ({ ...r, behavio
 
 describe("Level 2: footprints of the common drawings", () => {
   it("the first step fits between Thinman's spawn body and the middle building's cap, with room to place it", () => {
-    const cap = g.platforms.find((p) => p.id === "stage-2-middle-cap")!;
+    const cap = g.platforms.find((p) => p.id === "stage-2-pillar-2")!;
     const room = cap.x - (spawnBody.x + spawnBody.w);
     for (const n of NAMES) expect(room - FP[n].w, `${n} ${FP[n].w}x${FP[n].h} must leave >= 15 px of placing room (room ${room.toFixed(1)})`).toBeGreaterThanOrEqual(15);
   });

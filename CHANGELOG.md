@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.0-alpha | 2026-12-20 | Fitur | `(0.40.0-alpha)` |
 | 0.39.1-alpha | 2026-12-17 | Dokumen | `(0.39.1-alpha)` |
 | 0.39.0-alpha | 2026-12-16 | Fitur | `(0.39.0-alpha)` |
 | 0.38.0-alpha | 2026-12-15 | Fitur | `(0.38.0-alpha)` |
@@ -153,6 +154,22 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.0-alpha — 2026-12-20 — Fitur
+
+**Sumber:** CAN / Style 2.0 Sketchbook Stages V2 (branch feat/sketchbook-stages-v2 dari ujang-monorepo 0d1c820)
+
+**Perubahan:**
+- Fase 1: Menambahkan 11 aset WebP cutout Style 2.0 (stage 1-3, awan 1-4, parasut, danau final + masker air depan) ke public/assets/stages/, membangun SketchbookStageLayer.tsx dan SketchbookSmokeCanvas.tsx, serta menggantikan StageArtwork di WorldScreen dan WorldIntroOverlay.
+- Fase 2: Menyelaraskan hitbox platform, duri, spawn, dan goal di stage-geometry.ts (800x450 16:9) tepat pada kontur piksel WebP Stage 1-3 serta memperbarui stage-geometry.test.ts, solid-building-sides.test.ts, creation-rotation.test.ts, level2-footprint.test.ts, dan e2e/lib/level-plans.json.
+- Fase 3: Menambahkan pita asap arang ringan di sisi kiri CanvasScreen.tsx pada Level 3 (mode='canvas', >80% area gambar tetap bersih).
+- Fase 4: Meng-upgrade Ending Danau Sketchbook (CenterArt.tsx, ParachuteScene.tsx, PondScene.tsx, pond-timeline.ts, usePondWalkerLoop.ts, ending.css) dengan masker air depan, ombak gambar tangan, FX cipratan/riak/gelembung/cahaya biru-oranye, serta transformasi Thinman V1 Sketchbook -> V2 Alive putih gaya Momo.
+
+**Commit:** commit berjudul `(0.40.0-alpha)`
+
+**Bukti:** STATIC_ONLY (audit aset 11/11 WebP, import TS/TSX, CSS scoping Style 2.0, verifikasi optik overlay hitbox Stage 1-3, simulasi kinematik 50Hz level-plans.json lulus; build/vitest/playwright belum dijalankan sesuai instruksi Owner)
 
 ---
 

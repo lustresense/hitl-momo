@@ -147,16 +147,7 @@ export function usePondWalkerLoop({
       gsap.set(heroEl, { x: 0, y: 0, xPercent: -50, yPercent: -100 });
       fitCam();
       if (stateRef.current.phase === "kolam" && stateRef.current.kolamSubPhase === "walk") {
-        gsap.from(pondEl, { scale: 0, opacity: 0, duration: 1, ease: "back.out(1.5)" });
-      }
-      const rip = pondEl.querySelector(".idle-rip");
-      if (rip) {
-        gsap.set(rip, { transformOrigin: "50% 50%" });
-        gsap.fromTo(
-          rip,
-          { scale: 0.5, opacity: 0.9 },
-          { scale: 1.9, opacity: 0, duration: 2.6, repeat: -1, ease: "sine.out" },
-        );
+        gsap.from(pondEl, { opacity: 0, duration: 0.45, ease: "sine.out" });
       }
     }, worldEl);
 

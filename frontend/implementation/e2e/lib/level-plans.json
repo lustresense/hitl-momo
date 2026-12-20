@@ -1,5 +1,5 @@
 {
-  "_note": "Student-style plans, PRD 0.0.16: every level needs minDrawings = 2 objects at WALK_SPEED 130. launchX = player left-edge world x where the student stops, then presses Right+Space; hold = fixed 50Hz steps Right stays held (999 = until landing). Validated by tests/game/level-solvability.test.ts (kinematic model) and by browser E2E (authority).",
+  "_note": "Student-style plans for Style 2.0 Sketchbook WebP Stages (800x450 16:9): every level uses minDrawings = 2 objects at WALK_SPEED 130. launchX = player left-edge world x where the student stops, then presses Right+Space; hold = fixed 50Hz steps Right stays held. Validated by kinematic simulation and browser E2E.",
   "objectSize": {
     "w": 130.6122,
     "h": 19.5918
@@ -9,32 +9,32 @@
       {
         "label": "balok",
         "behavior": "solid",
-        "x": 303,
-        "y": 280,
-        "w": 97.9592,
-        "h": 37.9
+        "x": 316,
+        "y": 286,
+        "w": 98,
+        "h": 38
       },
       {
         "label": "papan",
         "behavior": "solid",
-        "x": 452,
-        "y": 280,
+        "x": 456,
+        "y": 282,
         "w": 80.5,
-        "h": 58.7755
+        "h": 58
       }
     ],
     "steps": [
       {
-        "launchX": 240,
-        "hold": 36
+        "launchX": 236,
+        "hold": 34
       },
       {
-        "launchX": 388,
-        "hold": 36
+        "launchX": 392,
+        "hold": 34
       },
       {
-        "launchX": 520,
-        "hold": 36
+        "launchX": 514,
+        "hold": 34
       }
     ]
   },
@@ -43,44 +43,32 @@
       {
         "label": "balok",
         "behavior": "solid",
-        "x": 148,
-        "y": 236,
-        "w": 81.6,
-        "h": 32
+        "x": 210,
+        "y": 268,
+        "w": 58,
+        "h": 28
       },
       {
         "label": "papan",
         "behavior": "solid",
-        "x": 375,
-        "y": 113,
-        "w": 80.5,
-        "h": 58.7755
+        "x": 372,
+        "y": 232,
+        "w": 58,
+        "h": 28
       }
     ],
     "steps": [
       {
-        "launchX": 110,
-        "hold": 16
+        "launchX": 185,
+        "hold": 20
       },
       {
-        "launchX": 177,
-        "hold": 30
-      },
-      {
-        "launchX": 233,
+        "launchX": 346,
         "hold": 22
       },
       {
-        "launchX": 304,
-        "hold": 35
-      },
-      {
-        "launchX": 414,
-        "hold": 39
-      },
-      {
-        "launchX": 522,
-        "hold": 35
+        "launchX": 510,
+        "hold": 30
       }
     ]
   },
@@ -89,36 +77,36 @@
       {
         "label": "papan",
         "behavior": "solid",
-        "x": 220,
-        "y": 250,
-        "w": 130.6,
-        "h": 49.5
+        "x": 210,
+        "y": 294,
+        "w": 96,
+        "h": 36
       },
       {
         "label": "papan",
         "behavior": "solid",
-        "x": 480,
-        "y": 210,
-        "w": 80.5,
-        "h": 58.8
+        "x": 464,
+        "y": 174,
+        "w": 80,
+        "h": 36
       }
     ],
     "steps": [
       {
-        "launchX": 126,
+        "launchX": 136,
         "hold": 30
       },
       {
-        "launchX": 248,
-        "hold": 26
+        "launchX": 284,
+        "hold": 34
       },
       {
-        "launchX": 384,
-        "hold": 36
+        "launchX": 418,
+        "hold": 34
       },
       {
-        "launchX": 490,
-        "hold": 36
+        "launchX": 520,
+        "hold": 34
       }
     ]
   }

@@ -19,6 +19,7 @@ import {
   type R83BubbleHandle,
 } from "@/src/features/shared";
 import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
+import { SketchbookSmokeCanvas } from "@/src/features/shared/SketchbookSmokeCanvas";
 import { CanvasCursor, HandLegend } from "@/src/nui/react";
 import { GuessPanel, type GuessSubMode } from "./GuessPanel";
 import { GuessRing } from "./GuessRing";
@@ -399,6 +400,14 @@ export function CanvasScreen({
           />
         </div>
       )}
+      {level.stage === 3 && !stamp ? (
+        <SketchbookSmokeCanvas
+          mode="canvas"
+          active
+          className="sb-smoke-layer--canvas"
+          testId="sb-canvas-l3-smoke"
+        />
+      ) : null}
       <MissionBulb
         level={level}
         open={missionOpen}

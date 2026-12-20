@@ -1,7 +1,6 @@
 /*
- * Penutup (Pusat Halaman) Style 2.0.
- * Port 1:1 `Style 2.0` + aturan stage/world/Thinman dari `level.css:32-55`.
- * 100% scoped di bawah [data-ui="style-2"] agar layar flag=0 lama tidak tersentuh.
+ * Penutup (Pusat Halaman) Style 2.0 — Danau Sketchbook + Transformasi Thinman V1 -> Alive V2.
+ * 100% scoped di bawah [data-ui="style-2"] agar layar lama tidak tersentuh.
  */
 
 [data-ui="style-2"] .stage[data-l="4"] {
@@ -20,23 +19,80 @@
   width: 100vw;
   aspect-ratio: 16 / 9;
   flex: none;
+  overflow: hidden;
+}
+
+/* ===== Latar Danau Sketchbook & Awan ===== */
+[data-ui="style-2"] .sb-ending-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+[data-ui="style-2"] .sb-ending-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+[data-ui="style-2"] .sb-ending-cloud-img {
+  position: absolute;
+  left: 0;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+[data-ui="style-2"] .sb-ending-lake-bg {
+  position: absolute;
+  left: 0;
+  top: 10%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  z-index: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ===== Thinman Versi 1 (Sketchbook) -> Versi 2 (Alive Putih Gaya Momo) ===== */
+[data-ui="style-2"] .stage[data-l="4"] .tm {
+  z-index: 2;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .tm:not(.alive) .ch .fill {
+  fill: #f7f2e7;
 }
 
 [data-ui="style-2"] .tm.alive .ch .fill {
-  fill: #ef7a37;
+  fill: #fffdf7;
 }
 
+[data-ui="style-2"] .tm.alive .tm-art {
+  filter: drop-shadow(0 3px 0 rgba(34, 34, 32, 0.16)) drop-shadow(0 0 8px rgba(255, 250, 240, 0.55));
+}
+
+/* ===== Parasut Sketchbook WebP ===== */
 [data-ui="style-2"] .chute {
   position: absolute;
   pointer-events: none;
   transform-origin: 50% 100%;
+  z-index: 3;
 }
 
-[data-ui="style-2"] .chute svg {
+[data-ui="style-2"] .sb-chute-img {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(34, 34, 32, 0.14));
 }
 
 [data-ui="style-2"] .spark.puff {
@@ -47,58 +103,57 @@
   border: 2px solid #111;
 }
 
-/* ===== kolam tinta ===== */
-[data-ui="style-2"] .pond {
+/* ===== Masker Air Depan Danau & Ombak Tangan ===== */
+[data-ui="style-2"] .pond.sb-lake-front-layer {
   position: absolute;
+  inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
+  overflow: hidden;
 }
 
-[data-ui="style-2"] .pond svg {
+[data-ui="style-2"] .sb-lake-front-img {
+  position: absolute;
+  left: 0;
+  top: 10%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+[data-ui="style-2"] .sb-lake-waves-wrap {
+  position: absolute;
+  left: 53%;
+  top: 85%;
+  width: 47%;
+  height: 15%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+[data-ui="style-2"] .sb-lake-waves-svg {
   display: block;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  height: 100%;
 }
 
-[data-ui="style-2"] .pond .idle-rip {
-  transform-box: fill-box;
-}
-
-[data-ui="style-2"] .ink {
+/* ===== Kanvas FX Cipratan, Riak, Gelembung, & Cahaya Danau ===== */
+[data-ui="style-2"] .sb-ending-fx {
   position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+[data-ui="style-2"] .sb-ending-fx-canvas {
   display: block;
-  border-radius: 50%;
-  background: #15171b;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  z-index: 3;
-}
-
-[data-ui="style-2"] .ripple {
-  position: absolute;
-  display: block;
-  aspect-ratio: 5 / 1;
-  border-radius: 50%;
-  border: 2.5px solid rgba(255, 253, 246, .8);
-  pointer-events: none;
-  z-index: 2;
-}
-
-[data-ui="style-2"] .beam {
-  position: absolute;
-  pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(to top, rgba(255, 236, 160, .95), rgba(255, 236, 160, 0));
-  clip-path: polygon(18% 100%, 82% 100%, 100% 0, 0 0);
-}
-
-[data-ui="style-2"] .glint {
-  position: absolute;
-  display: block;
-  background: #fff4b0;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  pointer-events: none;
-  z-index: 3;
 }
 
 /* ===== rekap gaya chat Momo ===== */

@@ -4,8 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { GameplayScreenProps } from "@/src/features/shared/screen-types";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
-import { StageArtwork } from "@/src/components/stage-preview/StageArtwork";
-import type { SceneIndex } from "@/src/components/stage-preview/scene-metadata";
+import { SketchbookStageLayer } from "./SketchbookStageLayer";
 import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { WORLD_COPY, formatWorldFailReason, normalizeWorldStage } from "@/src/domain/copy/world";
 import { recordCompletedStage } from "@/src/app/level-progress";
@@ -27,7 +26,7 @@ import { CAMERA_WORLD_Y_PERCENT, SKY_TRANSITION_DURATIONS } from "./sky-transiti
 import { SuccessPanel } from "./SuccessPanel";
 import { useWorldRuntime } from "./useWorldRuntime";
 import { useWorldSkip } from "./useWorldSkip";
-import { mapWorldMood, prefersReducedMotion, useIsoLayoutEffect, worldNextStageLabel } from "./world-ui-helpers";
+import { mapWorldMood, prefersReducedMotion, useIsoLayoutEffect } from "./world-ui-helpers";
 import "./world.css";
 
 interface BubbleState {
@@ -331,7 +330,7 @@ function WorldScreenInner({
         <div className="cam-screen world-screen">
           <div className="stage" data-l={stage}>
             <div ref={worldRef} className="world">
-              <StageArtwork scene={stage as SceneIndex} gameplay nextStageLabel={worldNextStageLabel(stage)} />
+              <SketchbookStageLayer stage={stage} paused={isRising} />
               <canvas
                 ref={canvasRef}
                 width={800}

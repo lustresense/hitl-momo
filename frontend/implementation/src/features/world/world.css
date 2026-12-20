@@ -213,3 +213,53 @@
 [data-ui="style-2"] .r83-vec-label__bang {
   font-weight: 900;
 }
+
+/* ===== Style 2.0 Sketchbook WebP Stage Layer, Clouds & Chimney Smoke ===== */
+[data-ui="style-2"] .sb-stage-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-ui="style-2"] .sb-clouds-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+[data-ui="style-2"] .sb-cloud-img {
+  position: absolute;
+  left: 0;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+[data-ui="style-2"] .sb-smoke-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+[data-ui="style-2"] .sb-smoke-layer--stage3 {
+  z-index: 2;
+}
+[data-ui="style-2"] .sb-smoke-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[data-ui="style-2"] .sb-stage-cutout {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}

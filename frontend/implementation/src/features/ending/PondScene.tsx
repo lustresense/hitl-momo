@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type Dispatch, type RefObject } from "react";
+import gsap from "gsap";
 import { ENDING_AI_TALK_LINES } from "@/src/domain/copy/ending";
 import type { MomoStageHandle } from "@/src/features/shared/MomoStage";
 import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
 import { UnderstandRing } from "./UnderstandRing";
-import { screenPxToUnits, worldPercentW, worldPercentX, worldPercentY } from "./end-camera";
+import { screenPxToUnits } from "./end-camera";
 import {
   POND_EXIT_X,
-  POND_X,
   TALK_SPOT_X,
   computeSafeTalkZone,
   sampleGroundY,
@@ -38,6 +38,8 @@ export interface PondSceneProps {
 
 /**
  * Fase 2 (`kolam`) & Fase 3 (`bicara`) + menjaga Thinman pose depan selama `rekap` & `akhir`.
+ * Memakai masker air depan Danau Sketchbook (`stage_final_water_front.webp`), ombak gambar tangan
+ * bergerak halus, serta FX cipratan air & cahaya biru/oranye dari bawah danau.
  */
 export function PondScene({
   state,
@@ -52,6 +54,7 @@ export function PondScene({
   onThinmanPoke,
 }: PondSceneProps) {
   const pondRef = useRef<HTMLDivElement | null>(null);
+  const wavesRef = useRef<SVGSVGElement | null>(null);
   const fxRef = useRef<HTMLDivElement | null>(null);
   const dispatchRef = useRef(dispatch);
   dispatchRef.current = dispatch;
@@ -68,6 +71,41 @@ export function PondScene({
       momoRef,
       onThinmanPoke,
     });
+
+  // Ambient hand-drawn lake surface waves locked 1:1 on the shoreline
+  useEffect(() => {
+    const svg = wavesRef.current;
+    if (!svg || typeof window === "undefined") return;
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const lines = svg.querySelectorAll(".sb-wave-line");
+    const tweens: gsap.core.Tween[] = [];
+    lines.forEach((wl, idx) => {
+      const dir = idx % 2 === 0 ? -1 : 1;
+      tweens.push(
+        gsap.fromTo(
+          wl,
+          { x: -18 * dir, y: -1.5, opacity: 0.38 },
+          {
+            x: 18 * dir,
+            y: 2.0,
+            opacity: 0.85,
+            duration: 2.8 + idx * 0.55,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+            delay: idx * 0.35,
+          },
+        ),
+      );
+    });
+    return () => {
+      for (const tw of tweens) tw.kill();
+    };
+  }, []);
 
   useEffect(() => {
     const heroEl = heroRef.current;
@@ -210,24 +248,32 @@ export function PondScene({
     <>
       <div
         ref={pondRef}
-        className="pond"
+        className="pond sb-lake-front-layer"
         data-testid="r83-ending-pond"
-        style={{
-          left: `${worldPercentX(POND_X)}%`,
-          top: `${worldPercentY(sampleGroundY(POND_X) + 1)}%`,
-          width: `${worldPercentW(78)}%`,
-          transform: "translate(-50%, -50%)",
-        }}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 150 40" aria-hidden="true">
-          <ellipse cx="75" cy="22" rx="70" ry="15" fill="#15171b" stroke="#111" strokeWidth="3.4" />
-          <path d="M20 18Q42 8 76 9" fill="none" stroke="#fffdf6" strokeOpacity=".6" strokeWidth="3.2" strokeLinecap="round" />
-          <path d="M108 13Q122 15 128 20" fill="none" stroke="#fffdf6" strokeOpacity=".35" strokeWidth="2.4" strokeLinecap="round" />
-          <ellipse className="idle-rip" cx="75" cy="22" rx="34" ry="6.5" fill="none" stroke="#fffdf6" strokeOpacity=".32" strokeWidth="1.6" />
-        </svg>
+        <img
+          src="/assets/stages/stage_final_water_front.webp"
+          alt=""
+          className="sb-lake-front-img"
+          draggable={false}
+        />
+        <div className="sb-lake-waves-wrap">
+          <svg
+            ref={wavesRef}
+            className="sb-lake-waves-svg"
+            viewBox="0 0 500 180"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path className="sb-wave-line" d="M 30 34 Q 88 26 146 34 T 262 34 T 378 34 T 470 34" fill="none" stroke="rgba(255,253,247,0.72)" strokeWidth="2.4" strokeLinecap="round" />
+            <path className="sb-wave-line" d="M 55 68 Q 112 60 170 68 T 286 68 T 402 68 T 480 68" fill="none" stroke="rgba(255,253,247,0.56)" strokeWidth="2.0" strokeLinecap="round" />
+            <path className="sb-wave-line" d="M 20 104 Q 82 96 144 104 T 268 104 T 392 104 T 488 104" fill="none" stroke="rgba(255,253,247,0.44)" strokeWidth="1.8" strokeLinecap="round" />
+            <path className="sb-wave-line" d="M 70 138 Q 128 131 186 138 T 302 138 T 418 138 T 490 138" fill="none" stroke="rgba(255,253,247,0.34)" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </div>
       </div>
-      <div ref={fxRef} className="r83-ending-fx" aria-hidden="true" />
+      <div ref={fxRef} className="r83-ending-fx sb-ending-fx" aria-hidden="true" />
       {state.phase === "bicara" && state.bicaraSubPhase === "waiting-confirm" ? (
         <UnderstandRing
           momoRef={momoRef}

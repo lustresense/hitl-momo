@@ -23,9 +23,9 @@ export interface ParachuteSceneProps {
 }
 
 /**
- * Fase 1 Penutup (`payung`): Thinman terjun payung ke Pusat Halaman + debu mendarat.
- * Port 1:1 `proto-html/r83/shared/end/end.js:67-105`.
- * Nol React state commit per frame; seluruh posisi/ayunan ditulis lewat ref & GSAP ticker.
+ * Fase 1 Penutup (`payung`): Thinman (Versi 1 Sketchbook) terjun payung dengan aset parasut
+ * Sketchbook WebP ke pulau rumput Pusat Halaman + debu mendarat halus.
+ * Nol React state commit per frame; seluruh posisi & ayunan ditulis lewat ref & GSAP ticker.
  */
 export function ParachuteScene({
   worldRef,
@@ -38,6 +38,7 @@ export function ParachuteScene({
   onLanded,
 }: ParachuteSceneProps) {
   const chuteRef = useRef<HTMLDivElement | null>(null);
+  const chuteImgRef = useRef<HTMLImageElement | null>(null);
   const dustRef = useRef<HTMLDivElement | null>(null);
 
   const callbacksRef = useRef({ onLineStep, onTouchdown, onLanded });
@@ -47,8 +48,8 @@ export function ParachuteScene({
     const heroEl = heroRef.current;
     const artEl = artRef.current;
     const chuteEl = chuteRef.current;
+    const chuteImg = chuteImgRef.current;
     const dustEl = dustRef.current;
-    // Resolusi fallback DOM penting: di React, useLayoutEffect anak berjalan sebelum ref induk (.world/.cam) terpasang.
     const worldEl = worldRef.current ?? heroEl?.closest<HTMLDivElement>(".world") ?? null;
     const camEl = camRef.current ?? heroEl?.closest<HTMLDivElement>(".cam") ?? null;
     if (!worldEl || !camEl || !heroEl || !artEl || !chuteEl || !dustEl || typeof window === "undefined") {
@@ -98,10 +99,8 @@ export function ParachuteScene({
       gsap.from(worldEl, { opacity: 0, duration: 0.6 });
 
       gsap.set(chuteEl, { xPercent: -50, yPercent: -100, transformOrigin: "50% 100%", opacity: 1, scaleY: 1 });
-      const canopy = chuteEl.querySelector(".canopy");
-      const lines = chuteEl.querySelector(".lines");
-      if (canopy && lines) {
-        gsap.set([canopy, lines], { scaleY: 0.12, svgOrigin: "60 62", opacity: 0 });
+      if (chuteImg) {
+        gsap.set(chuteImg, { scaleY: 0.14, scaleX: 0.6, transformOrigin: "50% 100%", opacity: 0 });
       }
 
       const off = { y: 150, sway: 0 };
@@ -126,7 +125,7 @@ export function ParachuteScene({
         const wr = worldEl.getBoundingClientRect();
         if (wr.width > 0 && wr.height > 0 && hr.height > 0) {
           chuteEl.style.left = `${((hr.left + hr.width / 2 - wr.left) / wr.width) * 100}%`;
-          chuteEl.style.top = `${((hr.top - wr.top + hr.height * 0.08) / wr.height) * 100}%`;
+          chuteEl.style.top = `${((hr.top - wr.top + hr.height * 0.14) / wr.height) * 100}%`;
         } else {
           chuteEl.style.left = `${worldPercentX(curX)}%`;
           chuteEl.style.top = `${worldPercentY(curY - 18)}%`;
@@ -145,9 +144,11 @@ export function ParachuteScene({
             duration: 0.85,
             ease: "elastic.out(1,.45)",
             onUpdate: () => {
-              if (canopy && lines) {
-                gsap.set([canopy, lines], {
-                  scaleY: 0.12 + 0.88 * Math.min(1, open.v),
+              if (chuteImg) {
+                const p = Math.min(1, open.v);
+                gsap.set(chuteImg, {
+                  scaleY: 0.14 + 0.86 * p,
+                  scaleX: 0.6 + 0.4 * p,
                   opacity: Math.min(1, open.v * 3),
                 });
               }
@@ -157,7 +158,7 @@ export function ParachuteScene({
         )
         .to(off, { y: 0, duration: 3.3, ease: "power1.out" }, 0.95)
         .to(off, { sway: 1, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.95)
-        .to(chuteEl, { opacity: 0, scaleY: 0.2, duration: 0.5, ease: "power2.in" }, 4.25);
+        .to(chuteEl, { opacity: 0, scaleY: 0.25, y: 12, duration: 0.55, ease: "power2.in" }, 4.25);
 
       for (let k = 0; k < 5; k++) {
         const puff = document.createElement("i");
@@ -232,32 +233,18 @@ export function ParachuteScene({
     <>
       <div
         ref={chuteRef}
-        className="chute"
+        className="chute sb-chute"
         data-testid="r83-ending-chute"
-        style={{ width: `${worldPercentW(40)}%` }}
+        style={{ width: `${worldPercentW(42)}%` }}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 120 132" aria-hidden="true">
-          <g className="lines" stroke="#111" strokeWidth="2" strokeLinecap="round">
-            <path d="M8 62L60 126M34 62L60 126M60 62L60 126M86 62L60 126M112 62L60 126" />
-          </g>
-          <path
-            className="canopy"
-            d="M6 62C6 26 30 6 60 6C90 6 114 26 114 62Q101 50 87 62Q74 50 60 62Q46 50 33 62Q19 50 6 62Z"
-            fill="#ef7a37"
-            stroke="#111"
-            strokeWidth="3.4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M33 61Q36 26 60 7M60 61V7M87 61Q84 26 60 7"
-            fill="none"
-            stroke="#111"
-            strokeWidth="2.4"
-          />
-          <path d="M33 61Q36 26 60 7Q50 28 46 61Z" fill="#f0d487" opacity=".95" />
-          <path d="M87 61Q84 26 60 7Q70 28 74 61Z" fill="#f0d487" opacity=".95" />
-        </svg>
+        <img
+          ref={chuteImgRef}
+          src="/assets/stages/parachute.webp"
+          alt=""
+          className="sb-chute-img"
+          draggable={false}
+        />
       </div>
       <div ref={dustRef} className="r83-ending-dust" aria-hidden="true" />
     </>

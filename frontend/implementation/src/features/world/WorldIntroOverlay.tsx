@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { StageArtwork } from "@/src/components/stage-preview/StageArtwork";
-import type { SceneIndex } from "@/src/components/stage-preview/scene-metadata";
+import { SketchbookStageLayer } from "./SketchbookStageLayer";
 import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { ThinmanArt } from "@/src/components/ui/ThinmanArt";
 import { WORLD_COPY, WORLD_LEVEL_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
@@ -14,7 +13,7 @@ import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 import { getStageGeometry } from "@/src/game/stage-geometry";
 import { HOLD_MS_DEFAULT, NuiProvider, NuiRing, useOptionalNui } from "@/src/nui";
 import { useIntroTimeline } from "./useIntroTimeline";
-import { elementRect, mapWorldMood, usePinnedRingPosition, worldNextStageLabel } from "./world-ui-helpers";
+import { elementRect, mapWorldMood, usePinnedRingPosition } from "./world-ui-helpers";
 import "./world.css";
 
 export interface WorldIntroOverlayProps {
@@ -86,10 +85,9 @@ function WorldIntroContent({
         <div className="cam-screen world-screen">
           <div className="stage" data-l={stage}>
             <div className="world">
-              <StageArtwork
-                scene={stage as SceneIndex}
-                gameplay
-                nextStageLabel={worldNextStageLabel(stage)}
+              <SketchbookStageLayer
+                stage={stage}
+                paused={intro.phase === "rise" || intro.phase === "sky"}
               />
               <div className="actors">
                 <div

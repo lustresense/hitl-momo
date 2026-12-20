@@ -24,15 +24,15 @@ export const STAGE_SOURCE = { width: 490, height: 325 } as const;
 export const STAGE_WORLD = { width: 800, height: 450 } as const;
 
 /**
- * StageArtwork scenes 1/2/3. All outputs except source use physics units.
- * Solid caps and walls; cliffs and building walls extend to SVG bottom. Goals: 24x24 above flag feet.
- * Objects: fixed 80x12 SVG-unit platforms, narrower than level 1's gap.
- * Level 2 requested 254..314 cap includes visible plank 258..310 + 4-unit lip.
- * Level 2 buildings are solid cap + wall blocks; the gable (330,130)-(378,62)-(432,130) is
- * solid too, so the drawing and the collider agree at every height.
- * Decorative ladder, paper and crown are not extra platforms/hazards.
- * PRD 0.0.16 R8.1: L3 stone block lowered (top 238 -> 262) so one drawn object is not enough at WALK_SPEED.
- * Runtime owns object stacking, balancing and existing player body dimensions.
+ * Style 2.0 Sketchbook WebP Stage Geometry (1200x675 16:9 cutouts mapped 1:1 to 800x450 physics world):
+ * - Stage 1 (`stage_1_cutout.webp`): left grass cliff (0..260, y=290), central spike pit (262..584, y=400),
+ *   right grass cliff (586..800, y=282) with "Lanjut ke Level 2" signpost goal at x=704.
+ * - Stage 2 (`stage_2_cutout.webp`): 4 ascending stepped pillars (y=282, 248, 207, 175) separated by 3 spike pits,
+ *   ending at "Lanjut ke Level 3" signpost goal at x=706.
+ * - Stage 3 (`stage_3_cutout.webp`): left start cliff (0..162, y=369), spike pit 1 (164..346, y=424),
+ *   middle chimney building (348..442, y=224), spike pit 2 (444..626, y=424),
+ *   wooden "Terjun Payung" balcony platform (560..658, y=126) beside the right tower wall (628..738, y=118),
+ *   goal at "Terjun Payung" signpost (x=596, y=126).
  */
 export function getStageGeometry(stage: 1 | 2 | 3): StageGeometry {
   const g: StageGeometry = {
@@ -42,56 +42,55 @@ export function getStageGeometry(stage: 1 | 2 | 3): StageGeometry {
     objectLimits: { maxW: 0, maxH: 0, minW: 0, minH: 0 }, killY: 0,
   };
   const scale = Math.max(g.world.width / g.source.width, g.world.height / g.source.height);
-  const rect = (x: number, y: number, w: number, h: number): Rect => ({ ...sourceToPhysics({ x, y }, g), w: w * scale, h: h * scale });
-  const platform = (id: string, x: number, y: number, w: number, h: number) => g.platforms.push({ id: `stage-${stage}-${id}`, ...rect(x, y, w, h) });
-  const goal = (x: number, footY: number) => rect(x - 12, footY - 24, 24, 24);
+  const platform = (id: string, x: number, y: number, w: number, h: number) =>
+    g.platforms.push({ id: `stage-${stage}-${id}`, x, y, w, h });
+  const hazard = (id: string, x: number, y: number, w: number, h: number) =>
+    g.hazards.push({ id: `stage-${stage}-${id}`, x, y, w, h });
+  const goalAt = (cx: number, footY: number): Rect => ({
+    x: cx - 20,
+    y: footY - 40,
+    w: 40,
+    h: 40,
+  });
+
   switch (stage) {
     case 1:
-      platform('left-cliff', 0, 196, 154, 129);
-      platform('right-cliff', 358, 192, 132, 133);
-      g.spawn = sourceToPhysics({ x: 42, y: 196 }, g);
-      g.goal = goal(458, 192);
+      platform('left-cliff', 0, 290, 260, 160);
+      platform('right-cliff', 586, 282, 214, 168);
+      hazard('spike-pit', 262, 400, 322, 50);
+      g.spawn = { x: 72, y: 290 };
+      g.goal = goalAt(704, 282);
       break;
     case 2:
-      // Each building is solid from its roof to the SVG base, so a body cannot walk through a side:
-      // cap (roof slab) + body (wall) per building, and the gable is a solid triangle. The gable is
-      // 2-unit bands sized at their lower edge: each band reaches the outer slope edge, overhanging
-      // the drawing by at most 1.6 units (inside the 2-unit tolerance), with no gaps.
-      platform('start-cap', 40, 190, 74, 12);
-      platform('left-body', 44, 202, 66, 123);
-      platform('middle-cap', 146, 130, 74, 10);
-      platform('middle-body', 150, 140, 66, 185);
-      platform('grass-block', 170, 116, 28, 16);
-      platform('low-cap', 254, 190, 60, 9);
-      platform('roof-cap', 334, 130, 94, 10);
-      platform('right-body', 340, 140, 82, 185);
-      for (let top = 62; top < 130; top += 2) {
-        const bottom = top + 2;
-        const left = 330 + (130 - bottom) * 48 / 68;
-        const right = 432 - (130 - bottom) * 54 / 68;
-        platform(`roof-${top}`, left, top, right - left, 2);
-      }
-      // Lower ledge runs up to the middle wall (x 150). A 16-unit notch was narrower than the 24 px body:
-      // a body falling past the wall face caught the ledge corner and the minimum-push went into the wall.
-      platform('lower-ledge', 82, 262, 68, 9);
-      platform('upper-ledge', 300, 86, 56, 9);
-      g.spawn = sourceToPhysics({ x: 77, y: 190 }, g);
-      g.goal = goal(379, 66);
+      platform('pillar-1', 0, 282, 208, 168);
+      platform('pillar-2', 270, 248, 100, 202);
+      platform('pillar-3', 432, 207, 102, 243);
+      platform('pillar-4', 592, 175, 208, 275);
+      hazard('spike-pit-1', 210, 392, 58, 58);
+      hazard('spike-pit-2', 372, 392, 58, 58);
+      hazard('spike-pit-3', 536, 392, 54, 58);
+      g.spawn = { x: 72, y: 282 };
+      g.goal = goalAt(706, 175);
       break;
     case 3:
-      platform('left-cliff', 0, 198, 130, 127);
-      platform('right-cliff', 362, 160, 128, 165);
-      platform('stone-block', 184, 262, 66, 30);
-      platform('upper-ledge', 204, 150, 76, 9);
-      platform('lower-ledge', 304, 212, 52, 9);
-      g.hazards.push({ id: 'stage-3-spike-floor', ...rect(130, 278, 238, 47) });
-      g.spawn = sourceToPhysics({ x: 48, y: 198 }, g);
-      g.goal = goal(436, 160);
+      platform('left-cliff', 0, 369, 162, 81);
+      platform('chimney-building', 348, 224, 94, 226);
+      platform('balcony-ledge', 560, 126, 98, 14);
+      platform('right-tower', 628, 118, 110, 332);
+      hazard('spike-pit-1', 164, 424, 182, 26);
+      hazard('spike-pit-2', 444, 424, 182, 26);
+      g.spawn = { x: 68, y: 369 };
+      g.goal = goalAt(596, 126);
       break;
   }
   g.object = { w: 80 * scale, h: 12 * scale };
   const limits = OBJECT_LIMITS_SOURCE[stage];
-  g.objectLimits = { maxW: limits.maxW * scale, maxH: limits.maxH * scale, minW: limits.minW * scale, minH: limits.minH * scale };
+  g.objectLimits = {
+    maxW: limits.maxW * scale,
+    maxH: limits.maxH * scale,
+    minW: limits.minW * scale,
+    minH: limits.minH * scale,
+  };
   g.killY = sourceToPhysics({ x: 0, y: 350 }, g).y;
   return g;
 }

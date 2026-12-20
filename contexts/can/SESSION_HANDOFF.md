@@ -1,3 +1,12 @@
+# CAN Agent Session Checkpoint — 2026-12-20 (`0.40.0-alpha`, branch `feat/sketchbook-stages-v2`, STATIC_ONLY — belum build/push)
+
+- Repo kerja sandbox berbasis clone `ujang-monorepo` (`0d1c820`, `0.39.1-alpha`); `ujang-monorepo` dan `main` tidak disentuh. Seluruh 5 fase integrasi Style 2.0 Sketchbook Stages & Ending Danau di-commit lokal pada branch **`feat/sketchbook-stages-v2`** (`0.40.0-alpha` via `scripts/bump_version.py --check` = `ok 0.40.0-alpha`).
+- **Ringkasan 5 Fase:** (1) 11 aset WebP di `public/assets/stages/` + `SketchbookStageLayer.tsx` + `SketchbookSmokeCanvas.tsx` terpasang di `WorldScreen.tsx` & `WorldIntroOverlay.tsx`; (2) `stage-geometry.ts` diselaraskan 1:1 ke kontur piksel Stage 1–3 (verifikasi optik lulus) + `stage-geometry.test.ts`, `solid-building-sides.test.ts`, `creation-rotation.test.ts`, `level2-footprint.test.ts`, dan `e2e/lib/level-plans.json` diperbarui; (3) pita asap kiri ringan Level 3 terpasang di `CanvasScreen.tsx`; (4) Ending Danau Sketchbook + parasut WebP + masker air depan + ombak tangan + FX cipratan/cahaya biru-oranye + Thinman Alive V2 putih gaya Momo di `CenterArt.tsx`, `ParachuteScene.tsx`, `PondScene.tsx`, `pond-timeline.ts`, `usePondWalkerLoop.ts`, dan `ending.css`; (5) versi & dokumentasi CAN (`VERSION`, `CHANGELOG.md`, `contexts/can/NOW.md`, `contexts/can/SESSION_HANDOFF.md`) diselaraskan tanpa mengubah status `DECISIONS.md` atau logika DIAS.
+- **Status Uji:** `STATIC_ONLY` — build (`npm run build`), Vitest, dan Playwright sengaja belum dijalankan sesuai instruksi Owner CAN. **Catatan penting untuk QA/Vitest nanti:** pada `stage_2_cutout.webp`, jarak antar 4 pilar berundak (~58–62 px, naik 32–41 px) masih dalam jangkauan lompatan alami `WALK_SPEED=130 / JUMP_FORCE=520`, sehingga tes ketat `level-solvability.test.ts` / `level2-footprint.test.ts` yang mensyaratkan Stage 2 tidak bisa dilewati dengan 0–1 objek perlu diperiksa saat run Vitest lokal di laptop.
+- **Langkah berikutnya:** Jalankan build & uji lokal (`npm run typecheck`, `npm test`, `npm run build`) melalui MCP di laptop CAN saat Owner siap.
+
+---
+
 # CAN Agent Session Checkpoint — 2026-12-17 (`0.39.1-alpha` docs-only; not pushed)
 
 - Repo `/home/user_06/projects/sketchbook-dev-main-20261126`, branch `exp/style-2-on-0.39`; implementation HEAD `e784c36` (`0.39.0-alpha`). Documentation sync is local/uncommitted; no commit, push, merge or deploy.

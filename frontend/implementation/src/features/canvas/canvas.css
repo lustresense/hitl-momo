@@ -130,3 +130,17 @@
 }
 [data-ui="style-2"] .stamp-rings { position: fixed; z-index: 47; display: flex; flex-direction: column; gap: 14px; align-items: center; pointer-events: auto; }
 [data-ui="style-2"] .r83-throw-clouds { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; will-change: transform, opacity; }
+
+/* ---------- Asap tipis Level 3 (kiri bawah -> arah Momo, 80%+ kanvas tetap putih bersih) ---------- */
+[data-ui="style-2"] .sb-smoke-layer--canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+[data-ui="style-2"] .sb-smoke-layer--canvas .sb-smoke-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

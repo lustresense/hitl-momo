@@ -7,7 +7,7 @@ import {
   anchorPoint, clamp, momoBase, momoPath, samplePath, topAlertAnchorPoint,
   type AnchorName, type Base, type EndingTarget, type PathPoint, type Pose, type Rect,
 } from "./bubble-placement";
-import { useHandReacquireAlert } from "./hand-reacquire-alert";
+import { useHandReacquireAlert } from "./HandReacquireAlert";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const ALERT_FLIGHT_MS = 420;

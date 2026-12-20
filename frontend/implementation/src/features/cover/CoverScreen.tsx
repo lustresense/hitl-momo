@@ -8,7 +8,7 @@ import {
   formatCoverIntroLine0,
 } from "@/src/domain/copy/cover";
 import { parseBubbleSegments, ScreenFrame } from "@/src/features/shared";
-import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
+import { SkipBar } from "@/src/features/shared/SkipBar";
 import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui";
 import { AyoRing } from "./AyoRing";
 import { BookCurlTransition } from "./BookCurlTransition";
@@ -190,7 +190,7 @@ function CoverScreenInner({
         />
 
         {hideSkipBar || state.phase === "handoff" ? null : (
-          <R83SkipBar visible={devTools} label={coverSkipLabel(state.phase)} onSkip={() => dispatch({ type: "SKIP_STEP" })} />
+          <SkipBar visible={devTools} label={coverSkipLabel(state.phase)} onSkip={() => dispatch({ type: "SKIP_STEP" })} />
         )}
       </div>
     </ScreenFrame>

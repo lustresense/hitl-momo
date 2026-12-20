@@ -83,8 +83,6 @@ export {
   type SafeZoneInput,
 } from "./end-walker";
 export {
-  CHUTE_SVG_MARKUP,
-  POND_SVG_MARKUP,
   createHeroSideRenderer,
   createThinmanFrontRig,
   extractThinmanFrontParts,
@@ -95,3 +93,8 @@ export {
   type ThinmanFrontParts,
   type ThinmanFrontRig,
 } from "./pond-timeline";
+export {
+  createPondFxCanvas,
+  type PondFxCanvasHandle,
+  type PondFxState,
+} from "./pond-fx-canvas";

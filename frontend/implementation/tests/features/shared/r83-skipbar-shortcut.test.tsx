@@ -1,24 +1,24 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { R83SkipBar, SkipButtonVisibilityContext } from "@/src/features/shared/R83SkipBar";
+import { SkipBar, SkipButtonVisibilityContext } from "@/src/features/shared/SkipBar";
 
 afterEach(cleanup);
 
 const altQ = (extra: KeyboardEventInit = {}) =>
   fireEvent.keyDown(window, { code: "KeyQ", key: "q", altKey: true, ...extra });
 
-describe("R83SkipBar shortcut Alt+Q", () => {
+describe("SkipBar shortcut Alt+Q", () => {
   it("skips once per press, like the button", () => {
     const onSkip = vi.fn();
-    render(<R83SkipBar visible label="Memuat" onSkip={onSkip} />);
+    render(<SkipBar visible label="Memuat" onSkip={onSkip} />);
     altQ();
     expect(onSkip).toHaveBeenCalledTimes(1);
   });
 
   it("ignores a plain Q, AltGr (Ctrl+Alt), Meta, Shift, other keys and a held key", () => {
     const onSkip = vi.fn();
-    render(<R83SkipBar visible label="Memuat" onSkip={onSkip} />);
+    render(<SkipBar visible label="Memuat" onSkip={onSkip} />);
     fireEvent.keyDown(window, { code: "KeyQ", key: "q" });
     altQ({ ctrlKey: true });
     altQ({ metaKey: true });
@@ -30,12 +30,12 @@ describe("R83SkipBar shortcut Alt+Q", () => {
 
   it("does nothing while the bar is hidden, by prop or by the shell switch", () => {
     const onSkip = vi.fn();
-    render(<R83SkipBar visible={false} label="Memuat" onSkip={onSkip} />);
+    render(<SkipBar visible={false} label="Memuat" onSkip={onSkip} />);
     altQ();
     cleanup();
     render(
       <SkipButtonVisibilityContext.Provider value={false}>
-        <R83SkipBar visible label="Memuat" onSkip={onSkip} />
+        <SkipBar visible label="Memuat" onSkip={onSkip} />
       </SkipButtonVisibilityContext.Provider>,
     );
     altQ();
@@ -46,7 +46,7 @@ describe("R83SkipBar shortcut Alt+Q", () => {
     const onSkip = vi.fn();
     const tree = (on: boolean) => (
       <SkipButtonVisibilityContext.Provider value={on}>
-        <R83SkipBar label="Memuat" onSkip={onSkip} />
+        <SkipBar label="Memuat" onSkip={onSkip} />
       </SkipButtonVisibilityContext.Provider>
     );
     const view = render(tree(false));
@@ -61,8 +61,8 @@ describe("R83SkipBar shortcut Alt+Q", () => {
   it("calls the handler of the scene that is on screen now", () => {
     const first = vi.fn();
     const second = vi.fn();
-    const view = render(<R83SkipBar visible label="Satu" onSkip={first} />);
-    view.rerender(<R83SkipBar visible label="Dua" onSkip={second} />);
+    const view = render(<SkipBar visible label="Satu" onSkip={first} />);
+    view.rerender(<SkipBar visible label="Dua" onSkip={second} />);
     altQ();
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);

@@ -11,7 +11,7 @@ const FPS_WINDOW_MS = 2000;
 const FPS_MIN_SPAN_MS = 500;
 const MAX_TIMESTAMPS = 120;
 
-export interface Hf3CameraMonitorSnapshot {
+export interface CameraMonitorSnapshot {
   readonly fps: number | null;
   readonly exposureState: ExposureControlState;
   readonly exposureLocked: boolean;
@@ -19,7 +19,7 @@ export interface Hf3CameraMonitorSnapshot {
   readonly blackMessage: string | null;
 }
 
-const DEFAULT_SNAPSHOT: Hf3CameraMonitorSnapshot = {
+const DEFAULT_SNAPSHOT: CameraMonitorSnapshot = {
   fps: null,
   exposureState: "unsupported",
   exposureLocked: false,
@@ -31,18 +31,18 @@ const DEFAULT_SNAPSHOT: Hf3CameraMonitorSnapshot = {
  * Coordinates R23B-HF3 low-light camera guards for R83: rolling unique-frame FPS,
  * `CameraExposureController` (`<= 33.3 ms` lock/auto-revert), and 2 s black-frame detection.
  */
-export class Hf3CameraMonitor {
+export class CameraMonitor {
   private track: MediaStreamTrack | null = null;
   private exposure: CameraExposureController | null = null;
   private readonly blackDetector = new BlackFrameDetector();
   private readonly timestamps: number[] = [];
-  private readonly onChange?: (snapshot: Hf3CameraMonitorSnapshot) => void;
+  private readonly onChange?: (snapshot: CameraMonitorSnapshot) => void;
   private readonly allowExposureLock: boolean;
   private lastVideoTime = -1;
   private lastStatus: ExposureControlStatus | null = null;
-  private lastSnapshot: Hf3CameraMonitorSnapshot = DEFAULT_SNAPSHOT;
+  private lastSnapshot: CameraMonitorSnapshot = DEFAULT_SNAPSHOT;
 
-  constructor(onChange?: (snapshot: Hf3CameraMonitorSnapshot) => void, options?: { allowExposureLock?: boolean }) {
+  constructor(onChange?: (snapshot: CameraMonitorSnapshot) => void, options?: { allowExposureLock?: boolean }) {
     this.onChange = onChange;
     this.allowExposureLock = options?.allowExposureLock ?? true;
   }
@@ -101,7 +101,7 @@ export class Hf3CameraMonitor {
     return Math.round((((this.timestamps.length - 1) * 1000) / spanMs) * 10) / 10;
   }
 
-  onWorkerResult(res: CpuWorkerResult, nowMs: number): Hf3CameraMonitorSnapshot {
+  onWorkerResult(res: CpuWorkerResult, nowMs: number): CameraMonitorSnapshot {
     const lumaP50 = typeof res.lumaStats?.p50 === "number" ? res.lumaStats.p50 : null;
     const black = this.blackDetector.update(lumaP50, nowMs);
     const fps = this.getUniqueCaptureFps(nowMs);
@@ -116,7 +116,7 @@ export class Hf3CameraMonitor {
     return this.updateSnapshot(fps, black.isBlack, black.message);
   }
 
-  getSnapshot(): Hf3CameraMonitorSnapshot {
+  getSnapshot(): CameraMonitorSnapshot {
     return this.lastSnapshot;
   }
 
@@ -138,9 +138,9 @@ export class Hf3CameraMonitor {
     }
   }
 
-  private updateSnapshot(fps: number | null, isBlack: boolean, blackMessage: string | null): Hf3CameraMonitorSnapshot {
+  private updateSnapshot(fps: number | null, isBlack: boolean, blackMessage: string | null): CameraMonitorSnapshot {
     const st = this.lastStatus;
-    const next: Hf3CameraMonitorSnapshot = {
+    const next: CameraMonitorSnapshot = {
       fps,
       exposureState: st?.state ?? "unsupported",
       exposureLocked: Boolean(st?.locked && !st.reverted),

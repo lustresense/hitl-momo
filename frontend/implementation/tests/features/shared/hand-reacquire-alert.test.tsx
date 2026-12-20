@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HandReacquireAlertProvider, HAND_REACQUIRE_COPY, HAND_REACQUIRE_DEBOUNCE_MS, MomoStage, R83Bubble, type MomoStageHandle } from "@/src/features/shared";
+import { HandReacquireAlertProvider, HAND_REACQUIRE_COPY, HAND_REACQUIRE_DEBOUNCE_MS, MomoStage, SpeechBubble, type MomoStageHandle } from "@/src/features/shared";
 import { NuiProvider, useNui, type HandDetector, type HandFrame, type HandLandmark, type NuiController } from "@/src/nui";
 
 class FakeDetector implements HandDetector {
@@ -31,7 +31,7 @@ function SingleMomoScene({ text = "Halo dunia" }: { text?: string }) {
   return (
     <>
       <MomoStage ref={momoRef} at="corner" expression="Tenang" />
-      <R83Bubble ref={useRef(null)} text={text} anchor="corner" momoRef={momoRef} />
+      <SpeechBubble ref={useRef(null)} text={text} anchor="corner" momoRef={momoRef} />
     </>
   );
 }
@@ -43,7 +43,7 @@ describe("Unified single-Momo top-center hand reacquire alert", () => {
     document.body.innerHTML = "";
   });
 
-  it("flies the single MomoStage + R83Bubble to top-center without spawning a second Momo", () => {
+  it("flies the single MomoStage + SpeechBubble to top-center without spawning a second Momo", () => {
     vi.useFakeTimers();
     let now = 0;
     const detector = new FakeDetector();

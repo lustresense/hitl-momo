@@ -2,8 +2,8 @@
 import React, { useEffect, useRef } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { R83SketchbookShell } from "@/src/app/R83SketchbookShell";
-import { readSavedCameraIntent } from "@/src/app/hooks/useR83Camera";
+import { SketchbookShell } from "@/src/app/SketchbookShell";
+import { readSavedCameraIntent } from "@/src/app/hooks/useCameraLifecycle";
 import { getSharedStream, resetSharedStreamForTest } from "@/src/camera/shared-stream";
 import { CoverCameraCard } from "@/src/features/cover/CoverCameraCard";
 import { GuessRing } from "@/src/features/canvas/GuessRing";
@@ -147,7 +147,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
 
   it("mounts non-skippable DreamLoader with in-dream nickname input on / and /load over CoverScreen", async () => {
     window.history.replaceState(null, "", "/");
-    const { unmount } = render(<R83SketchbookShell />);
+    const { unmount } = render(<SketchbookShell />);
     expect(screen.getByTestId("dream-loader")).toBeTruthy();
     expect(screen.getByTestId("r83-entry-name-input")).toBeTruthy();
     expect(screen.getByTestId("r83-cover-screen")).toBeTruthy();
@@ -165,7 +165,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
     window.sessionStorage.removeItem("r83_student_name");
 
     window.history.replaceState(null, "", "/load");
-    render(<R83SketchbookShell />);
+    render(<SketchbookShell />);
     expect(screen.getByTestId("dream-loader")).toBeTruthy();
     expect(screen.getByTestId("r83-entry-name-input")).toBeTruthy();
     expect(screen.getByTestId("r83-cover-screen")).toBeTruthy();
@@ -192,7 +192,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
     });
 
     window.history.replaceState(null, "", "/levels");
-    const first = render(<R83SketchbookShell />);
+    const first = render(<SketchbookShell />);
     const pipToggle = screen.getByTestId("r83-pip-toggle");
     expect(pipToggle.getAttribute("aria-pressed")).toBe("false");
     expect(pipToggle.classList.contains("is-on")).toBe(false);
@@ -210,7 +210,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
 
     // Simulate page refresh on /levels: camera auto-reconnects because r83_cam_wanted === "1"
     getUserMedia.mockClear();
-    const refreshed = render(<R83SketchbookShell />);
+    const refreshed = render(<SketchbookShell />);
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId("r83-pip-toggle").getAttribute("aria-pressed")).toBe("true");
@@ -289,7 +289,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
     expect(readSavedCameraIntent()).toBe(true);
 
     window.history.replaceState(null, "", "/levels");
-    render(<R83SketchbookShell />);
+    render(<SketchbookShell />);
 
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);

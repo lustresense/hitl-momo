@@ -5,7 +5,7 @@ import type { CpuWorkerResult, LabCpuWorkerClient } from "@/src/components/nui-l
 import { env } from "@/src/config/env";
 import { WebcamHandDetector } from "@/src/nui/dev/webcam-hand-detector";
 import type { HandDetector, HandFrame, HandLandmark } from "@/src/nui/sources/hand-detector";
-import { Hf3CameraMonitor, type Hf3CameraMonitorSnapshot } from "./hf3-camera-monitor";
+import { CameraMonitor, type CameraMonitorSnapshot } from "./camera-monitor";
 import { claimMonuiWorker } from "./monui-worker-warmup";
 
 const WASM_ROOT = "/mediapipe/wasm";
@@ -28,7 +28,7 @@ export interface MonuiHandDetectorOptions {
   readonly yoloEnabled?: boolean;
   readonly onStatus?: (status: { state: "idle" | "starting" | "ready" | "error"; message: string }) => void;
   readonly onTelemetry?: (telemetry: MonuiTelemetry) => void;
-  readonly onHf3State?: (snapshot: Hf3CameraMonitorSnapshot) => void;
+  readonly onHf3State?: (snapshot: CameraMonitorSnapshot) => void;
   readonly createWorker?: () => Worker;
   readonly createFallback?: () => HandDetector;
 }
@@ -84,16 +84,16 @@ export class MonuiHandDetector implements HandDetector {
   private workerClient: LabCpuWorkerClient | null = null;
   private fallback: HandDetector | null = null;
   private unsubFallback: (() => void) | null = null;
-  private readonly hf3Monitor: Hf3CameraMonitor;
+  private readonly hf3Monitor: CameraMonitor;
 
   constructor(options: MonuiHandDetectorOptions = {}) {
     this.opts = options;
     this.modelUrl = options.modelUrl ?? env.mediapipeModelUrl;
     this.wasmRoot = options.wasmRoot ?? WASM_ROOT;
-    this.hf3Monitor = new Hf3CameraMonitor(options.onHf3State, { allowExposureLock: false });
+    this.hf3Monitor = new CameraMonitor(options.onHf3State, { allowExposureLock: false });
   }
 
-  getHf3State(): Hf3CameraMonitorSnapshot {
+  getHf3State(): CameraMonitorSnapshot {
     return this.hf3Monitor.getSnapshot();
   }
 

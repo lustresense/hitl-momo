@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Hf3CameraMonitor } from "@/src/app/hf3-camera-monitor";
-import { useR83Camera } from "@/src/app/hooks/useR83Camera";
+import { CameraMonitor } from "@/src/app/camera-monitor";
+import { useCameraLifecycle } from "@/src/app/hooks/useCameraLifecycle";
 import { getSharedStream, resetSharedStreamForTest } from "@/src/camera/shared-stream";
 import { HF3_CAMERA_BLACK_MESSAGE } from "@/src/components/nui-lab/bench/r20-lowlight";
 import type { CpuWorkerResult } from "@/src/components/nui-lab/bench/r20-worker-client";
@@ -124,7 +124,7 @@ function makeWorkerResult(lumaP50: number): CpuWorkerResult {
   };
 }
 
-describe("useR83Camera + Hf3CameraMonitor (R23B-HF3 integration)", () => {
+describe("useCameraLifecycle + CameraMonitor (R23B-HF3 integration)", () => {
   afterEach(() => {
     cleanup();
     resetSharedStreamForTest();
@@ -145,7 +145,7 @@ describe("useR83Camera + Hf3CameraMonitor (R23B-HF3 integration)", () => {
       value: { enumerateDevices, getUserMedia },
     });
 
-    const { result, unmount } = renderHook(() => useR83Camera());
+    const { result, unmount } = renderHook(() => useCameraLifecycle());
     let ok = false;
     await act(async () => {
       ok = await result.current.onCameraToggle(true);
@@ -180,7 +180,7 @@ describe("useR83Camera + Hf3CameraMonitor (R23B-HF3 integration)", () => {
       value: { enumerateDevices: vi.fn().mockResolvedValue([]), getUserMedia },
     });
 
-    const { result, unmount } = renderHook(() => useR83Camera());
+    const { result, unmount } = renderHook(() => useCameraLifecycle());
     await act(async () => {
       const ok = await result.current.onCameraToggle(true);
       expect(ok).toBe(true);
@@ -209,7 +209,7 @@ describe("useR83Camera + Hf3CameraMonitor (R23B-HF3 integration)", () => {
   it("locks manual exposure <= 33.3ms on sustained low FPS (<20) and detects/recovers 2s black frames", async () => {
     const { track, applyConstraints } = makeFakeTrack({ exposureSupport: true });
     const snapshots = [];
-    const monitor = new Hf3CameraMonitor((s) => snapshots.push(s));
+    const monitor = new CameraMonitor((s) => snapshots.push(s));
 
     // Simulate 10 fps (1 frame every 100ms) for 2.6 seconds
     let vt = 0.1;
@@ -255,7 +255,7 @@ describe("useR83Camera + Hf3CameraMonitor (R23B-HF3 integration)", () => {
 
   it("reverts manual exposure back to 'continuous' if FPS stays low for >= 3 seconds", async () => {
     const { track, applyConstraints } = makeFakeTrack({ exposureSupport: true });
-    const monitor = new Hf3CameraMonitor();
+    const monitor = new CameraMonitor();
 
     let vt = 0.1;
     let now = 0;

@@ -7,7 +7,7 @@ import { env } from "@/src/config/env";
 import { WORLD_COPY } from "@/src/domain/copy/world";
 import type { GameController } from "@/src/game/game-controller";
 import type { TurnDirection } from "@/src/game/runtime/creations";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { NuiRing, useDragRelative } from "@/src/nui";
 import {
   DEFAULT_WORLD_BOUNDS,
@@ -29,7 +29,7 @@ export interface PlacementProps {
   readonly worldRef: RefObject<HTMLDivElement | null>;
   readonly overlayHost?: HTMLElement | null;
   readonly gameRef: RefObject<GameController | null>;
-  readonly bubbleRef: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
   readonly onExit: () => void;
   readonly onRedraw: () => void;
 }

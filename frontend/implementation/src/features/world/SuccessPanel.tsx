@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { WORLD_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { getStageGeometry } from "@/src/game/stage-geometry";
 import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
 import { NuiRing } from "@/src/nui";
@@ -13,7 +13,7 @@ import { prefersReducedMotion, useIsoLayoutEffect, usePinnedRingPosition } from 
 export interface SuccessPanelProps {
   readonly stage: number;
   readonly characterDisplayName?: string | null;
-  readonly bubbleRef: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
   readonly onWin?: () => void;
   readonly onLineChange: (line: string) => void;
   readonly onContinue: () => void;

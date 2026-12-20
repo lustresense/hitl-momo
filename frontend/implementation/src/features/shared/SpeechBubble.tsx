@@ -5,19 +5,19 @@ import {
   clamp, parseBubbleSegments, placeBubble, poseRect,
   type AnchorName, type Base, type BubbleLayout, type BubbleSide, type Pose, type Rect,
 } from "./bubble-placement";
-import { useHandReacquireAlert } from "./hand-reacquire-alert";
+import { useHandReacquireAlert } from "./HandReacquireAlert";
 import type { MomoStageHandle } from "./MomoStage";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export interface R83BubbleHandle {
+export interface SpeechBubbleHandle {
   element(): HTMLDivElement | null;
   rect(): Rect | null;
   side(): BubbleSide;
   reposition(): void;
 }
 
-export interface R83BubbleProps {
+export interface SpeechBubbleProps {
   text: string;
   visible?: boolean;
   anchor?: AnchorName;
@@ -33,7 +33,7 @@ export interface R83BubbleProps {
   onLayout?: (layout: BubbleLayout) => void;
 }
 
-export const R83Bubble = forwardRef<R83BubbleHandle, R83BubbleProps>(function R83Bubble(
+export const SpeechBubble = forwardRef<SpeechBubbleHandle, SpeechBubbleProps>(function SpeechBubble(
   { text, visible = true, anchor = "corner", momoRef, getMomoRect, getMomoPose, side, maxWidth, extra, children, className, ariaLive = "polite", onLayout },
   ref,
 ) {

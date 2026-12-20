@@ -9,9 +9,9 @@ import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { WORLD_COPY, formatWorldFailReason, normalizeWorldStage } from "@/src/domain/copy/world";
 import { recordCompletedStage } from "@/src/app/level-progress";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
-import { R83Bubble, type R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { collectScreenObstacles, padRect, resolveSafeMomoSpot } from "@/src/features/shared/momo-safe-flight";
-import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
+import { SkipBar } from "@/src/features/shared/SkipBar";
 import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 import type { AnchorName } from "@/src/features/shared/bubble-placement";
 import { NuiProvider, useOptionalNui } from "@/src/nui";
@@ -62,7 +62,7 @@ function WorldScreenInner({
   const worldRef = useRef<HTMLDivElement | null>(null);
   const vectorLayerRef = useRef<WorldVectorLayerHandle | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
-  const bubbleRef = useRef<R83BubbleHandle | null>(null);
+  const bubbleRef = useRef<SpeechBubbleHandle | null>(null);
 
   const runtime = useWorldRuntime({
     canvasRef, level, snapshot, controller, creations,
@@ -405,7 +405,7 @@ function WorldScreenInner({
         gazeTarget={getThinmanRect}
       />
 
-      <R83Bubble
+      <SpeechBubble
         ref={bubbleRef}
         text={bubble.text}
         visible={!riseBubbleHidden}
@@ -421,7 +421,7 @@ function WorldScreenInner({
           ) : undefined
         }
       />
-      <R83SkipBar visible={devTools} align="right" label={worldSkip.label} onSkip={worldSkip.skip} />
+      <SkipBar visible={devTools} align="right" label={worldSkip.label} onSkip={worldSkip.skip} />
     </section>
   );
 }

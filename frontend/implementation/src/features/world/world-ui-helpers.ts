@@ -13,7 +13,7 @@ import {
   type Rect,
   type RingSide,
 } from "@/src/features/shared/bubble-placement";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 
 export const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -61,7 +61,7 @@ export interface PinnedRingOptions {
   readonly enabled: boolean;
   readonly side: RingSide;
   readonly getAnchorRect: () => Rect | null;
-  readonly bubbleRef?: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef?: RefObject<SpeechBubbleHandle | null>;
   readonly anchorIsBubble?: boolean;
   readonly hintSelector?: string;
 }

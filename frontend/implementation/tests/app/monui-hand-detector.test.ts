@@ -3,7 +3,7 @@ import React from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MonuiHandDetector, type MonuiTelemetry } from "@/src/app/monui-hand-detector";
-import { R83CameraDock } from "@/src/app/R83CameraDock";
+import { CameraDock } from "@/src/app/CameraDock";
 import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/r20-worker-client";
 import { resetSharedStreamForTest, setSharedStream } from "@/src/camera/shared-stream";
 import { NuiProvider, useNui, type NuiController } from "@/src/nui/react";
@@ -506,7 +506,7 @@ describe("MonuiHandDetector (P9a MoNUI-7 integration)", () => {
     expect(statuses[statuses.length - 1]?.state).toBe("error");
   });
 
-  it("R83CameraDock sets imperative data-monui-* attributes on #cam-pip and enforces O-11 cleanup", async () => {
+  it("CameraDock sets imperative data-monui-* attributes on #cam-pip and enforces O-11 cleanup", async () => {
     const worker = new FakeWorker("ready");
     const { stream } = makeFakeStream();
     setSharedStream(stream);
@@ -524,7 +524,7 @@ describe("MonuiHandDetector (P9a MoNUI-7 integration)", () => {
     function DockHarness({ active, showPip }: { active: boolean; showPip: boolean }) {
       renderCount.current += 1;
       nuiRef.current = useNui();
-      return React.createElement(R83CameraDock, { active, showPip });
+      return React.createElement(CameraDock, { active, showPip });
     }
 
     const NuiProviderElement = NuiProvider as React.FC<
@@ -573,7 +573,7 @@ describe("MonuiHandDetector (P9a MoNUI-7 integration)", () => {
     expect(pip.getAttribute("data-monui-pass")).toBeNull();
   });
 
-  it("R83CameraDock detaches HandSource (O-11) when detector emits error state", async () => {
+  it("CameraDock detaches HandSource (O-11) when detector emits error state", async () => {
     vi.stubGlobal("Worker", undefined);
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
@@ -585,7 +585,7 @@ describe("MonuiHandDetector (P9a MoNUI-7 integration)", () => {
     const nuiRef: { current: NuiController | null } = { current: null };
     function ErrorDockHarness() {
       nuiRef.current = useNui();
-      return React.createElement(R83CameraDock, { active: true, showPip: true });
+      return React.createElement(CameraDock, { active: true, showPip: true });
     }
     const NuiProviderElement = NuiProvider as React.FC<
       Omit<React.ComponentProps<typeof NuiProvider>, "children"> & { children?: React.ReactNode }

@@ -54,7 +54,7 @@ function RecapSlotContent({ recap, index }: { readonly recap: LevelRecap; readon
 }
 
 /**
- * Fase 4 (`rekap`): Rekap gaya chat Momo di dalam `R83Bubble`.
+ * Fase 4 (`rekap`): Rekap gaya chat Momo di dalam `SpeechBubble`.
  * Seluruh item & goresan berasal dari `recaps` sesi asli (TANPA data contoh balok/papan/tali),
  * benda terbang masuk dari kiri secara berurutan urut level (`recap.js:15-39`).
  */

@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 describe("test-only window hooks are not installed in production", () => {
   for (const file of [
     "src/app/SketchbookApp.tsx",
-    "src/app/R83SketchbookShell.tsx",
+    "src/app/SketchbookShell.tsx",
     "src/app/hooks/useLevelSession.ts",
-    "src/app/hooks/useR83AppState.ts",
+    "src/app/hooks/useAppState.ts",
     "src/features/canvas/CanvasScreen.tsx",
     "src/features/world/WorldScreen.tsx",
   ]) {

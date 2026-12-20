@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { R83Bubble } from "@/src/features/shared/R83Bubble";
+import { SpeechBubble } from "@/src/features/shared/SpeechBubble";
 import { BUBBLE_GAP, type BubbleLayout, type Rect } from "@/src/features/shared/bubble-placement";
 
-describe("R83Bubble content-box width & extra slot placement", () => {
+describe("SpeechBubble content-box width & extra slot placement", () => {
   const originalInnerWidth = window.innerWidth;
   const originalInnerHeight = window.innerHeight;
 
@@ -33,7 +33,7 @@ describe("R83Bubble content-box width & extra slot placement", () => {
     const layouts: BubbleLayout[] = [];
 
     render(
-      <R83Bubble
+      <SpeechBubble
         text="Ini daftar levelnya. Dekatkan tangan ke pita **Level 1**, lalu cubit dan tarik ke bawah."
         anchor="strip"
         getMomoRect={() => momoRight}
@@ -55,7 +55,7 @@ describe("R83Bubble content-box width & extra slot placement", () => {
   it("renders .has-extra and .r83-bubble__extra children safely when extra content is provided", () => {
     const momoLeft: Rect = { left: 120, top: 250, right: 276, bottom: 480, width: 156, height: 230 };
     render(
-      <R83Bubble
+      <SpeechBubble
         text="Ini tebakanku."
         anchor="side"
         getMomoRect={() => momoLeft}

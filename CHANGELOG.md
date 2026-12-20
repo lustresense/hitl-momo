@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.3-alpha | 2026-12-20 | Perbaikan | `(0.40.3-alpha)` |
 | 0.40.2-alpha | 2026-12-20 | Perbaikan | `(0.40.2-alpha)` |
 | 0.40.1-alpha | 2026-12-20 | Perbaikan | `(0.40.1-alpha)` |
 | 0.40.0-alpha | 2026-12-20 | Fitur | `(0.40.0-alpha)` |
@@ -156,6 +157,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.3-alpha — 2026-12-20 — Perbaikan
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Modularisasi & standardisasi penamaan folder implementation: ganti prefix internal R83/hf3 ke nama domain (SketchbookShell, CameraDock, routes, useAppState, useCameraLifecycle, camera-monitor, SpeechBubble, SkipBar, HandReacquireAlert), ekstrak SketchbookCloudsLayer, sketchbook-smoke-engine, hero-side-renderer, & pond-fx-canvas, bersihkan export usang di ending/index.ts dan backup WebP tak terpakai.
+
+**Commit:** commit berjudul `(0.40.3-alpha)`
+
+**Bukti:** STATIC_ONLY
 
 ---
 

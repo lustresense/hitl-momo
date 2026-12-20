@@ -8,7 +8,7 @@ import { LEVELS } from "@/src/domain/levels";
 import { WORLD_COPY, WORLD_LEVEL_COPY, formatWorldFailReason } from "@/src/domain/copy/world";
 import { CreationStore } from "@/src/game/creation-store";
 import type { FlowController, FlowStateSnapshot } from "@/src/app/state-machine";
-import { R83Bubble } from "@/src/features/shared/R83Bubble";
+import { SpeechBubble } from "@/src/features/shared/SpeechBubble";
 import {
   FailPanel,
   GameplayHud,
@@ -220,7 +220,7 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     expect(nuiCtrl).not.toBeNull();
   });
 
-  it("FailPanel registers 3 Rule B targets (1000 ms) inside R83Bubble and triggers chosen recovery", async () => {
+  it("FailPanel registers 3 Rule B targets (1000 ms) inside SpeechBubble and triggers chosen recovery", async () => {
     vi.useFakeTimers();
     let now = 0;
     const ts = new TestSource(() => now);
@@ -231,7 +231,7 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
 
     render(
       <NuiHarness ts={ts} clock={() => now} onReady={(c) => { ctrl = c; }}>
-        <R83Bubble
+        <SpeechBubble
           text="Thinman kena duri. Cari jalan yang lebih aman."
           visible
           anchor="mid"
@@ -285,10 +285,10 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     const lines: string[] = [];
 
     function SuccessHost() {
-      const bubbleRef = useRef<import("@/src/features/shared/R83Bubble").R83BubbleHandle | null>(null);
+      const bubbleRef = useRef<import("@/src/features/shared/SpeechBubble").SpeechBubbleHandle | null>(null);
       return (
         <>
-          <R83Bubble
+          <SpeechBubble
             ref={bubbleRef}
             text={lines.at(-1) ?? "Menang"}
             visible
@@ -356,7 +356,7 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     function PlacementHost() {
       const canvasRef = useRef<HTMLCanvasElement | null>(null);
       const worldRef = useRef<HTMLDivElement | null>(null);
-      const bubbleRef = useRef<import("@/src/features/shared/R83Bubble").R83BubbleHandle | null>(null);
+      const bubbleRef = useRef<import("@/src/features/shared/SpeechBubble").SpeechBubbleHandle | null>(null);
       const gameRef = useRef({
         setPlacement,
         commitPlacementAt,

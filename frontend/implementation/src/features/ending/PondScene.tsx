@@ -4,7 +4,7 @@ import { useEffect, useRef, type Dispatch, type RefObject } from "react";
 import gsap from "gsap";
 import { ENDING_AI_TALK_LINES } from "@/src/domain/copy/ending";
 import type { MomoStageHandle } from "@/src/features/shared/MomoStage";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { UnderstandRing } from "./UnderstandRing";
 import { screenPxToUnits } from "./end-camera";
 import {
@@ -31,7 +31,7 @@ export interface PondSceneProps {
   readonly heroRef: RefObject<HTMLDivElement | null>;
   readonly artRef: RefObject<HTMLDivElement | null>;
   readonly momoRef: RefObject<MomoStageHandle | null>;
-  readonly bubbleRef: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
   readonly hintRef: RefObject<HTMLDivElement | null>;
   readonly onThinmanPoke: () => void;
 }

@@ -26,7 +26,7 @@ export interface HandReacquireAlertProviderProps {
 
 /**
  * Tracks debounced hand-loss reacquire alert at shell level so the single screen
- * `<MomoStage>` + `<R83Bubble>` flies cleanly to top-center without spawning a second Momo.
+ * `<MomoStage>` + `<SpeechBubble>` flies cleanly to top-center without spawning a second Momo.
  */
 export function HandReacquireAlertProvider({ enabled, children }: HandReacquireAlertProviderProps) {
   const nui = useOptionalNui();

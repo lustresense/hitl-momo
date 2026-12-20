@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import gsap from "gsap";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SketchbookApp } from "@/src/app/SketchbookApp";
-import { resolveR83Route, pathForR83Route } from "@/src/app/r83-routes";
+import { resolveR83Route, pathForR83Route } from "@/src/app/routes";
 import * as copy from "@/src/domain/copy";
 import EndingPage from "@/app/ending/page";
 import { LEVELS } from "@/src/domain/levels";
@@ -78,7 +78,7 @@ describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
     expect(pathForR83Route({ kind: "ending" })).toBe("/ending");
   });
 
-  it("renders R83SketchbookShell on /, /load, /onboarding/cam, /onboarding/card, /levels, /canvas1, and /ending with single #cam-pip", () => {
+  it("renders SketchbookShell on /, /load, /onboarding/cam, /onboarding/card, /levels, /canvas1, and /ending with single #cam-pip", () => {
 
     // 1a. In-dream nickname DreamLoader on / over mounted CoverScreen (single #cam-pip hidden)
     const { unmount } = render(<SketchbookApp />);

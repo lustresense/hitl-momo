@@ -6,7 +6,7 @@ import { PageEdgeWalkers } from "@/src/components/level/PageEdgeWalkers";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { LEVEL_SELECT_COPY } from "@/src/domain/copy/levels";
 import { LEVELS, type LevelDefinition } from "@/src/domain/levels";
-import { MomoStage, R83Bubble, ScreenFrame, type MomoStageHandle } from "@/src/features/shared";
+import { MomoStage, SpeechBubble, ScreenFrame, type MomoStageHandle } from "@/src/features/shared";
 import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui";
 import { RibbonSlot } from "./RibbonSlot";
 import { useRibbonShelf } from "./useRibbonShelf";
@@ -129,7 +129,7 @@ function LevelSelectInner({
 
         {finished && !entryHold ? <PageEdgeWalkers /> : null}
         <MomoStage ref={momoRef} at="corner" expression={shelf.momoExpression} flapKey={shelf.momoFlapKey} pointKey={shelf.momoPointKey} pointSide={shelf.momoPointSide} gazeTarget={shelf.gazeTarget} hidden={entryHold} />
-        <R83Bubble
+        <SpeechBubble
           momoRef={momoRef}
           anchor="strip"
           side={shelf.momoBubbleSide}

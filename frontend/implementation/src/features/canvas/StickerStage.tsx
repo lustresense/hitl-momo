@@ -13,7 +13,7 @@ import {
   placeRing,
   type Rect,
 } from "@/src/features/shared/bubble-placement";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { STAMP_THROW_MS, STICKER_RING_MS, THROW_TRAVEL } from "@/src/nui/core/constants";
 import { NuiRing, useFlick, useOptionalNui } from "@/src/nui/react";
 import { formatObjectLabel } from "./guess-model";
@@ -23,7 +23,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 export interface StickerStageProps {
   readonly stamp: DrawingStamp;
-  readonly bubbleRef?: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef?: RefObject<SpeechBubbleHandle | null>;
   readonly onThrowStart?: () => void;
   readonly testId?: string;
 }

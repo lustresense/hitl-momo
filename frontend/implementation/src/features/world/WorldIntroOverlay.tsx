@@ -7,8 +7,8 @@ import { ThinmanArt } from "@/src/components/ui/ThinmanArt";
 import { WORLD_COPY, WORLD_LEVEL_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
 import type { LevelDefinition } from "@/src/domain/levels";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
-import { R83Bubble, type R83BubbleHandle } from "@/src/features/shared/R83Bubble";
-import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
+import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
+import { SkipBar } from "@/src/features/shared/SkipBar";
 import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 import { getStageGeometry } from "@/src/game/stage-geometry";
 import { HOLD_MS_DEFAULT, NuiProvider, NuiRing, useOptionalNui } from "@/src/nui";
@@ -41,7 +41,7 @@ function WorldIntroContent({
   const chipRef = useRef<HTMLDivElement | null>(null);
   const thinmanRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
-  const bubbleRef = useRef<R83BubbleHandle | null>(null);
+  const bubbleRef = useRef<SpeechBubbleHandle | null>(null);
   const ringHostRef = useRef<HTMLDivElement | null>(null);
 
   const intro = useIntroTimeline({
@@ -126,7 +126,7 @@ function WorldIntroContent({
         gazeTarget={getThinmanRect}
       />
 
-      <R83Bubble
+      <SpeechBubble
         ref={bubbleRef}
         text={intro.bubbleText}
         visible={intro.bubbleVisible}
@@ -152,7 +152,7 @@ function WorldIntroContent({
         </div>
       ) : null}
 
-      <R83SkipBar
+      <SkipBar
         visible={devTools}
         align="right"
         label={WORLD_COPY.intro.sceneLabel(stage)}

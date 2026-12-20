@@ -11,14 +11,14 @@ import {
   placementSignature,
 } from "@/src/features/shared/bubble-placement";
 import type { MomoStageHandle } from "@/src/features/shared/MomoStage";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { NuiRing } from "@/src/nui";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface UnderstandRingProps {
   readonly momoRef: RefObject<MomoStageHandle | null>;
-  readonly bubbleRef: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
   readonly hintRef: RefObject<HTMLDivElement | null>;
   readonly onConfirm: () => void;
 }

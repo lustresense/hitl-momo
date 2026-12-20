@@ -7,8 +7,8 @@ import { LEVELS, type LevelDefinition } from "@/src/domain/levels";
 const lifecycleEvents: string[] = [];
 let currentLevel: LevelDefinition = LEVELS[0]!;
 
-vi.mock("@/src/app/hooks/useR83AppState", () => ({
-  useR83AppState: () => ({
+vi.mock("@/src/app/hooks/useAppState", () => ({
+  useAppState: () => ({
     route: { kind: "level", level: currentLevel },
     characterDisplayName: "Momo",
     classroom: { joinToken: null, joinInfo: null, isJoined: false },
@@ -64,9 +64,9 @@ vi.mock("@/src/features/world", () => ({
   },
 }));
 
-import { R83SketchbookShell } from "@/src/app/R83SketchbookShell";
+import { SketchbookShell } from "@/src/app/SketchbookShell";
 
-describe("R83SketchbookShell <WorldScreen> key remount", () => {
+describe("SketchbookShell <WorldScreen> key remount", () => {
   afterEach(() => {
     cleanup();
     lifecycleEvents.length = 0;
@@ -75,12 +75,12 @@ describe("R83SketchbookShell <WorldScreen> key remount", () => {
 
   it("unmounts and remounts WorldScreen cleanly when activeLevel.levelId changes", () => {
     currentLevel = LEVELS[0]!;
-    const { rerender } = render(<R83SketchbookShell />);
+    const { rerender } = render(<SketchbookShell />);
     expect(screen.getByTestId("mock-world").getAttribute("data-level")).toBe("stage-1-foundation");
     expect(lifecycleEvents).toEqual(["mount:stage-1-foundation"]);
 
     currentLevel = LEVELS[1]!;
-    rerender(<R83SketchbookShell />);
+    rerender(<SketchbookShell />);
     expect(screen.getByTestId("mock-world").getAttribute("data-level")).toBe("stage-2-ambiguity");
     expect(lifecycleEvents).toEqual([
       "mount:stage-1-foundation",

@@ -10,15 +10,15 @@ import {
   MomoStage,
   padRect,
   poseRect,
-  R83Bubble,
+  SpeechBubble,
   rectIntersectionArea,
   resolveSafeMomoSpot,
   ScreenFrame,
   type AnchorName,
   type MomoStageHandle,
-  type R83BubbleHandle,
+  type SpeechBubbleHandle,
 } from "@/src/features/shared";
-import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
+import { SkipBar } from "@/src/features/shared/SkipBar";
 import { SketchbookSmokeCanvas } from "@/src/features/shared/SketchbookSmokeCanvas";
 import { CanvasCursor, HandLegend } from "@/src/nui/react";
 import { GuessPanel, type GuessSubMode } from "./GuessPanel";
@@ -76,7 +76,7 @@ export function CanvasScreen({
   const paperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
-  const bubbleRef = useRef<R83BubbleHandle | null>(null);
+  const bubbleRef = useRef<SpeechBubbleHandle | null>(null);
 
   const [guessSubMode, setGuessSubMode] = useState<GuessSubMode>("top3");
   const [returnedToTop3, setReturnedToTop3] = useState(false);
@@ -437,7 +437,7 @@ export function CanvasScreen({
         pointSide={momoPointSide}
         gazeTarget={gazeTarget}
       />
-      <R83Bubble
+      <SpeechBubble
         ref={bubbleRef}
         anchor={targetAnchor}
         momoRef={momoRef}
@@ -475,7 +475,7 @@ export function CanvasScreen({
         ) : showFirstRecommendation ? (
           <ObjectRecommendationChips items={recommendedObjects} testId="r83-canvas-rec-chips" />
         ) : null}
-      </R83Bubble>
+      </SpeechBubble>
       {stamp && (
         <StickerStage
           key={snapshot.attemptId ?? stamp.label}
@@ -490,7 +490,7 @@ export function CanvasScreen({
         </div>
       )}
       {nui && <HandLegend />}
-      <R83SkipBar visible={devTools} label={skipLabel} onSkip={handleSkip} />
+      <SkipBar visible={devTools} label={skipLabel} onSkip={handleSkip} />
     </ScreenFrame>
   );
 }

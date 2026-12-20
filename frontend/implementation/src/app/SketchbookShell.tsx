@@ -10,22 +10,22 @@ import { CanvasScreen } from "@/src/features/canvas";
 import { WorldIntroOverlay, WorldScreen } from "@/src/features/world";
 import { EndingScreen } from "@/src/features/ending";
 import { HandReacquireAlertProvider, PaperOverlay } from "@/src/features/shared";
-import { R83SkipBar, SkipButtonVisibilityContext } from "@/src/features/shared/R83SkipBar";
+import { SkipBar, SkipButtonVisibilityContext } from "@/src/features/shared/SkipBar";
 import { useSkipButtonVisible } from "@/src/config/skip-button";
 import { DreamLoader } from "@/src/components/onboarding/DreamLoader";
 import { NuiProvider } from "@/src/nui/react";
 import { isLevelUnlocked } from "./level-progress";
 import { subscribeMonuiWarmupStatus, warmMonuiWorker, type MonuiWarmupStatus } from "./monui-worker-warmup";
-import { R83CameraDock, type MonuiDetectorState } from "./R83CameraDock";
+import { CameraDock, type MonuiDetectorState } from "./CameraDock";
 import { getSharedStream, isMediaStreamLive } from "@/src/camera/shared-stream";
-import { readSavedCameraIntent } from "./hooks/useR83Camera";
-import { useR83AppState } from "./hooks/useR83AppState";
+import { readSavedCameraIntent } from "./hooks/useCameraLifecycle";
+import { useAppState } from "./hooks/useAppState";
 
 const ROUTE_NOTICE_STYLE: CSSProperties = { position: "fixed", top: 14, left: "50%", transform: "translateX(-50%)", zIndex: 55 };
 const COVER_HIDDEN_STYLE: CSSProperties = { pointerEvents: "none" };
 
 function R83ActiveView() {
-  const s = useR83AppState();
+  const s = useAppState();
   const dev = devTools();
   const { route } = s;
   const isLoadRoute = route.kind === "load";
@@ -94,7 +94,7 @@ function R83ActiveView() {
   return (
     <HandReacquireAlertProvider enabled={isPostCover && s.camera.cameraActive}>
       <PaperOverlay />
-      <R83CameraDock
+      <CameraDock
         active={s.camera.cameraActive}
         showPip={isPostCover && s.camera.cameraActive}
         cameraStatus={s.camera.cameraState.status}
@@ -115,7 +115,7 @@ function R83ActiveView() {
             modelUrl={env.mediapipeModelUrl}
             onReady={s.handleLoadReady}
           />
-          <R83SkipBar visible={dev} label="Memuat" onSkip={s.handleLoadReady} />
+          <SkipBar visible={dev} label="Memuat" onSkip={s.handleLoadReady} />
         </>
       ) : null}
 
@@ -165,7 +165,7 @@ function R83ActiveView() {
             onSelectLevel={s.handleSelectLevel}
             onOpenTutorial={s.handleOpenTutorial}
           />
-          <R83SkipBar
+          <SkipBar
             visible={dev}
             label="Pilih level"
             onSkip={() => {
@@ -231,7 +231,7 @@ function R83ActiveView() {
  * Membungkus seluruh alur Sampul -> Tutorial -> Pilih Level -> Kanvas -> Dunia -> Penutup
  * di dalam 1 `NuiProvider` tunggal dan 1 `WebcamHandDetector` tunggal (O-11).
  */
-export function R83SketchbookShell() {
+export function SketchbookShell() {
   const [hydrated, setHydrated] = useState(false);
   /** Satu-satunya saklar tombol "Lewati" (admin > bawaan build). Lihat docs/SKIP_BUTTON.md. */
   const skipVisible = useSkipButtonVisible();

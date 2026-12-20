@@ -37,7 +37,7 @@ function writeSavedCameraIntent(wanted: boolean): void {
   }
 }
 
-export interface R83CameraHandle {
+export interface CameraLifecycleHandle {
   readonly cameraActive: boolean;
   readonly cameraState: CoverScreenCameraState;
   readonly onCameraToggle: (nextOn: boolean, deviceId?: string) => Promise<boolean>;
@@ -72,7 +72,7 @@ function stopStreamTracks(stream: MediaStream | null): void {
  * Coordinates the single shared MediaStream across CoverScreen and persistent #cam-pip (O-11).
  * Never prompts for camera permission outside explicit user consent / toggle.
  */
-export function useR83Camera(): R83CameraHandle {
+export function useCameraLifecycle(): CameraLifecycleHandle {
   const streamRef = useRef<MediaStream | null>(null);
   const mountedRef = useRef(true);
   const [selectedDeviceId, setSelectedDeviceId] = useState("");

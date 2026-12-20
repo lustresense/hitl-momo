@@ -5,8 +5,8 @@ import gsap from "gsap";
 import type { CenterOfPageProps } from "@/src/features/shared/screen-types";
 import { ENDING_COPY, ENDING_FINISH_LINES } from "@/src/domain/copy/ending";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
-import { R83Bubble, type R83BubbleHandle } from "@/src/features/shared/R83Bubble";
-import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
+import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
+import { SkipBar } from "@/src/features/shared/SkipBar";
 import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 import type { EndingTarget } from "@/src/features/shared/bubble-placement";
 import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui";
@@ -60,7 +60,7 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
   const heroRef = useRef<HTMLDivElement | null>(null);
   const heroArtRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
-  const bubbleRef = useRef<R83BubbleHandle | null>(null);
+  const bubbleRef = useRef<SpeechBubbleHandle | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
   const pokeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pokeTweenRef = useRef<gsap.core.Tween | null>(null);
@@ -206,7 +206,7 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
           endingTarget={readEndingTarget}
         />
 
-        <R83Bubble
+        <SpeechBubble
           ref={bubbleRef}
           text={display.bubbleText}
           visible={display.bubbleVisible}
@@ -227,7 +227,7 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
           ) : state.phase === "akhir" && state.akhirSubPhase === "waiting-back" ? (
             <BackToCoverRing onConfirm={handleConfirmBack} disabled={state.completed} />
           ) : null}
-        </R83Bubble>
+        </SpeechBubble>
 
         <div
           ref={hintRef}
@@ -240,7 +240,7 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
         </div>
       </div>
       <HandLegend />
-      <R83SkipBar visible={devTools} align="right" label={ENDING_SKIP_LABELS[state.phase]} onSkip={handleEndingSkip} />
+      <SkipBar visible={devTools} align="right" label={ENDING_SKIP_LABELS[state.phase]} onSkip={handleEndingSkip} />
     </ScreenFrame>
   );
 }

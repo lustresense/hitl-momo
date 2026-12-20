@@ -3,8 +3,8 @@
 import { useMemo, type ReactNode } from "react";
 import { resolveCharacterDisplayName } from "@/src/config/character-tokens";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
-import { MomoStage, R83Bubble, ScreenFrame } from "@/src/features/shared";
-import { R83SkipBar } from "@/src/features/shared/R83SkipBar";
+import { MomoStage, SpeechBubble, ScreenFrame } from "@/src/features/shared";
+import { SkipBar } from "@/src/features/shared/SkipBar";
 import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui/react";
 import { CardCanvasTools } from "./CardCanvasTools";
 import { CardSafeDanger } from "./CardSafeDanger";
@@ -192,7 +192,7 @@ function TutorialScreenInner({
         pointSide={tl.momoPointSide}
         gazeTarget={tl.gazeTarget}
       />
-      <R83Bubble
+      <SpeechBubble
         momoRef={tl.momoRef}
         anchor={tl.momoAnchor}
         side={tl.bubbleSide}
@@ -212,7 +212,7 @@ function TutorialScreenInner({
         }
       />
       <HandLegend />
-      <R83SkipBar visible={devTools} label={tl.skipLabel} onSkip={tl.skip} />
+      <SkipBar visible={devTools} label={tl.skipLabel} onSkip={tl.skip} />
     </ScreenFrame>
   );
 }

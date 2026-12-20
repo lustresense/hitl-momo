@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useR83AppState } from "@/src/app/hooks/useR83AppState";
+import { useAppState } from "@/src/app/hooks/useAppState";
 import { isStageCompleted, recordCompletedStage } from "@/src/app/level-progress";
-import { R83SketchbookShell } from "@/src/app/R83SketchbookShell";
+import { SketchbookShell } from "@/src/app/SketchbookShell";
 
 function resetState(path = "/") {
   window.localStorage.clear();
@@ -44,7 +44,7 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
     vi.stubGlobal("fetch", fetchMock);
     window.history.replaceState(null, "", "/?join=kelas-404");
 
-    const { result } = renderHook(() => useR83AppState());
+    const { result } = renderHook(() => useAppState());
     expect(result.current.classroom.joinToken).toBe("kelas-404");
     expect(result.current.rulerConfirmed).toBe(false);
 
@@ -102,7 +102,7 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
     vi.stubGlobal("fetch", fetchMock);
     window.history.replaceState(null, "", "/?join=kelas-same");
 
-    const { result } = renderHook(() => useR83AppState());
+    const { result } = renderHook(() => useAppState());
     await vi.waitFor(() => expect(result.current.classroom.joinInfo?.class_name).toBe("Kelas 3A"));
 
     await act(async () => {
@@ -147,7 +147,7 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
     vi.stubGlobal("fetch", fetchMock);
     window.history.replaceState(null, "", "/?join=kelas-shared");
 
-    const { result } = renderHook(() => useR83AppState());
+    const { result } = renderHook(() => useAppState());
     await vi.waitFor(() => expect(result.current.classroom.joinInfo?.class_name).toBe("Kelas 4B"));
 
     await act(async () => {
@@ -206,7 +206,7 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
     vi.stubGlobal("fetch", fetchMock);
     window.history.replaceState(null, "", "/?join=kelas-end");
 
-    const { result } = renderHook(() => useR83AppState());
+    const { result } = renderHook(() => useAppState());
     await vi.waitFor(() => expect(result.current.classroom.joinInfo?.class_name).toBe("Kelas 5C"));
 
     await act(async () => {
@@ -252,7 +252,7 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
     vi.stubGlobal("fetch", fetchMock);
     window.history.replaceState(null, "", "/?join=kelas-penuh");
 
-    const { result } = renderHook(() => useR83AppState());
+    const { result } = renderHook(() => useAppState());
     await vi.waitFor(() => expect(result.current.classroom.joinInfo?.class_name).toBe("Kelas Penuh"));
 
     let caught: unknown = null;
@@ -273,13 +273,13 @@ describe("r8.3 classroom joinToken and session lifecycle", () => {
 
   it("leaves non-join flows untouched (hasJoinToken=false has joinStatus='none' and no StudentRulerSelector)", () => {
     window.history.replaceState(null, "", "/");
-    render(<R83SketchbookShell />);
+    render(<SketchbookShell />);
     expect(screen.getByTestId("dream-loader")).toBeTruthy();
     expect(screen.getByTestId("r83-entry-name-input")).toBeTruthy();
     expect(screen.queryByTestId("dream-loader-skip")).toBeNull();
     expect(screen.queryByRole("slider", { name: "Nomor absen" })).toBeNull();
 
-    const { result } = renderHook(() => useR83AppState());
+    const { result } = renderHook(() => useAppState());
     expect(result.current.classroom.joinToken).toBeNull();
     expect(result.current.joinStatus).toBe("none");
   });

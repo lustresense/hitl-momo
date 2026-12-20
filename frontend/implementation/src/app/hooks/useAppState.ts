@@ -15,10 +15,10 @@ import { consumeFreshUnlock, isLevelUnlocked, resetLevelProgress } from "../leve
 import {
   deriveR83CanvasPhase, deriveR83WorldPhase, getLevelById, listCompletedStages,
   normalizeR83Pathname, readBrowserPathname, resolveR83Route, safeExitFlowToLevelEntry, type R83Route,
-} from "../r83-routes";
+} from "../routes";
 import { useClassroomSession } from "./useClassroomSession";
 import { recapFromFlow, useLevelSession } from "./useLevelSession";
-import { useR83Camera } from "./useR83Camera";
+import { useCameraLifecycle } from "./useCameraLifecycle";
 
 const FINAL_STAGE = 3;
 
@@ -37,13 +37,13 @@ const deriveJoinStatus = (isJoined: boolean, token: string | null, err: string |
  * Orchestrates navigation, FlowController session, classroom context, camera/hand pipeline,
  * sticker handoff, and ending recaps for the r8.3 shell without touching legacy flag=0 code.
  */
-export function useR83AppState() {
+export function useAppState() {
   const characterDisplayName = resolveCharacterDisplayName(process.env.NEXT_PUBLIC_CHARACTER_DISPLAY_NAME ?? DEFAULT_CHARACTER_NAME);
   const [initialJoinToken] = useState(readBrowserJoinToken);
   const classroom = useClassroomSession({ initialJoinToken });
   const classroomRef = useRef(classroom);
   classroomRef.current = classroom;
-  const camera = useR83Camera();
+  const camera = useCameraLifecycle();
 
   const [pathname, setPathname] = useState<string>(readBrowserPathname);
   const [routeNotice, setRouteNotice] = useState<string | null>(null);

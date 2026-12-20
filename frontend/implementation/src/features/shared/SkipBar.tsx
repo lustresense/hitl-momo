@@ -11,7 +11,7 @@ export const SkipButtonVisibilityContext = createContext<boolean | null>(null);
 /** Satu tekanan = satu adegan: tekanan beruntun yang lebih rapat dari ini diabaikan. */
 const SKIP_REPEAT_GUARD_MS = 250;
 
-export interface R83SkipBarProps {
+export interface SkipBarProps {
   readonly label: string;
   readonly onSkip: () => void;
   readonly visible?: boolean;
@@ -26,14 +26,14 @@ export interface R83SkipBarProps {
  * Selalu diabaikan NUI (`#skipbar`, `data-nui-off`).
  * Alt+Q sama dengan menekan tombolnya (kursor mouse disembunyikan saat mode tangan).
  */
-export function R83SkipBar({
+export function SkipBar({
   label,
   onSkip,
   visible = true,
   align = "center",
   buttonLabel = "Lewati ›",
   buttonTestId = "r83-skipbar-btn",
-}: R83SkipBarProps) {
+}: SkipBarProps) {
   const shellDecision = useContext(SkipButtonVisibilityContext);
   const shown = shellDecision ?? visible;
   const lastPressRef = useRef<{ label: string; at: number } | null>(null);

@@ -7,7 +7,7 @@ import { MonuiHandDetector, type MonuiTelemetry } from "./monui-hand-detector";
 
 export type MonuiDetectorState = "idle" | "starting" | "ready" | "error";
 
-export interface R83CameraDockProps {
+export interface CameraDockProps {
   /** True while user has camera enabled (attaches single HandLandmarker O-11). */
   readonly active: boolean;
   /** False on Cover where CoverCameraCard owns visible video; true on subsequent screens. */
@@ -54,7 +54,7 @@ function resetIdleMonuiAttributes(el: HTMLDivElement | null): void {
  * Uses a dedicated off-screen capture `<video>` so Cover's `display: none` PIP never suspends decoding,
  * and mirrors `getSharedStream()` directly onto `#cam-pip > video` when visible.
  */
-export function R83CameraDock({ active, showPip, cameraStatus = "idle", cameraError = null, onDetectorState, onToggleCamera }: R83CameraDockProps) {
+export function CameraDock({ active, showPip, cameraStatus = "idle", cameraError = null, onDetectorState, onToggleCamera }: CameraDockProps) {
   const nui = useNui();
   const pipRef = useRef<HTMLDivElement | null>(null);
   const captureVideoRef = useRef<HTMLVideoElement | null>(null);

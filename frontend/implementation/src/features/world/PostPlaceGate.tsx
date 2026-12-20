@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import { WORLD_COPY, WORLD_LEVEL_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
 import type { AnchorName } from "@/src/features/shared/bubble-placement";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { NuiRing } from "@/src/nui";
 import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
 import { SKY_TRANSITION_DURATIONS } from "./sky-transition";
@@ -21,7 +21,7 @@ export interface PostPlaceBubbleSpec {
 export interface PostPlaceGateProps {
   readonly mode: PostPlaceMode;
   readonly stage: number;
-  readonly bubbleRef: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
   readonly onStartRising: () => void;
   readonly onRiseComplete: () => void;
   readonly onStartPlay: () => void;

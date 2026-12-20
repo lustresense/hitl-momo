@@ -13,7 +13,7 @@ import {
   placeRing,
   type Rect,
 } from "@/src/features/shared/bubble-placement";
-import type { R83BubbleHandle } from "@/src/features/shared/R83Bubble";
+import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { HOLD_MS_DECISION } from "@/src/nui/core/constants";
 import { NuiRing, useOptionalNui, useNuiStatus } from "@/src/nui/react";
 
@@ -22,7 +22,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 export interface GuessRingProps {
   readonly visible: boolean;
   readonly getDrawingRect: () => Rect | null;
-  readonly bubbleRef?: RefObject<R83BubbleHandle | null>;
+  readonly bubbleRef?: RefObject<SpeechBubbleHandle | null>;
   readonly onSubmit: () => void;
   readonly testId?: string;
 }

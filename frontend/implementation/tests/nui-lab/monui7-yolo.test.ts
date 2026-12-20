@@ -1,5 +1,5 @@
 /**
- * Unit tests for MoNUI-7 YOLO module (`tests/nui-lab/monui7-yolo.test.ts`).
+ * Unit tests for MoNUI-7 YOLO module (`tests/nui-lab/hand-yolo-adapter.test.ts`).
  *
  * Enforces T21:
  * - Letterbox math and coordinate inversion back to [0, 1] frame space.
@@ -24,7 +24,7 @@ import {
   parseYoloOutput,
   unletterboxBox,
   verifySha256,
-} from "../../src/components/nui-lab/bench/monui7-yolo";
+} from "../../src/components/nui-lab/bench/hand-yolo-adapter";
 
 describe("MoNUI-7 YOLO (T21) Unit Tests", () => {
   it("letterboxes 640x360 (16:9) correctly into 320x320 with pad 114", () => {
@@ -184,7 +184,7 @@ describe("MoNUI-7 YOLO (T21) Unit Tests", () => {
   });
 
   it("verifies SHA-256 correctly (matches on valid, fails on mismatch)", async () => {
-    const testData = new TextEncoder().encode("monui7-yolo-sha256-test");
+    const testData = new TextEncoder().encode("hand-yolo-adapter-sha256-test");
     const expected = "287531930fc90d76bf8f826b3f328cca0e900a70ff3e4905b800544908fc668c";
 
     const ok = await verifySha256(testData, expected);

@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_R19_MODEL_URL, fetchR19Model, validateR19Model, type R19FetchResponse } from "@/src/components/nui-lab/r19/r19_loader";
-import { R19_FEATURE_COUNT, R19_LABELS } from "@/src/components/nui-lab/r19/r19_features";
-import type { R19ExportedModel } from "@/src/components/nui-lab/r19/r19_model";
+import { DEFAULT_R19_MODEL_URL, fetchR19Model, validateR19Model, type R19FetchResponse } from "@/src/components/nui-lab/r19/gesture-model-loader";
+import { R19_FEATURE_COUNT, R19_LABELS } from "@/src/components/nui-lab/r19/gesture-features";
+import type { R19ExportedModel } from "@/src/components/nui-lab/r19/gesture-model";
 
 function readRealModelRaw(): R19ExportedModel {
   const modelPath = fileURLToPath(new URL("../../public/models/r19-pistol-model.json", import.meta.url));

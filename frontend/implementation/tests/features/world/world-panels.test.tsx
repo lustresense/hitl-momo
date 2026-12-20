@@ -609,9 +609,9 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     expect(controller.recordGameplayAttempt).toHaveBeenCalledWith("fail");
   });
 
-  it("world.css delegates shared .sticker .sheet/.tape to 202-style2-surfaces.css without legacy ink borders and stays scoped under [data-ui='style-2']", () => {
+  it("world.css delegates shared .sticker .sheet/.tape to surfaces.css without legacy ink borders and stays scoped under [data-ui='style-2']", () => {
     const css = readFileSync(resolve(process.cwd(), "src/features/world/world.css"), "utf8");
-    const surfacesCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
+    const surfacesCss = readFileSync(resolve(process.cwd(), "app/styles/surfaces.css"), "utf8");
     expect(css).not.toMatch(/mix-blend-mode\s*:/i);
     expect(css).not.toMatch(/backdrop-filter\s*:/i);
     expect(surfacesCss).toContain('[data-ui="style-2"] .sticker .sheet');

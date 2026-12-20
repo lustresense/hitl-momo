@@ -5,8 +5,8 @@ import {
   motionGatedTemporalEmaInPlace,
   reinhardExposureLutInPlace,
   sepMedian5RgbaInPlace,
-} from "@/src/components/nui-lab/bench/r20-lowlight";
-import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/r20-worker-client";
+} from "@/src/components/nui-lab/bench/lowlight-enhancer";
+import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/hand-worker-client";
 import { WorkerOwnerGuard, type WorkerPoint3 } from "@/src/components/nui-lab/bench/worker-owner-guard";
 
 function makeHandAt(wx: number, wy: number, size = 0.20): WorkerPoint3[] {

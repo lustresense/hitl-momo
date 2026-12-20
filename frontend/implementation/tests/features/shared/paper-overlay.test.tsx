@@ -15,11 +15,11 @@ import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 
 const ROOT_DIR = path.resolve(__dirname, "../../..");
 const R83_CSS_FILES = [
-  "app/styles/200-style2-fonts.css",
-  "app/styles/201-style2-tokens.css",
-  "app/styles/202-style2-surfaces.css",
-  "app/styles/203-style2-nui.css",
-  "app/styles/204-style2-momo.css",
+  "app/styles/fonts.css",
+  "app/styles/tokens.css",
+  "app/styles/surfaces.css",
+  "app/styles/nui.css",
+  "app/styles/momo.css",
 ] as const;
 
 function splitSelectors(prelude: string): string[] {
@@ -207,9 +207,9 @@ describe("r8.3 fonts & CSS performance guardrails", () => {
     }
   });
 
-  it("keeps 202-style2-surfaces.css free of mix-blend-mode and backdrop-filter (§5.6)", () => {
+  it("keeps surfaces.css free of mix-blend-mode and backdrop-filter (§5.6)", () => {
     const paperCss = fs.readFileSync(
-      path.join(ROOT_DIR, "app/styles/202-style2-surfaces.css"),
+      path.join(ROOT_DIR, "app/styles/surfaces.css"),
       "utf8",
     );
     expect(paperCss).not.toMatch(/mix-blend-mode\s*:/i);
@@ -262,8 +262,8 @@ describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => 
     expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo [stroke="#2E0D06" i]').length).toBeGreaterThan(0);
     expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo [stroke="#380C02" i]').length).toBeGreaterThan(0);
 
-    const paperCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/202-style2-surfaces.css"), "utf8");
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
+    const paperCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/surfaces.css"), "utf8");
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/momo.css"), "utf8");
 
     // Preserve existing sandbox selectors & add MomoEngine selectors
     expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .root > path[fill="#2E0D06" i]');
@@ -285,8 +285,8 @@ describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => 
     expect(momoCss).toContain('[data-ui="style-2"] .r83-momo .root');
   });
 
-  it("SEDANG-2: 204-style2-momo.css defines [data-side=\"down\"]::after, .is-visible, .has-extra, and .r83-bubble__extra", () => {
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
+  it("SEDANG-2: momo.css defines [data-side=\"down\"]::after, .is-visible, .has-extra, and .r83-bubble__extra", () => {
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/momo.css"), "utf8");
 
     expect(momoCss).toMatch(
       /\[data-ui="style-2"\] \.r83-bubble\[data-side="down"\]::after\s*\{[^}]*top:\s*-11px;[^}]*bottom:\s*auto;[^}]*left:\s*var\(--tail-x,\s*50%\);|\[data-ui="style-2"\] \.r83-bubble\[data-side="down"\]::after\s*\{[^}]*left:\s*var\(--tail-x,\s*50%\);[^}]*top:\s*-11px;[^}]*bottom:\s*auto;[^}]*transform:\s*translateX\(-50%\) rotate\(45deg\);[^}]*border-left:[^}]*border-top:/,
@@ -305,8 +305,8 @@ describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => 
     );
   });
 
-  it("SEDANG-3: 203-style2-nui.css dims/grays .r83-cursor-pencil and .r83-cursor-eraser when #hand-cursor is lost or frozen", () => {
-    const nuiCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/203-style2-nui.css"), "utf8");
+  it("SEDANG-3: nui.css dims/grays .r83-cursor-pencil and .r83-cursor-eraser when #hand-cursor is lost or frozen", () => {
+    const nuiCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/nui.css"), "utf8");
 
     expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor.is-lost .hc-ring');
     expect(nuiCss).toContain('[data-ui="style-2"] #hand-cursor[data-frozen="true"] .hc-ring');
@@ -319,8 +319,8 @@ describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => 
     );
   });
 
-  it("SEDANG-4: 204-style2-momo.css hides #cam-pip and .r83-cam-pip placeholder pseudo-elements when .has-video is active", () => {
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
+  it("SEDANG-4: momo.css hides #cam-pip and .r83-cam-pip placeholder pseudo-elements when .has-video is active", () => {
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/momo.css"), "utf8");
 
     expect(momoCss).toContain('[data-ui="style-2"] .r83-cam-pip.has-video::before');
     expect(momoCss).toContain('[data-ui="style-2"] .r83-cam-pip.has-video::after');
@@ -332,7 +332,7 @@ describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => 
   });
 
   it("overrides legacy #app constraints and restores content-box on .r83-bubble / #su-bubble", () => {
-    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/204-style2-momo.css"), "utf8");
+    const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/momo.css"), "utf8");
 
     expect(momoCss).toMatch(
       /\[data-ui="style-2"\] #app\s*\{[^}]*max-width:\s*none;[^}]*margin:\s*0;[^}]*padding:\s*0;/,

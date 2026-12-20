@@ -1,6 +1,6 @@
 /**
- * R22 Unit Tests for Pure-TS Causal Temporal Classifier (`bench/r22-temporal.ts`).
- * Covers Contract K5 (`r22-temporal-146d-v1`), Contract K6 validation, causal ring buffer,
+ * R22 Unit Tests for Pure-TS Causal Temporal Classifier (`bench/temporal-filter.ts`).
+ * Covers Contract K5 (`temporal-filter-146d-v1`), Contract K6 validation, causal ring buffer,
  * loss-timeout reset, owner-jump reset, non-monotonic timestamp reset, and fail-closed NO_HAND.
  */
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import {
   computeDerivedQualityGate,
   validateR22TemporalModel,
   type R22ExportedTemporalModel,
-} from "@/src/components/nui-lab/bench/r22-temporal";
+} from "@/src/components/nui-lab/bench/temporal-filter";
 import { ASPECT, cls, pistolSkeleton } from "./lab-rig";
 
 function makeTinyTemporalModel(windowSize: 3 | 5 | 8): R22ExportedTemporalModel {

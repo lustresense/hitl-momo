@@ -16,7 +16,7 @@ import {
   R22_DIM_RECOVERY_LUMA,
   R22_GLARE_NEAR_WHITE_WARN_PCT,
   R22_NOISE_MAD_WARN_MAX,
-} from "./r20-lowlight";
+} from "./lowlight-enhancer";
 import type {
   ActiveWindowSummary,
   BenchEvent,

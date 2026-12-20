@@ -3,11 +3,11 @@
  * Legacy pre-Style-2.0 stylesheets and neobrutalist base layers have been removed.
  * See contexts/can/DECISIONS.md (D-20261217-01) for design history.
  */
-@import "./styles/200-style2-fonts.css";
-@import "./styles/201-style2-tokens.css";
-@import "./styles/202-style2-surfaces.css";
-@import "./styles/203-style2-nui.css";
-@import "./styles/204-style2-momo.css";
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/surfaces.css";
+@import "./styles/nui.css";
+@import "./styles/momo.css";
 
 * {
   box-sizing: border-box;

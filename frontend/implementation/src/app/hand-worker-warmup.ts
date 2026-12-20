@@ -1,4 +1,4 @@
-import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/r20-worker-client";
+import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/hand-worker-client";
 
 export interface MonuiWorkerOptions {
   readonly wasmRoot: string;
@@ -151,7 +151,7 @@ function failPending(entry: PendingEntry, err: unknown, reason: string): void {
 }
 
 /**
- * Downloads MediaPipe WASM + HandLandmarker model inside `r20-hand.worker.ts` and
+ * Downloads MediaPipe WASM + HandLandmarker model inside `hand.worker.ts` and
  * runs blank-frame cold-start inference once. Safe to call from multiple routes.
  */
 export async function warmMonuiWorker(opts: MonuiWorkerOptions): Promise<void> {

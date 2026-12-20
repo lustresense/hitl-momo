@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LabAnalyzer, type LabSnapshot } from "@/src/components/nui-lab/lab-analyzer";
-import { R19RuntimePipeline } from "@/src/components/nui-lab/r19/r19_integrated";
+import { R19RuntimePipeline } from "@/src/components/nui-lab/r19/gesture-integrated";
 import {
   ASPECT,
   MEDIAN_SKELETONS,

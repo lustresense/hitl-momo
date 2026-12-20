@@ -15,7 +15,7 @@ import { useSkipButtonVisible } from "@/src/config/skip-button";
 import { DreamLoader } from "@/src/components/onboarding/DreamLoader";
 import { NuiProvider } from "@/src/nui/react";
 import { isLevelUnlocked } from "./level-progress";
-import { subscribeMonuiWarmupStatus, warmMonuiWorker, type MonuiWarmupStatus } from "./monui-worker-warmup";
+import { subscribeMonuiWarmupStatus, warmMonuiWorker, type MonuiWarmupStatus } from "./hand-worker-warmup";
 import { CameraDock, type MonuiDetectorState } from "./CameraDock";
 import { getSharedStream, isMediaStreamLive } from "@/src/camera/shared-stream";
 import { readSavedCameraIntent } from "./hooks/useCameraLifecycle";

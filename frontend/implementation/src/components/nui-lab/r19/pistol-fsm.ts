@@ -25,14 +25,14 @@ import {
   steerInput,
   type DirectionInput,
   type SteerZone,
-} from "./pistol_types";
-import { DEFAULT_LAB_ASPECT } from "./pistol_types";
-import type { Landmark } from "./pistol_types";
+} from "./pistol-types";
+import { DEFAULT_LAB_ASPECT } from "./pistol-types";
+import type { Landmark } from "./pistol-types";
 import {
   classifyPistolGeometry,
   type PistolClassification,
   type PistolGeometricState,
-} from "./pistol_geometry";
+} from "./pistol-geometry";
 
 export type PistolJumpPolicy = "J1_hold" | "J2_edge_single" | "J3_pulse_consumed";
 

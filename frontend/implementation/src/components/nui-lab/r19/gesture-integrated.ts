@@ -9,12 +9,12 @@
  *  - `PistolVirtualKeyFSM` (`J3_pulse_consumed`, `RIGHT -> RIGHT+JUMP -> RIGHT` horizontal continuity, phase barrier)
  *  - R18 action safety guards (`isSafeEraseFrame`, `isSafePinchFrame`, `SafeSwipeGuard`) vetoed against false triggers
  */
-import type { DirectionInput, Landmark, SteerZone } from "./pistol_types";
-import { SafeSwipeGuard, isSafeEraseFrame, isSafePinchFrame, type HandPose } from "./r19_safety_guards";
-import { classifyPistolGeometry, type PistolClassification, type PistolGeometricState } from "./pistol_geometry";
-import { DEFAULT_PISTOL_FSM_CONFIG, PistolVirtualKeyFSM, type PistolFsmConfig, type PistolFsmStep } from "./pistol_fsm";
-import { R19_LABELS, R19FeatureTracker, type R19Label } from "./r19_features";
-import { R19Classifier, type R19ExportedModel } from "./r19_model";
+import type { DirectionInput, Landmark, SteerZone } from "./pistol-types";
+import { SafeSwipeGuard, isSafeEraseFrame, isSafePinchFrame, type HandPose } from "./gesture-safety-guards";
+import { classifyPistolGeometry, type PistolClassification, type PistolGeometricState } from "./pistol-geometry";
+import { DEFAULT_PISTOL_FSM_CONFIG, PistolVirtualKeyFSM, type PistolFsmConfig, type PistolFsmStep } from "./pistol-fsm";
+import { R19_LABELS, R19FeatureTracker, type R19Label } from "./gesture-features";
+import { R19Classifier, type R19ExportedModel } from "./gesture-model";
 
 const NO_INPUT: DirectionInput = { left: false, right: false, jump: false };
 

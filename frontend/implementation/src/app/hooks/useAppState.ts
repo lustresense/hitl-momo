@@ -9,7 +9,7 @@ import { DEFAULT_CHARACTER_NAME, resolveCharacterDisplayName } from "@/src/confi
 import type { LevelDefinition } from "@/src/domain/levels";
 import type { CoverCompleteResult } from "@/src/features/cover";
 import { normalizeName } from "@/src/features/cover/name/normalize-name";
-import { useFlowSnapshot } from "@/src/hooks/use-flow";
+import { useFlowSnapshot } from "@/src/hooks/useFlow";
 import type { DrawingSurface } from "@/src/input";
 import { consumeFreshUnlock, isLevelUnlocked, resetLevelProgress } from "../level-progress";
 import {

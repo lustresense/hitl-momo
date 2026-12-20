@@ -1,5 +1,5 @@
 /**
- * MoNUI-7 YOLO Module for Web Worker (`bench/monui7-yolo.ts`).
+ * MoNUI-7 YOLO Module for Web Worker (`bench/hand-yolo-adapter.ts`).
  *
  * Implements T21:
  * - Letterboxing to 320x320 with padding 114.

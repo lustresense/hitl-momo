@@ -583,7 +583,7 @@ describe("TutorialScreen r8.3 parity (P4)", () => {
 describe("tutorial.css Style 2.0 cleanliness & scoping parity", () => {
   it("scopes all rules under [data-ui=\"style-2\"] with zero legacy neobrutalist :where(...) fallbacks", () => {
     const tutCss = readFileSync(resolve(process.cwd(), "src/features/tutorial/tutorial.css"), "utf8");
-    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
+    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/surfaces.css"), "utf8");
     const stripped = tutCss.replace(/\/\*[\s\S]*?\*\//g, "");
 
     const selectors = [...stripped.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim());
@@ -592,7 +592,7 @@ describe("tutorial.css Style 2.0 cleanliness & scoping parity", () => {
       expect(sel.startsWith('[data-ui="style-2"]'), sel).toBe(true);
     }
 
-    // Style 2.0 surfaces own card/tutorial visuals in 202-style2-surfaces.css
+    // Style 2.0 surfaces own card/tutorial visuals in surfaces.css
     expect(paperCss).toContain('[data-ui="style-2"] .tut-face,');
     expect(paperCss).toContain('[data-ui="style-2"] .tut-back {');
     expect(paperCss).toContain("border-radius: 20px 0 0 20px;");

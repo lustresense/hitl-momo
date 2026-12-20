@@ -93,11 +93,11 @@ import {
   STEER_JUMP_STRAIGHT_MIN_DEG,
   STEER_WALK_DEG,
   type SteerZone,
-} from "./r19/pistol_types";
-import { R19_LABELS, type R19Label } from "./r19/r19_features";
-import { R19RuntimePipeline } from "./r19/r19_integrated";
-import { validateR19Model } from "./r19/r19_loader";
-import type { R19ExportedModel } from "./r19/r19_model";
+} from "./r19/pistol-types";
+import { R19_LABELS, type R19Label } from "./r19/gesture-features";
+import { R19RuntimePipeline } from "./r19/gesture-integrated";
+import { validateR19Model } from "./r19/gesture-model-loader";
+import type { R19ExportedModel } from "./r19/gesture-model";
 
 export {
   ActionIntentResolver,

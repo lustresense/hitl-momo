@@ -46,7 +46,7 @@
   background: var(--nb-paper);
 }
 
-/* ---------- Button structural base (visual surface in 202-style2-surfaces.css) ---------- */
+/* ---------- Button structural base (visual surface in surfaces.css) ---------- */
 [data-ui="style-2"] .nb-btn {
   display: inline-flex;
   align-items: center;

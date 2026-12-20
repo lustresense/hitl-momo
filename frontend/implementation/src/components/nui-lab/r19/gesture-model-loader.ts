@@ -2,8 +2,8 @@
  * Runtime validation and strict fail-closed loader for exported R19 Pistol MLP models.
  * Never falls back to legacy R17/R18 models on network, HTTP, JSON, or dimension errors.
  */
-import { R19_FEATURE_COUNT, R19_LABELS } from "./r19_features";
-import type { R19ExportedModel } from "./r19_model";
+import { R19_FEATURE_COUNT, R19_LABELS } from "./gesture-features";
+import type { R19ExportedModel } from "./gesture-model";
 
 export const DEFAULT_R19_MODEL_URL = "/models/r19-pistol-model.json";
 

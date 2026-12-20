@@ -9,7 +9,7 @@
  *  - Adds causal `thumb_open_delta` (~100 ms ring buffer) to capture `POINT_READY <-> POINT_PRESS`
  *    transitions without lookahead while cleanly outputting `has_history = 0` on static frames.
  */
-import { thumbLateral, withAspect, type Landmark } from "./pistol_types";
+import { thumbLateral, withAspect, type Landmark } from "./pistol-types";
 
 export const R19_LABELS = ["POINT_READY", "POINT_PRESS", "OTHER"] as const;
 export type R19Label = (typeof R19_LABELS)[number];

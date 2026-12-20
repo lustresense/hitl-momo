@@ -56,14 +56,14 @@ import {
   analyzeFrameLuma,
   isBacklightCandidateR22B,
   isGlareCandidateR22B,
-} from "@/src/components/nui-lab/bench/r20-lowlight";
-import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/r20-worker-client";
+} from "@/src/components/nui-lab/bench/lowlight-enhancer";
+import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/hand-worker-client";
 import { BENCH_EXPORT_SCHEMA, BENCH_EXPORT_SCHEMA_V2_1, BENCH_EXPORT_SCHEMA_V2_2 } from "@/src/components/nui-lab/bench/schema";
 import { deriveConditionTags, TrialAggregator } from "@/src/components/nui-lab/bench/stats";
 import { MemoryBenchStore } from "@/src/components/nui-lab/bench/store";
 import { LabAnalyzer, LAST_COMMAND_HAND_LOST_CLEAR_MS, LAST_COMMAND_TTL_MS } from "@/src/components/nui-lab/lab-analyzer";
 import { NuiLabPage } from "@/src/components/nui-lab/NuiLabPage";
-import { validateR19Model } from "@/src/components/nui-lab/r19/r19_loader";
+import { validateR19Model } from "@/src/components/nui-lab/r19/gesture-model-loader";
 import type { Landmark } from "@/src/input/types";
 import { MEDIAN_SKELETONS, pinchSkeleton, placeHand, type Skeleton } from "../input/realistic-hands";
 

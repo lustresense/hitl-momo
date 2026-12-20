@@ -1,5 +1,5 @@
 /**
- * MoNUI-7 Momo Pemandu (Momo Guide) State Machine (`bench/monui7-momo-guide.ts`).
+ * MoNUI-7 Momo Pemandu (Momo Guide) State Machine (`bench/momo-guide.ts`).
  *
  * Implements Lampiran B (variant canvas):
  * - Guides the user into proper hand positioning and lighting before and during drawing.

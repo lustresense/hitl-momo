@@ -42,7 +42,7 @@ vi.mock("@/src/camera/landmarker-warmup", () => ({
   }),
 }));
 
-vi.mock("@/src/app/monui-worker-warmup", () => ({
+vi.mock("@/src/app/hand-worker-warmup", () => ({
   warmMonuiWorker: vi.fn(async () => undefined),
   subscribeMonuiWarmupStatus: vi.fn((cb: (s: { kind: string; message?: string }) => void) => {
     mocks.workerListeners.add(cb);

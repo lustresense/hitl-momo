@@ -1,5 +1,5 @@
 /**
- * Main-thread controller for the NUI Lab CPU-only MediaPipe Web Worker (`r20-worker-client.ts`).
+ * Main-thread controller for the NUI Lab CPU-only MediaPipe Web Worker (`hand-worker-client.ts`).
  *
  * Guarantees (R22 Contracts K1/K2 & W01–W08):
  *  - Zero GPU delegate: worker hardcodes `delegate: "CPU"`.
@@ -17,12 +17,12 @@ import {
   STALE_FRAME_THRESHOLD_MS,
   type CameraFrameTick,
 } from "./frame-scheduler";
-import type { AutoPreprocessStatus } from "./r20-lowlight";
+import type { AutoPreprocessStatus } from "./lowlight-enhancer";
 import type {
   LabWorkerInboundMsg,
   LabWorkerOutboundMsg,
   WorkerLumaStats,
-} from "./r20-hand.worker";
+} from "./hand.worker";
 import type {
   OwnerFailClosedReason,
   OwnerGuardPolicy,
@@ -32,7 +32,7 @@ import type {
   WorkerPoint3,
 } from "./worker-owner-guard";
 
-export type { WorkerLumaStats } from "./r20-hand.worker";
+export type { WorkerLumaStats } from "./hand.worker";
 export type {
   OwnerFailClosedReason,
   OwnerGuardPolicy,
@@ -286,7 +286,7 @@ export class LabCpuWorkerClient {
 
     const w = this.opts.createWorker
       ? this.opts.createWorker()
-      : new Worker(new URL("./r20-hand.worker.ts", import.meta.url), { type: "module" });
+      : new Worker(new URL("./hand.worker.ts", import.meta.url), { type: "module" });
     this.worker = w;
 
     return new Promise<void>((resolve, reject) => {

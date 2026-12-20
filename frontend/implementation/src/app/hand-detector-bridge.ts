@@ -1,12 +1,12 @@
 import { classifyCameraError, messageFor } from "@/src/camera/messages";
 import { getSharedStream } from "@/src/camera/shared-stream";
 import { startLabCamera } from "@/src/components/nui-lab/lab-camera";
-import type { CpuWorkerResult, LabCpuWorkerClient } from "@/src/components/nui-lab/bench/r20-worker-client";
+import type { CpuWorkerResult, LabCpuWorkerClient } from "@/src/components/nui-lab/bench/hand-worker-client";
 import { env } from "@/src/config/env";
 import { WebcamHandDetector } from "@/src/nui/dev/webcam-hand-detector";
 import type { HandDetector, HandFrame, HandLandmark } from "@/src/nui/sources/hand-detector";
 import { CameraMonitor, type CameraMonitorSnapshot } from "./camera-monitor";
-import { claimMonuiWorker } from "./monui-worker-warmup";
+import { claimMonuiWorker } from "./hand-worker-warmup";
 
 const WASM_ROOT = "/mediapipe/wasm";
 
@@ -59,7 +59,7 @@ function workerTelemetry(res: CpuWorkerResult, yoloEnabled: boolean, yoloAutoOff
 }
 
 /**
- * Adapter `HandDetector` berbasis mechanism `main` (`LabCpuWorkerClient` + `r20-hand.worker.ts`):
+ * Adapter `HandDetector` berbasis mechanism `main` (`LabCpuWorkerClient` + `hand.worker.ts`):
  * 1x CPU HandLandmarker di Web Worker, HF3 auto-preprocess cahaya redup, dan MoNUI-7 YOLO Rescue FSM
  * (gagal-tertutup bila model ONNX tidak ada). Jatuh aman ke `WebcamHandDetector` jika Worker gagal init.
  */

@@ -22,8 +22,8 @@ import {
   probeCameraExposureCapabilities,
   reinhardWithSoftKneeInPlace,
   suppressShadowChromaNoiseInPlace,
-} from "@/src/components/nui-lab/bench/r20-lowlight";
-import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/r20-worker-client";
+} from "@/src/components/nui-lab/bench/lowlight-enhancer";
+import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/hand-worker-client";
 import {
   WorkerOwnerGuard,
   createR22OwnerGuard,

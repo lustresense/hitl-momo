@@ -11,7 +11,7 @@ import {
   subscribeMonuiWarmupStatus,
   warmMonuiWorker,
   type MonuiWarmupStatus,
-} from "@/src/app/monui-worker-warmup";
+} from "@/src/app/hand-worker-warmup";
 import { normalizeName } from "@/src/features/cover/name/normalize-name";
 import "./DreamLoader.css";
 

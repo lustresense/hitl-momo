@@ -3,7 +3,7 @@
  * Supports both linear Logistic Regression (`layers.length === 1`) and dense ReLU MLPs
  * with z-score standardization + temperature-calibrated softmax.
  */
-import { R19_FEATURE_COUNT, R19_LABELS, type R19Label } from "./r19_features";
+import { R19_FEATURE_COUNT, R19_LABELS, type R19Label } from "./gesture-features";
 
 export interface R19ExportedModel {
   name: string;

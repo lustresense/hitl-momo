@@ -2,8 +2,8 @@
  * Standalone R19 Action Safety Guards (`SafeSwipeGuard`, `isSafeEraseFrame`, `isSafePinchFrame`)
  * matching `r18/candidates/ux1_candidates.ts` without external repo imports.
  */
-import { pistolGeometryMetrics } from "./pistol_geometry";
-import { thumbLateral, withAspect, type FingerState, type Landmark } from "./pistol_types";
+import { pistolGeometryMetrics } from "./pistol-geometry";
+import { thumbLateral, withAspect, type FingerState, type Landmark } from "./pistol-types";
 
 export type HandPose =
   | "none"

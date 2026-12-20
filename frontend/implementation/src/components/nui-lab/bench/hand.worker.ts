@@ -1,5 +1,5 @@
 /**
- * NUI Lab Dedicated Web Worker for CPU-Only MediaPipe HandLandmarker (`r20-hand.worker.ts`).
+ * NUI Lab Dedicated Web Worker for CPU-Only MediaPipe HandLandmarker (`hand.worker.ts`).
  *
  * Enforces R22 Contracts K2 & W01–W08 invariants:
  *  - 100% CPU-only (`baseOptions.delegate = "CPU"`, zero WebGL/GPU delegate).
@@ -10,7 +10,7 @@
  *  - Propagates `captureFrameId`, `processedFrameId`, `captureTimestampMs`, `numHandsActive`,
  *    `initSetOptionsCalls`, `runtimeSetOptionsCalls`, `ownerTrack`, and full pre-LUT `lumaStats`
  *    (`mean`, `center`, `p10`, `p50`, `p95`, `nearWhiteHandPct`, `blurProxy`, `noiseProxy`,
- *    `isBacklight`, `passUsed`) using `r20-lowlight.ts` `analyzeFrameLuma`.
+ *    `isBacklight`, `passUsed`) using `lowlight-enhancer.ts` `analyzeFrameLuma`.
  *  - Always calls `bitmap.close()` in `finally` to prevent memory leaks over long sessions.
  *  - Deduplicates `hand_landmarker.task` via CacheStorage so restarts/navigation never re-download 7.8 MB.
  */
@@ -31,7 +31,7 @@ import {
   type AutoPreprocessStatus,
   type FrameLumaDiagnostics,
   type NormalizedBBox,
-} from "./r20-lowlight";
+} from "./lowlight-enhancer";
 import {
   WorkerOwnerGuard,
   type OwnerFailClosedReason,
@@ -46,7 +46,7 @@ import {
   type RescueState,
   computeCropSquareFromBox,
   unmapLandmarksFromCrop,
-} from "./monui7-rescue";
+} from "./hand-rescue";
 import type { PreprocessMode } from "./schema";
 import {
   YOLO_MODEL_URL,
@@ -54,7 +54,7 @@ import {
   verifySha256,
   letterboxRgbaToNchw,
   parseYoloOutput,
-} from "./monui7-yolo";
+} from "./hand-yolo-adapter";
 
 let ortModule: any = null;
 
@@ -73,14 +73,14 @@ async function getOrt(): Promise<any> {
         return ortModule;
       }
     } catch (e) {
-      console.warn("[monui7-yolo] importScripts failed:", e);
+      console.warn("[hand-yolo-adapter] importScripts failed:", e);
     }
   }
   try {
     ortModule = await import(/* webpackIgnore: true */ "onnxruntime-web");
     return ortModule;
   } catch (e) {
-    console.warn("[monui7-yolo] dynamic import failed:", e);
+    console.warn("[hand-yolo-adapter] dynamic import failed:", e);
     return null;
   }
 }
@@ -312,18 +312,18 @@ async function ensureYoloSession(): Promise<void> {
       if (typeof fetch === "undefined") return;
       const resp = await fetch(YOLO_MODEL_URL);
       if (!resp.ok) {
-        console.warn("[monui7-yolo] Request ONNX gagal, HTTP:", resp.status);
+        console.warn("[hand-yolo-adapter] Request ONNX gagal, HTTP:", resp.status);
         return;
       }
       const buf = await resp.arrayBuffer();
       const valid = await verifySha256(buf, YOLO_MODEL_SHA256);
       if (!valid) {
-        console.warn("[monui7-yolo] SHA-256 model tidak valid, fail-closed");
+        console.warn("[hand-yolo-adapter] SHA-256 model tidak valid, fail-closed");
         return;
       }
       const ort = await getOrt();
       if (!ort) {
-        console.warn("[monui7-yolo] onnxruntime-web tidak tersedia");
+        console.warn("[hand-yolo-adapter] onnxruntime-web tidak tersedia");
         return;
       }
       if (ort.env?.wasm) {
@@ -333,9 +333,9 @@ async function ensureYoloSession(): Promise<void> {
       yoloSession = await ort.InferenceSession.create(new Uint8Array(buf), {
         executionProviders: ["wasm"],
       });
-      console.log("[monui7-yolo] Sesi onnxruntime-web berhasil dibuat. Model verified:", YOLO_MODEL_SHA256);
+      console.log("[hand-yolo-adapter] Sesi onnxruntime-web berhasil dibuat. Model verified:", YOLO_MODEL_SHA256);
     } catch (e) {
-      console.warn("[monui7-yolo] Gagal inisialisasi onnxruntime-web:", e);
+      console.warn("[hand-yolo-adapter] Gagal inisialisasi onnxruntime-web:", e);
     }
   })();
   return yoloLoadingPromise;
@@ -836,7 +836,7 @@ workerScope.onmessage = async (ev: MessageEvent<LabWorkerInboundMsg>) => {
                 }
               }
             } catch (err) {
-              console.warn("[monui7-yolo] Inference error:", err);
+              console.warn("[hand-yolo-adapter] Inference error:", err);
             }
           }
           const yoloDur = performance.now() - tYolo0;

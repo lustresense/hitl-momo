@@ -1,5 +1,5 @@
 /**
- * MoNUI-7 Rescue State Machine (`bench/monui7-rescue.ts`).
+ * MoNUI-7 Rescue State Machine (`bench/hand-rescue.ts`).
  *
  * Implements Lampiran A:
  * - States: NORMAL, SEARCH, RESCUE_TRACK, POSITION_ONLY, LOST

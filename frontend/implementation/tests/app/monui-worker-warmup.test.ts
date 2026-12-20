@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/r20-worker-client";
+import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/hand-worker-client";
 import {
   claimMonuiWorker,
   getMonuiWarmupStatus,
@@ -8,7 +8,7 @@ import {
   subscribeMonuiWarmupStatus,
   warmMonuiWorker,
   type MonuiWarmupStatus,
-} from "@/src/app/monui-worker-warmup";
+} from "@/src/app/hand-worker-warmup";
 
 const OPTS = {
   wasmRoot: "/mediapipe/wasm",
@@ -112,7 +112,7 @@ class FakeWarmupWorker {
   }
 }
 
-describe("monui-worker-warmup (cold-start preload + 0-ms claim)", () => {
+describe("hand-worker-warmup (cold-start preload + 0-ms claim)", () => {
   afterEach(() => {
     resetMonuiWarmupForTest();
     FakeWarmupWorker.instances = [];

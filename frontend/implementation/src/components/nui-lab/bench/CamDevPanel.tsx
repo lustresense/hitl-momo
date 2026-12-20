@@ -8,7 +8,7 @@
  * Every change logs `CAMERA_SETTING_CHANGED{before, after}` to the active benchmark session.
  */
 import { useEffect, useRef, useState } from "react";
-import { probeCameraExposureCapabilities, type CameraExposureCapabilities } from "./r20-lowlight";
+import { probeCameraExposureCapabilities, type CameraExposureCapabilities } from "./lowlight-enhancer";
 
 export interface CamDevSettingChange {
   setting: string;

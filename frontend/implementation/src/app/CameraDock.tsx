@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { getSharedStream, isMediaStreamLive, subscribeSharedStream } from "@/src/camera/shared-stream";
 import { PipHand, useNui } from "@/src/nui/react";
-import { MonuiHandDetector, type MonuiTelemetry } from "./monui-hand-detector";
+import { MonuiHandDetector, type MonuiTelemetry } from "./hand-detector-bridge";
 
 export type MonuiDetectorState = "idle" | "starting" | "ready" | "error";
 

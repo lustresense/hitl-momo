@@ -1,7 +1,7 @@
 /*
  * Layar Tutorial Tiga Kartu (Style 2.0) — port persis dari Style 2.0
  * 100% di-scope di bawah [data-ui="style-2"].
- * Seluruh permukaan kartu dan kontrol mengikuti Style 2.0 (202-style2-surfaces.css) tanpa fallback neobrutalis lama.
+ * Seluruh permukaan kartu dan kontrol mengikuti Style 2.0 (surfaces.css) tanpa fallback neobrutalis lama.
  */
 
 [data-ui="style-2"] .tut {

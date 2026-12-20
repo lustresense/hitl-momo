@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CanvasCursor, NuiProvider, useNui, useNuiStatus, useNuiTarget } from "@/src/nui/react";
 import { RING_SVG_RADIUS_PX } from "@/src/nui/core/constants";
 import type { HandFrame } from "@/src/nui/sources/hand-detector";
-import { MonuiHandDetector, type MonuiTelemetry } from "@/src/app/monui-hand-detector";
+import { MonuiHandDetector, type MonuiTelemetry } from "@/src/app/hand-detector-bridge";
 import {
   TASK_BENCH_SCHEMA, buildProtocol, jitterPx, judgeTrial, summarize, toCsv,
   type DistanceCm, type LightingCondition, type TaskKind, type TaskSpec, type TrialRecord,

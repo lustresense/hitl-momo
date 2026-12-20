@@ -1,5 +1,5 @@
 /**
- * Unit tests for MoNUI-7 Rescue State Machine (`tests/nui-lab/monui7-rescue.test.ts`).
+ * Unit tests for MoNUI-7 Rescue State Machine (`tests/nui-lab/hand-rescue.test.ts`).
  *
  * Enforces T22 & Lampiran A:
  * - NORMAL -> miss >= 100ms -> SEARCH
@@ -30,7 +30,7 @@ import {
   computeCropSquareFromBox,
   computeCropSquareFromLandmarks,
   unmapLandmarksFromCrop,
-} from "../../src/components/nui-lab/bench/monui7-rescue";
+} from "../../src/components/nui-lab/bench/hand-rescue";
 
 function makeDummyPoints(n = 21, base = 0.5): Array<{ x: number; y: number; z: number }> {
   const pts: Array<{ x: number; y: number; z: number }> = [];

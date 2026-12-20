@@ -1,7 +1,7 @@
 /**
- * R22 Pure-TypeScript CPU Causal Temporal Buffer & Classifier (`r22-temporal.ts`).
+ * R22 Pure-TypeScript CPU Causal Temporal Buffer & Classifier (`temporal-filter.ts`).
  *
- * Implements Contract K5 (`r22-temporal-146d-v1`), Contract K6 (honest metadata + model
+ * Implements Contract K5 (`temporal-filter-146d-v1`), Contract K6 (honest metadata + model
  * validation), and §A2 behind-interface compatibility with `PistolSource` / `PoseSource`.
  *
  * Strict runtime guarantees:
@@ -14,11 +14,11 @@
  *    or sudden wrist teleport (`maxJumpNorm`), while masking short `NO_HAND` tracking blinks
  *    (`<= lossResetMs`) via `valid_frame_mask = 0` and returning fail-closed outputs.
  */
-import { thumbLateral, withAspect, type Landmark } from "../r19/pistol_types";
-import { R19_FEATURE_COUNT, R19_FEATURE_NAMES, R19_LABELS, R19FeatureTracker, type R19Label } from "../r19/r19_features";
+import { thumbLateral, withAspect, type Landmark } from "../r19/pistol-types";
+import { R19_FEATURE_COUNT, R19_FEATURE_NAMES, R19_LABELS, R19FeatureTracker, type R19Label } from "../r19/gesture-features";
 
-export const R22_TEMPORAL_ENCODER_VERSION = "r22-temporal-146d-v1" as const;
-export const R22_TEMPORAL_FEATURE_DIM = 146; // 82D r19_features + 63D dt-norm velocity + 1D valid_frame_mask
+export const R22_TEMPORAL_ENCODER_VERSION = "temporal-filter-146d-v1" as const;
+export const R22_TEMPORAL_FEATURE_DIM = 146; // 82D gesture-features + 63D dt-norm velocity + 1D valid_frame_mask
 
 export type R22LabelSource = "MODEL_PREDICTION" | "RULE_DERIVED" | "USER_ACTION" | "DATASET_GT" | "UNKNOWN";
 export type R22CanvasPoseLabel = "FIST" | "ONE" | "TWO" | "FIVE" | "OTHER";
@@ -96,7 +96,7 @@ export function computeDerivedQualityGate(
   let sizeScore = clamp((palmScale - 0.02) / 0.1, 0, 1);
   let lowQualityWarning = false;
   if (hint) {
-    // Thresholds aligned with r20-lowlight.ts (R22_BLUR_SHARPNESS_WARN_MIN=40, R22_GLARE_NEAR_WHITE_WARN_PCT=8.0, R22_NOISE_MAD_WARN_MAX=5.0)
+    // Thresholds aligned with lowlight-enhancer.ts (R22_BLUR_SHARPNESS_WARN_MIN=40, R22_GLARE_NEAR_WHITE_WARN_PCT=8.0, R22_NOISE_MAD_WARN_MAX=5.0)
     if (typeof hint.blurProxy === "number" && Number.isFinite(hint.blurProxy) && hint.blurProxy < 40) {
       lowQualityWarning = true;
       sizeScore *= 0.85;
@@ -142,7 +142,7 @@ export interface TemporalFeatureStep {
 }
 
 /**
- * Stateful causal K5 `r22-temporal-146d-v1` feature extractor matching Python `R22TemporalFeatureExtractorPy`
+ * Stateful causal K5 `temporal-filter-146d-v1` feature extractor matching Python `R22TemporalFeatureExtractorPy`
  * to `< 1e-6` numerical parity.
  */
 export class R22TemporalFeatureExtractor {

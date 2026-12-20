@@ -132,9 +132,9 @@ describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
     expect(document.querySelectorAll("#cam-pip")).toHaveLength(1);
   });
 
-  it("styles #cam-pip as fixed bottom-left under [data-ui='style-2'] in 204-style2-momo.css (single owner)", () => {
-    const momoCss = readFileSync(resolve(process.cwd(), "app/styles/204-style2-momo.css"), "utf8");
-    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
+  it("styles #cam-pip as fixed bottom-left under [data-ui='style-2'] in momo.css (single owner)", () => {
+    const momoCss = readFileSync(resolve(process.cwd(), "app/styles/momo.css"), "utf8");
+    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/surfaces.css"), "utf8");
     expect(momoCss).toMatch(/\[data-ui="style-2"\] \.r83-cam-pip,\s*\[data-ui="style-2"\] #cam-pip\s*\{[^}]*position:\s*fixed;/);
     expect(momoCss).toMatch(/\[data-ui="style-2"\] \.r83-cam-pip,\s*\[data-ui="style-2"\] #cam-pip\s*\{[^}]*box-shadow:\s*var\(--lc-sh\);/);
     expect(paperCss).not.toContain('[data-ui="style-2"] #cam-pip');

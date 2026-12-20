@@ -27,7 +27,7 @@ import { MemoryBenchStore } from "@/src/components/nui-lab/bench/store";
 import { ChunkWriter } from "@/src/components/nui-lab/bench/writer";
 import { LabTelemetryBridge } from "@/src/components/nui-lab/bench/canvas-tracker";
 import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
-import { validateR19Model } from "@/src/components/nui-lab/r19/r19_loader";
+import { validateR19Model } from "@/src/components/nui-lab/r19/gesture-model-loader";
 import { loadRealR19Model, pistolSkeleton } from "./lab-rig";
 
 const APP = { version: "0.26.0-alpha-test", gitCommit: "testsha" };

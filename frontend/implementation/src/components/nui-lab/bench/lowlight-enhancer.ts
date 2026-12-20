@@ -1,5 +1,5 @@
 /**
- * R20/R22 CPU Photometric Preprocessing & Quality Diagnostics (`r20-lowlight.ts`).
+ * R20/R22 CPU Photometric Preprocessing & Quality Diagnostics (`lowlight-enhancer.ts`).
  *
  * Existing A4v2 Pipeline Inventory (preserved intact; NOT renamed to A5 — Acceptance ID P01):
  *   1. 320px downscale (`R20_ENHANCE_WIDTH = 320`)

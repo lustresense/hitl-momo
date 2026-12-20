@@ -314,7 +314,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
 
     const coverCamCss = readFileSync(resolve(process.cwd(), "src/features/cover/cover-camera.css"), "utf8");
     const coverCss = readFileSync(resolve(process.cwd(), "src/features/cover/cover.css"), "utf8");
-    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/202-style2-surfaces.css"), "utf8");
+    const paperCss = readFileSync(resolve(process.cwd(), "app/styles/surfaces.css"), "utf8");
 
     expect(coverCamCss).toContain('[data-ui="style-2"].r83-cover-root #camera.toggle-card');
     expect(coverCamCss).not.toContain('[data-ui="style-2"] .r83-cover-root');

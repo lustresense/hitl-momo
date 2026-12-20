@@ -1,6 +1,6 @@
 /*
  * Pilih Level (Style 2.0) — port persis dari Style 2.0, 100% scoped di bawah [data-ui="style-2"].
- * Seluruh pita dan ring mengikuti Style 2.0 (202-style2-surfaces.css) tanpa fallback neobrutalis lama.
+ * Seluruh pita dan ring mengikuti Style 2.0 (surfaces.css) tanpa fallback neobrutalis lama.
  */
 
 [data-ui="style-2"] { --nb-display: clamp(64px, 8vw, 96px); }

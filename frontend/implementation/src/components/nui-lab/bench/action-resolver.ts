@@ -31,8 +31,8 @@ import {
   fingerDiagnosticStatesAspect,
   pistolGeometryMetrics,
   type PistolGeometryMetrics,
-} from "../r19/pistol_geometry";
-import { DEFAULT_LAB_ASPECT, thumbLateral, withAspect } from "../r19/pistol_types";
+} from "../r19/pistol-geometry";
+import { DEFAULT_LAB_ASPECT, thumbLateral, withAspect } from "../r19/pistol-types";
 import {
   DEFAULT_CANVAS_PRESET_ID,
   getCanvasPreset,

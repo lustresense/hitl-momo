@@ -18,8 +18,8 @@ import {
   thumbLateral,
   withAspect,
   type FingerState,
-} from "./pistol_types";
-import type { Landmark } from "./pistol_types";
+} from "./pistol-types";
+import type { Landmark } from "./pistol-types";
 
 export type PistolGeometricState = "POINT_READY" | "POINT_PRESS" | "OTHER";
 

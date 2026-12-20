@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.4-alpha | 2026-12-20 | Perbaikan | `(0.40.4-alpha)` |
 | 0.40.3-alpha | 2026-12-20 | Perbaikan | `(0.40.3-alpha)` |
 | 0.40.2-alpha | 2026-12-20 | Perbaikan | `(0.40.2-alpha)` |
 | 0.40.1-alpha | 2026-12-20 | Perbaikan | `(0.40.1-alpha)` |
@@ -157,6 +158,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.4-alpha — 2026-12-20 — Perbaikan
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Standardisasi penuh sisa penamaan CSS & modul implementation: app/styles/fonts.css..momo.css (hapus prefix 200-style2-*), hand-detector-bridge, hand-worker-warmup, useFlow, serta seluruh modul bench/ & r19/ (kebab-case murni) dengan verifikasi 0 broken import CSS/TS/Worker/aset.
+
+**Commit:** commit berjudul `(0.40.4-alpha)`
+
+**Bukti:** STATIC_ONLY
 
 ---
 

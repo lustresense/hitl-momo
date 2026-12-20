@@ -34,7 +34,7 @@ import {
   MomoGuideFSM,
   MOMO_GUIDE_TEXTS,
   type MomoGuideState,
-} from "./bench/monui7-momo-guide";
+} from "./bench/momo-guide";
 import {
   LabAnalyzer,
   type LabDiagnostics,
@@ -53,8 +53,8 @@ import {
   type R19TelemetryState,
 } from "./lab-metrics";
 import { countHandRoles } from "./lab-roles";
-import type { FingerState } from "./r19/pistol_types";
-import { validateR19Model } from "./r19/r19_loader";
+import type { FingerState } from "./r19/pistol-types";
+import { validateR19Model } from "./r19/gesture-model-loader";
 import {
   BenchSessionBar,
   useBenchConsent,
@@ -113,8 +113,8 @@ import {
   probeCameraExposureCapabilities,
   type AutoPreprocessStatus,
   type CameraExposureCapabilities,
-} from "./bench/r20-lowlight";
-import { LabCpuWorkerClient, type CpuWorkerResult, type WorkerOwnerTrack } from "./bench/r20-worker-client";
+} from "./bench/lowlight-enhancer";
+import { LabCpuWorkerClient, type CpuWorkerResult, type WorkerOwnerTrack } from "./bench/hand-worker-client";
 import type { BenchEvent, CameraProfile, EngineId, EventType, PreprocessMode, TruthLabel } from "./bench/schema";
 import { quantile } from "./bench/stats";
 import "./NuiLabPage.css";

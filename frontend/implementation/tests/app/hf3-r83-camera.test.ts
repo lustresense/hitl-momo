@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CameraMonitor } from "@/src/app/camera-monitor";
 import { useCameraLifecycle } from "@/src/app/hooks/useCameraLifecycle";
 import { getSharedStream, resetSharedStreamForTest } from "@/src/camera/shared-stream";
-import { HF3_CAMERA_BLACK_MESSAGE } from "@/src/components/nui-lab/bench/r20-lowlight";
-import type { CpuWorkerResult } from "@/src/components/nui-lab/bench/r20-worker-client";
+import { HF3_CAMERA_BLACK_MESSAGE } from "@/src/components/nui-lab/bench/lowlight-enhancer";
+import type { CpuWorkerResult } from "@/src/components/nui-lab/bench/hand-worker-client";
 
 function makeFakeTrack(options: {
   deviceId?: string;

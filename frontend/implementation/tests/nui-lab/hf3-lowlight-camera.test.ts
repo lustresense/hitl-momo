@@ -24,11 +24,11 @@ import {
   HF3_CAMERA_BLACK_MESSAGE,
   computeTargetExposureTimeFor30Fps,
   probeCameraExposureCapabilities,
-} from "@/src/components/nui-lab/bench/r20-lowlight";
+} from "@/src/components/nui-lab/bench/lowlight-enhancer";
 import {
   MOMO_ASK_LIGHT_LOW_FPS_TEXT,
   MomoGuideFSM,
-} from "@/src/components/nui-lab/bench/monui7-momo-guide";
+} from "@/src/components/nui-lab/bench/momo-guide";
 import { BenchSessionManager } from "@/src/components/nui-lab/bench/manager";
 import { MemoryBenchStore } from "@/src/components/nui-lab/bench/store";
 import { buildEngineConfig } from "@/src/components/nui-lab/bench/engines";

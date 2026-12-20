@@ -255,6 +255,9 @@ export function PondScene({
         <img
           src="/assets/stages/stage_final_water_front.webp"
           alt=""
+          width={1200}
+          height={675}
+          decoding="async"
           className="sb-lake-front-img"
           draggable={false}
         />

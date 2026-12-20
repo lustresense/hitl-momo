@@ -221,6 +221,7 @@
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  contain: layout style paint;
 }
 [data-ui="style-2"] .sb-clouds-layer {
   position: absolute;
@@ -243,6 +244,7 @@
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+  contain: layout style paint;
 }
 [data-ui="style-2"] .sb-smoke-layer--stage3 {
   z-index: 2;

@@ -34,6 +34,20 @@ export interface HeroSideRenderer {
   stand(face?: 1 | -1): void;
 }
 
+function mountTrustedSvg(container: HTMLElement, svgMarkup: string): void {
+  if (typeof DOMParser === "undefined") {
+    container.replaceChildren();
+    return;
+  }
+  const doc = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
+  const svgRoot = doc.documentElement;
+  if (!svgRoot || svgRoot.tagName.toLowerCase() === "parsererror") {
+    container.replaceChildren();
+    return;
+  }
+  container.replaceChildren(container.ownerDocument.importNode(svgRoot, true));
+}
+
 export function createHeroSideRenderer(
   heroEl: HTMLElement,
   artEl: HTMLElement,
@@ -59,7 +73,7 @@ export function createHeroSideRenderer(
         },
         dt,
       );
-      artEl.innerHTML = adapter.renderSvg(st.face);
+      mountTrustedSvg(artEl, adapter.renderSvg(st.face));
       currentFace = st.face;
       heroEl.classList.toggle("flip", st.face < 0);
     },
@@ -67,7 +81,7 @@ export function createHeroSideRenderer(
       currentFace = face;
       adapter.reset();
       adapter.update({ x: 0, y: 0, vx: 0, vy: 0, grounded: true, facing: face }, 0.016);
-      artEl.innerHTML = adapter.renderSvg(face);
+      mountTrustedSvg(artEl, adapter.renderSvg(face));
       heroEl.classList.toggle("flip", face < 0);
     },
   };

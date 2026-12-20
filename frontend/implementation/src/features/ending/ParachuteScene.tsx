@@ -242,6 +242,9 @@ export function ParachuteScene({
           ref={chuteImgRef}
           src="/assets/stages/parachute.webp"
           alt=""
+          width={170}
+          height={145}
+          decoding="async"
           className="sb-chute-img"
           draggable={false}
         />

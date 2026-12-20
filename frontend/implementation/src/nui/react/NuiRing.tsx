@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, type CSSProperties, type MouseEvent } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { OwnerIcon, type OwnerIconName } from "@/src/components/ui/owner-icons";
 import { ringAriaLabel } from "@/src/domain/copy/nui";
 import { RING_SVG_RADIUS_PX } from "../core/constants";
@@ -97,6 +97,15 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
     triggerFire();
   };
 
+  const handleNonCamKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || nuiStatus.handAttached) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerFire();
+    }
+  };
+
   useEffect(
     () => () => {
       if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
@@ -128,6 +137,7 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
       aria-valuenow={0}
       data-testid={testId}
       onClick={handleNonCamClick}
+      onKeyDown={handleNonCamKeyDown}
       onContextMenu={preventContext}
     >
       <span className="thumb-confirm__face">

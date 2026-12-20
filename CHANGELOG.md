@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.2-alpha | 2026-12-20 | Perbaikan | `(0.40.2-alpha)` |
 | 0.40.1-alpha | 2026-12-20 | Perbaikan | `(0.40.1-alpha)` |
 | 0.40.0-alpha | 2026-12-20 | Fitur | `(0.40.0-alpha)` |
 | 0.39.1-alpha | 2026-12-17 | Dokumen | `(0.39.1-alpha)` |
@@ -155,6 +156,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.2-alpha — 2026-12-20 — Perbaikan
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Audit modern-web-guidance & security-guidance: ganti innerHTML SVG di pond-timeline dengan DOMParser+replaceChildren, tambah width/height/decoding/fetchPriority di semua WebP stage & ending, hapus aria-label div non-role + fix pauseRef awan, tambah aktivasi keyboard NuiRing non-cam, dan tambah CSS containment pada layer stage/asap.
+
+**Commit:** commit berjudul `(0.40.2-alpha)`
+
+**Bukti:** STATIC_ONLY
 
 ---
 

@@ -9,10 +9,10 @@ export interface CenterArtProps {
 }
 
 const ENDING_CLOUDS = [
-  { id: "ec1", src: "/assets/stages/cloud_1.webp", topPct: 6, widthPct: 14, opacity: 0.88, dur: 48, startProg: 0.72, bobY: 7, bobDur: 4.5 },
-  { id: "ec2", src: "/assets/stages/cloud_2.webp", topPct: 14, widthPct: 16, opacity: 0.82, dur: 58, startProg: 0.34, bobY: 6, bobDur: 5.2 },
-  { id: "ec3", src: "/assets/stages/cloud_3.webp", topPct: 10, widthPct: 15, opacity: 0.85, dur: 41, startProg: 0.15, bobY: 8, bobDur: 4.0 },
-  { id: "ec4", src: "/assets/stages/cloud_4.webp", topPct: 21, widthPct: 13.5, opacity: 0.78, dur: 53, startProg: 0.56, bobY: 5, bobDur: 4.8 },
+  { id: "ec1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 6, widthPct: 14, opacity: 0.88, dur: 48, startProg: 0.72, bobY: 7, bobDur: 4.5 },
+  { id: "ec2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 14, widthPct: 16, opacity: 0.82, dur: 58, startProg: 0.34, bobY: 6, bobDur: 5.2 },
+  { id: "ec3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15, opacity: 0.85, dur: 41, startProg: 0.15, bobY: 8, bobDur: 4.0 },
+  { id: "ec4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 21, widthPct: 13.5, opacity: 0.78, dur: 53, startProg: 0.56, bobY: 5, bobDur: 4.8 },
 ] as const;
 
 /**
@@ -81,6 +81,10 @@ export function CenterArt({ className }: CenterArtProps) {
             }}
             src={spec.src}
             alt=""
+            width={spec.width}
+            height={spec.height}
+            decoding="async"
+            fetchPriority="low"
             className="sb-ending-cloud-img"
             style={{
               top: `${spec.topPct}%`,
@@ -94,6 +98,10 @@ export function CenterArt({ className }: CenterArtProps) {
       <img
         src="/assets/stages/stage_final_lake_cutout.webp"
         alt=""
+        width={1200}
+        height={675}
+        decoding="async"
+        fetchPriority="high"
         className="sb-ending-lake-bg"
         draggable={false}
       />

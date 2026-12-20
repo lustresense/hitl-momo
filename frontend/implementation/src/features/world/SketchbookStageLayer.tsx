@@ -24,6 +24,8 @@ const STAGE_ALT: Record<1 | 2 | 3, string> = {
 interface CloudSpec {
   readonly id: string;
   readonly src: string;
+  readonly width: number;
+  readonly height: number;
   readonly topPct: number;
   readonly widthPct: number;
   readonly opacity: number;
@@ -35,10 +37,10 @@ interface CloudSpec {
 
 /** All clouds drift consistently RIGHT -> LEFT to match Stage 3 leftward chimney wind. */
 const CLOUD_SPECS: readonly CloudSpec[] = [
-  { id: "c1", src: "/assets/stages/cloud_1.webp", topPct: 7, widthPct: 14.5, opacity: 0.9, dur: 46, startProg: 0.72, bobY: 8, bobDur: 4.4 },
-  { id: "c2", src: "/assets/stages/cloud_2.webp", topPct: 15, widthPct: 16.5, opacity: 0.85, dur: 58, startProg: 0.36, bobY: 6, bobDur: 5.2 },
-  { id: "c3", src: "/assets/stages/cloud_3.webp", topPct: 10, widthPct: 15.5, opacity: 0.88, dur: 39, startProg: 0.16, bobY: 9, bobDur: 3.9 },
-  { id: "c4", src: "/assets/stages/cloud_4.webp", topPct: 22, widthPct: 14.0, opacity: 0.8, dur: 52, startProg: 0.58, bobY: 5, bobDur: 4.8 },
+  { id: "c1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 7, widthPct: 14.5, opacity: 0.9, dur: 46, startProg: 0.72, bobY: 8, bobDur: 4.4 },
+  { id: "c2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 15, widthPct: 16.5, opacity: 0.85, dur: 58, startProg: 0.36, bobY: 6, bobDur: 5.2 },
+  { id: "c3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15.5, opacity: 0.88, dur: 39, startProg: 0.16, bobY: 9, bobDur: 3.9 },
+  { id: "c4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 22, widthPct: 14.0, opacity: 0.8, dur: 52, startProg: 0.58, bobY: 5, bobDur: 4.8 },
 ];
 
 /**
@@ -51,6 +53,8 @@ export function SketchbookStageLayer({ stage, paused = false }: SketchbookStageL
   const rootRef = useRef<HTMLDivElement | null>(null);
   const cloudRefs = useRef<Array<HTMLImageElement | null>>([]);
   const tweensRef = useRef<gsap.core.Tween[]>([]);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -90,7 +94,7 @@ export function SketchbookStageLayer({ stage, paused = false }: SketchbookStageL
           yoyo: true,
           repeat: -1,
         });
-        if (paused) {
+        if (pausedRef.current) {
           drift.pause();
           bob.pause();
         }
@@ -110,7 +114,7 @@ export function SketchbookStageLayer({ stage, paused = false }: SketchbookStageL
       for (const tw of tweensRef.current) tw.kill();
       tweensRef.current = [];
     };
-  }, [paused]);
+  }, []);
 
   useEffect(() => {
     for (const tw of tweensRef.current) {
@@ -125,7 +129,6 @@ export function SketchbookStageLayer({ stage, paused = false }: SketchbookStageL
       className="sb-stage-layer"
       data-testid="sb-stage-layer"
       data-stage={stage}
-      aria-label={STAGE_ALT[stage]}
     >
       <div className="sb-clouds-layer" aria-hidden="true">
         {CLOUD_SPECS.map((spec, idx) => (
@@ -136,6 +139,10 @@ export function SketchbookStageLayer({ stage, paused = false }: SketchbookStageL
             }}
             src={spec.src}
             alt=""
+            width={spec.width}
+            height={spec.height}
+            decoding="async"
+            fetchPriority="low"
             className="sb-cloud-img"
             style={{
               top: `${spec.topPct}%`,
@@ -160,6 +167,10 @@ export function SketchbookStageLayer({ stage, paused = false }: SketchbookStageL
       <img
         src={STAGE_ART_SRC[stage]}
         alt={STAGE_ALT[stage]}
+        width={1200}
+        height={675}
+        decoding="async"
+        fetchPriority="high"
         className="sb-stage-cutout"
         data-testid="sb-stage-cutout"
         draggable={false}

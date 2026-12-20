@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.1-alpha | 2026-12-20 | Perbaikan | `(0.40.1-alpha)` |
 | 0.40.0-alpha | 2026-12-20 | Fitur | `(0.40.0-alpha)` |
 | 0.39.1-alpha | 2026-12-17 | Dokumen | `(0.39.1-alpha)` |
 | 0.39.0-alpha | 2026-12-16 | Fitur | `(0.39.0-alpha)` |
@@ -154,6 +155,21 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.1-alpha — 2026-12-20 — Perbaikan
+
+**Sumber:** CAN / Non-Cam UX & Prototype Color Parity (feat/sketchbook-stages-v2)
+
+**Perubahan:**
+- Mode non-cam: menyembunyikan total #cam-pip (termasuk PipHand) di pojok kiri bawah saat kamera mati (R83SketchbookShell.tsx) serta menyembunyikan #hand-legend gestur kiri bawah (HandLegend.tsx).
+- Mode non-cam: kursor native mouse selalu tampil (cursor: none hanya berlaku pada html.hand-live di 203-style2-nui.css), bebas klik langsung di semua tombol & NuiRing tanpa paksa cubit-tahan (nui-controller.ts, NuiRing.tsx).
+- Paritas warna prototype: menyamakan fill Thinman Alive V2 di ending.css ke #fffaf0.
+
+**Commit:** commit berjudul `(0.40.1-alpha)`
+
+**Bukti:** STATIC_ONLY (audit diff, import, CSS single-owner, bump_version --check ok; build/vitest belum dijalankan sesuai instruksi Owner)
 
 ---
 

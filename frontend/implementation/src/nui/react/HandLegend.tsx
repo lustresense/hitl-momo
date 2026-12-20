@@ -73,6 +73,10 @@ export function HandLegend({ forceVisible = false, testId = "r83-hand-legend" }:
 
   const readyHand = status.handAttached && status.detectorState !== "starting";
   const isHand = status.activeSource === "hand" || readyHand;
+
+  if (!forceVisible && !status.handAttached && status.activeSource !== "hand") {
+    return null;
+  }
   const segments: readonly LegendSegment[] = isHand
     ? NUI_LEGEND.handSegments
     : status.handAttached && status.detectorState === "starting"

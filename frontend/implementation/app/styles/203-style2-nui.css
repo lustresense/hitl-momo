@@ -4,16 +4,17 @@
  * Scoped under [data-ui="style-2"].
  */
 
-/* ---------- hand.css:4-7 (hide native cursor in hand-sim & hand-live, keep chrome native) ---------- */
-html.hand-sim [data-ui="style-2"],
-html.hand-sim [data-ui="style-2"] *,
+/* ---------- hand.css:4-7 (hide native cursor ONLY in real camera hand-live; non-cam keeps cursor visible) ---------- */
 html.hand-live [data-ui="style-2"],
 html.hand-live [data-ui="style-2"] *,
-[data-ui="style-2"].hand-sim,
-[data-ui="style-2"].hand-sim *,
 [data-ui="style-2"].hand-live,
 [data-ui="style-2"].hand-live * {
   cursor: none !important;
+}
+
+html:not(.hand-live) [data-ui="style-2"] .nui-target:not(.is-disabled),
+html:not(.hand-live) [data-ui="style-2"] .thumb-confirm:not(.is-disabled) {
+  cursor: pointer;
 }
 
 html.hand-sim [data-ui="style-2"] #stage[data-phase="sleep"],

@@ -5,6 +5,7 @@ import { OwnerIcon, type OwnerIconName } from "@/src/components/ui/owner-icons";
 import { ringAriaLabel } from "@/src/domain/copy/nui";
 import { RING_SVG_RADIUS_PX } from "../core/constants";
 import type { TargetMode } from "../core/types";
+import { useNuiStatus } from "./NuiProvider";
 import { useNuiTarget } from "./useNuiTarget";
 
 const RING_RADIUS = RING_SVG_RADIUS_PX;
@@ -54,9 +55,22 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
   },
   forwardedRef,
 ) {
+  const nuiStatus = useNuiStatus();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<SVGCircleElement | null>(null);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const firedByHoldRef = useRef(false);
+
+  const triggerFire = () => {
+    onFire?.();
+    if (autoResetMs !== undefined && autoResetMs >= 0) {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => {
+        target.reset();
+        resetTimerRef.current = null;
+      }, autoResetMs);
+    }
+  };
 
   const target = useNuiTarget(rootRef, {
     label,
@@ -68,16 +82,20 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
     group,
     trackState: false,
     onFire: () => {
-      onFire?.();
-      if (autoResetMs !== undefined && autoResetMs >= 0) {
-        if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-        resetTimerRef.current = setTimeout(() => {
-          target.reset();
-          resetTimerRef.current = null;
-        }, autoResetMs);
-      }
+      firedByHoldRef.current = true;
+      triggerFire();
     },
   });
+
+  const handleNonCamClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (disabled || nuiStatus.handAttached) return;
+    if (firedByHoldRef.current) {
+      firedByHoldRef.current = false;
+      return;
+    }
+    e.stopPropagation();
+    triggerFire();
+  };
 
   useEffect(
     () => () => {
@@ -109,6 +127,7 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
       aria-valuemax={100}
       aria-valuenow={0}
       data-testid={testId}
+      onClick={handleNonCamClick}
       onContextMenu={preventContext}
     >
       <span className="thumb-confirm__face">

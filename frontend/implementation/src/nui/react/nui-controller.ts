@@ -287,9 +287,9 @@ export class NuiController {
   };
 
   private readonly onClickCapture = (e: MouseEvent): void => {
-    if ((!this.status.simOn && !this.status.handAttached) || isChromeElement(e.target) || !(e.target instanceof Node)) return;
+    if (!this.status.handAttached || isChromeElement(e.target) || !(e.target instanceof Node)) return;
     for (const rec of this.domTargets) {
-      if (rec.el.contains(e.target) && !(rec.allowClickWhenNoHand && !this.handAttached) && !rec.el.matches("input,select,textarea")) { e.preventDefault(); e.stopPropagation(); return; }
+      if (rec.el.contains(e.target) && !rec.el.matches("input,select,textarea")) { e.preventDefault(); e.stopPropagation(); return; }
     }
   };
 }

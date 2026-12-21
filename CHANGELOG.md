@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.11-alpha | 2026-12-21 | Perbaikan | `(0.40.11-alpha)` |
 | 0.40.10-alpha | 2026-12-21 | Fitur | `(0.40.10-alpha)` |
 | 0.40.9-alpha | 2026-12-21 | Dokumen | `(0.40.9-alpha)` |
 | 0.40.8-alpha | 2026-12-21 | Perbaikan | `(0.40.8-alpha)` |
@@ -164,6 +165,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.11-alpha — 2026-12-21 — Perbaikan
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Verifikasi typecheck, Vitest, dan Next.js static export build di Windows; lengkapi hook toolGuide di CanvasScreen, pertahankan alert kamera terputus di #cam-pip, dan selaraskan assertion non-cam mode
+
+**Commit:** commit berjudul `(0.40.11-alpha)`
+
+**Bukti:** BUILD_AND_TEST
 
 ---
 

@@ -57,12 +57,12 @@ export function useLevel1ToolGuide(params: {
     [eligible],
   );
 
-  // Automatically credit "pencil" once the student actually draws ink on paper.
+  // Silently credit "pencil" once the student draws ink on paper without overriding CANVAS_COPY.momo.cue.
   useEffect(() => {
     if (eligible && isDrawingLive && hasInk) {
-      markToolUsed("pencil");
+      setUsedList((prev) => (prev.includes("pencil") ? prev : [...prev, "pencil"]));
     }
-  }, [eligible, isDrawingLive, hasInk, markToolUsed]);
+  }, [eligible, isDrawingLive, hasInk]);
 
   const usedTools = useMemo<ReadonlySet<CanvasToolId>>(() => new Set(usedList), [usedList]);
 

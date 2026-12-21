@@ -96,7 +96,7 @@ function R83ActiveView() {
       <PaperOverlay />
       <CameraDock
         active={s.camera.cameraActive}
-        showPip={isPostCover && s.camera.cameraActive}
+        showPip={isPostCover && (s.camera.cameraActive || s.camera.cameraState.status === "requesting" || s.camera.cameraState.status === "denied" || s.camera.cameraState.status === "unavailable" || Boolean(s.camera.cameraState.error))}
         cameraStatus={s.camera.cameraState.status}
         cameraError={s.camera.cameraState.error}
         onDetectorState={setDetectorState}

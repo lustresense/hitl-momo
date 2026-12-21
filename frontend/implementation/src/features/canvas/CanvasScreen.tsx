@@ -144,6 +144,13 @@ export function CanvasScreen({
     setStickerThrowing(false);
   }, [stamp, phase, snapshot.attemptId]);
 
+  const toolGuide = useLevel1ToolGuide({
+    stage: level.stage,
+    isDrawingLive,
+    cyclesCompleted: snapshot.cyclesCompleted,
+    hasInk: ctrlState.hasInk,
+  });
+
   const showFirstRecommendation =
     isCanvasPage && !introRecDismissed && !ctrlState.hasInk && recommendedObjects.length > 0;
   const targetAnchor: AnchorName = phase === "drawing" && !stamp ? "corner" : "side";

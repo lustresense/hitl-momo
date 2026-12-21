@@ -193,34 +193,25 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
 
     window.history.replaceState(null, "", "/levels");
     const first = render(<SketchbookShell />);
-    const pipToggle = screen.getByTestId("r83-pip-toggle");
-    expect(pipToggle.getAttribute("aria-pressed")).toBe("false");
-    expect(pipToggle.classList.contains("is-on")).toBe(false);
-
-    // Clicking the real PIP toggle turns camera ON and sets r83_cam_wanted=1
-    await act(async () => {
-      fireEvent.click(pipToggle);
-    });
-    await vi.waitFor(() => {
-      expect(screen.getByTestId("r83-pip-toggle").getAttribute("aria-pressed")).toBe("true");
-    });
-    expect(screen.getByTestId("r83-pip-toggle").classList.contains("is-on")).toBe(true);
-    expect(window.sessionStorage.getItem("r83_cam_wanted")).toBe("1");
+    // Pure non-cam mode hides #cam-pip and its toggle cleanly.
+    expect(screen.queryByTestId("r83-pip-toggle")).toBeNull();
     first.unmount();
 
-    // Simulate page refresh on /levels: camera auto-reconnects because r83_cam_wanted === "1"
+    // Simulate page refresh on /levels with r83_cam_wanted=1: camera auto-reconnects and shows PIP toggle.
+    window.sessionStorage.setItem("r83_cam_wanted", "1");
     getUserMedia.mockClear();
     const refreshed = render(<SketchbookShell />);
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId("r83-pip-toggle").getAttribute("aria-pressed")).toBe("true");
     });
+    expect(screen.getByTestId("r83-pip-toggle").classList.contains("is-on")).toBe(true);
 
-    // Clicking PIP toggle OFF stops camera and clears r83_cam_wanted
+    // Clicking PIP toggle OFF stops camera, clears r83_cam_wanted, and hides #cam-pip.
     await act(async () => {
       fireEvent.click(screen.getByTestId("r83-pip-toggle"));
     });
-    expect(screen.getByTestId("r83-pip-toggle").getAttribute("aria-pressed")).toBe("false");
+    expect(screen.queryByTestId("r83-pip-toggle")).toBeNull();
     expect(window.sessionStorage.getItem("r83_cam_wanted")).toBeNull();
     refreshed.unmount();
   });

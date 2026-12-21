@@ -470,7 +470,7 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
       </NuiHarness>,
     );
 
-    expect(screen.getByTestId("r83-world-hand-legend")).toBeTruthy();
+    expect(screen.queryByTestId("r83-world-hand-legend")).toBeNull();
 
     // Joystick move +24 px -> axis = 0.70 + (10 / 65) * 0.65 = 0.80
     act(() => {

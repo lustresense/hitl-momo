@@ -24,7 +24,7 @@ export const CANVAS_COPY = {
       `Buat **Level ${stage}**, kamu bisa gambar salah satu benda ini.`,
     recommend: (stage: number) =>
       stage === 1
-        ? `Selamat datang di kanvas pertamamu! Yuk coba **Pensil** dan alat lain di kanan buat gambar jembatan pijakan untuk **Level 1**!`
+        ? `Selamat datang di kanvas pertamamu! Yuk coba alat gambar di kanan buat bikin jembatan pijakan untuk **Level 1**!`
         : `Untuk **Level ${stage}**, aku saranin kamu gambar ini ya! Langsung cubit dan geser di kertas.`,
     empty: "Kanvasnya masih kosong. Gambar sesuatu dulu, ya.",
     emptyAlert: "Gambar dulu sebelum menebak.",

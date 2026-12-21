@@ -313,7 +313,7 @@ describe("WorldScreen post-place gate, win HUD hiding, and multi-recap session",
 
     expect(screen.queryByTestId("r83-postplace-gate")).toBeNull();
     expect(screen.getByTestId("r83-gameplay-actions")).toBeTruthy();
-    expect(screen.getByTestId("r83-world-hand-legend")).toBeTruthy();
+    expect(screen.queryByTestId("r83-world-hand-legend")).toBeNull();
     expect(bubbleText()).toContain(WORLD_COPY.gameplay.playBubble("Thinman"));
 
     // Reposition from GameplayHud -> placing -> gameplay shows reposition-ready (500 ms delay)

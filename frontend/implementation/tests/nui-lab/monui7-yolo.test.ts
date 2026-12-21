@@ -24,7 +24,7 @@ import {
   parseYoloOutput,
   unletterboxBox,
   verifySha256,
-} from "../../src/components/nui-lab/bench/hand-yolo-adapter";
+} from "../../src/components/nui-lab/bench/vision/hand-yolo-adapter";
 
 describe("MoNUI-7 YOLO (T21) Unit Tests", () => {
   it("letterboxes 640x360 (16:9) correctly into 320x320 with pad 114", () => {

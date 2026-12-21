@@ -5,7 +5,7 @@ import {
   drawFaceArea,
   drawHands,
   type OverlayContext,
-} from "@/src/components/nui-lab/hand-overlay";
+} from "@/src/components/nui-lab/core/hand-overlay";
 import { handAt } from "../camera/hand-points";
 
 interface Recorded {

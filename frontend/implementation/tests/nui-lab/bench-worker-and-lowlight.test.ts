@@ -5,9 +5,9 @@ import {
   motionGatedTemporalEmaInPlace,
   reinhardExposureLutInPlace,
   sepMedian5RgbaInPlace,
-} from "@/src/components/nui-lab/bench/lowlight-enhancer";
-import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/hand-worker-client";
-import { WorkerOwnerGuard, type WorkerPoint3 } from "@/src/components/nui-lab/bench/worker-owner-guard";
+} from "@/src/components/nui-lab/bench/vision/lowlight-enhancer";
+import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
+import { WorkerOwnerGuard, type WorkerPoint3 } from "@/src/components/nui-lab/bench/worker/worker-owner-guard";
 
 function makeHandAt(wx: number, wy: number, size = 0.20): WorkerPoint3[] {
   return Array.from({ length: 21 }, (_, i) => ({

@@ -7,15 +7,15 @@ import {
   BENCH_EXPORT_SCHEMA_V1,
   BENCH_EXPORT_SCHEMA_V2_1,
   BENCH_EXPORT_SCHEMA_V2_2,
-} from "@/src/components/nui-lab/bench/schema";
+} from "@/src/components/nui-lab/bench/storage/schema";
 import {
   reanalyzeExport,
   validateExportFile,
   verifyExportChecksum,
-} from "@/src/components/nui-lab/bench/export";
-import { BenchSessionManager } from "@/src/components/nui-lab/bench/manager";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/store";
-import { buildEngineConfig } from "@/src/components/nui-lab/bench/engines";
+} from "@/src/components/nui-lab/bench/storage/export";
+import { BenchSessionManager } from "@/src/components/nui-lab/bench/storage/manager";
+import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
+import { buildEngineConfig } from "@/src/components/nui-lab/bench/storage/engines";
 
 const APP = { version: "0.29.1-alpha+r23-monui7", gitCommit: "r23monui7test" };
 const ENV = {

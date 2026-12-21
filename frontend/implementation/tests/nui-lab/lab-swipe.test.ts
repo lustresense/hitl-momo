@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SWIPE_CONFIG, SwipeCommander, type SwipeKind } from "@/src/components/nui-lab/lab-swipe";
+import { SWIPE_CONFIG, SwipeCommander, type SwipeKind } from "@/src/components/nui-lab/core/lab-swipe";
 import type { HandPose } from "@/src/input/hand-gesture";
 
 /**

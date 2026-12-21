@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
+import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
 import { MEDIAN_SKELETONS, pinchSkeleton, type RealisticClass } from "../input/realistic-hands";
 import { ASPECT, CANVAS, NEUTRAL, PINCH, cls, originForPalm, rig, skel, type Rig } from "./lab-rig";
 

@@ -7,7 +7,7 @@ import {
   countHandRoles,
   faceOverlapShare,
   playerRegion,
-} from "@/src/components/nui-lab/lab-roles";
+} from "@/src/components/nui-lab/core/lab-roles";
 import { handAt } from "../camera/hand-points";
 
 /** Player's face: centre x 0.5, top y 0.2, 0.2 wide, 0.25 high (normalised). */

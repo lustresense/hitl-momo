@@ -12,7 +12,7 @@ import {
   computeDerivedQualityGate,
   validateR22TemporalModel,
   type R22ExportedTemporalModel,
-} from "@/src/components/nui-lab/bench/temporal-filter";
+} from "@/src/components/nui-lab/bench/vision/temporal-filter";
 import { ASPECT, cls, pistolSkeleton } from "./lab-rig";
 
 function makeTinyTemporalModel(windowSize: 3 | 5 | 8): R22ExportedTemporalModel {

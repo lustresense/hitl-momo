@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FaceBox } from "@/src/camera/face-anchor";
-import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
+import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
 import { handAt } from "../camera/hand-points";
 import { gaussian, seededRandom } from "../input/ink-synthetic";
 import { pinchHand, fistHand } from "../input/hand-fixtures";

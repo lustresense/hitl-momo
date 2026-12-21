@@ -14,8 +14,8 @@
  *    or sudden wrist teleport (`maxJumpNorm`), while masking short `NO_HAND` tracking blinks
  *    (`<= lossResetMs`) via `valid_frame_mask = 0` and returning fail-closed outputs.
  */
-import { thumbLateral, withAspect, type Landmark } from "../r19/pistol-types";
-import { R19_FEATURE_COUNT, R19_FEATURE_NAMES, R19_LABELS, R19FeatureTracker, type R19Label } from "../r19/gesture-features";
+import { thumbLateral, withAspect, type Landmark } from "../../gesture/pistol-types";
+import { R19_FEATURE_COUNT, R19_FEATURE_NAMES, R19_LABELS, R19FeatureTracker, type R19Label } from "../../gesture/gesture-features";
 
 export const R22_TEMPORAL_ENCODER_VERSION = "temporal-filter-146d-v1" as const;
 export const R22_TEMPORAL_FEATURE_DIM = 146; // 82D gesture-features + 63D dt-norm velocity + 1D valid_frame_mask

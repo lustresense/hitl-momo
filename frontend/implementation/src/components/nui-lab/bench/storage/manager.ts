@@ -19,7 +19,7 @@ import {
 } from "./config";
 import type { ReacquirePinchPolicy } from "./presets";
 import { DEFAULT_PREPROCESS, PREPROCESS_CANDIDATES } from "./engines";
-import { YOLO_MODEL_SHA256 } from "./hand-yolo-adapter";
+import { YOLO_MODEL_SHA256 } from "../vision/hand-yolo-adapter";
 import { collectNonIdentifyingEnvironment, getAppBuildInfo } from "./env";
 import { analyzeBundle, buildExportBlob, buildSummaryCsv, readBundle } from "./export";
 import { deriveConditionTags, TrialAggregator } from "./stats";

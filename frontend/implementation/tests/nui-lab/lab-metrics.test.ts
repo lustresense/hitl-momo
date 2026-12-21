@@ -7,7 +7,7 @@ import {
   jitterStdDevPx,
   modelReadoutText,
   percentile,
-} from "@/src/components/nui-lab/lab-metrics";
+} from "@/src/components/nui-lab/core/lab-metrics";
 
 describe("percentile (nearest rank)", () => {
   it("gives p50 and p95 of 1..20", () => {

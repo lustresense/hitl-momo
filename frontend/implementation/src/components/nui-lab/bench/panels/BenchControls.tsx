@@ -15,9 +15,9 @@ import {
   readPersistedBenchConsent,
   writePersistedBenchConsent,
   type LabBenchConfig,
-} from "./config";
-import { getAppBuildInfo } from "./env";
-import { getBenchManager, type BenchState, type TrialRow } from "./manager";
+} from "../storage/config";
+import { getAppBuildInfo } from "../storage/env";
+import { getBenchManager, type BenchState, type TrialRow } from "../storage/manager";
 
 const CONSENT_CHANGE_EVENT = "nui-lab-bench-consent-changed";
 

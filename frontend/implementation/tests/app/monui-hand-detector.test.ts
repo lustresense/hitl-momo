@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MonuiHandDetector, type MonuiTelemetry } from "@/src/app/hand-detector-bridge";
 import { CameraDock } from "@/src/app/CameraDock";
-import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/hand-worker-client";
+import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
 import { resetSharedStreamForTest, setSharedStream } from "@/src/camera/shared-stream";
 import { NuiProvider, useNui, type NuiController } from "@/src/nui/react";
 import type { HandDetector, HandFrame } from "@/src/nui/sources/hand-detector";

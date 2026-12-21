@@ -5,14 +5,14 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
-import { MomoGuideFSM, type MomoGuideState } from "@/src/components/nui-lab/bench/momo-guide";
-import { BenchSessionManager } from "@/src/components/nui-lab/bench/manager";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/store";
-import { buildEngineConfig } from "@/src/components/nui-lab/bench/engines";
-import { LabTelemetryBridge } from "@/src/components/nui-lab/bench/canvas-tracker";
-import { YOLO_MODEL_SHA256 } from "@/src/components/nui-lab/bench/hand-yolo-adapter";
-import { validateR19Model } from "@/src/components/nui-lab/r19/gesture-model-loader";
+import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
+import { MomoGuideFSM, type MomoGuideState } from "@/src/components/nui-lab/bench/vision/momo-guide";
+import { BenchSessionManager } from "@/src/components/nui-lab/bench/storage/manager";
+import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
+import { buildEngineConfig } from "@/src/components/nui-lab/bench/storage/engines";
+import { LabTelemetryBridge } from "@/src/components/nui-lab/bench/tracking/canvas-tracker";
+import { YOLO_MODEL_SHA256 } from "@/src/components/nui-lab/bench/vision/hand-yolo-adapter";
+import { validateR19Model } from "@/src/components/nui-lab/gesture/gesture-model-loader";
 import type { Landmark } from "@/src/input/types";
 import { MEDIAN_SKELETONS, placeHand, type Skeleton } from "../input/realistic-hands";
 

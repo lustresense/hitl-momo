@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BenchDashboard, useLabBenchConfig } from "@/src/components/nui-lab/bench/BenchControls";
+import { BenchDashboard, useLabBenchConfig } from "@/src/components/nui-lab/bench/panels/BenchControls";
 import {
   AUTO_RUNTIME_UI_LABEL,
   DEFAULT_PREPROCESS,
   ENGINE_SPECS,
   PREPROCESS_CANDIDATES,
   formatHonestEngineDiagnostics,
-} from "@/src/components/nui-lab/bench/engines";
-import { getAppBuildInfo } from "@/src/components/nui-lab/bench/env";
+} from "@/src/components/nui-lab/bench/storage/engines";
+import { getAppBuildInfo } from "@/src/components/nui-lab/bench/storage/env";
 import "@/src/components/nui-lab/NuiLabPage.css";
 
 type CameraApiReadiness = "checking" | "available" | "unavailable";

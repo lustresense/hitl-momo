@@ -1,7 +1,7 @@
 import { classifyCameraError, messageFor } from "@/src/camera/messages";
 import { getSharedStream } from "@/src/camera/shared-stream";
-import { startLabCamera } from "@/src/components/nui-lab/lab-camera";
-import type { CpuWorkerResult, LabCpuWorkerClient } from "@/src/components/nui-lab/bench/hand-worker-client";
+import { startLabCamera } from "@/src/components/nui-lab/core/lab-camera";
+import type { CpuWorkerResult, LabCpuWorkerClient } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
 import { env } from "@/src/config/env";
 import { WebcamHandDetector } from "@/src/nui/dev/webcam-hand-detector";
 import type { HandDetector, HandFrame, HandLandmark } from "@/src/nui/sources/hand-detector";

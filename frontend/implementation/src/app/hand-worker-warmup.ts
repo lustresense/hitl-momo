@@ -1,4 +1,4 @@
-import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/hand-worker-client";
+import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
 
 export interface MonuiWorkerOptions {
   readonly wasmRoot: string;

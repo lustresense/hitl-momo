@@ -4,7 +4,7 @@ import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import { WaveSweep, WaveTracker, type WaveTrackerOptions } from "@/src/camera/wave-tracker";
 import type { FaceBox } from "@/src/camera/face-anchor";
 import { resetInferenceSchedulerForTest } from "@/src/camera/inference-scheduler";
-import { WaveLabSampler } from "@/src/components/nui-lab/lab-metrics";
+import { WaveLabSampler } from "@/src/components/nui-lab/core/lab-metrics";
 import { handSize } from "@/src/camera/primary-hand";
 import type { Landmark } from "@/src/input/types";
 import { handAt } from "../camera/hand-points";

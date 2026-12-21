@@ -31,8 +31,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ActionIntentResolver } from "@/src/components/nui-lab/bench/action-resolver";
-import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
+import { ActionIntentResolver } from "@/src/components/nui-lab/bench/tracking/action-resolver";
+import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
 import { palmCenterNormalized } from "@/src/input/hand-gesture";
 import type { Landmark } from "@/src/input/types";
 import {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LandmarkRecorder, MAX_RECORD_FRAMES, RECORD_SCHEMA, TRUTH_LABELS, validateRecord, type RecordFile, type TruthLabel } from "@/src/components/nui-lab/lab-recorder";
+import { LandmarkRecorder, MAX_RECORD_FRAMES, RECORD_SCHEMA, TRUTH_LABELS, validateRecord, type RecordFile, type TruthLabel } from "@/src/components/nui-lab/core/lab-recorder";
 import { MEDIAN_SKELETONS, pinchSkeleton } from "../input/realistic-hands";
 import { NEUTRAL, cls, pistolBuild, rig, skel, type LabSessionOptions } from "./lab-rig";
 

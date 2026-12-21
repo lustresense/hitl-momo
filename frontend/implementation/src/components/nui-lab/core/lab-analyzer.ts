@@ -70,9 +70,9 @@ import {
   type ReacquirePinchPolicy,
   type ThreeVariant,
   type UndoRedoFsmState,
-} from "./bench/action-resolver";
-import { LabStrokeDriver } from "./bench/lab-stroke-driver";
-import { OneEuroPoint2DFilter } from "./bench/one-euro";
+} from "../bench/tracking/action-resolver";
+import { LabStrokeDriver } from "../bench/tracking/lab-stroke-driver";
+import { OneEuroPoint2DFilter } from "../bench/vision/one-euro";
 import { FullFrameHandLock, type LabLockReason, type LabLockStatus } from "./lab-hand-lock";
 import {
   LAB_STILL_SPAN,
@@ -93,11 +93,11 @@ import {
   STEER_JUMP_STRAIGHT_MIN_DEG,
   STEER_WALK_DEG,
   type SteerZone,
-} from "./r19/pistol-types";
-import { R19_LABELS, type R19Label } from "./r19/gesture-features";
-import { R19RuntimePipeline } from "./r19/gesture-integrated";
-import { validateR19Model } from "./r19/gesture-model-loader";
-import type { R19ExportedModel } from "./r19/gesture-model";
+} from "../gesture/pistol-types";
+import { R19_LABELS, type R19Label } from "../gesture/gesture-features";
+import { R19RuntimePipeline } from "../gesture/gesture-integrated";
+import { validateR19Model } from "../gesture/gesture-model-loader";
+import type { R19ExportedModel } from "../gesture/gesture-model";
 
 export {
   ActionIntentResolver,

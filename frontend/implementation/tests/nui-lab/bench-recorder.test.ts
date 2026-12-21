@@ -5,29 +5,29 @@ import { describe, expect, it, vi } from "vitest";
 import {
   readPersistedBenchConsent,
   writePersistedBenchConsent,
-} from "@/src/components/nui-lab/bench/config";
+} from "@/src/components/nui-lab/bench/storage/config";
 import {
   AUTO_RUNTIME_UI_LABEL,
   buildEngineConfig,
   ENGINE_SPECS,
   fetchEngineModel,
   formatHonestEngineDiagnostics,
-} from "@/src/components/nui-lab/bench/engines";
-import { getAppBuildInfo } from "@/src/components/nui-lab/bench/env";
+} from "@/src/components/nui-lab/bench/storage/engines";
+import { getAppBuildInfo } from "@/src/components/nui-lab/bench/storage/env";
 import {
   buildSummaryCsv,
   reanalyzeExport,
   validateExportFile,
   verifyExportChecksum,
-} from "@/src/components/nui-lab/bench/export";
-import { BenchSessionManager } from "@/src/components/nui-lab/bench/manager";
-import { BENCH_EXPORT_SCHEMA } from "@/src/components/nui-lab/bench/schema";
-import { TrialAggregator } from "@/src/components/nui-lab/bench/stats";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/store";
-import { ChunkWriter } from "@/src/components/nui-lab/bench/writer";
-import { LabTelemetryBridge } from "@/src/components/nui-lab/bench/canvas-tracker";
-import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
-import { validateR19Model } from "@/src/components/nui-lab/r19/gesture-model-loader";
+} from "@/src/components/nui-lab/bench/storage/export";
+import { BenchSessionManager } from "@/src/components/nui-lab/bench/storage/manager";
+import { BENCH_EXPORT_SCHEMA } from "@/src/components/nui-lab/bench/storage/schema";
+import { TrialAggregator } from "@/src/components/nui-lab/bench/storage/stats";
+import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
+import { ChunkWriter } from "@/src/components/nui-lab/bench/storage/writer";
+import { LabTelemetryBridge } from "@/src/components/nui-lab/bench/tracking/canvas-tracker";
+import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
+import { validateR19Model } from "@/src/components/nui-lab/gesture/gesture-model-loader";
 import { loadRealR19Model, pistolSkeleton } from "./lab-rig";
 
 const APP = { version: "0.26.0-alpha-test", gitCommit: "testsha" };

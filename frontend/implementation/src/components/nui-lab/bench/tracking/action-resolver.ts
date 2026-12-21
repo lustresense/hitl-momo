@@ -31,8 +31,8 @@ import {
   fingerDiagnosticStatesAspect,
   pistolGeometryMetrics,
   type PistolGeometryMetrics,
-} from "../r19/pistol-geometry";
-import { DEFAULT_LAB_ASPECT, thumbLateral, withAspect } from "../r19/pistol-types";
+} from "../../gesture/pistol-geometry";
+import { DEFAULT_LAB_ASPECT, thumbLateral, withAspect } from "../../gesture/pistol-types";
 import {
   DEFAULT_CANVAS_PRESET_ID,
   getCanvasPreset,
@@ -45,7 +45,7 @@ import {
   type PinchVariant,
   type ReacquirePinchPolicy,
   type ThreeVariant,
-} from "./presets";
+} from "../storage/presets";
 
 export type {
   CanvasMechanismPreset,
@@ -56,7 +56,7 @@ export type {
   PinchVariant,
   ReacquirePinchPolicy,
   ThreeVariant,
-} from "./presets";
+} from "../storage/presets";
 
 export type LabRoute = "canvas" | "gesture";
 

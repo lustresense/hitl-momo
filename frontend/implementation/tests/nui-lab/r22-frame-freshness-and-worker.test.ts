@@ -6,12 +6,12 @@ import {
   computeCaptureFrameAgeMs,
   isCaptureFrameStale,
   type VideoFrameCallbackMetadataLike,
-} from "@/src/components/nui-lab/bench/frame-scheduler";
+} from "@/src/components/nui-lab/bench/worker/frame-scheduler";
 import {
   OneEuroFilter1D,
   OneEuroLandmark21Filter,
   OneEuroPoint2DFilter,
-} from "@/src/components/nui-lab/bench/one-euro";
+} from "@/src/components/nui-lab/bench/vision/one-euro";
 import {
   R22_DIM_RECOVERY_LUMA,
   R22_HIGHLIGHT_KNEE_CEILING,
@@ -22,13 +22,13 @@ import {
   probeCameraExposureCapabilities,
   reinhardWithSoftKneeInPlace,
   suppressShadowChromaNoiseInPlace,
-} from "@/src/components/nui-lab/bench/lowlight-enhancer";
-import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/hand-worker-client";
+} from "@/src/components/nui-lab/bench/vision/lowlight-enhancer";
+import { LabCpuWorkerClient, type CpuWorkerResult } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
 import {
   WorkerOwnerGuard,
   createR22OwnerGuard,
   type WorkerPoint3,
-} from "@/src/components/nui-lab/bench/worker-owner-guard";
+} from "@/src/components/nui-lab/bench/worker/worker-owner-guard";
 
 function makeHandAt(wx: number, wy: number, size = 0.22): WorkerPoint3[] {
   return Array.from({ length: 21 }, (_, i) => ({

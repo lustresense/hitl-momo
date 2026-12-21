@@ -31,7 +31,7 @@ import {
   type AutoPreprocessStatus,
   type FrameLumaDiagnostics,
   type NormalizedBBox,
-} from "./lowlight-enhancer";
+} from "../vision/lowlight-enhancer";
 import {
   WorkerOwnerGuard,
   type OwnerFailClosedReason,
@@ -46,15 +46,15 @@ import {
   type RescueState,
   computeCropSquareFromBox,
   unmapLandmarksFromCrop,
-} from "./hand-rescue";
-import type { PreprocessMode } from "./schema";
+} from "../vision/hand-rescue";
+import type { PreprocessMode } from "../storage/schema";
 import {
   YOLO_MODEL_URL,
   YOLO_MODEL_SHA256,
   verifySha256,
   letterboxRgbaToNchw,
   parseYoloOutput,
-} from "./hand-yolo-adapter";
+} from "../vision/hand-yolo-adapter";
 
 let ortModule: any = null;
 

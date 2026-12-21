@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WaveLabSampler } from "@/src/components/nui-lab/lab-metrics";
+import { WaveLabSampler } from "@/src/components/nui-lab/core/lab-metrics";
 
 describe("NUI Lab vertical-wave timing", () => {
   it("timestamps first movement on Y alone, not only X", () => {

@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { resetFaceDetectorForTest } from "@/src/camera/face-anchor";
 import { resetInferenceSchedulerForTest } from "@/src/camera/inference-scheduler";
-import { getLabBenchConfig, writePersistedBenchConsent } from "@/src/components/nui-lab/bench/config";
-import { reanalyzeExport, validateExportFile } from "@/src/components/nui-lab/bench/export";
-import { BenchSessionManager, resetBenchManagerForTest } from "@/src/components/nui-lab/bench/manager";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/store";
+import { getLabBenchConfig, writePersistedBenchConsent } from "@/src/components/nui-lab/bench/storage/config";
+import { reanalyzeExport, validateExportFile } from "@/src/components/nui-lab/bench/storage/export";
+import { BenchSessionManager, resetBenchManagerForTest } from "@/src/components/nui-lab/bench/storage/manager";
+import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
 import { pistolSkeleton } from "./lab-rig";
 
 const mocks = vi.hoisted(() => {

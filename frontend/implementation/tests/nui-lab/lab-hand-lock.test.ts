@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FullFrameHandLock } from "@/src/components/nui-lab/lab-hand-lock";
+import { FullFrameHandLock } from "@/src/components/nui-lab/core/lab-hand-lock";
 import { handAt } from "../camera/hand-points";
 
 describe("owner NUI lab strict full-frame hand lock", () => {

@@ -5,7 +5,7 @@ import {
   labCameraFallbackConstraints,
   selectDefaultNonIrVideoDevice,
   startLabCamera,
-} from "@/src/components/nui-lab/lab-camera";
+} from "@/src/components/nui-lab/core/lab-camera";
 import { messageFor } from "@/src/camera/messages";
 
 const fakeStream = { id: "fake" } as unknown as MediaStream;

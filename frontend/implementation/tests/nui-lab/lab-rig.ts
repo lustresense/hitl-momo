@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
-import type { CanvasMechanismPreset } from "@/src/components/nui-lab/bench/presets";
-import { indexPointAngleAspect } from "@/src/components/nui-lab/r19/pistol-geometry";
-import { validateR19Model } from "@/src/components/nui-lab/r19/gesture-model-loader";
-import type { R19ExportedModel } from "@/src/components/nui-lab/r19/gesture-model";
+import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
+import type { CanvasMechanismPreset } from "@/src/components/nui-lab/bench/storage/presets";
+import { indexPointAngleAspect } from "@/src/components/nui-lab/gesture/pistol-geometry";
+import { validateR19Model } from "@/src/components/nui-lab/gesture/gesture-model-loader";
+import type { R19ExportedModel } from "@/src/components/nui-lab/gesture/gesture-model";
 import type { Landmark } from "@/src/input/types";
 import { fistHand, makeHand, pinchHand, spreadHand } from "../input/hand-fixtures";
 import { MEDIAN_SKELETONS, pinchSkeleton, placeHand, type RealisticClass, type Skeleton } from "../input/realistic-hands";

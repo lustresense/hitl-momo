@@ -11,8 +11,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { validateR19Model } from "@/src/components/nui-lab/r19/gesture-model-loader";
-import { LabAnalyzer } from "@/src/components/nui-lab/lab-analyzer";
+import { validateR19Model } from "@/src/components/nui-lab/gesture/gesture-model-loader";
+import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
 import type { Landmark, StrokeStore } from "@/src/input/types";
 import { MEDIAN_SKELETONS, placeHand } from "../input/realistic-hands";
 

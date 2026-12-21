@@ -20,7 +20,7 @@ import {
   type CaptureLightingCondition,
   type CaptureProtocolId,
   type CaptureSubjectCode,
-} from "./guided-capture-protocol";
+} from "../tracking/guided-capture-protocol";
 
 export interface GuidedCaptureMetaSnapshot {
   enabled: boolean;

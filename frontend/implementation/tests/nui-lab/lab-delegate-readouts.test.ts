@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { delegateReasonText, switchStateText } from "@/src/components/nui-lab/lab-metrics";
+import { delegateReasonText, switchStateText } from "@/src/components/nui-lab/core/lab-metrics";
 
 describe("delegateReasonText", () => {
   it("explains each delegate reason in plain Indonesian", () => {

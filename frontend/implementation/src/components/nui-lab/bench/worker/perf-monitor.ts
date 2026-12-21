@@ -4,7 +4,7 @@
  * Uses only genuine browser APIs (requestAnimationFrame timestamps, PerformanceObserver "longtask", and Chromium's
  * optional performance.memory.usedJSHeapSize). Never fabricates CPU utilization or unsupported memory metrics.
  */
-import { quantile } from "./stats";
+import { quantile } from "../storage/stats";
 
 export interface PerfWindowSnapshot {
   uiFps: number;

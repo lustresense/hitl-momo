@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.5-alpha | 2026-12-21 | Perbaikan | `(0.40.5-alpha)` |
 | 0.40.4-alpha | 2026-12-20 | Perbaikan | `(0.40.4-alpha)` |
 | 0.40.3-alpha | 2026-12-20 | Perbaikan | `(0.40.3-alpha)` |
 | 0.40.2-alpha | 2026-12-20 | Perbaikan | `(0.40.2-alpha)` |
@@ -158,6 +159,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.5-alpha — 2026-12-21 — Perbaikan
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Restrukturisasi penuh src/components/nui-lab/ menjadi subfolder domain rapi (core/, gesture/ menggantikan r19/, bench/panels/, bench/worker/, bench/vision/, bench/tracking/, bench/storage/, tasks/) dengan pembaruan otomatis seluruh 55 file import & 0 broken import/URL.
+
+**Commit:** commit berjudul `(0.40.5-alpha)`
+
+**Bukti:** STATIC_ONLY
 
 ---
 

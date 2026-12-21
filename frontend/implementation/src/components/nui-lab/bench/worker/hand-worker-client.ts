@@ -12,12 +12,12 @@
  *  - Fail-closed `RELEASE_ALL` on tab hidden (`visibilitychange`), worker error/crash, restart, and close.
  *  - Automatic bounded restart (up to 2 times) on unexpected worker crash, emitting `onWorkerRestart`.
  */
-import type { PreprocessMode } from "./schema";
+import type { PreprocessMode } from "../storage/schema";
 import {
   STALE_FRAME_THRESHOLD_MS,
   type CameraFrameTick,
 } from "./frame-scheduler";
-import type { AutoPreprocessStatus } from "./lowlight-enhancer";
+import type { AutoPreprocessStatus } from "../vision/lowlight-enhancer";
 import type {
   LabWorkerInboundMsg,
   LabWorkerOutboundMsg,

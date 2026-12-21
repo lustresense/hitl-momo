@@ -4,7 +4,7 @@
  * Supports both visual versions from thinman_dual_animations.html:
  *   - "sketch" (default): Sketchbook Style with warm ink & cross-hatching
  *   - "alive": Alive / Momo Style 2.0 lineless monochrome paper-cutout
- * Zero SVG, zero dangerouslySetInnerHTML, zero joint gaps.
+ * Zero SVG, zero raw HTML injection, zero joint gaps.
  */
 import { useEffect, useRef, type CSSProperties } from "react";
 import { createThinmanController, type ThinmanAction } from "./thinman-controller";

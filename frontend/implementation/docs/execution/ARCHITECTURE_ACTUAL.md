@@ -1,6 +1,20 @@
 # Actual architecture (derived from source, not from proposals)
 
-> Documentation baseline: **0.39.1-alpha** (docs-only; implementation baseline `0.39.0-alpha`, source `e784c36`).
+> Documentation baseline: **0.40.9-alpha** (`feat/sketchbook-stages-v2`, `STATIC_ONLY`).
+
+## Style 2.0 Canonical Architecture (0.40.9-alpha)
+
+| Layer | Canonical Path | Responsibility |
+|---|---|---|
+| Routing & Global CSS | `app/*`, `app/globals.css`, `app/styles/{fonts,tokens,surfaces,nui,momo,thinman}.css` | Next.js static export routes + deterministic CSS Cascade Layers (`@layer reset, fonts, tokens, surfaces, nui, momo, thinman`), 100% scoped to `[data-ui="style-2"]` |
+| App Shell & State | `src/app/{SketchbookApp,SketchbookShell,CameraDock,routes,route-guard,state-machine,camera-monitor,hand-detector-bridge,hand-worker-warmup}.*`, `src/app/hooks/*` | Shell orchestration, route guards, camera/worker lifecycle, session & flow hooks (`useAppState`, `useFlow`, `useCameraLifecycle`, `useClassroomSession`, `useLevelSession`, `useRouteState`) |
+| Feature Screens | `src/features/{cover,tutorial,level-select,world,canvas,ending,shared}/*` | Self-contained screen modules: WebP Style 2.0 cutouts (`SketchbookStageLayer`), clouds & Level 3 smoke (`shared/`), Ending Danau (`ParachuteScene`, `PondScene`, `pond-timeline` via safe `DOMParser`), consolidated types/helpers (`PageEdgeWalkers`, `ending-types`, `tutorial-*`) |
+| Characters & UI | `src/components/momo/*`, `src/components/thinman/*`, `src/components/onboarding/DreamLoader.*`, `src/components/ui/*` | Programmatic kite Momo (`momo-art.ts` preserved) + pure HTML/CSS Dual-Version Thinman (`ThinmanRig`: Sketchbook & Alive + modular GSAP `thinman-controller.ts`) |
+| Game Engine | `src/game/*`, `src/game/runtime/*`, `src/game/character/*` | KAPLAY runtime, 16:9 `stage-geometry.ts` (800x450), placement rules, collision/physics, character bridge |
+| NUI & Runtime Engine | `src/nui/{core,react,sources,runtime,dev}/*` | Pointer/hand NUI framework (non-cam free click + visible cursor; `cursor: none` only on `html.hand-live`) + promoted shared runtime (`worker/`, `vision/`, `tracking/`, `storage/`, `gesture/`, `lab-camera.ts`); zero inverted `src/app/` -> `nui-lab/` dependencies |
+| NUI Lab UI | `src/components/nui-lab/{NuiLabPage.*,panels,core,tasks}/*` | Lab calibration UI & analytics consuming `src/nui/runtime/` |
+| Domain & Backend | `src/domain/*`, `src/api/*`, `src/prediction/*`, `src/events/*`, `src/config/*` | HITL decision/behavior resolvers, localized copy, classroom/submission clients, Top-3 prediction provider, telemetry sinks |
+| Runtime Assets | `public/assets/stages/*.webp` (10), `public/fonts/*.woff2` (2), `public/mediapipe/*`, `public/models/*` | Clean Style 2.0 WebP stage/cloud/parachute assets (zero EXIF/XMP), self-hosted fonts, MediaPipe WASM & gesture models |
 
 ## UI r8.3 (baseline 0.32.1-alpha) — tampilan bawaan
 

@@ -1,6 +1,6 @@
 /**
  * Compatibility wrapper around the canonical pure HTML/CSS ThinmanRig.
- * Replaces legacy SVG dangerouslySetInnerHTML while keeping the existing
+ * Replaces legacy SVG raw HTML injection while keeping the existing
  * ThinmanArt props and .thinman-art hook intact for intro, tutorial, and walkers.
  */
 import type { CSSProperties } from "react";

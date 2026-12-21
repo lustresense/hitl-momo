@@ -48,8 +48,8 @@ export function SketchbookStageLayer({ stage, paused = false }: SketchbookStageL
       <img
         src={STAGE_ART_SRC[stage]}
         alt={STAGE_ALT[stage]}
-        width={1200}
-        height={675}
+        width={1920}
+        height={1080}
         decoding="async"
         fetchPriority="high"
         className="sb-stage-cutout"

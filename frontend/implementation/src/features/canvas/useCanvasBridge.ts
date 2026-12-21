@@ -18,9 +18,9 @@ import type { CanvasToolId } from "./tools";
 const NON_PAPER_SELECTOR =
   ".nui-target, button, .nb-toolbar, .draw-tools, .tut-tools, .drawing-corner, .mission-pop, .r83-bubble, .r83-guess-ring-host, #cam-pip, #skipbar";
 
-function isPaperPoint(x: number, y: number, paper: HTMLElement | null): boolean {
+function isPaperPoint(x: number, y: number, paper: HTMLElement | null, useToolbarSnap = false): boolean {
   if (typeof document === "undefined") return true;
-  if (resolveToolbarSnap(x, y) !== null) return false;
+  if (useToolbarSnap && resolveToolbarSnap(x, y) !== null) return false;
   if (typeof document.elementFromPoint === "function") {
     const el = document.elementFromPoint(x, y);
     if (!el) return true;
@@ -72,7 +72,7 @@ export function useCanvasBridge({
   const canvasCtrl = useMemo(
     () =>
       new CanvasController({
-        isPointOnPaper: (x, y) => isPaperPoint(x, y, paperRef.current),
+        isPointOnPaper: (x, y) => isPaperPoint(x, y, paperRef.current, Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn))),
         getNibBridge: () => nui?.getHandSource() ?? null,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

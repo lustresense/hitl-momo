@@ -19,18 +19,18 @@ export interface SketchbookCloudSpec {
 
 /** Default leftward-drifting WebP clouds matching Stage 3 chimney wind. */
 export const STAGE_CLOUD_SPECS: readonly SketchbookCloudSpec[] = [
-  { id: "c1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 7, widthPct: 14.5, opacity: 0.9, dur: 46, startProg: 0.72, bobY: 8, bobDur: 4.4 },
-  { id: "c2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 15, widthPct: 16.5, opacity: 0.85, dur: 58, startProg: 0.36, bobY: 6, bobDur: 5.2 },
-  { id: "c3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15.5, opacity: 0.88, dur: 39, startProg: 0.16, bobY: 9, bobDur: 3.9 },
-  { id: "c4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 22, widthPct: 14.0, opacity: 0.8, dur: 52, startProg: 0.58, bobY: 5, bobDur: 4.8 },
+  { id: "c1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 7, widthPct: 14.5, opacity: 0.9, dur: 24, startProg: 0.72, bobY: 9, bobDur: 3.6 },
+  { id: "c2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 15, widthPct: 16.5, opacity: 0.85, dur: 32, startProg: 0.36, bobY: 7, bobDur: 4.3 },
+  { id: "c3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15.5, opacity: 0.88, dur: 21, startProg: 0.16, bobY: 10, bobDur: 3.2 },
+  { id: "c4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 22, widthPct: 14.0, opacity: 0.8, dur: 28, startProg: 0.58, bobY: 6, bobDur: 4.0 },
 ];
 
 /** Ending Danau leftward-drifting WebP clouds (matching Stage 1-3 wind direction). */
 export const ENDING_CLOUD_SPECS: readonly SketchbookCloudSpec[] = [
-  { id: "ec1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 6, widthPct: 14, opacity: 0.88, dur: 48, startProg: 0.72, bobY: 7, bobDur: 4.5 },
-  { id: "ec2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 14, widthPct: 16, opacity: 0.82, dur: 58, startProg: 0.34, bobY: 6, bobDur: 5.2 },
-  { id: "ec3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15, opacity: 0.85, dur: 41, startProg: 0.15, bobY: 8, bobDur: 4.0 },
-  { id: "ec4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 21, widthPct: 13.5, opacity: 0.78, dur: 53, startProg: 0.56, bobY: 5, bobDur: 4.8 },
+  { id: "ec1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 6, widthPct: 14, opacity: 0.88, dur: 26, startProg: 0.72, bobY: 8, bobDur: 3.8 },
+  { id: "ec2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 14, widthPct: 16, opacity: 0.82, dur: 34, startProg: 0.34, bobY: 7, bobDur: 4.4 },
+  { id: "ec3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15, opacity: 0.85, dur: 22, startProg: 0.15, bobY: 9, bobDur: 3.4 },
+  { id: "ec4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 21, widthPct: 13.5, opacity: 0.78, dur: 29, startProg: 0.56, bobY: 6, bobDur: 4.1 },
 ];
 
 export interface SketchbookCloudsLayerProps {
@@ -41,7 +41,7 @@ export interface SketchbookCloudsLayerProps {
 }
 
 /**
- * Shared leftward-drifting WebP clouds layer (GSAP + ResizeObserver + prefers-reduced-motion).
+ * Shared leftward-drifting WebP clouds layer (GSAP + ResizeObserver width-change guard).
  * Used across Stage 1-3 (`SketchbookStageLayer`) and Ending Danau (`CenterArt`).
  */
 export function SketchbookCloudsLayer({
@@ -53,6 +53,7 @@ export function SketchbookCloudsLayer({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const cloudRefs = useRef<Array<HTMLImageElement | null>>([]);
   const tweensRef = useRef<gsap.core.Tween[]>([]);
+  const lastWidthRef = useRef<number>(0);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -60,26 +61,22 @@ export function SketchbookCloudsLayer({
     const root = rootRef.current;
     if (!root || typeof window === "undefined") return;
 
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const setupClouds = () => {
-      for (const tw of tweensRef.current) tw.kill();
-      tweensRef.current = [];
-
+    const setupClouds = (force = false) => {
       const rect = root.getBoundingClientRect();
       const w = Math.max(800, rect.width || 1000);
+      if (!force && lastWidthRef.current > 0 && Math.abs(w - lastWidthRef.current) < 16) {
+        return;
+      }
+      lastWidthRef.current = w;
+
+      for (const tw of tweensRef.current) tw.kill();
+      tweensRef.current = [];
 
       specs.forEach((spec, idx) => {
         const el = cloudRefs.current[idx];
         if (!el) return;
         const xFrom = w * 1.12;
         const xTo = -w * 0.24;
-        if (reduced) {
-          gsap.set(el, { x: xFrom + (xTo - xFrom) * spec.startProg, y: 0 });
-          return;
-        }
         const drift = gsap.fromTo(
           el,
           { x: xFrom },
@@ -101,10 +98,10 @@ export function SketchbookCloudsLayer({
       });
     };
 
-    setupClouds();
+    setupClouds(true);
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(setupClouds);
+      ro = new ResizeObserver(() => setupClouds(false));
       ro.observe(root);
     }
 
@@ -112,6 +109,7 @@ export function SketchbookCloudsLayer({
       if (ro) ro.disconnect();
       for (const tw of tweensRef.current) tw.kill();
       tweensRef.current = [];
+      lastWidthRef.current = 0;
     };
   }, [specs]);
 
@@ -135,7 +133,6 @@ export function SketchbookCloudsLayer({
           width={spec.width}
           height={spec.height}
           decoding="async"
-          fetchPriority="low"
           className={imgClassName}
           style={{
             top: `${spec.topPct}%`,

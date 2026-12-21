@@ -122,7 +122,15 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
     [target],
   );
 
+  const isGestureMode = nuiStatus.handAttached || nuiStatus.simOn;
   const classes = ["thumb-confirm", disabled ? "is-disabled" : "", className ?? ""].filter(Boolean).join(" ");
+  if (!isGestureMode) {
+    return (
+      <div ref={rootRef} className={["r83-mouse-confirm-wrap", className ?? ""].filter(Boolean).join(" ")} style={style} onContextMenu={preventContext}>
+        <button type="button" className="nb-btn nb-btn--accent r83-mouse-confirm-btn" disabled={disabled} aria-label={label} data-testid={testId} onClick={(e) => { if (disabled) return; e.stopPropagation(); triggerFire(); }}>{label}</button>
+      </div>
+    );
+  }
 
   return (
     <div

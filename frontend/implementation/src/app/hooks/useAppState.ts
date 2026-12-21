@@ -186,7 +186,7 @@ export function useAppState() {
       if (!demoName && classroomRef.current.joinToken && !classroomRef.current.isJoined) {
         void classroomRef.current.joinClass(selectedNumberRef.current, finalName || "Siswa").catch(() => undefined);
       }
-      navigateTo("/level1");
+      navigateTo("/levels");
     },
     [navigateTo, studentName],
   );

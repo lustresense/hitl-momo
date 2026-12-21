@@ -391,7 +391,10 @@ export function CanvasScreen({
 
   const showGuessPanel = !stamp && (phase === "predicting" || phase === "evaluating" || phase === "prediction-error");
   const hideForThrow = Boolean(stamp) && stickerThrowing;
-  const hintText = stamp ? STICKER_HINT : phase !== "drawing" ? GUESS_HINT : CANVAS_COPY.hint;
+  const isGestureMode = Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn));
+  const hintText = isGestureMode
+    ? (stamp ? STICKER_HINT : phase !== "drawing" ? GUESS_HINT : CANVAS_COPY.hint)
+    : (stamp ? "Klik Lempar untuk menjatuhkan benda · atau klik Gambar lagi" : phase !== "drawing" ? "Klik pilihan jawabanmu · angka 1 2 3 = pilih cepat" : "Klik & geser di kertas untuk menggambar · Z = Mundur · X = Maju");
 
   return (
     <ScreenFrame variant="page" testId="r83-canvas-screen" ariaLabel={CANVAS_COPY.screenLabel(level.stage)}>

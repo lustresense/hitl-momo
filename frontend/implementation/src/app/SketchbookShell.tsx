@@ -29,8 +29,8 @@ function R83ActiveView() {
   const dev = devTools();
   const { route } = s;
   const isLoadRoute = route.kind === "load";
-  const showCover = route.kind === "cover" || isLoadRoute;
-  const isPostCover = !showCover;
+  const showCover = route.kind === "cover";
+  const isPostCover = !showCover && !isLoadRoute;
   const [warmup, setWarmup] = useState<MonuiWarmupStatus>({ kind: "idle" });
   const [detectorState, setDetectorState] = useState<MonuiDetectorState>("idle");
   const detectorStateRef = useRef(detectorState);
@@ -249,7 +249,7 @@ export function SketchbookShell() {
     >
       {hydrated ? (
         <SkipButtonVisibilityContext.Provider value={skipVisible}>
-          <NuiProvider devTools={devTools()} testHooks={env.testHooksEnabled}>
+          <NuiProvider devTools={devTools()} testHooks={env.testHooksEnabled} autoSim={false}>
             <R83ActiveView />
           </NuiProvider>
         </SkipButtonVisibilityContext.Provider>

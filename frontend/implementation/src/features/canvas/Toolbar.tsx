@@ -6,7 +6,7 @@ import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import { resolveToolbarSnap } from "@/src/nui/core";
 import { TOOLBAR_TOOL_HOLD_MS } from "@/src/nui/core/constants";
-import { useNuiTarget, useOptionalNui } from "@/src/nui/react";
+import { useNuiStatus, useNuiTarget, useOptionalNui } from "@/src/nui/react";
 import { CANVAS_TOOLS, type ActiveBrushTool, type CanvasToolDefinition, type CanvasToolId } from "./tools";
 import "./canvas.css";
 
@@ -95,6 +95,8 @@ function ToolButtonContent({
 }
 
 function NuiToolButton({ tool, slotIndex, active, used, showTick, disabled, holdMs, onActivate }: ToolButtonInnerProps) {
+  const nuiStatus = useNuiStatus();
+  const gestureActive = nuiStatus.handAttached || nuiStatus.simOn;
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const resetRef = useRef<() => void>(() => undefined);
 
@@ -113,7 +115,7 @@ function NuiToolButton({ tool, slotIndex, active, used, showTick, disabled, hold
       const r = el.getBoundingClientRect();
       return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
     },
-    disabled,
+    disabled: disabled || !gestureActive,
     badge: true,
     allowClickWhenNoHand: true,
     trackState: false,

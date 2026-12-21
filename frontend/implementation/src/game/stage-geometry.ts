@@ -55,31 +55,31 @@ export function getStageGeometry(stage: 1 | 2 | 3): StageGeometry {
 
   switch (stage) {
     case 1:
-      platform('left-cliff', 0, 290, 260, 160);
-      platform('right-cliff', 586, 282, 214, 168);
+      platform('left-cliff', 0, 296, 260, 154);
+      platform('right-cliff', 586, 286, 214, 164);
       hazard('spike-pit', 262, 400, 322, 50);
-      g.spawn = { x: 72, y: 290 };
-      g.goal = goalAt(704, 282);
+      g.spawn = { x: 72, y: 296 };
+      g.goal = goalAt(704, 286);
       break;
     case 2:
-      platform('pillar-1', 0, 282, 208, 168);
-      platform('pillar-2', 270, 248, 100, 202);
-      platform('pillar-3', 432, 207, 102, 243);
+      platform('pillar-1', 0, 286, 208, 164);
+      platform('pillar-2', 270, 250, 100, 200);
+      platform('pillar-3', 432, 209, 102, 241);
       platform('pillar-4', 592, 175, 208, 275);
       hazard('spike-pit-1', 210, 392, 58, 58);
       hazard('spike-pit-2', 372, 392, 58, 58);
       hazard('spike-pit-3', 536, 392, 54, 58);
-      g.spawn = { x: 72, y: 282 };
+      g.spawn = { x: 72, y: 286 };
       g.goal = goalAt(706, 175);
       break;
     case 3:
-      platform('left-cliff', 0, 369, 162, 81);
+      platform('left-cliff', 0, 373, 162, 77);
       platform('chimney-building', 348, 224, 94, 226);
       platform('balcony-ledge', 560, 126, 98, 14);
       platform('right-tower', 628, 118, 110, 332);
       hazard('spike-pit-1', 164, 424, 182, 26);
       hazard('spike-pit-2', 444, 424, 182, 26);
-      g.spawn = { x: 68, y: 369 };
+      g.spawn = { x: 68, y: 373 };
       g.goal = goalAt(596, 126);
       break;
   }

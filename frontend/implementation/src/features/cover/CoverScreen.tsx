@@ -174,7 +174,7 @@ function CoverScreenInner({
           <div id="dialog">{dialogSegments.map((seg, i) => (seg.bold ? <strong key={i}>{seg.text}</strong> : seg.text))}</div>
         </div>
 
-        {isNuiActivePhase(state.phase) ? <HandLegend /> : null}
+        {isNuiActivePhase(state.phase) && !state.fallbackMode ? <HandLegend /> : null}
 
         <AyoRing hostRef={refs.confirm} visible={state.phase === "ayo"} onConfirm={() => dispatch({ type: "AYO_CONFIRMED" })} />
 

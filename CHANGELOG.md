@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.13-alpha | 2026-12-21 | Perbaikan | `(0.40.13-alpha)` |
 | 0.40.12-alpha | 2026-12-21 | Perbaikan | `(0.40.12-alpha)` |
 | 0.40.11-alpha | 2026-12-21 | Perbaikan | `(0.40.11-alpha)` |
 | 0.40.10-alpha | 2026-12-21 | Fitur | `(0.40.10-alpha)` |
@@ -166,6 +167,23 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.13-alpha — 2026-12-21 — Perbaikan
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Perbaiki StrictMode canvas-controller agar gambar & penghapus 100% jalan di mode mouse murni
+- Bersihkan UI gestur NUI (kursor tangan, badge, HandLegend, cincin cubit) di mode mouse/non-kamera
+- Arahkan akhir onboarding/cover ke /levels tanpa layar nimpa di /load
+- Ganti Thinman SVG 0.36 di gameplay WorldVectorLayer ke ThinmanRig dual-style (sketch/alive) dan pijakkan kaki Thinman plek di rumput
+- Aktifkan drift awan halus tanpa reset ResizeObserver dan tingkatkan aset stage/awan/parasut ke WebP Full HD (1920x1080)
+
+**Commit:** commit berjudul `(0.40.13-alpha)`
+
+**Bukti:** BUILD_AND_TEST
 
 ---
 

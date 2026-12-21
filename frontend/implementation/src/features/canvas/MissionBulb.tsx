@@ -7,7 +7,7 @@ import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import type { LevelDefinition } from "@/src/domain/levels";
 import { getMissionConfigForLevel } from "@/src/domain/mission-config";
 import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
-import { useNuiTarget, useOptionalNui } from "@/src/nui/react";
+import { useNuiStatus, useNuiTarget, useOptionalNui } from "@/src/nui/react";
 import { ObjectRecommendationChips } from "./ObjectRecommendationChips";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -20,6 +20,8 @@ export interface MissionBulbProps {
 }
 
 function NuiMissionButton({ open, onToggle }: { readonly open: boolean; readonly onToggle: () => void }) {
+  const nuiStatus = useNuiStatus();
+  const gestureActive = nuiStatus.handAttached || nuiStatus.simOn;
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const resetRef = useRef<() => void>(() => undefined);
   const toggleRef = useRef(onToggle);
@@ -30,7 +32,8 @@ function NuiMissionButton({ open, onToggle }: { readonly open: boolean; readonly
     label: CANVAS_COPY.mission.buttonTitle,
     mode: "point",
     holdMs: HOLD_MS_DEFAULT,
-    badge: true,
+    disabled: !gestureActive,
+    badge: gestureActive,
     allowClickWhenNoHand: true,
     trackState: false,
     onFire: () => {

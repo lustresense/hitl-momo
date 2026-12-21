@@ -31,6 +31,7 @@ function WorldIntroContent({
   onReveal,
   onFinish,
 }: WorldIntroOverlayProps) {
+  const nui = useOptionalNui();
   const stage = normalizeWorldStage(level.stage);
   const geometry = getStageGeometry(stage);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -148,7 +149,7 @@ function WorldIntroContent({
 
       {intro.phase !== "rise" && intro.phase !== "sky" ? (
         <div className="r83-hint" role="note" style={{ opacity: 1 }}>
-          {WORLD_COPY.intro.hint}
+          {nui && (nui.getStatus().handAttached || nui.getStatus().simOn) ? WORLD_COPY.intro.hint : "Klik tombol untuk lanjut"}
         </div>
       ) : null}
 

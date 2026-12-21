@@ -72,6 +72,7 @@ export class CanvasController {
   }
 
   attachCanvas(canvas: HTMLCanvasElement): () => void {
+    this.disposed = false;
     this.canvas = canvas;
     this.resizeForDpr();
     const stopRo = cr.observeCanvasResize(canvas, () => this.resizeForDpr());

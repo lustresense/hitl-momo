@@ -29,11 +29,18 @@
   --tm-foot-h: 6px;
 
   position: relative;
-  display: inline-block;
+  display: block;
   width: 140px;
-  height: 230px;
+  height: 219px;
   transform-origin: 50% 100%;
   contain: layout style;
+}
+
+[data-ui="style-2"] .thinman-art {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  line-height: 0;
 }
 
 [data-ui="style-2"] .character-thinman .thinman-shadow {

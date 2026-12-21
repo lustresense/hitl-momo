@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.12-alpha | 2026-12-21 | Perbaikan | `(0.40.12-alpha)` |
 | 0.40.11-alpha | 2026-12-21 | Perbaikan | `(0.40.11-alpha)` |
 | 0.40.10-alpha | 2026-12-21 | Fitur | `(0.40.10-alpha)` |
 | 0.40.9-alpha | 2026-12-21 | Dokumen | `(0.40.9-alpha)` |
@@ -165,6 +166,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.12-alpha — 2026-12-21 — Perbaikan
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Perbaiki app/globals.css: hapus deklarasi @layer sebelum @import dan sintaks layer() agar Next.js 14 mem-bundle semua 6 stylesheet Style 2.0 (fonts, tokens, surfaces, nui, momo, thinman) tanpa fallback ke HTML polos
+
+**Commit:** commit berjudul `(0.40.12-alpha)`
+
+**Bukti:** BUILD_AND_TEST
 
 ---
 

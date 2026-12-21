@@ -1,28 +1,24 @@
 /*
  * Global styles for Sketchbook Universe (Style 2.0).
- * Uses CSS Cascade Layers (@layer) per Google Chrome modern-web-guidance
- * so cascade precedence is deterministic regardless of import order.
+ * Imported in deterministic cascade order so Next.js 14 css-loader bundles
+ * all 6 partials cleanly (reset -> fonts -> tokens -> surfaces -> nui -> momo -> thinman).
  * See contexts/can/DECISIONS.md (D-20261217-01) for design history.
  */
-@layer reset, fonts, tokens, surfaces, nui, momo, thinman;
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/surfaces.css";
+@import "./styles/nui.css";
+@import "./styles/momo.css";
+@import "./styles/thinman.css";
 
-@import "./styles/fonts.css" layer(fonts);
-@import "./styles/tokens.css" layer(tokens);
-@import "./styles/surfaces.css" layer(surfaces);
-@import "./styles/nui.css" layer(nui);
-@import "./styles/momo.css" layer(momo);
-@import "./styles/thinman.css" layer(thinman);
+* {
+  box-sizing: border-box;
+}
 
-@layer reset {
-  * {
-    box-sizing: border-box;
-  }
-
-  html,
-  body {
-    margin: 0;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: geometricPrecision;
-  }
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
 }

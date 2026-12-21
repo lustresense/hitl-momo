@@ -39,3 +39,4 @@ export {
   type UseCanvasBridgeOptions,
 } from "./useCanvasBridge";
 export { CanvasScreen } from "./CanvasScreen";
+export { useLevel1ToolGuide, resetLevel1ToolGuideForTest, type Level1ToolGuideState } from "./useLevel1ToolGuide";

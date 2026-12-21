@@ -27,6 +27,7 @@ import { MissionBulb } from "./MissionBulb";
 import { ObjectRecommendationChips } from "./ObjectRecommendationChips";
 import { StickerStage } from "./StickerStage";
 import { Toolbar } from "./Toolbar";
+import { useLevel1ToolGuide } from "./useLevel1ToolGuide";
 import { resolveCanvasMomoVisual, useCanvasBridge } from "./useCanvasBridge";
 import "./canvas.css";
 
@@ -418,7 +419,11 @@ export function CanvasScreen({
         activeTool={ctrlState.activeTool}
         disabled={!isDrawingLive}
         hidden={Boolean(stamp) || phase !== "drawing"}
-        onSelectTool={(tool) => canvasCtrl.selectTool(tool)}
+        usedTools={toolGuide.usedTools}
+        onSelectTool={(tool) => {
+          toolGuide.markToolUsed(tool);
+          canvasCtrl.selectTool(tool);
+        }}
       />
       <GuessRing
         visible={isDrawingLive && ctrlState.hasInk && ctrlState.idleReady}
@@ -446,7 +451,7 @@ export function CanvasScreen({
             ? correctionRelief.line
             : introDrawLocked && showFirstRecommendation
               ? CANVAS_COPY.momo.recommendIntro(level.stage)
-              : momoVisual.text
+              : toolGuide.prompt ?? momoVisual.text
         }
         visible={!hideForThrow && !quietWhileDrawing}
         className={showFirstRecommendation ? "r83-bubble--rec" : undefined}

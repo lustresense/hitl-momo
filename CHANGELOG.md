@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.10-alpha | 2026-12-21 | Fitur | `(0.40.10-alpha)` |
 | 0.40.9-alpha | 2026-12-21 | Dokumen | `(0.40.9-alpha)` |
 | 0.40.8-alpha | 2026-12-21 | Perbaikan | `(0.40.8-alpha)` |
 | 0.40.7-alpha | 2026-12-21 | Fitur | `(0.40.7-alpha)` |
@@ -163,6 +164,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.10-alpha — 2026-12-21 — Fitur
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Panduan interaktif Momo untuk semua alat di Level 1 Canvas & penyempurnaan story Level 1-3 (kartu tutorial tetap disimpan)
+
+**Commit:** commit berjudul `(0.40.10-alpha)`
+
+**Bukti:** STATIC_ONLY
 
 ---
 

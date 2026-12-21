@@ -26,11 +26,11 @@ export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
     name: "Halaman yang Sobek",
     signpostNextLabel: "Level 2",
     story: [
-      "**{character}** harus nyebrang ke papan petunjuk di ujung sana.",
-      "Ups, halamannya sobek lebar di depan!",
+      "Halo! Ini halaman pertama buku sketsa — **{character}** mau melangkah ke papan petunjuk di seberang.",
+      "Waduh, kertasnya sobek lebar banget di depan! Tanpa pijakan, dia nggak bisa lewat.",
     ],
     focus: ["thinman", "ahead"],
-    nudge: [TO_SKY_LINE],
+    nudge: ["Yuk naik ke kanvas langit! Aku temani coba semua alat gambar buat bikin jembatan pertamamu."],
     win: [
       "Kamu berhasil membuat jalur untuk {character} menyeberangi celah!",
       "AI hanya menebak. Kamu yang memutuskan.",
@@ -41,11 +41,11 @@ export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
     name: "Menara Lipatan",
     signpostNextLabel: "Level 3",
     story: [
-      "**{character}** harus naik ke dataran paling atas.",
-      "Tangga atau pijakannya belum ada di depan!",
+      "Keren, kita sampai di **Menara Lipatan**! **{character}** harus memanjat sampai dataran paling atas.",
+      "Tebing kertasnya terlalu tinggi dan belum ada tangga atau pijakan di depan!",
     ],
     focus: ["thinman", "ahead"],
-    nudge: ["Yuk naik ke langit buat gambar benda untuk naik!"],
+    nudge: ["Yuk naik ke kanvas langit buat gambar pijakan atau tangga biar {character} bisa naik!"],
     win: [
       "Kamu berhasil menemukan jalan ke halaman atas!",
       "Bandingkan ketiga tebakan. Persen tinggi belum tentu benar.",
@@ -55,11 +55,11 @@ export const WORLD_LEVEL_COPY: Record<WorldStageNumber, WorldLevelCopyEntry> = {
     title: "Level 3 · Lorong Kabut Penghapus",
     name: "Lorong Kabut Penghapus",
     story: [
-      "Lorong ini berkabut dan lantainya penuh duri buat **{character}**.",
-      "Dia harus lewat dengan aman sampai papan petunjuk!",
+      "Hati-hati... asap penghapus mulai menyelimuti lorong terakhir dan lantainya penuh duri tajam!",
+      "Ayo bantu **{character}** melintas dengan aman sampai papan petunjuk terakhir menuju danau!",
     ],
     focus: ["thinman", "ahead"],
-    nudge: ["Yuk naik ke langit buat gambar benda yang aman!"],
+    nudge: ["Yuk naik ke kanvas langit! Pilih gambar yang benar-benar aman buat {character}."],
     win: [
       "Kamu berhasil keluar dari Lorong Kabut!",
       "Persen tinggi tidak menjamin benar. Periksa gambar dan akibatnya.",

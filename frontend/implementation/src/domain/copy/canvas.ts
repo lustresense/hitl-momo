@@ -24,13 +24,23 @@ export const CANVAS_COPY = {
       `Buat **Level ${stage}**, kamu bisa gambar salah satu benda ini.`,
     recommend: (stage: number) =>
       stage === 1
-        ? `Buat **Level 1**, gambar satu pijakan seperti jembatan atau balok. Langsung cubit dan geser di kertas!`
+        ? `Selamat datang di kanvas pertamamu! Yuk coba **Pensil** dan alat lain di kanan buat gambar jembatan pijakan untuk **Level 1**!`
         : `Untuk **Level ${stage}**, aku saranin kamu gambar ini ya! Langsung cubit dan geser di kertas.`,
     empty: "Kanvasnya masih kosong. Gambar sesuatu dulu, ya.",
     emptyAlert: "Gambar dulu sebelum menebak.",
     askIdle: "Sudah selesai? Tunjuk **Tebak Gambarku**, lalu cubit dan tahan.",
     predicting: "Hmm... ini gambar apa, ya?",
     guessRingLabel: "Tebak Gambarku",
+  },
+  level1Guide: {
+    steps: {
+      pencil: "Yuk mulai dengan **Pensil** — goreskan garis di kertas buat bantu jalan pertama!",
+      eraser: "Keren! Kalau ada garis melenceng, coba tombol **Hapus** di sebelah kanan.",
+      undo: "Mantap! Salah hapus atau mau balik selangkah? Cobain tombol **Mundur**.",
+      redo: "Mau balikin lagi goresan yang barusan di-undo? Klik **Maju**!",
+      clear: "Terakhir, tombol **Bersihkan** buat kosongin kertas kalau mau mulai dari nol. Coba klik sekali!",
+    },
+    done: "Sip, semua alat sudah kamu coba! Sekarang gambar pijakan terbaikmu, lalu tekan **Tebak Gambarku**!",
   },
   guess: {
     title: "Tebakan Momo",

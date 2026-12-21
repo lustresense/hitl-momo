@@ -2,7 +2,7 @@
 /**
  * Modular GSAP animation controller for the pure HTML/CSS Connected Thinman Rig.
  * Ported 1:1 from the canonical thinman_dual_animations.html prototype.
- * Supports idle, walk, run, jump, parachute, fall, and wave with full knee/shin,
+ * Supports idle, walk, run, jump, parachute, fall, and wave with full 4-phase knee/shin,
  * ankle/foot, forearm, torso lean, and head counter-bob articulation.
  */
 import gsap from "gsap";
@@ -13,14 +13,6 @@ export type ThinmanDirection = "front" | "left" | "right";
 export interface ThinmanController {
   play(action: ThinmanAction, facing?: ThinmanDirection): void;
   destroy(): void;
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
 }
 
 export function createThinmanController(root: HTMLElement): ThinmanController {
@@ -65,8 +57,10 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     els.root.classList.add(`facing-${facing}`);
   };
 
-  const resetNeutral = (facing: ThinmanDirection) => {
+  /** Smoothly returns non-driven parts to neutral pose (matches resetRigTl in thinman_dual_animations.html). */
+  const buildResetTl = (duration: number, facing: ThinmanDirection) => {
     setFacingClass(facing);
+    const tl = gsap.timeline();
     const faceTarget =
       facing === "right"
         ? { x: 15, scaleX: 0.82, opacity: 1 }
@@ -76,48 +70,67 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     const footLRot = facing === "right" ? 4 : -5;
     const footRRot = facing === "left" ? -4 : 5;
 
-    if (els.unit) gsap.set(els.unit, { transformOrigin: "50% 100%", x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1 });
-    if (els.rig) gsap.set(els.rig, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1 });
-    if (els.shadow) gsap.set(els.shadow, { scaleX: 1, scaleY: 1, opacity: 1, x: 0 });
-    if (els.head) gsap.set(els.head, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
-    if (els.face) gsap.set(els.face, { ...faceTarget, y: 0 });
-    if (els.torso) gsap.set(els.torso, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
-    if (els.armL) gsap.set(els.armL, { rotation: 19, y: 0 });
-    if (els.forearmL) gsap.set(els.forearmL, { rotation: -10 });
-    if (els.handL) gsap.set(els.handL, { rotation: 0 });
-    if (els.armR) gsap.set(els.armR, { rotation: -19, y: 0 });
-    if (els.forearmR) gsap.set(els.forearmR, { rotation: 10 });
-    if (els.handR) gsap.set(els.handR, { rotation: 0 });
-    if (els.legL) gsap.set(els.legL, { rotation: 0, x: 0, y: 0 });
-    if (els.shinL) gsap.set(els.shinL, { rotation: 0 });
-    if (els.footL) gsap.set(els.footL, { rotation: footLRot });
-    if (els.legR) gsap.set(els.legR, { rotation: 0, x: 0, y: 0 });
-    if (els.shinR) gsap.set(els.shinR, { rotation: 0 });
-    if (els.footR) gsap.set(els.footR, { rotation: footRRot });
-    if (els.parachute) gsap.set(els.parachute, { opacity: 0, scale: 0.4, y: 18, rotation: 0 });
+    if (els.unit) {
+      tl.set(els.unit, { transformOrigin: "50% 100%" }, 0);
+      tl.to(els.unit, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, duration, ease: "power2.out" }, 0);
+    }
+    if (els.rig) tl.to(els.rig, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, duration, ease: "power2.out" }, 0);
+    if (els.shadow) tl.to(els.shadow, { scaleX: 1, scaleY: 1, opacity: 1, x: 0, duration, ease: "power2.out" }, 0);
+    if (els.head) tl.to(els.head, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, duration, ease: "power2.out" }, 0);
+    if (els.face) tl.to(els.face, { ...faceTarget, y: 0, duration, ease: "power2.out" }, 0);
+    if (els.torso) tl.to(els.torso, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, duration, ease: "power2.out" }, 0);
+    if (els.armL) tl.to(els.armL, { rotation: 19, y: 0, duration, ease: "power2.out" }, 0);
+    if (els.forearmL) tl.to(els.forearmL, { rotation: -10, duration, ease: "power2.out" }, 0);
+    if (els.handL) tl.to(els.handL, { rotation: 0, duration, ease: "power2.out" }, 0);
+    if (els.armR) tl.to(els.armR, { rotation: -19, y: 0, duration, ease: "power2.out" }, 0);
+    if (els.forearmR) tl.to(els.forearmR, { rotation: 10, duration, ease: "power2.out" }, 0);
+    if (els.handR) tl.to(els.handR, { rotation: 0, duration, ease: "power2.out" }, 0);
+    if (els.legL) tl.to(els.legL, { rotation: 0, x: 0, y: 0, duration, ease: "power2.out" }, 0);
+    if (els.shinL) tl.to(els.shinL, { rotation: 0, duration, ease: "power2.out" }, 0);
+    if (els.footL) tl.to(els.footL, { rotation: footLRot, duration, ease: "power2.out" }, 0);
+    if (els.legR) tl.to(els.legR, { rotation: 0, x: 0, y: 0, duration, ease: "power2.out" }, 0);
+    if (els.shinR) tl.to(els.shinR, { rotation: 0, duration, ease: "power2.out" }, 0);
+    if (els.footR) tl.to(els.footR, { rotation: footRRot, duration, ease: "power2.out" }, 0);
+    if (els.parachute) tl.to(els.parachute, { opacity: 0, scale: 0.4, y: 18, rotation: 0, duration: Math.min(duration, 0.14), ease: "power2.in" }, 0);
+    return tl;
   };
 
   const buildIdleTl = (facing: ThinmanDirection) => {
     const dir = facing === "left" ? -1 : 1;
-    const tl = gsap.timeline({ repeat: -1, yoyo: true });
-    if (els.torso) tl.to(els.torso, { scaleY: 1.03, scaleX: 0.98, y: -1.5, duration: 1.2, ease: "power1.inOut" }, 0);
-    if (els.head) tl.to(els.head, { y: -2.2, rotation: 2.2 * dir, duration: 1.2, ease: "power1.inOut" }, 0);
-    if (els.armL) tl.to(els.armL, { rotation: 21, y: -1.2, duration: 1.2, ease: "sine.inOut" }, 0);
-    if (els.forearmL) tl.to(els.forearmL, { rotation: -12, duration: 1.2, ease: "sine.inOut" }, 0);
-    if (els.armR) tl.to(els.armR, { rotation: -21, y: -1.2, duration: 1.2, ease: "sine.inOut" }, 0);
-    if (els.forearmR) tl.to(els.forearmR, { rotation: 12, duration: 1.2, ease: "sine.inOut" }, 0);
-    if (els.shadow) tl.to(els.shadow, { scaleX: 0.96, opacity: 0.86, duration: 1.2, ease: "sine.inOut" }, 0);
-    return tl;
+    const master = gsap.timeline();
+    master.add(buildResetTl(0.14, facing));
+    const breathe = gsap.timeline({ repeat: -1, yoyo: true });
+    if (els.torso) breathe.to(els.torso, { scaleY: 1.03, scaleX: 0.98, y: -1.5, duration: 1.2, ease: "power1.inOut" }, 0);
+    if (els.head) breathe.to(els.head, { y: -2.2, rotation: 2.2 * dir, duration: 1.2, ease: "power1.inOut" }, 0);
+    if (els.armL) breathe.to(els.armL, { rotation: 21, y: -1.2, duration: 1.2, ease: "sine.inOut" }, 0);
+    if (els.forearmL) breathe.to(els.forearmL, { rotation: -12, duration: 1.2, ease: "sine.inOut" }, 0);
+    if (els.armR) breathe.to(els.armR, { rotation: -21, y: -1.2, duration: 1.2, ease: "sine.inOut" }, 0);
+    if (els.forearmR) breathe.to(els.forearmR, { rotation: 12, duration: 1.2, ease: "sine.inOut" }, 0);
+    if (els.shadow) breathe.to(els.shadow, { scaleX: 0.96, opacity: 0.86, duration: 1.2, ease: "sine.inOut" }, 0);
+    master.add(breathe);
+    return master;
   };
 
+  /**
+   * 1:1 port of buildLocomotionTl from thinman_dual_animations.html with clear, fluid
+   * 4-phase shin/knee bend, ankle flex, forearm counter-swing, forward lean, and head bob.
+   */
   const buildLocomotionTl = (dir: 1 | -1, isRun = false) => {
+    setFacingClass(dir === 1 ? "right" : "left");
+    // Reset non-locomotion parts immediately without interrupting stride
+    if (els.unit) gsap.set(els.unit, { transformOrigin: "50% 100%", x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1 });
+    if (els.torso) gsap.set(els.torso, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
+    if (els.handL) gsap.set(els.handL, { rotation: 0 });
+    if (els.handR) gsap.set(els.handR, { rotation: 0 });
+    if (els.parachute) gsap.set(els.parachute, { opacity: 0, scale: 0.4, y: 18, rotation: 0 });
+
     const tl = gsap.timeline({ repeat: -1 });
-    const half = isRun ? 0.27 : 0.36;
-    const legAmp = isRun ? 40 : 26;
-    const shinPeak = isRun ? 64 : 46;
-    const armAmp = isRun ? 48 : 27;
-    const lean = isRun ? 10 * dir : 4 * dir;
-    const bounceY = isRun ? -12 : -6.5;
+    const half = isRun ? 0.24 : 0.29;
+    const legAmp = isRun ? 42 : 34;
+    const shinPeak = isRun ? 66 : 56;
+    const armAmp = isRun ? 50 : 38;
+    const lean = (isRun ? 10 : 7) * dir;
+    const bounceY = isRun ? -12 : -9;
 
     const leadLeg = dir === 1 ? els.legR : els.legL;
     const trailLeg = dir === 1 ? els.legL : els.legR;
@@ -132,14 +145,14 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
 
     if (els.face) tl.set(els.face, { x: 15 * dir, scaleX: 0.82, opacity: 1 }, 0);
     if (els.rig) {
-      tl.set(els.rig, { rotation: lean }, 0);
-      tl.fromTo(els.rig, { y: 2 }, { y: bounceY, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.set(els.rig, { rotation: lean, scaleX: 1, scaleY: 1 }, 0);
+      tl.fromTo(els.rig, { y: 2.5 }, { y: bounceY, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
     }
     if (els.shadow) {
-      tl.fromTo(els.shadow, { scaleX: 1.08 }, { scaleX: isRun ? 0.72 : 0.86, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.fromTo(els.shadow, { scaleX: 1.08, opacity: 1 }, { scaleX: isRun ? 0.72 : 0.82, opacity: 0.86, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
     }
     if (els.head) {
-      tl.fromTo(els.head, { rotation: -2.4 * dir, y: 0.6 }, { rotation: 1.6 * dir, y: -1.4, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0.04);
+      tl.fromTo(els.head, { rotation: -2.8 * dir, y: 0.8 }, { rotation: 2.0 * dir, y: -1.6, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0.03);
     }
     if (leadLeg) {
       tl.fromTo(leadLeg, { rotation: -legAmp * dir }, { rotation: (legAmp - 1) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
@@ -148,22 +161,22 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
       tl.fromTo(trailLeg, { rotation: (legAmp - 1) * dir }, { rotation: -legAmp * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
     }
     if (leadShin) {
-      tl.fromTo(leadShin, { rotation: 6 * dir }, { rotation: (isRun ? 28 : 18) * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
+      tl.fromTo(leadShin, { rotation: 8 * dir }, { rotation: 24 * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
         .to(leadShin, { rotation: shinPeak * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 0.5)
-        .to(leadShin, { rotation: 22 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
-        .to(leadShin, { rotation: 6 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
+        .to(leadShin, { rotation: 26 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
+        .to(leadShin, { rotation: 8 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
     }
     if (trailShin) {
-      tl.fromTo(trailShin, { rotation: (isRun ? 28 : 18) * dir }, { rotation: shinPeak * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
-        .to(trailShin, { rotation: 22 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 0.5)
-        .to(trailShin, { rotation: 6 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
-        .to(trailShin, { rotation: (isRun ? 28 : 18) * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
+      tl.fromTo(trailShin, { rotation: 24 * dir }, { rotation: shinPeak * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
+        .to(trailShin, { rotation: 26 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 0.5)
+        .to(trailShin, { rotation: 8 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
+        .to(trailShin, { rotation: 24 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
     }
     if (leadFoot) {
-      tl.fromTo(leadFoot, { rotation: -8 * dir }, { rotation: 16 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
+      tl.fromTo(leadFoot, { rotation: -10 * dir }, { rotation: 18 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
     }
     if (trailFoot) {
-      tl.fromTo(trailFoot, { rotation: 16 * dir }, { rotation: -8 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
+      tl.fromTo(trailFoot, { rotation: 18 * dir }, { rotation: -10 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
     }
     if (leadArm) {
       tl.fromTo(leadArm, { rotation: armAmp * dir }, { rotation: -armAmp * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
@@ -172,20 +185,21 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
       tl.fromTo(trailArm, { rotation: -armAmp * dir }, { rotation: armAmp * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
     }
     if (leadFA) {
-      tl.fromTo(leadFA, { rotation: (isRun ? -42 : -8) * dir }, { rotation: (isRun ? -68 : -22) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.05);
+      tl.fromTo(leadFA, { rotation: (isRun ? -42 : -14) * dir }, { rotation: (isRun ? -68 : -36) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.04);
     }
     if (trailFA) {
-      tl.fromTo(trailFA, { rotation: (isRun ? -68 : -22) * dir }, { rotation: (isRun ? -42 : -8) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.05);
+      tl.fromTo(trailFA, { rotation: (isRun ? -68 : -36) * dir }, { rotation: (isRun ? -42 : -14) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.04);
     }
     return tl;
   };
 
   /**
    * Airborne jump pose — matches buildDirectionalJumpTl limb articulation from thinman_dual_animations.html
-   * WITHOUT translating rig `y` (KAPLAY physics already controls vertical displacement).
+   * WITHOUT translating rig `y` (KAPLAY physics owns vertical displacement).
    */
   const buildAirborneJumpTl = (facing: ThinmanDirection) => {
     const dir: 1 | -1 = facing === "left" ? -1 : 1;
+    setFacingClass(facing === "front" ? "right" : facing);
     const leadLeg = dir === 1 ? els.legR : els.legL;
     const leadShin = dir === 1 ? els.shinR : els.shinL;
     const leadFoot = dir === 1 ? els.footR : els.footL;
@@ -198,48 +212,51 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     const backFA = dir === 1 ? els.forearmL : els.forearmR;
 
     const tl = gsap.timeline();
-    if (els.rig) tl.to(els.rig, { rotation: 6 * dir, scaleY: 1.06, scaleX: 0.96, duration: 0.22, ease: "power2.out" }, 0);
-    if (els.head) tl.to(els.head, { rotation: -3 * dir, y: -1.5, duration: 0.22, ease: "sine.out" }, 0);
-    if (els.shadow) tl.to(els.shadow, { scaleX: 0.45, opacity: 0.25, duration: 0.22, ease: "power2.out" }, 0);
-    if (leadLeg) tl.to(leadLeg, { rotation: -40 * dir, duration: 0.22, ease: "sine.out" }, 0);
-    if (leadShin) tl.to(leadShin, { rotation: 56 * dir, duration: 0.22, ease: "sine.out" }, 0.02);
-    if (leadFoot) tl.to(leadFoot, { rotation: 16 * dir, duration: 0.2, ease: "sine.out" }, 0.02);
-    if (trailLeg) tl.to(trailLeg, { rotation: 24 * dir, duration: 0.22, ease: "sine.out" }, 0);
-    if (trailShin) tl.to(trailShin, { rotation: 32 * dir, duration: 0.22, ease: "sine.out" }, 0.02);
-    if (trailFoot) tl.to(trailFoot, { rotation: 20 * dir, duration: 0.2, ease: "sine.out" }, 0.02);
-    if (frontArm) tl.to(frontArm, { rotation: -116 * dir, duration: 0.22, ease: "sine.out" }, 0);
-    if (frontFA) tl.to(frontFA, { rotation: -22 * dir, duration: 0.22, ease: "sine.out" }, 0.02);
-    if (backArm) tl.to(backArm, { rotation: -56 * dir, duration: 0.24, ease: "sine.out" }, 0.02);
-    if (backFA) tl.to(backFA, { rotation: -26 * dir, duration: 0.24, ease: "sine.out" }, 0.04);
+    if (els.face) tl.to(els.face, { x: 15 * dir, scaleX: 0.82, opacity: 1, duration: 0.12 }, 0);
+    if (els.rig) tl.to(els.rig, { y: 0, rotation: 7 * dir, scaleY: 1.07, scaleX: 0.95, duration: 0.18, ease: "power2.out" }, 0);
+    if (els.head) tl.to(els.head, { rotation: -3 * dir, y: -1.5, duration: 0.18, ease: "sine.out" }, 0);
+    if (els.shadow) tl.to(els.shadow, { scaleX: 0.44, opacity: 0.25, duration: 0.18, ease: "power2.out" }, 0);
+    if (leadLeg) tl.to(leadLeg, { rotation: -42 * dir, duration: 0.18, ease: "sine.out" }, 0);
+    if (leadShin) tl.to(leadShin, { rotation: 58 * dir, duration: 0.18, ease: "sine.out" }, 0.02);
+    if (leadFoot) tl.to(leadFoot, { rotation: 16 * dir, duration: 0.16, ease: "sine.out" }, 0.02);
+    if (trailLeg) tl.to(trailLeg, { rotation: 24 * dir, duration: 0.18, ease: "sine.out" }, 0);
+    if (trailShin) tl.to(trailShin, { rotation: 34 * dir, duration: 0.18, ease: "sine.out" }, 0.02);
+    if (trailFoot) tl.to(trailFoot, { rotation: 22 * dir, duration: 0.16, ease: "sine.out" }, 0.02);
+    if (frontArm) tl.to(frontArm, { rotation: -118 * dir, duration: 0.18, ease: "sine.out" }, 0);
+    if (frontFA) tl.to(frontFA, { rotation: -22 * dir, duration: 0.18, ease: "sine.out" }, 0.02);
+    if (backArm) tl.to(backArm, { rotation: -58 * dir, duration: 0.2, ease: "sine.out" }, 0.02);
+    if (backFA) tl.to(backFA, { rotation: -26 * dir, duration: 0.2, ease: "sine.out" }, 0.04);
     return tl;
   };
 
   /**
    * Airborne fall pose — matches buildFallTl limb flail from thinman_dual_animations.html
-   * WITHOUT translating unit `y` (KAPLAY physics already controls vertical displacement).
+   * WITHOUT translating unit `y` (KAPLAY physics owns vertical displacement).
    */
   const buildFallTl = (facing: ThinmanDirection) => {
     const dir = facing === "left" ? -1 : 1;
+    setFacingClass(facing === "front" ? "right" : facing);
     const tl = gsap.timeline({ repeat: -1, yoyo: true });
-    if (els.shadow) tl.set(els.shadow, { opacity: 0.16, scaleX: 0.36 }, 0);
+    if (els.shadow) tl.to(els.shadow, { opacity: 0.16, scaleX: 0.36, duration: 0.15 }, 0);
     if (els.rig) {
       tl.fromTo(
         els.rig,
-        { rotation: -5 * dir, scaleY: 1.05, scaleX: 0.95 },
-        { rotation: 5 * dir, scaleY: 1.07, scaleX: 0.94, duration: 0.42, ease: "sine.inOut" },
+        { y: 0, rotation: -5 * dir, scaleY: 1.05, scaleX: 0.95 },
+        { y: 0, rotation: 5 * dir, scaleY: 1.07, scaleX: 0.94, duration: 0.4, ease: "sine.inOut" },
         0,
       );
     }
-    if (els.armL) tl.fromTo(els.armL, { rotation: 138 }, { rotation: 162, duration: 0.21, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.armR) tl.fromTo(els.armR, { rotation: -138 }, { rotation: -162, duration: 0.21, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.legL) tl.fromTo(els.legL, { rotation: -24 }, { rotation: 18, duration: 0.21, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.legR) tl.fromTo(els.legR, { rotation: 22 }, { rotation: -20, duration: 0.21, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.shinL) tl.fromTo(els.shinL, { rotation: 34 }, { rotation: 54, duration: 0.21, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.shinR) tl.fromTo(els.shinR, { rotation: -34 }, { rotation: -54, duration: 0.21, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.armL) tl.fromTo(els.armL, { rotation: 138 }, { rotation: 162, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.armR) tl.fromTo(els.armR, { rotation: -138 }, { rotation: -162, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.legL) tl.fromTo(els.legL, { rotation: -24 }, { rotation: 18, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.legR) tl.fromTo(els.legR, { rotation: 22 }, { rotation: -20, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.shinL) tl.fromTo(els.shinL, { rotation: 34 }, { rotation: 54, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.shinR) tl.fromTo(els.shinR, { rotation: -34 }, { rotation: -54, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
     return tl;
   };
 
   const buildParachuteTl = () => {
+    setFacingClass("front");
     const tl = gsap.timeline();
     if (els.unit) tl.set(els.unit, { transformOrigin: "50% -90px" }, 0);
     if (els.parachute) tl.to(els.parachute, { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "back.out(1.5)" }, 0);
@@ -267,6 +284,8 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     const idleArm = isLeft ? els.armR : els.armL;
     const sgn = isLeft ? 1 : -1;
 
+    const master = gsap.timeline();
+    master.add(buildResetTl(0.14, facing));
     const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.65 });
     if (els.rig) {
       tl.to(els.rig, { y: -14, duration: 0.2, ease: "power2.out" }, 0)
@@ -284,11 +303,12 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     if (waveFA) tl.to(waveFA, { rotation: -10 * sgn, duration: 0.34, ease: "sine.inOut" }, 1.9);
     if (els.head) tl.to(els.head, { rotation: 0, duration: 0.3, ease: "sine.out" }, 1.9);
     if (els.torso) tl.to(els.torso, { rotation: 0, duration: 0.3, ease: "sine.out" }, 1.9);
-    return tl;
+    master.add(tl);
+    return master;
   };
 
   const scheduleBlink = () => {
-    if (destroyed || prefersReducedMotion() || els.eyes.length === 0) return;
+    if (destroyed || els.eyes.length === 0) return;
     blinkTimer = setTimeout(() => {
       if (destroyed) return;
       gsap
@@ -303,8 +323,6 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     if (destroyed) return;
     const effectiveFacing: ThinmanDirection =
       (action === "walk" || action === "run") && facing === "front" ? "right" : facing;
-    resetNeutral(effectiveFacing);
-    if (prefersReducedMotion()) return;
 
     const dir: 1 | -1 = effectiveFacing === "left" ? -1 : 1;
     if (action === "idle") activeTl = buildIdleTl(effectiveFacing);

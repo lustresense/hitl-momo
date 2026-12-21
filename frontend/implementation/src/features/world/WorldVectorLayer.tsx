@@ -24,7 +24,10 @@ const THINMAN_WORLD_H = 44;
 
 const FACING_CLASSES = ["facing-front", "facing-left", "facing-right"] as const;
 
-function mapFrameToAction(frameId: CharacterKeyframeFrameId): ThinmanAction {
+function mapFrameToAction(
+  frameId: CharacterKeyframeFrameId,
+  prevAction: ThinmanAction | null,
+): ThinmanAction {
   if (frameId.startsWith("WALK_")) return "walk";
   switch (frameId) {
     case "RISE":
@@ -32,6 +35,9 @@ function mapFrameToAction(frameId: CharacterKeyframeFrameId): ThinmanAction {
       return "jump";
     case "FALL":
       return "fall";
+    case "LAND":
+      // Keep walking momentum across brief landing frames instead of snapping rigid
+      return prevAction === "walk" ? "walk" : "idle";
     case "WIN":
       return "wave";
     default:
@@ -172,6 +178,7 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
     const hostSizeRef = useRef({ w: WORLD_W, h: WORLD_H });
     const lastActionRef = useRef<ThinmanAction | null>(null);
     const lastFacingRef = useRef<ThinmanDirection | null>(null);
+    const idleHoldSinceRef = useRef<number>(0);
     const lastVersionRef = useRef(-1);
     const lastPendingVisibleRef = useRef<boolean | null>(null);
     const lastStateRef = useRef<WorldVisualSyncState | null>(null);
@@ -225,7 +232,20 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
 
           const nextDir: ThinmanDirection =
             p.frameId === "WIN" ? "front" : p.facing === -1 ? "left" : "right";
-          const nextAction = mapFrameToAction(p.frameId);
+          const rawAction = mapFrameToAction(p.frameId, lastActionRef.current);
+          let nextAction = rawAction;
+          // 110ms hysteresis when dropping from walk -> idle so tiny physics bumps don't snap legs straight
+          if (lastActionRef.current === "walk" && rawAction === "idle") {
+            const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+            if (idleHoldSinceRef.current === 0) {
+              idleHoldSinceRef.current = now;
+              nextAction = "walk";
+            } else if (now - idleHoldSinceRef.current < 110) {
+              nextAction = "walk";
+            }
+          } else {
+            idleHoldSinceRef.current = 0;
+          }
           if (lastActionRef.current !== nextAction || lastFacingRef.current !== nextDir) {
             lastActionRef.current = nextAction;
             lastFacingRef.current = nextDir;

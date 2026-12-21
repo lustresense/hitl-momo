@@ -1,5 +1,11 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-12-21 — Perbaikan Total Animasi Thinman Gameplay anti-Kaku (`0.40.15-alpha`, branch `ujang-monorepo`)
+- **Penyebab Utama Kaku Teratasi (`thinman-controller.ts`, `WorldVectorLayer.tsx`):**
+  1. Menghapus blokir `prefersReducedMotion()` pada animasi gerak karakter Thinman (sebelumnya mengunci kaki & tangan lurus kaku 0° pada perangkat Windows yang mematikan Animation Effects).
+  2. Mengganti reset `gsap.set()` patah-patah dengan transisi halus `buildResetTl` (1:1 prototipe `thinman_dual_animations.html`), meningkatkan keterbacaan ayunan jalan (`legAmp=34°`, `shinPeak=56°`, `armAmp=38°`, `lean=7°`, `bounceY=-9px`), dan menambah histeresis `110ms` + pelestarian momentum `LAND` agar Thinman tidak pernah patah lurus saat menginjak objek gambar atau mendarat.
+- **Bukti verifikasi Chrome (`reducedMotion: "reduce"`):** Jalan `deltaX=113px`, `uniqueLegR/ShinR/ArmR/FootR=6/6`, tekukan lutut `shinR=46.6°`; lompat udara (`y=264`) `legR=-41.3°`, `shinR=56.6°`, `armR=-116.8°`; `npm run typecheck` 0 error, `NEXT_PUBLIC_TEST_HOOKS=0 npm run build` 28/28, `PAGE ERRORS: NONE`.
+
 ## 2026-12-21 — Paritas Proporsi & Animasi Thinman 1:1 Prototipe, Drop Shadow Momo, & Drag-Drop Pure Mouse (`0.40.14-alpha`, branch `ujang-monorepo`)
 - **Thinman 1:1 Proporsi & Animasi (`thinman-controller.ts`, `ThinmanRig.tsx`, `ThinmanArt.tsx`, `WorldIntroOverlay.tsx`, `WorldVectorLayer.tsx`):** Proporsi Thinman intro dan gameplay disamakan persis (`THINMAN_WORLD_H = 44`, terukur `70px` vs `70px`, selisih `0px`). Controller GSAP di-port 1:1 dari `thinman_dual_animations.html` mencakup siklus jalan 4-fase lutut/betis (`shin`), fleksi telapak kaki (`foot`), ayunan lengan/lengan bawah berlawanan, condong badan (`lean`), anggukan kepala (`head`), serta pose udara `jump`/`fall` tanpa menimpa posisi vertikal fisika KAPLAY.
 - **Momo Drop Shadow (`app/styles/momo.css`):** Ditambahkan bayangan lembut paper-cutout pada `[data-ui="style-2"] .r83-momo` dan `#momo` agar tetap kontras saat awan putih melintas di belakangnya.

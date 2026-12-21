@@ -15,7 +15,7 @@ import {
   labCameraConstraints,
   labCameraFallbackConstraints,
   startLabCamera,
-} from "@/src/components/nui-lab/core/lab-camera";
+} from "@/src/nui/runtime/lab-camera";
 import {
   AutoPreprocessHysteresis,
   BlackFrameDetector,
@@ -24,15 +24,15 @@ import {
   HF3_CAMERA_BLACK_MESSAGE,
   computeTargetExposureTimeFor30Fps,
   probeCameraExposureCapabilities,
-} from "@/src/components/nui-lab/bench/vision/lowlight-enhancer";
+} from "@/src/nui/runtime/vision/lowlight-enhancer";
 import {
   MOMO_ASK_LIGHT_LOW_FPS_TEXT,
   MomoGuideFSM,
-} from "@/src/components/nui-lab/bench/vision/momo-guide";
-import { BenchSessionManager } from "@/src/components/nui-lab/bench/storage/manager";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
-import { buildEngineConfig } from "@/src/components/nui-lab/bench/storage/engines";
-import { validateExportFile } from "@/src/components/nui-lab/bench/storage/export";
+} from "@/src/nui/runtime/vision/momo-guide";
+import { BenchSessionManager } from "@/src/nui/runtime/storage/manager";
+import { MemoryBenchStore } from "@/src/nui/runtime/storage/store";
+import { buildEngineConfig } from "@/src/nui/runtime/storage/engines";
+import { validateExportFile } from "@/src/nui/runtime/storage/export";
 
 interface S355Frame {
   t: number;

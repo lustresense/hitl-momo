@@ -5,7 +5,7 @@ import {
   nameOnly,
   rulerPlusName,
   type JoinIdentityContext,
-} from "@/src/features/cover/join/join-identity";
+} from "@/src/features/cover/join-identity";
 import type { StudentSession } from "@/src/api/classroom-client";
 
 const MOCK_SESSION: StudentSession = {

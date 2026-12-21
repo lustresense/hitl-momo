@@ -4,7 +4,7 @@ import {
   isGuidedCaptureFrameMasked,
   GUIDED_MASK_START_MS,
   GUIDED_MASK_END_MS,
-} from "../../src/components/nui-lab/bench/tracking/guided-capture-protocol";
+} from "../../src/nui/runtime/tracking/guided-capture-protocol";
 
 describe("Guided Capture Protocol - T26 p2-mini", () => {
   it("builds p2-mini with exactly 19 steps and 138s total action duration", () => {

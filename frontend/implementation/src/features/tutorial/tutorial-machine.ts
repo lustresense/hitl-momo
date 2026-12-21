@@ -10,8 +10,8 @@ import {
   type CardEvent,
   type CardGate,
   type CardIndex,
-} from "@/src/components/onboarding/tutorial-card-gate";
-import { TUTORIAL_TIMING } from "@/src/components/onboarding/tutorial-timing";
+} from "@/src/features/tutorial/tutorial-card-gate";
+import { TUTORIAL_TIMING } from "@/src/features/tutorial/tutorial-timing";
 import {
   advanceWalkPhase,
   clampWalk,
@@ -19,7 +19,7 @@ import {
   TUTORIAL_STRIDE_PCT,
   WALK_END,
   WALK_START,
-} from "@/src/components/onboarding/tutorial-walk";
+} from "@/src/features/tutorial/tutorial-walk";
 import { clamp } from "@/src/features/shared/bubble-placement";
 import { CARD_READ_MS, FIGURE_FPS, TUTORIAL_REQUIRED_TOOLS, TUTORIAL_TOOLS_REQUIRED } from "@/src/nui/core/constants";
 

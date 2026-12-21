@@ -4,7 +4,7 @@ import type { DrawingInput, ObjectBehavior } from "@/src/domain/types";
 import type { DrawingSurface } from "@/src/input";
 import type { FlowController, FlowStateSnapshot } from "@/src/app/state-machine";
 import type { CreationStore, WorldCreation } from "@/src/game/creation-store";
-import type { EndingChoice, EndingStage, LevelRecap } from "@/src/components/ending/ending-types";
+import type { EndingChoice, EndingStage, LevelRecap } from "@/src/features/ending/ending-types";
 
 export type ClassStatus = "none" | "joining" | "joined" | "failed";
 

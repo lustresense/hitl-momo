@@ -6,8 +6,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import type { DelegateInfo } from "@/src/camera/hand-landmarker";
 import { getInferenceStats, resetInferenceSchedulerForTest } from "@/src/camera/inference-scheduler";
 import { resetFaceDetectorForTest } from "@/src/camera/face-anchor";
-import { getLabBenchConfig, writePersistedBenchConsent } from "@/src/components/nui-lab/bench/storage/config";
-import { resetBenchManagerForTest } from "@/src/components/nui-lab/bench/storage/manager";
+import { getLabBenchConfig, writePersistedBenchConsent } from "@/src/nui/runtime/storage/config";
+import { resetBenchManagerForTest } from "@/src/nui/runtime/storage/manager";
 import { FaceDetector } from "@mediapipe/tasks-vision";
 import { MEDIAN_SKELETONS, placeHand } from "../input/realistic-hands";
 import { pistolSkeleton } from "./lab-rig";

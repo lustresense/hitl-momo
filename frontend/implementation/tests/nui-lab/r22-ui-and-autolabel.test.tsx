@@ -24,16 +24,16 @@ import {
   parseNumHandsUrlOverride,
   SSR_DEFAULT_BENCH_CONFIG,
   writePersistedBenchConsent,
-} from "@/src/components/nui-lab/bench/storage/config";
-import { BenchSessionManager, getBenchManager, resetBenchManagerForTest } from "@/src/components/nui-lab/bench/storage/manager";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
-import { buildEngineConfig, DEFAULT_PREPROCESS, PREPROCESS_CANDIDATES } from "@/src/components/nui-lab/bench/storage/engines";
+} from "@/src/nui/runtime/storage/config";
+import { BenchSessionManager, getBenchManager, resetBenchManagerForTest } from "@/src/nui/runtime/storage/manager";
+import { MemoryBenchStore } from "@/src/nui/runtime/storage/store";
+import { buildEngineConfig, DEFAULT_PREPROCESS, PREPROCESS_CANDIDATES } from "@/src/nui/runtime/storage/engines";
 import {
   buildSummaryCsv,
   reanalyzeExport,
   validateExportFile,
   verifyExportChecksum,
-} from "@/src/components/nui-lab/bench/storage/export";
+} from "@/src/nui/runtime/storage/export";
 import type { DelegateInfo } from "@/src/camera/hand-landmarker";
 
 const mocks = vi.hoisted(() => {

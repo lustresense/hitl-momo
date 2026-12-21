@@ -31,8 +31,8 @@ import {
   fingerDiagnosticStatesAspect,
   pistolGeometryMetrics,
   type PistolGeometryMetrics,
-} from "../../gesture/pistol-geometry";
-import { DEFAULT_LAB_ASPECT, thumbLateral, withAspect } from "../../gesture/pistol-types";
+} from "../gesture/pistol-geometry";
+import { DEFAULT_LAB_ASPECT, thumbLateral, withAspect } from "../gesture/pistol-types";
 import {
   DEFAULT_CANVAS_PRESET_ID,
   getCanvasPreset,

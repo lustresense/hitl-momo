@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWalkPhase, clampWalk, handWalkTarget, tutorialWalkDelta, HAND_GAIN, WALK_END, WALK_START } from "@/src/components/onboarding/tutorial-walk";
+import { advanceWalkPhase, clampWalk, handWalkTarget, tutorialWalkDelta, HAND_GAIN, WALK_END, WALK_START } from "@/src/features/tutorial/tutorial-walk";
 
 describe("card 1 walk math (R4)", () => {
   it("continues moving while a pointing finger stays still, and stops on neutral", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WorkerOwnerGuard, type WorkerPoint3 } from "@/src/components/nui-lab/bench/worker/worker-owner-guard";
+import { WorkerOwnerGuard, type WorkerPoint3 } from "@/src/nui/runtime/worker/worker-owner-guard";
 
 function handAt(wx: number, wy: number, size = 0.2): WorkerPoint3[] {
   return Array.from({ length: 21 }, (_, i) => ({

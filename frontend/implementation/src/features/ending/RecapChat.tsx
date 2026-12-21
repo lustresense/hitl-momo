@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
-import { strokesToPath, type LevelRecap } from "@/src/components/ending/ending-types";
+import { strokesToPath, type LevelRecap } from "@/src/features/ending/ending-types";
 import {
   ENDING_COPY,
   formatEndingRecapLabel,

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useReducer } from "react";
-import type { FlowController, FlowStateSnapshot } from "../app/state-machine";
+import type { FlowController, FlowStateSnapshot } from "../state-machine";
 
 /**
  * TASK 03 — Bridges the pure FlowController into React render state.

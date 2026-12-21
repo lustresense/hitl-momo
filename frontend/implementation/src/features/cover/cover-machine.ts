@@ -1,5 +1,5 @@
 import { COVER_CAMERA_ERROR_COPY, COVER_INTRO_COPY } from "@/src/domain/copy/cover";
-import { normalizeName } from "./name/normalize-name";
+import { normalizeName } from "./normalize-name";
 
 export const COVER_PHASES = [
   "sleep",

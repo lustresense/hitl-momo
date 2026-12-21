@@ -6,8 +6,8 @@
  * Keeps pointer ("pointer") and camera gesture ("gesture") sources strictly tagged so they are never mixed.
  */
 import type { Landmark } from "@/src/input/types";
-import type { LabSnapshot } from "../../core/lab-analyzer";
-import { buildRecordFrame, type TruthLabel } from "../../core/lab-recorder";
+import type { LabSnapshot } from "../../../components/nui-lab/core/lab-analyzer";
+import { buildRecordFrame, type TruthLabel } from "../../../components/nui-lab/core/lab-recorder";
 import type { BenchSessionManager } from "../storage/manager";
 import { deriveConditionTags } from "../storage/stats";
 import type { BenchFrameInput, LabelSource, LandmarkHealth, TrackingState } from "../storage/schema";

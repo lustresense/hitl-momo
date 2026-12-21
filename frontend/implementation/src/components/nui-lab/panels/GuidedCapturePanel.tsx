@@ -20,7 +20,7 @@ import {
   type CaptureLightingCondition,
   type CaptureProtocolId,
   type CaptureSubjectCode,
-} from "../tracking/guided-capture-protocol";
+} from "../../../nui/runtime/tracking/guided-capture-protocol";
 
 export interface GuidedCaptureMetaSnapshot {
   enabled: boolean;

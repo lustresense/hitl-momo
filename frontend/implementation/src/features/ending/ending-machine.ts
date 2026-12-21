@@ -1,4 +1,4 @@
-import type { LevelRecap } from "@/src/components/ending/ending-types";
+import type { LevelRecap } from "@/src/features/ending/ending-types";
 import { ENDING_AI_TALK_LINES, ENDING_FINISH_LINES } from "@/src/domain/copy/ending";
 import type { AnchorName } from "@/src/features/shared/bubble-placement";
 

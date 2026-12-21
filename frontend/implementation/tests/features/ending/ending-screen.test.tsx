@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { LevelRecap } from "@/src/components/ending/ending-types";
+import type { LevelRecap } from "@/src/features/ending/ending-types";
 import { ENDING_COPY } from "@/src/domain/copy/ending";
 import { BackToCoverRing, EndingScreen } from "@/src/features/ending";
 import { NuiProvider, TestSource, useNui, type NuiController } from "@/src/nui";

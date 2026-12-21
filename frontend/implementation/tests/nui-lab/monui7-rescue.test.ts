@@ -30,7 +30,7 @@ import {
   computeCropSquareFromBox,
   computeCropSquareFromLandmarks,
   unmapLandmarksFromCrop,
-} from "../../src/components/nui-lab/bench/vision/hand-rescue";
+} from "../../src/nui/runtime/vision/hand-rescue";
 
 function makeDummyPoints(n = 21, base = 0.5): Array<{ x: number; y: number; z: number }> {
   const pts: Array<{ x: number; y: number; z: number }> = [];

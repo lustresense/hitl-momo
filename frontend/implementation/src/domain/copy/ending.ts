@@ -1,5 +1,5 @@
 import { DEFAULT_CHARACTER_NAME } from "@/src/config/character-tokens";
-import type { RecapTotals } from "@/src/components/ending/recap-summary";
+import type { RecapTotals } from "@/src/features/ending/recap-summary";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 
 /**

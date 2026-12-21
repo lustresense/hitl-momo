@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeName } from "@/src/features/cover/name/normalize-name";
+import { normalizeName } from "@/src/features/cover/normalize-name";
 import { NAME_MAX_CHARS, NAME_MAX_WORDS } from "@/src/nui/core/constants";
 
 describe("normalizeName (port exact clean() sandbox index.html:1125-1130)", () => {

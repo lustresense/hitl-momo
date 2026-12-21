@@ -32,38 +32,38 @@ import {
   ActionIntentResolver,
   GeometricPinchSource,
   GeometricPoseSource,
-} from "@/src/components/nui-lab/bench/tracking/action-resolver";
-import { LabTelemetryBridge } from "@/src/components/nui-lab/bench/tracking/canvas-tracker";
+} from "@/src/nui/runtime/tracking/action-resolver";
+import { LabTelemetryBridge } from "@/src/nui/runtime/tracking/canvas-tracker";
 import {
   parseDetectorConfidenceUrlOverride,
   parseLabDevUrlFlags,
   writePersistedBenchConsent,
-} from "@/src/components/nui-lab/bench/storage/config";
-import { buildEngineConfig } from "@/src/components/nui-lab/bench/storage/engines";
-import { verifyExportChecksum } from "@/src/components/nui-lab/bench/storage/export";
+} from "@/src/nui/runtime/storage/config";
+import { buildEngineConfig } from "@/src/nui/runtime/storage/engines";
+import { verifyExportChecksum } from "@/src/nui/runtime/storage/export";
 import {
   buildGuidedCaptureSteps,
   isGuidedCaptureFrameMasked,
-} from "@/src/components/nui-lab/bench/tracking/guided-capture-protocol";
-import { BenchSessionManager, resetBenchManagerForTest } from "@/src/components/nui-lab/bench/storage/manager";
+} from "@/src/nui/runtime/tracking/guided-capture-protocol";
+import { BenchSessionManager, resetBenchManagerForTest } from "@/src/nui/runtime/storage/manager";
 import {
   CANVAS_PRESETS,
   getCanvasPreset,
   parsePresetUrlOverride,
   parseReacquirePolicyUrlOverride,
-} from "@/src/components/nui-lab/bench/storage/presets";
+} from "@/src/nui/runtime/storage/presets";
 import {
   analyzeFrameLuma,
   isBacklightCandidateR22B,
   isGlareCandidateR22B,
-} from "@/src/components/nui-lab/bench/vision/lowlight-enhancer";
-import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
-import { BENCH_EXPORT_SCHEMA, BENCH_EXPORT_SCHEMA_V2_1, BENCH_EXPORT_SCHEMA_V2_2 } from "@/src/components/nui-lab/bench/storage/schema";
-import { deriveConditionTags, TrialAggregator } from "@/src/components/nui-lab/bench/storage/stats";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
+} from "@/src/nui/runtime/vision/lowlight-enhancer";
+import { LabCpuWorkerClient } from "@/src/nui/runtime/worker/hand-worker-client";
+import { BENCH_EXPORT_SCHEMA, BENCH_EXPORT_SCHEMA_V2_1, BENCH_EXPORT_SCHEMA_V2_2 } from "@/src/nui/runtime/storage/schema";
+import { deriveConditionTags, TrialAggregator } from "@/src/nui/runtime/storage/stats";
+import { MemoryBenchStore } from "@/src/nui/runtime/storage/store";
 import { LabAnalyzer, LAST_COMMAND_HAND_LOST_CLEAR_MS, LAST_COMMAND_TTL_MS } from "@/src/components/nui-lab/core/lab-analyzer";
 import { NuiLabPage } from "@/src/components/nui-lab/NuiLabPage";
-import { validateR19Model } from "@/src/components/nui-lab/gesture/gesture-model-loader";
+import { validateR19Model } from "@/src/nui/runtime/gesture/gesture-model-loader";
 import type { Landmark } from "@/src/input/types";
 import { MEDIAN_SKELETONS, pinchSkeleton, placeHand, type Skeleton } from "../input/realistic-hands";
 

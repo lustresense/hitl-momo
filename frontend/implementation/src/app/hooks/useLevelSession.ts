@@ -15,7 +15,7 @@ import { isLevelUnlocked } from "../level-progress";
 import { FlowController } from "../state-machine";
 import type { PredictionProvider } from "@/src/prediction/prediction-provider";
 import type { RouteState } from "./useRouteState";
-import type { LevelRecap } from "@/src/components/ending/ending-types";
+import type { LevelRecap } from "@/src/features/ending/ending-types";
 
 /**
  * R9 recap of a level from the flow's first decided object; null when the flow has no decision yet.

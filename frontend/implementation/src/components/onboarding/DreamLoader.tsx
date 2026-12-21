@@ -12,7 +12,7 @@ import {
   warmMonuiWorker,
   type MonuiWarmupStatus,
 } from "@/src/app/hand-worker-warmup";
-import { normalizeName } from "@/src/features/cover/name/normalize-name";
+import { normalizeName } from "@/src/features/cover/normalize-name";
 import "./DreamLoader.css";
 
 const MAX_NICKNAME_CHARS = 24;

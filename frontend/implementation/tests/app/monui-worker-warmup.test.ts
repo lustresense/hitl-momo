@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LabCpuWorkerClient } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
+import { LabCpuWorkerClient } from "@/src/nui/runtime/worker/hand-worker-client";
 import {
   claimMonuiWorker,
   getMonuiWarmupStatus,

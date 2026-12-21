@@ -4,8 +4,8 @@
  * of the level list. Decorative only; shown only once the student finished Level 3.
  */
 import { useEffect, useState } from "react";
-import { ThinmanArt } from "../ui/ThinmanArt";
-import { MomoAvatar } from "../momo/MomoAvatar";
+import { ThinmanArt } from "../../components/ui/ThinmanArt";
+import { MomoAvatar } from "../../components/momo/MomoAvatar";
 
 export function PageEdgeWalkers() {
   const [step, setStep] = useState(0);

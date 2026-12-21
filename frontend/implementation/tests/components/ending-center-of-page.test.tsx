@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { strokesToPath } from "@/src/components/ending/ending-types";
+import { strokesToPath } from "@/src/features/ending/ending-types";
 
 // The old single-track closing (page, alive, overview, epilog, choice) is replaced by the portal flow; see
 // ending-portal-flow, ending-recap, ending-quiz-flow. This file keeps the stroke fitting used by the recap thumbnail.

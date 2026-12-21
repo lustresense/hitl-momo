@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useEffect, type ReactNode } from "react";
 import { useLevelSession } from "@/src/app/hooks/useLevelSession";
 import type { FlowController, FlowStateSnapshot } from "@/src/app/state-machine";
-import type { LevelRecap } from "@/src/components/ending/ending-types";
+import type { LevelRecap } from "@/src/features/ending/ending-types";
 import { WORLD_COPY } from "@/src/domain/copy/world";
 import { LEVELS } from "@/src/domain/levels";
 import { WorldScreen } from "@/src/features/world/WorldScreen";

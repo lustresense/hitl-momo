@@ -4,8 +4,8 @@ import {
   probeCameraExposureCapabilities,
   type ExposureControlState,
   type ExposureControlStatus,
-} from "@/src/components/nui-lab/bench/vision/lowlight-enhancer";
-import type { CpuWorkerResult } from "@/src/components/nui-lab/bench/worker/hand-worker-client";
+} from "@/src/nui/runtime/vision/lowlight-enhancer";
+import type { CpuWorkerResult } from "@/src/nui/runtime/worker/hand-worker-client";
 
 const FPS_WINDOW_MS = 2000;
 const FPS_MIN_SPAN_MS = 500;

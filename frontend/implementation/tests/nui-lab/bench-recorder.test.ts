@@ -5,29 +5,29 @@ import { describe, expect, it, vi } from "vitest";
 import {
   readPersistedBenchConsent,
   writePersistedBenchConsent,
-} from "@/src/components/nui-lab/bench/storage/config";
+} from "@/src/nui/runtime/storage/config";
 import {
   AUTO_RUNTIME_UI_LABEL,
   buildEngineConfig,
   ENGINE_SPECS,
   fetchEngineModel,
   formatHonestEngineDiagnostics,
-} from "@/src/components/nui-lab/bench/storage/engines";
-import { getAppBuildInfo } from "@/src/components/nui-lab/bench/storage/env";
+} from "@/src/nui/runtime/storage/engines";
+import { getAppBuildInfo } from "@/src/nui/runtime/storage/env";
 import {
   buildSummaryCsv,
   reanalyzeExport,
   validateExportFile,
   verifyExportChecksum,
-} from "@/src/components/nui-lab/bench/storage/export";
-import { BenchSessionManager } from "@/src/components/nui-lab/bench/storage/manager";
-import { BENCH_EXPORT_SCHEMA } from "@/src/components/nui-lab/bench/storage/schema";
-import { TrialAggregator } from "@/src/components/nui-lab/bench/storage/stats";
-import { MemoryBenchStore } from "@/src/components/nui-lab/bench/storage/store";
-import { ChunkWriter } from "@/src/components/nui-lab/bench/storage/writer";
-import { LabTelemetryBridge } from "@/src/components/nui-lab/bench/tracking/canvas-tracker";
+} from "@/src/nui/runtime/storage/export";
+import { BenchSessionManager } from "@/src/nui/runtime/storage/manager";
+import { BENCH_EXPORT_SCHEMA } from "@/src/nui/runtime/storage/schema";
+import { TrialAggregator } from "@/src/nui/runtime/storage/stats";
+import { MemoryBenchStore } from "@/src/nui/runtime/storage/store";
+import { ChunkWriter } from "@/src/nui/runtime/storage/writer";
+import { LabTelemetryBridge } from "@/src/nui/runtime/tracking/canvas-tracker";
 import { LabAnalyzer } from "@/src/components/nui-lab/core/lab-analyzer";
-import { validateR19Model } from "@/src/components/nui-lab/gesture/gesture-model-loader";
+import { validateR19Model } from "@/src/nui/runtime/gesture/gesture-model-loader";
 import { loadRealR19Model, pistolSkeleton } from "./lab-rig";
 
 const APP = { version: "0.26.0-alpha-test", gitCommit: "testsha" };

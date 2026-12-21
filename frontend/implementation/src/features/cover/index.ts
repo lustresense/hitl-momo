@@ -43,7 +43,7 @@ export {
 } from "./cover-dom-layout";
 export { useCoverCamera, type CoverScreenCameraState, type UseCoverCameraOptions } from "./useCoverCamera";
 export { useCoverTimeline, type CoverTimelineRefs, type CoverTimelineState, type UseCoverTimelineOptions } from "./useCoverTimeline";
-export { normalizeName } from "./name/normalize-name";
+export { normalizeName } from "./normalize-name";
 export {
   NotSupportedError,
   getActiveJoinStrategy,
@@ -51,4 +51,4 @@ export {
   rulerPlusName,
   type JoinIdentityContext,
   type JoinIdentityStrategy,
-} from "./join/join-identity";
+} from "./join-identity";

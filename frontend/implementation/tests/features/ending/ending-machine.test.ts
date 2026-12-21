@@ -10,14 +10,14 @@ import {
   sortRecapsByLevel,
   type EndingEvent,
 } from "@/src/features/ending/ending-machine";
-import type { LevelRecap } from "@/src/components/ending/ending-types";
+import type { LevelRecap } from "@/src/features/ending/ending-types";
 import {
   ENDING_COPY,
   formatEndingRecapCounts,
   formatEndingRecapLabel,
   formatEndingRecapTitle,
 } from "@/src/domain/copy/ending";
-import { recapTotals } from "@/src/components/ending/recap-summary";
+import { recapTotals } from "@/src/features/ending/recap-summary";
 
 describe("ending-machine", () => {
   it("exposes exact 5 phases in sandbox order", () => {

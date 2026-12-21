@@ -1,5 +1,5 @@
-import type { LevelRecap } from "@/src/components/ending/ending-types";
-import { recapTotals } from "@/src/components/ending/recap-summary";
+import type { LevelRecap } from "@/src/features/ending/ending-types";
+import { recapTotals } from "@/src/features/ending/recap-summary";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
 import {
   ENDING_AI_TALK_LINES,

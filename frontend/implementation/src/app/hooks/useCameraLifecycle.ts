@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { classifyCameraError, messageFor } from "@/src/camera/messages";
 import { getSharedStream, isMediaStreamLive, setSharedStream, subscribeSharedStream } from "@/src/camera/shared-stream";
-import { startLabCamera } from "@/src/components/nui-lab/core/lab-camera";
+import { startLabCamera } from "@/src/nui/runtime/lab-camera";
 import type { CoverCameraDevice, CoverScreenCameraState } from "@/src/features/cover";
 
 const CAMERA_WANTED_KEY = "r83_cam_wanted";

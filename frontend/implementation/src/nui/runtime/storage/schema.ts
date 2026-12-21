@@ -9,7 +9,7 @@
  * IP, or upload. Wall-clock appears only rounded to the minute (`createdAtMinuteIso`) so the Owner can tell which
  * session a file belongs to.
  */
-import type { RecordFrame, TruthLabel } from "../../core/lab-recorder";
+import type { RecordFrame, TruthLabel } from "../../../components/nui-lab/core/lab-recorder";
 import type { PinchGateResult } from "../tracking/action-resolver";
 import type { HandStateReading, ReacquirePinchPolicy } from "./presets";
 import type {

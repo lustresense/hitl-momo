@@ -29,12 +29,12 @@ import { WAVE_MIN_REVERSALS } from "@/src/camera/wave-tracker";
 import type { HandCursor } from "@/src/input/hand-stroke-pipeline";
 import type { Landmark } from "@/src/input/types";
 import { drawFaceArea, drawHands } from "./core/hand-overlay";
-import { startLabCamera } from "./core/lab-camera";
+import { startLabCamera } from "../../nui/runtime/lab-camera";
 import {
   MomoGuideFSM,
   MOMO_GUIDE_TEXTS,
   type MomoGuideState,
-} from "./bench/vision/momo-guide";
+} from "../../nui/runtime/vision/momo-guide";
 import {
   LabAnalyzer,
   type LabDiagnostics,
@@ -53,18 +53,18 @@ import {
   type R19TelemetryState,
 } from "./core/lab-metrics";
 import { countHandRoles } from "./core/lab-roles";
-import type { FingerState } from "./gesture/pistol-types";
-import { validateR19Model } from "./gesture/gesture-model-loader";
+import type { FingerState } from "../../nui/runtime/gesture/pistol-types";
+import { validateR19Model } from "../../nui/runtime/gesture/gesture-model-loader";
 import {
   BenchSessionBar,
   useBenchConsent,
   useBenchState,
   useLabBenchConfig,
-} from "./bench/panels/BenchControls";
-import { CamDevPanel } from "./bench/panels/CamDevPanel";
-import { GuidedCapturePanel, type GuidedCaptureMetaSnapshot } from "./bench/panels/GuidedCapturePanel";
-import { RawVideoRecorder, type RawRecMetaSnapshot } from "./bench/panels/RawVideoRecorder";
-import { LabTelemetryBridge } from "./bench/tracking/canvas-tracker";
+} from "./panels/BenchControls";
+import { CamDevPanel } from "./panels/CamDevPanel";
+import { GuidedCapturePanel, type GuidedCaptureMetaSnapshot } from "./panels/GuidedCapturePanel";
+import { RawVideoRecorder, type RawRecMetaSnapshot } from "./panels/RawVideoRecorder";
+import { LabTelemetryBridge } from "../../nui/runtime/tracking/canvas-tracker";
 import {
   canUseCpuWorker,
   DEFAULT_MIN_DETECTION_CONFIDENCE,
@@ -77,7 +77,7 @@ import {
   type DetectorConfidenceUrlOverride,
   type LabDevUrlFlags,
   type NumHandsUrlOverride,
-} from "./bench/storage/config";
+} from "../../nui/runtime/storage/config";
 import {
   AUTO_RUNTIME_UI_LABEL,
   buildEngineConfig,
@@ -86,17 +86,17 @@ import {
   fetchEngineModel,
   formatHonestEngineDiagnostics,
   PREPROCESS_CANDIDATES,
-} from "./bench/storage/engines";
-import { classifyCameraTrack, getAppBuildInfo } from "./bench/storage/env";
+} from "../../nui/runtime/storage/engines";
+import { classifyCameraTrack, getAppBuildInfo } from "../../nui/runtime/storage/env";
 import {
   CameraFrameScheduler,
   computeCaptureFrameAgeMs,
   STALE_FRAME_THRESHOLD_MS,
   type CameraFrameTick,
-} from "./bench/worker/frame-scheduler";
-import type { ActiveCaptureFrameTag } from "./bench/tracking/guided-capture-protocol";
-import { getBenchManager, type TrialContext } from "./bench/storage/manager";
-import { UiPerfMonitor } from "./bench/worker/perf-monitor";
+} from "../../nui/runtime/worker/frame-scheduler";
+import type { ActiveCaptureFrameTag } from "../../nui/runtime/tracking/guided-capture-protocol";
+import { getBenchManager, type TrialContext } from "../../nui/runtime/storage/manager";
+import { UiPerfMonitor } from "../../nui/runtime/worker/perf-monitor";
 import {
   CANVAS_PRESETS,
   DEFAULT_CANVAS_PRESET_ID,
@@ -104,7 +104,7 @@ import {
   parsePresetUrlOverride,
   parseReacquirePolicyUrlOverride,
   type ReacquirePinchPolicy,
-} from "./bench/storage/presets";
+} from "../../nui/runtime/storage/presets";
 import {
   AutoPreprocessHysteresis,
   BlackFrameDetector,
@@ -113,10 +113,10 @@ import {
   probeCameraExposureCapabilities,
   type AutoPreprocessStatus,
   type CameraExposureCapabilities,
-} from "./bench/vision/lowlight-enhancer";
-import { LabCpuWorkerClient, type CpuWorkerResult, type WorkerOwnerTrack } from "./bench/worker/hand-worker-client";
-import type { BenchEvent, CameraProfile, EngineId, EventType, PreprocessMode, TruthLabel } from "./bench/storage/schema";
-import { quantile } from "./bench/storage/stats";
+} from "../../nui/runtime/vision/lowlight-enhancer";
+import { LabCpuWorkerClient, type CpuWorkerResult, type WorkerOwnerTrack } from "../../nui/runtime/worker/hand-worker-client";
+import type { BenchEvent, CameraProfile, EngineId, EventType, PreprocessMode, TruthLabel } from "../../nui/runtime/storage/schema";
+import { quantile } from "../../nui/runtime/storage/stats";
 import "./NuiLabPage.css";
 
 const WASM_ROOT = "/mediapipe/wasm";

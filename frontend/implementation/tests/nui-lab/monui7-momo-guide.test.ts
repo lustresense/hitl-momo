@@ -3,7 +3,7 @@ import {
   MomoGuideFSM,
   MOMO_GUIDE_CONSTANTS,
   MOMO_GUIDE_TEXTS,
-} from "@/src/components/nui-lab/bench/vision/momo-guide";
+} from "@/src/nui/runtime/vision/momo-guide";
 
 describe("MoNUI-7 MomoGuideFSM (Lampiran B)", () => {
   it("starts in GREET with initial greeting text and ink disabled", () => {

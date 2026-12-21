@@ -2,7 +2,7 @@
  * Copy layar Tutorial Tiga Kartu (r8.3):
  * Kartu murni visual + headline singkat tanpa paragraf panjang; seluruh penjelasan dibawakan langsung oleh Momo sambil terbang interaktif.
  */
-import type { CardIndex } from "@/src/components/onboarding/tutorial-card-gate";
+import type { CardIndex } from "@/src/features/tutorial/tutorial-card-gate";
 
 export interface TutorialCardCopy {
   readonly id: "walk" | "safety" | "draw";

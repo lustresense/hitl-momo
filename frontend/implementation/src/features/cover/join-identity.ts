@@ -1,5 +1,5 @@
 import type { StudentSession } from "@/src/api/classroom-client";
-import { normalizeName } from "../name/normalize-name";
+import { normalizeName } from "./normalize-name";
 
 /** Dilempar oleh strategi `nameOnly` sampai kontrak backend tanpa nomor tersedia (§5.5 / O-3). */
 export class NotSupportedError extends Error {

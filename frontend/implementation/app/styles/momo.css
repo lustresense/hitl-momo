@@ -4,6 +4,11 @@
  */
 
 /* ---------- Fullscreen app & scene containers ---------- */
+[data-ui="style-2"] .r83-momo,
+[data-ui="style-2"] #momo {
+  filter: drop-shadow(0 8px 14px rgba(34, 20, 13, 0.24)) drop-shadow(0 2px 4px rgba(34, 20, 13, 0.14));
+}
+
 [data-ui="style-2"] #app {
   position: fixed;
   inset: 0;

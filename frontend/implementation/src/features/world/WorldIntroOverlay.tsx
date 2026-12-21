@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SketchbookStageLayer } from "./SketchbookStageLayer";
 import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { ThinmanArt } from "@/src/components/ui/ThinmanArt";
@@ -40,6 +40,24 @@ function WorldIntroContent({
   const dimRef = useRef<HTMLDivElement | null>(null);
   const spotElRef = useRef<HTMLDivElement | null>(null);
   const chipRef = useRef<HTMLDivElement | null>(null);
+  const worldRef = useRef<HTMLDivElement | null>(null);
+  const [tmScale, setTmScale] = useState(0.32);
+  useEffect(() => {
+    const el = worldRef.current;
+    if (!el) return;
+    const sync = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) setTmScale(Math.max(24, (h * 44) / 450) / 219);
+    };
+    sync();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(sync);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
   const thinmanRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
   const bubbleRef = useRef<SpeechBubbleHandle | null>(null);
@@ -85,7 +103,7 @@ function WorldIntroContent({
         </div>
         <div className="cam-screen world-screen">
           <div className="stage" data-l={stage}>
-            <div className="world">
+            <div ref={worldRef} className="world">
               <SketchbookStageLayer
                 stage={stage}
                 paused={intro.phase === "rise" || intro.phase === "sky"}
@@ -100,7 +118,7 @@ function WorldIntroContent({
                     width: `${(13.5 / 4.9).toFixed(4)}%`,
                   }}
                 >
-                  <ThinmanArt />
+                  <ThinmanArt scale={tmScale} />
                 </div>
               </div>
             </div>

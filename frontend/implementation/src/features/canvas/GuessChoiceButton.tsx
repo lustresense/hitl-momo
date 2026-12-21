@@ -80,6 +80,7 @@ function PlainChoiceButton({
 
 /** Tombol pilihan aturan B di dalam GuessPanel, terhubung ke NuiEngine bila NuiProvider tersedia. */
 export function GuessChoiceButton(props: GuessChoiceButtonProps) {
-  const hasNui = useOptionalNui() !== null;
+  const nui = useOptionalNui();
+  const hasNui = Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn));
   return hasNui ? <NuiChoiceButton {...props} /> : <PlainChoiceButton {...props} />;
 }

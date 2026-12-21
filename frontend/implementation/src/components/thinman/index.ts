@@ -9,4 +9,5 @@ export {
   createThinmanController,
   type ThinmanAction,
   type ThinmanController,
+  type ThinmanDirection,
 } from "./thinman-controller";

@@ -1,7 +1,14 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { ThinmanRig, type ThinmanVariant } from "@/src/components/thinman";
+import {
+  ThinmanRig,
+  createThinmanController,
+  type ThinmanAction,
+  type ThinmanController,
+  type ThinmanDirection,
+  type ThinmanVariant,
+} from "@/src/components/thinman";
 import type { WorldCreation } from "@/src/game/creation-store";
 import type { CharacterKeyframeFrameId } from "@/src/game/character/character-runtime-bridge";
 import { footprintOf } from "@/src/game/runtime/creations";
@@ -12,31 +19,23 @@ import { generateSketchSvg } from "@/src/game/sketch-renderer";
 const WORLD_W = 800;
 const WORLD_H = 450;
 const THINMAN_CANONICAL_H = 219;
+/** Canonical Thinman visual height in 800x450 world units (matches WorldIntroOverlay ThinmanArt 1:1). */
+const THINMAN_WORLD_H = 44;
 
-const POSE_CLASSES = ["pose-walk-a", "pose-walk-b", "pose-hop", "pose-ouch"] as const;
 const FACING_CLASSES = ["facing-front", "facing-left", "facing-right"] as const;
 
-function mapFrameToPoseClass(frameId: CharacterKeyframeFrameId): string | null {
+function mapFrameToAction(frameId: CharacterKeyframeFrameId): ThinmanAction {
+  if (frameId.startsWith("WALK_")) return "walk";
   switch (frameId) {
-    case "WALK_0":
-    case "WALK_1":
-    case "WALK_2":
-    case "WALK_3":
-      return "pose-walk-a";
-    case "WALK_4":
-    case "WALK_5":
-    case "WALK_6":
-    case "WALK_7":
-      return "pose-walk-b";
     case "RISE":
     case "APEX":
+      return "jump";
     case "FALL":
-      return "pose-hop";
-    case "CROUCH":
-    case "FAIL":
-      return "pose-ouch";
+      return "fall";
+    case "WIN":
+      return "wave";
     default:
-      return null;
+      return "idle";
   }
 }
 
@@ -158,19 +157,21 @@ interface StructureSnapshot {
 }
 
 /**
- * Pure HTML/CSS Dual-Version ThinmanRig (Style 2.0) and crisp vector student creations above the
- * KAPLAY physics canvas. Updates positions & poses purely via DOM transforms/classes with 0 React re-renders per frame.
+ * Pure HTML/CSS Dual-Version ThinmanRig (Style 2.0) with live GSAP animation controller and
+ * crisp vector student creations above the KAPLAY physics canvas.
+ * Matches WorldIntroOverlay Thinman proportion 1:1 with 0 React re-renders per frame.
  */
 export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLayerProps>(
   function WorldVectorLayer({ thinmanVariant = "sketch" }, ref) {
     const hostRef = useRef<HTMLDivElement | null>(null);
     const thinmanElRef = useRef<HTMLDivElement | null>(null);
     const thinmanInnerRef = useRef<HTMLDivElement | null>(null);
+    const thinmanCtrlRef = useRef<ThinmanController | null>(null);
     const pendingElRef = useRef<HTMLDivElement | null>(null);
 
     const hostSizeRef = useRef({ w: WORLD_W, h: WORLD_H });
-    const lastFrameIdRef = useRef<CharacterKeyframeFrameId | null>(null);
-    const lastFacingRef = useRef<string | null>(null);
+    const lastActionRef = useRef<ThinmanAction | null>(null);
+    const lastFacingRef = useRef<ThinmanDirection | null>(null);
     const lastVersionRef = useRef(-1);
     const lastPendingVisibleRef = useRef<boolean | null>(null);
     const lastStateRef = useRef<WorldVisualSyncState | null>(null);
@@ -181,6 +182,23 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
       pendingVisible: false,
       committed: [],
     });
+
+    // Mount smooth GSAP ThinmanController once on the ThinmanRig element
+    useEffect(() => {
+      const rigEl = thinmanInnerRef.current?.querySelector<HTMLElement>(".character-thinman");
+      if (!rigEl) return;
+      const ctrl = createThinmanController(rigEl);
+      thinmanCtrlRef.current = ctrl;
+      const initialAction = lastActionRef.current ?? "idle";
+      const initialDir = lastFacingRef.current ?? "right";
+      lastActionRef.current = initialAction;
+      lastFacingRef.current = initialDir;
+      ctrl.play(initialAction, initialDir);
+      return () => {
+        ctrl.destroy();
+        if (thinmanCtrlRef.current === ctrl) thinmanCtrlRef.current = null;
+      };
+    }, [thinmanVariant]);
 
     const applyLiveTransforms = (state: WorldVisualSyncState) => {
       const { w: hostW, h: hostH } = hostSizeRef.current;
@@ -200,23 +218,20 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
 
         const rigEl = tmInner.querySelector<HTMLElement>(".character-thinman");
         if (rigEl) {
-          const targetH = Math.max(24, p.height * sy);
+          // Exact 1:1 proportion with WorldIntroOverlay (THINMAN_WORLD_H = 44 world units)
+          const targetH = Math.max(24, THINMAN_WORLD_H * sy);
           const rigScale = targetH / THINMAN_CANONICAL_H;
           rigEl.style.transform = `scale(${rigScale.toFixed(4)})`;
 
-          const nextFacing =
-            p.frameId === "WIN" ? "facing-front" : p.facing === -1 ? "facing-left" : "facing-right";
-          if (lastFacingRef.current !== nextFacing) {
-            lastFacingRef.current = nextFacing;
+          const nextDir: ThinmanDirection =
+            p.frameId === "WIN" ? "front" : p.facing === -1 ? "left" : "right";
+          const nextAction = mapFrameToAction(p.frameId);
+          if (lastActionRef.current !== nextAction || lastFacingRef.current !== nextDir) {
+            lastActionRef.current = nextAction;
+            lastFacingRef.current = nextDir;
             rigEl.classList.remove(...FACING_CLASSES);
-            rigEl.classList.add(nextFacing);
-          }
-
-          if (lastFrameIdRef.current !== p.frameId) {
-            lastFrameIdRef.current = p.frameId;
-            rigEl.classList.remove(...POSE_CLASSES);
-            const poseCls = mapFrameToPoseClass(p.frameId);
-            if (poseCls) rigEl.classList.add(poseCls);
+            rigEl.classList.add(`facing-${nextDir}`);
+            thinmanCtrlRef.current?.play(nextAction, nextDir);
           }
         }
       }
@@ -281,7 +296,6 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
       [],
     );
 
-    // Re-apply pending transform right after structure commits a new pending DOM node
     useEffect(() => {
       if (lastStateRef.current) applyLiveTransforms(lastStateRef.current);
     }, [structure]);
@@ -333,7 +347,7 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
           style={{ opacity: 0 }}
         >
           <div ref={thinmanInnerRef} className="r83-vec-thinman__inner">
-            <ThinmanRig variant={thinmanVariant} facing="right" pose="stand" />
+            <ThinmanRig variant={thinmanVariant} facing="right" />
           </div>
         </div>
       </div>

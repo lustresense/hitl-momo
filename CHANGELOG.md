@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.14-alpha | 2026-12-21 | Perbaikan | `(0.40.14-alpha)` |
 | 0.40.13-alpha | 2026-12-21 | Perbaikan | `(0.40.13-alpha)` |
 | 0.40.12-alpha | 2026-12-21 | Perbaikan | `(0.40.12-alpha)` |
 | 0.40.11-alpha | 2026-12-21 | Perbaikan | `(0.40.11-alpha)` |
@@ -167,6 +168,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.14-alpha — 2026-12-21 — Perbaikan
+
+**Sumber:** ujang-monorepo
+
+**Perubahan:**
+- Thinman-1to1-walk-rig-and-proportion-parity_Momo-drop-shadow_pure-mouse-drag-drop
+
+**Commit:** commit berjudul `(0.40.14-alpha)`
+
+**Bukti:** Chrome-E2E-PASS_typecheck-0_vitest-16-16_next-build-28-28
 
 ---
 

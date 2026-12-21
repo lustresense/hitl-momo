@@ -47,9 +47,9 @@ export function ThinmanRig({
   useEffect(() => {
     if (!action || !rootRef.current) return;
     const ctrl = createThinmanController(rootRef.current);
-    ctrl.play(action);
+    ctrl.play(action, facing);
     return () => ctrl.destroy();
-  }, [action]);
+  }, [action, facing]);
 
   const classes = [
     "character-thinman",

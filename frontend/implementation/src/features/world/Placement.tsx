@@ -8,7 +8,7 @@ import { WORLD_COPY } from "@/src/domain/copy/world";
 import type { GameController } from "@/src/game/game-controller";
 import type { TurnDirection } from "@/src/game/runtime/creations";
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
-import { NuiRing, useDragRelative } from "@/src/nui";
+import { NuiRing, useDragRelative, useOptionalNui } from "@/src/nui";
 import {
   DEFAULT_WORLD_BOUNDS,
   PLACEMENT_DRAG_START_PX,
@@ -73,6 +73,8 @@ function applyBoxDomGpu(
  * diam `PLACE_RING_DELAY_MS` (700 ms) memunculkan ring "Taruh di sini" (1500 ms).
  */
 export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, bubbleRef, onExit, onRedraw }: PlacementProps) {
+  const nui = useOptionalNui();
+  const isPureMouse = !nui?.getStatus().handAttached && !nui?.getStatus().simOn;
   const [ringVisible, setRingVisible] = useState(false);
   const [draggingUi, setDraggingUi] = useState(false);
   const [illegalError, setIllegalError] = useState("");
@@ -320,7 +322,7 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
           <NuiRing label={WORLD_COPY.placement.placeRingLabel} holdMs={PLACE_RING_HOLD_MS} mode="any" testId="r83-place-ring" onFire={handleCommit} />
         </div>
       ) : null}
-      <div className="r83-hint top tr" role="note" data-testid="r83-place-hint" style={{ opacity: 1 }}>{WORLD_COPY.placement.hint}</div>
+      <div className="r83-hint top tr" role="note" data-testid="r83-place-hint" style={{ opacity: 1 }}>{isPureMouse ? "Seret gambar untuk memindah · Putar pakai scroll atau tombol Putar" : WORLD_COPY.placement.hint}</div>
     </>
   );
 

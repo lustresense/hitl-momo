@@ -1,20 +1,32 @@
 /**
- * Thinman as he is in the game (Character A: sketchy figure, oval head with eyes, thin body), rendered from the
- * same generator the game rig uses. Intro and tutorial use this so he never turns into a plain stick figure.
- * The markup comes from our own pure generator (no user data).
+ * Compatibility wrapper around the canonical pure HTML/CSS ThinmanRig.
+ * Replaces legacy SVG dangerouslySetInnerHTML while keeping the existing
+ * ThinmanArt props and .thinman-art hook intact for intro, tutorial, and walkers.
  */
-import { renderCharacterAFrontSvg, renderCharacterASideSvg } from "@/src/game/character/character-a-svg";
-import { POSES, type PoseAngles } from "@/src/game/character/character-rig-constants";
+import type { CSSProperties } from "react";
+import {
+  ThinmanRig,
+  type ThinmanStaticPose,
+  type ThinmanVariant,
+} from "@/src/components/thinman";
 
-export type ThinmanPose = "stand" | "walkA" | "walkB" | "hop" | "ouch";
+export type ThinmanPose = ThinmanStaticPose;
 
-const SIDE: Record<Exclude<ThinmanPose, "stand" | "ouch">, PoseAngles> = {
-  walkA: [-32, 38, 26, 10, 32, -36, 0],
-  walkB: [26, 10, -32, 38, -36, 32, 0],
-  hop: POSES.APEX,
-};
-
-export function ThinmanArt({ pose = "stand", className, style }: { pose?: ThinmanPose; className?: string; style?: React.CSSProperties }) {
-  const html = pose === "stand" || pose === "ouch" ? renderCharacterAFrontSvg() : renderCharacterASideSvg(SIDE[pose], pose === "hop" ? 1 : 0);
-  return <span className={`thinman-art${className ? " " + className : ""}`} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
+export function ThinmanArt({
+  pose = "stand",
+  variant = "sketch",
+  className,
+  style,
+}: {
+  pose?: ThinmanPose;
+  variant?: ThinmanVariant;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const facing = pose === "stand" || pose === "ouch" ? "front" : "right";
+  return (
+    <span className={`thinman-art${className ? " " + className : ""}`} style={style} aria-hidden="true">
+      <ThinmanRig variant={variant} facing={facing} pose={pose} scale={0.32} />
+    </span>
+  );
 }

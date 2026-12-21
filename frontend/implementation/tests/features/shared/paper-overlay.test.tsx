@@ -20,6 +20,7 @@ const R83_CSS_FILES = [
   "app/styles/surfaces.css",
   "app/styles/nui.css",
   "app/styles/momo.css",
+  "app/styles/thinman.css",
 ] as const;
 
 function splitSelectors(prelude: string): string[] {
@@ -216,7 +217,7 @@ describe("r8.3 fonts & CSS performance guardrails", () => {
     expect(paperCss).not.toMatch(/backdrop-filter\s*:/i);
   });
 
-  it("keeps all 5 Style 2.0 CSS partials 100% scoped to [data-ui=\"style-2\"] without mix-blend-mode or backdrop-filter", () => {
+  it("keeps all 6 Style 2.0 CSS partials 100% scoped to [data-ui=\"style-2\"] without mix-blend-mode or backdrop-filter", () => {
     for (const rel of R83_CSS_FILES) {
       const css = fs.readFileSync(path.join(ROOT_DIR, rel), "utf8");
       expect(css, `${rel} must not use mix-blend-mode`).not.toMatch(/mix-blend-mode\s*:/i);

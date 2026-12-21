@@ -1,0 +1,425 @@
+/*
+ * Connected Thinman Rig (Style 2.0 — Zero-Gap Pure HTML/CSS Modular Rig)
+ * Supports both canonical versions from thinman_dual_animations.html:
+ *   - Default: Sketchbook Style (warm ink #2c150d + textured hatching)
+ *   - .is-alive: Alive / Momo Style 2.0 (lineless monochrome paper-cutout)
+ * Strictly scoped to [data-ui="style-2"] for GPU-safe Style 2.0 compositing.
+ */
+
+[data-ui="style-2"] .character-thinman {
+  --tm-ink: #22140d;
+  --tm-ink-warm: #2c150d;
+  --tm-body-fill: #faf5ea;
+  --tm-body-shade: #ebe2d2;
+  --tm-hatch: rgba(86, 62, 46, 0.24);
+  --tm-hatch-soft: rgba(86, 62, 46, 0.13);
+  --tm-stroke-w: 4.5px;
+  --tm-limb-w: 5.6px;
+  --tm-joint-r: 2.8px;
+  --tm-head-w: 70px;
+  --tm-head-h: 68px;
+  --tm-torso-w: 39px;
+  --tm-torso-h: 82px;
+  --tm-upper-arm-len: 42px;
+  --tm-forearm-len: 38px;
+  --tm-hand-size: 9px;
+  --tm-thigh-len: 42px;
+  --tm-shin-len: 40px;
+  --tm-foot-w: 19px;
+  --tm-foot-h: 6px;
+
+  position: relative;
+  display: inline-block;
+  width: 140px;
+  height: 230px;
+  transform-origin: 50% 100%;
+  contain: layout style;
+}
+
+[data-ui="style-2"] .character-thinman .thinman-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 62px;
+  height: 12px;
+  margin-left: -31px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(44, 21, 13, 0.28) 0%,
+    rgba(44, 21, 13, 0.08) 60%,
+    transparent 100%
+  );
+  transform-origin: 50% 50%;
+}
+
+[data-ui="style-2"] .character-thinman .thinman-unit {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+[data-ui="style-2"] .character-thinman .thinman-parachute-img {
+  position: absolute;
+  left: 50%;
+  top: -112px;
+  width: 156px;
+  height: auto;
+  margin-left: -78px;
+  opacity: 0;
+  transform-origin: 50% 95%;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 6px 10px rgba(44, 21, 13, 0.14));
+}
+
+[data-ui="style-2"] .character-thinman.has-parachute .thinman-parachute-img {
+  opacity: 1;
+}
+
+[data-ui="style-2"] .character-thinman .thinman-rig {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  z-index: 7;
+}
+
+/* ==========================================================================
+   VERSION 1 (Default): Sketchbook Style
+   ========================================================================== */
+[data-ui="style-2"] .character-thinman .head {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: var(--tm-head-w);
+  height: var(--tm-head-h);
+  margin-left: calc(var(--tm-head-w) * -0.5);
+  border-radius: 51% 49% 49% 51% / 49% 51% 49% 51%;
+  background: radial-gradient(
+    circle at 62% 34%,
+    #fffef9 0%,
+    var(--tm-body-fill) 60%,
+    var(--tm-body-shade) 100%
+  );
+  border: var(--tm-stroke-w) solid var(--tm-ink-warm);
+  transform-origin: 50% 94%;
+  z-index: 12;
+  overflow: hidden;
+  box-shadow: inset 7px -6px 0 rgba(196, 180, 158, 0.48), 0 0 0.8px rgba(44, 21, 13, 0.5);
+}
+
+[data-ui="style-2"] .character-thinman .head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(-48deg, var(--tm-hatch) 0 1.3px, transparent 1.3px 3.6px),
+    repeating-linear-gradient(-32deg, var(--tm-hatch-soft) 0 1px, transparent 1px 5px);
+  -webkit-mask-image: radial-gradient(circle at 16% 80%, black 30%, transparent 68%);
+  mask-image: radial-gradient(circle at 16% 80%, black 30%, transparent 68%);
+}
+
+[data-ui="style-2"] .character-thinman .face {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+[data-ui="style-2"] .character-thinman .eye {
+  position: absolute;
+  top: 25px;
+  width: 5.5px;
+  height: 11px;
+  background: var(--tm-ink);
+  border-radius: 50%;
+  transform-origin: 50% 55%;
+}
+
+[data-ui="style-2"] .character-thinman .eye::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 1.4px;
+  width: 2.1px;
+  height: 2.1px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0;
+}
+
+[data-ui="style-2"] .character-thinman .eye.left {
+  left: 22px;
+}
+
+[data-ui="style-2"] .character-thinman .eye.right {
+  right: 22px;
+}
+
+[data-ui="style-2"] .character-thinman .torso {
+  position: absolute;
+  left: 50%;
+  top: 74px;
+  width: var(--tm-torso-w);
+  height: var(--tm-torso-h);
+  margin-left: calc(var(--tm-torso-w) * -0.5);
+  border-radius: 42% 44% 46% 45% / 84% 84% 20% 20%;
+  background: linear-gradient(
+    96deg,
+    var(--tm-body-shade) 0%,
+    var(--tm-body-fill) 36%,
+    #fffef9 78%,
+    var(--tm-body-fill) 100%
+  );
+  border: var(--tm-stroke-w) solid var(--tm-ink-warm);
+  transform-origin: 50% 90%;
+  z-index: 9;
+  overflow: hidden;
+  box-shadow: inset 5px -5px 0 rgba(196, 180, 158, 0.45), 0 0 0.8px rgba(44, 21, 13, 0.5);
+}
+
+[data-ui="style-2"] .character-thinman .torso::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-50deg, var(--tm-hatch) 0 1.25px, transparent 1.25px 3.6px);
+  -webkit-mask-image: radial-gradient(ellipse at 16% 74%, black 30%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 16% 74%, black 30%, transparent 70%);
+}
+
+[data-ui="style-2"] .character-thinman .arm {
+  position: absolute;
+  top: 83px;
+  width: var(--tm-limb-w);
+  height: var(--tm-upper-arm-len);
+  transform-origin: 50% var(--tm-joint-r);
+  z-index: 8;
+}
+
+[data-ui="style-2"] .character-thinman .arm.left {
+  left: 50%;
+  margin-left: -12px;
+  transform: rotate(19deg);
+}
+
+[data-ui="style-2"] .character-thinman .arm.right {
+  left: 50%;
+  margin-left: 6.4px;
+  transform: rotate(-19deg);
+}
+
+[data-ui="style-2"] .character-thinman .upper-arm {
+  position: relative;
+  width: var(--tm-limb-w);
+  height: var(--tm-upper-arm-len);
+  background: var(--tm-ink-warm);
+  border-radius: 999px;
+  transform-origin: 50% var(--tm-joint-r);
+}
+
+[data-ui="style-2"] .character-thinman .forearm {
+  position: absolute;
+  left: 0;
+  top: calc(var(--tm-upper-arm-len) - var(--tm-limb-w));
+  width: var(--tm-limb-w);
+  height: var(--tm-forearm-len);
+  background: var(--tm-ink-warm);
+  border-radius: 999px;
+  transform-origin: 50% var(--tm-joint-r);
+}
+
+[data-ui="style-2"] .character-thinman .arm.left .forearm {
+  transform: rotate(-10deg);
+}
+
+[data-ui="style-2"] .character-thinman .arm.right .forearm {
+  transform: rotate(10deg);
+}
+
+[data-ui="style-2"] .character-thinman .hand {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--tm-forearm-len) - var(--tm-limb-w));
+  width: var(--tm-hand-size);
+  height: 11px;
+  margin-left: calc(var(--tm-hand-size) * -0.5);
+  background: var(--tm-ink-warm);
+  border-radius: 46% 46% 56% 56%;
+  transform-origin: 50% var(--tm-joint-r);
+}
+
+[data-ui="style-2"] .character-thinman .leg {
+  position: absolute;
+  top: 147px;
+  width: var(--tm-limb-w);
+  height: var(--tm-thigh-len);
+  transform-origin: 50% var(--tm-joint-r);
+  z-index: 8;
+}
+
+[data-ui="style-2"] .character-thinman .leg.left {
+  left: 50%;
+  margin-left: -13px;
+}
+
+[data-ui="style-2"] .character-thinman .leg.right {
+  left: 50%;
+  margin-left: 7.4px;
+}
+
+[data-ui="style-2"] .character-thinman .thigh {
+  position: relative;
+  width: var(--tm-limb-w);
+  height: var(--tm-thigh-len);
+  background: var(--tm-ink-warm);
+  border-radius: 999px;
+  transform-origin: 50% var(--tm-joint-r);
+}
+
+[data-ui="style-2"] .character-thinman .shin {
+  position: absolute;
+  left: 0;
+  top: calc(var(--tm-thigh-len) - var(--tm-limb-w));
+  width: var(--tm-limb-w);
+  height: var(--tm-shin-len);
+  background: var(--tm-ink-warm);
+  border-radius: 999px;
+  transform-origin: 50% var(--tm-joint-r);
+}
+
+[data-ui="style-2"] .character-thinman .foot {
+  position: absolute;
+  top: calc(var(--tm-shin-len) - var(--tm-limb-w));
+  width: var(--tm-foot-w);
+  height: var(--tm-foot-h);
+  background: var(--tm-ink-warm);
+  border-radius: 999px;
+}
+
+/* Foot & Face Orientation by Facing Direction */
+[data-ui="style-2"] .character-thinman .leg.left .foot {
+  right: 0;
+  left: auto;
+  transform-origin: calc(100% - var(--tm-joint-r)) 50%;
+  transform: rotate(-5deg);
+}
+
+[data-ui="style-2"] .character-thinman .leg.right .foot {
+  left: 0;
+  right: auto;
+  transform-origin: var(--tm-joint-r) 50%;
+  transform: rotate(5deg);
+}
+
+[data-ui="style-2"] .character-thinman.facing-right .face {
+  transform: translateX(10px);
+}
+
+[data-ui="style-2"] .character-thinman.facing-left .face {
+  transform: translateX(-10px);
+}
+
+[data-ui="style-2"] .character-thinman.facing-right .leg.left .foot,
+[data-ui="style-2"] .character-thinman.facing-right .leg.right .foot {
+  left: 0;
+  right: auto;
+  transform-origin: var(--tm-joint-r) 50%;
+}
+
+[data-ui="style-2"] .character-thinman.facing-left .leg.left .foot,
+[data-ui="style-2"] .character-thinman.facing-left .leg.right .foot {
+  right: 0;
+  left: auto;
+  transform-origin: calc(100% - var(--tm-joint-r)) 50%;
+}
+
+/* Static Pose Modifiers (for lightweight non-GSAP frames: walkA, walkB, hop, ouch) */
+[data-ui="style-2"] .character-thinman.pose-walk-a .leg.left { transform: rotate(-28deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-a .leg.left .shin { transform: rotate(24deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-a .leg.right { transform: rotate(24deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-a .leg.right .shin { transform: rotate(10deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-a .arm.left { transform: rotate(28deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-a .arm.right { transform: rotate(-32deg); }
+
+[data-ui="style-2"] .character-thinman.pose-walk-b .leg.left { transform: rotate(24deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-b .leg.left .shin { transform: rotate(10deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-b .leg.right { transform: rotate(-28deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-b .leg.right .shin { transform: rotate(24deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-b .arm.left { transform: rotate(-32deg); }
+[data-ui="style-2"] .character-thinman.pose-walk-b .arm.right { transform: rotate(28deg); }
+
+[data-ui="style-2"] .character-thinman.pose-hop .thinman-unit { transform: translateY(-16px); }
+[data-ui="style-2"] .character-thinman.pose-hop .leg.left { transform: rotate(-24deg); }
+[data-ui="style-2"] .character-thinman.pose-hop .leg.left .shin { transform: rotate(42deg); }
+[data-ui="style-2"] .character-thinman.pose-hop .leg.right { transform: rotate(18deg); }
+[data-ui="style-2"] .character-thinman.pose-hop .leg.right .shin { transform: rotate(36deg); }
+[data-ui="style-2"] .character-thinman.pose-hop .arm.left { transform: rotate(115deg); }
+[data-ui="style-2"] .character-thinman.pose-hop .arm.right { transform: rotate(-115deg); }
+
+[data-ui="style-2"] .character-thinman.pose-ouch .head { transform: rotate(-10deg) translateY(3px); }
+[data-ui="style-2"] .character-thinman.pose-ouch .arm.left { transform: rotate(62deg); }
+[data-ui="style-2"] .character-thinman.pose-ouch .arm.right { transform: rotate(-62deg); }
+
+/* ==========================================================================
+   VERSION 2 (.is-alive): 2D Flat Lineless Momo Style 2.0 Monochrome Cutout
+   ========================================================================== */
+[data-ui="style-2"] .character-thinman.is-alive .thinman-rig {
+  filter: drop-shadow(0 2px 2px rgba(24, 24, 24, 0.28))
+    drop-shadow(0 9px 11px rgba(24, 24, 24, 0.18));
+}
+
+[data-ui="style-2"] .character-thinman.is-alive .head {
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fffaf0 0%, #f2f1ed 55%, #e3e1db 100%);
+  border: 0;
+  box-shadow: none;
+}
+
+[data-ui="style-2"] .character-thinman.is-alive .head::before {
+  content: none;
+}
+
+[data-ui="style-2"] .character-thinman.is-alive .eye {
+  width: 6.2px;
+  height: 11px;
+  background: #232323;
+}
+
+[data-ui="style-2"] .character-thinman.is-alive .eye::after {
+  opacity: 1;
+}
+
+[data-ui="style-2"] .character-thinman.is-alive .torso {
+  border-radius: 46% 46% 44% 44% / 78% 78% 22% 22%;
+  background: linear-gradient(150deg, #fffaf0 0%, #f0efea 55%, #e0ded8 100%);
+  border: 0;
+  box-shadow: none;
+}
+
+[data-ui="style-2"] .character-thinman.is-alive .torso::before {
+  content: none;
+}
+
+[data-ui="style-2"] .character-thinman.is-alive .upper-arm,
+[data-ui="style-2"] .character-thinman.is-alive .forearm,
+[data-ui="style-2"] .character-thinman.is-alive .hand,
+[data-ui="style-2"] .character-thinman.is-alive .thigh,
+[data-ui="style-2"] .character-thinman.is-alive .shin,
+[data-ui="style-2"] .character-thinman.is-alive .foot {
+  background: #232323;
+}
+
+/* Inline wrapper scaling for ThinmanArt compatibility */
+[data-ui="style-2"] .thinman-art {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  line-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="style-2"] .character-thinman,
+  [data-ui="style-2"] .character-thinman * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

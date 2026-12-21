@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.7-alpha | 2026-12-21 | Fitur | `(0.40.7-alpha)` |
 | 0.40.6-alpha | 2026-12-21 | Perbaikan | `(0.40.6-alpha)` |
 | 0.40.5-alpha | 2026-12-21 | Perbaikan | `(0.40.5-alpha)` |
 | 0.40.4-alpha | 2026-12-20 | Perbaikan | `(0.40.4-alpha)` |
@@ -160,6 +161,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.7-alpha — 2026-12-21 — Fitur
+
+**Sumber:** CAN
+
+**Perubahan:**
+- Integrasi Thinman Dual-Version (Sketchbook & Alive) pure HTML/CSS + GSAP & CSS Cascade Layers (@layer)
+
+**Commit:** commit berjudul `(0.40.7-alpha)`
+
+**Bukti:** STATIC_ONLY
 
 ---
 

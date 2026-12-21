@@ -1,5 +1,12 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-12-21 — Thinman 1:1 Canonical Animation & Proportion Fix (`0.40.16-alpha`, branch `ujang-monorepo`)
+- **Perbaikan 1:1 terhadap Prototipe Kanonik (`thinman_dual_version_animation_catalog_sketchbook_alive_momo_style.html`):**
+  1. `thinman.css`: menambahkan `flex: none;` (memperbaiki bug Flexbox lebar Thinman gepeng `17px -> 43px`), menyamakan tinggi kanonik `219px -> 230px` agar bayangan tepat menempel di bawah kaki, menghapus override CSS `.facing-right/.facing-left .face` non-kanonik agar GSAP menggerakkan `.face` 1:1, dan menyamakan highlight `#ffffff` pada `.is-alive`.
+  2. `thinman-controller.ts`: menyelaraskan `buildLocomotionTl`, `buildAirborneJumpTl`, dan `buildFallTl` 1:1 dengan prototipe kanonik (4-phase shin/knee, ankle/foot, forearm, head bob, serta reset offset limb saat locomotion mulai).
+  3. `integrated-scene.ts`, `WorldVectorLayer.tsx`, `WorldIntroOverlay.tsx`, `ThinmanArt.tsx`, `PageEdgeWalkers.tsx`: memperbaiki `grounded` non-gameplay agar Thinman berdiri normal saat fase `placing`/`falling`, menyamakan skala kanonik `/ 230` antara Intro dan Gameplay, menetapkan default `facing = "right"` saat `walk`/`run`, dan mengganti loop 2-frame `PageEdgeWalkers` dengan `<ThinmanArt action="walk" />` berbasis GSAP.
+- **Bukti verifikasi lokal (`ujang-monorepo`):** `scripts/bump_version.py --check` (`ok 0.40.16-alpha`), `npm run typecheck` (0 error), Vitest 10/10 suite (`51/51` tes lulus), `NEXT_PUBLIC_TEST_HOOKS=0 npm run build` (`28/28` halaman statis), dan Chrome Playwright (`reducedMotion: "reduce"`: `PLACE_IDLE`/`PLAY_IDLE` `w:43, h:70` grounded, `PLAY_WALK_R1`, `PLAY_JUMP_R`, `PLAY_WALK_L`).
+
 ## 2026-12-21 — Perbaikan Total Animasi Thinman Gameplay anti-Kaku (`0.40.15-alpha`, branch `ujang-monorepo`)
 - **Penyebab Utama Kaku Teratasi (`thinman-controller.ts`, `WorldVectorLayer.tsx`):**
   1. Menghapus blokir `prefersReducedMotion()` pada animasi gerak karakter Thinman (sebelumnya mengunci kaki & tangan lurus kaku 0° pada perangkat Windows yang mematikan Animation Effects).

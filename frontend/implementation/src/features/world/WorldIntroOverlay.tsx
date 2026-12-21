@@ -47,7 +47,7 @@ function WorldIntroContent({
     if (!el) return;
     const sync = () => {
       const h = el.getBoundingClientRect().height;
-      if (h > 0) setTmScale(Math.max(24, (h * 44) / 450) / 219);
+      if (h > 0) setTmScale(Math.max(24, (h * 44) / 450) / 230);
     };
     sync();
     if (typeof ResizeObserver !== "undefined") {

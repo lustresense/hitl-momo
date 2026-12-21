@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.16-alpha | 2026-12-21 | Perbaikan | `(0.40.16-alpha)` |
 | 0.40.15-alpha | 2026-12-21 | Perbaikan | `(0.40.15-alpha)` |
 | 0.40.14-alpha | 2026-12-21 | Perbaikan | `(0.40.14-alpha)` |
 | 0.40.13-alpha | 2026-12-21 | Perbaikan | `(0.40.13-alpha)` |
@@ -169,6 +170,20 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.16-alpha — 2026-12-21 — Perbaikan
+
+**Sumber:** Owner 2026-12-21 / Thinman 1:1 Canonical Animation Fix
+
+**Perubahan:**
+- thinman.css: tambah flex: none (fix lebar gepeng 17px ke 43px), samakan tinggi kanonik 230px agar bayangan menempel kaki, hapus override CSS .facing .face non-kanonik, dan samakan highlight #ffffff pada .is-alive.
+- thinman-controller.ts, integrated-scene.ts, WorldVectorLayer.tsx, WorldIntroOverlay.tsx, ThinmanArt.tsx, PageEdgeWalkers.tsx: selaraskan 1:1 timeline locomotion/jump/fall, ground state non-gameplay, skala 230px intro-gameplay, default facing walk/run, dan ganti loop 2-frame PageEdgeWalkers dengan ThinmanArt GSAP.
+
+**Commit:** commit berjudul `(0.40.16-alpha)`
+
+**Bukti:** npm run typecheck 0 error; Vitest 10/10 suite (51/51 tes lulus); NEXT_PUBLIC_TEST_HOOKS=0 npm run build 28/28; Chrome Playwright reducedMotion:reduce lulus (PLACE_IDLE/PLAY_IDLE w:43 h:70, PLAY_WALK_R1, PLAY_JUMP_R, PLAY_WALK_L)
 
 ---
 

@@ -30,8 +30,9 @@
 
   position: relative;
   display: block;
+  flex: none;
   width: 140px;
-  height: 219px;
+  height: 230px;
   transform-origin: 50% 100%;
   contain: layout style;
 }
@@ -302,7 +303,7 @@
   border-radius: 999px;
 }
 
-/* Foot & Face Orientation by Facing Direction */
+/* Foot Orientation by Facing Direction (face transform driven 1:1 by GSAP) */
 [data-ui="style-2"] .character-thinman .leg.left .foot {
   right: 0;
   left: auto;
@@ -315,14 +316,6 @@
   right: auto;
   transform-origin: var(--tm-joint-r) 50%;
   transform: rotate(5deg);
-}
-
-[data-ui="style-2"] .character-thinman.facing-right .face {
-  transform: translateX(10px);
-}
-
-[data-ui="style-2"] .character-thinman.facing-left .face {
-  transform: translateX(-10px);
 }
 
 [data-ui="style-2"] .character-thinman.facing-right .leg.left .foot,
@@ -376,7 +369,7 @@
 
 [data-ui="style-2"] .character-thinman.is-alive .head {
   border-radius: 50%;
-  background: linear-gradient(145deg, #fffaf0 0%, #f2f1ed 55%, #e3e1db 100%);
+  background: linear-gradient(145deg, #ffffff 0%, #f2f1ed 55%, #e3e1db 100%);
   border: 0;
   box-shadow: none;
 }
@@ -397,7 +390,7 @@
 
 [data-ui="style-2"] .character-thinman.is-alive .torso {
   border-radius: 46% 46% 44% 44% / 78% 78% 22% 22%;
-  background: linear-gradient(150deg, #fffaf0 0%, #f0efea 55%, #e0ded8 100%);
+  background: linear-gradient(150deg, #ffffff 0%, #f0efea 55%, #e0ded8 100%);
   border: 0;
   box-shadow: none;
 }

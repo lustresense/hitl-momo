@@ -501,7 +501,7 @@ class IntegratedScene {
         vx: player.vel?.x ?? 0,
         vy: player.vel?.y ?? 0,
         resolvedVx,
-        grounded: Boolean(player.isGrounded?.()),
+        grounded: this.phase !== "gameplay" ? true : Boolean(player.isGrounded?.()),
         facing: this.characterBridge.getFacing(),
         terminalPhase: this.settled ? (this.o.canvas.dataset.outcome === "success" ? "win" : "fail") : undefined,
       },

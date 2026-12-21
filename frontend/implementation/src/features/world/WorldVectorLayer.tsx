@@ -18,7 +18,7 @@ import { generateSketchSvg } from "@/src/game/sketch-renderer";
 
 const WORLD_W = 800;
 const WORLD_H = 450;
-const THINMAN_CANONICAL_H = 219;
+const THINMAN_CANONICAL_H = 230;
 /** Canonical Thinman visual height in 800x450 world units (matches WorldIntroOverlay ThinmanArt 1:1). */
 const THINMAN_WORLD_H = 44;
 
@@ -232,7 +232,8 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
 
           const nextDir: ThinmanDirection =
             p.frameId === "WIN" ? "front" : p.facing === -1 ? "left" : "right";
-          const rawAction = mapFrameToAction(p.frameId, lastActionRef.current);
+          const rawAction: ThinmanAction =
+            state.phase !== "gameplay" ? "idle" : mapFrameToAction(p.frameId, lastActionRef.current);
           let nextAction = rawAction;
           // 110ms hysteresis when dropping from walk -> idle so tiny physics bumps don't snap legs straight
           if (lastActionRef.current === "walk" && rawAction === "idle") {

@@ -29,8 +29,13 @@ export function ThinmanArt({
   className?: string;
   style?: CSSProperties;
 }) {
-  const facing = pose === "stand" || pose === "ouch" ? "front" : "right";
   const resolvedAction = action ?? (pose === "stand" ? "idle" : undefined);
+  const facing =
+    resolvedAction === "walk" || resolvedAction === "run"
+      ? "right"
+      : pose === "stand" || pose === "ouch"
+        ? "front"
+        : "right";
   return (
     <span className={`thinman-art${className ? " " + className : ""}`} style={style} aria-hidden="true">
       <ThinmanRig variant={variant} facing={facing} pose={pose} action={resolvedAction} scale={scale} />

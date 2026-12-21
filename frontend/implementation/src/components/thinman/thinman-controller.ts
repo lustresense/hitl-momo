@@ -112,25 +112,29 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
   };
 
   /**
-   * 1:1 port of buildLocomotionTl from thinman_dual_animations.html with clear, fluid
-   * 4-phase shin/knee bend, ankle flex, forearm counter-swing, forward lean, and head bob.
+   * 1:1 port of buildLocomotionTl from thinman_dual_version_animation_catalog_sketchbook_alive_momo_style.html
+   * with exact 4-phase shin/knee bend, ankle flex, forearm counter-swing, forward lean, and head bob.
    */
   const buildLocomotionTl = (dir: 1 | -1, isRun = false) => {
     setFacingClass(dir === 1 ? "right" : "left");
     // Reset non-locomotion parts immediately without interrupting stride
     if (els.unit) gsap.set(els.unit, { transformOrigin: "50% 100%", x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1 });
     if (els.torso) gsap.set(els.torso, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
+    if (els.armL) gsap.set(els.armL, { y: 0 });
+    if (els.armR) gsap.set(els.armR, { y: 0 });
     if (els.handL) gsap.set(els.handL, { rotation: 0 });
     if (els.handR) gsap.set(els.handR, { rotation: 0 });
+    if (els.legL) gsap.set(els.legL, { x: 0, y: 0 });
+    if (els.legR) gsap.set(els.legR, { x: 0, y: 0 });
     if (els.parachute) gsap.set(els.parachute, { opacity: 0, scale: 0.4, y: 18, rotation: 0 });
 
     const tl = gsap.timeline({ repeat: -1 });
-    const half = isRun ? 0.24 : 0.29;
-    const legAmp = isRun ? 42 : 34;
-    const shinPeak = isRun ? 66 : 56;
-    const armAmp = isRun ? 50 : 38;
-    const lean = (isRun ? 10 : 7) * dir;
-    const bounceY = isRun ? -12 : -9;
+    const half = isRun ? 0.27 : 0.42;
+    const legAmp = isRun ? 40 : 25;
+    const shinPeak = isRun ? 64 : 44;
+    const armAmp = isRun ? 48 : 26;
+    const lean = isRun ? 10 * dir : 3.5 * dir;
+    const bounceY = isRun ? -12 : -6.5;
 
     const leadLeg = dir === 1 ? els.legR : els.legL;
     const trailLeg = dir === 1 ? els.legL : els.legR;
@@ -146,13 +150,13 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     if (els.face) tl.set(els.face, { x: 15 * dir, scaleX: 0.82, opacity: 1 }, 0);
     if (els.rig) {
       tl.set(els.rig, { rotation: lean, scaleX: 1, scaleY: 1 }, 0);
-      tl.fromTo(els.rig, { y: 2.5 }, { y: bounceY, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.fromTo(els.rig, { y: 2 }, { y: bounceY, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
     }
     if (els.shadow) {
-      tl.fromTo(els.shadow, { scaleX: 1.08, opacity: 1 }, { scaleX: isRun ? 0.72 : 0.82, opacity: 0.86, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.fromTo(els.shadow, { scaleX: 1.08, opacity: 1 }, { scaleX: isRun ? 0.72 : 0.86, opacity: 1, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
     }
     if (els.head) {
-      tl.fromTo(els.head, { rotation: -2.8 * dir, y: 0.8 }, { rotation: 2.0 * dir, y: -1.6, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0.03);
+      tl.fromTo(els.head, { rotation: -2.4 * dir, y: 0.6 }, { rotation: 1.6 * dir, y: -1.4, duration: half * 0.5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0.04);
     }
     if (leadLeg) {
       tl.fromTo(leadLeg, { rotation: -legAmp * dir }, { rotation: (legAmp - 1) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
@@ -161,22 +165,22 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
       tl.fromTo(trailLeg, { rotation: (legAmp - 1) * dir }, { rotation: -legAmp * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
     }
     if (leadShin) {
-      tl.fromTo(leadShin, { rotation: 8 * dir }, { rotation: 24 * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
+      tl.fromTo(leadShin, { rotation: 6 * dir }, { rotation: (isRun ? 28 : 18) * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
         .to(leadShin, { rotation: shinPeak * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 0.5)
-        .to(leadShin, { rotation: 26 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
-        .to(leadShin, { rotation: 8 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
+        .to(leadShin, { rotation: 22 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
+        .to(leadShin, { rotation: 6 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
     }
     if (trailShin) {
-      tl.fromTo(trailShin, { rotation: 24 * dir }, { rotation: shinPeak * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
-        .to(trailShin, { rotation: 26 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 0.5)
-        .to(trailShin, { rotation: 8 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
-        .to(trailShin, { rotation: 24 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
+      tl.fromTo(trailShin, { rotation: (isRun ? 28 : 18) * dir }, { rotation: shinPeak * dir, duration: half * 0.5, ease: "sine.inOut" }, 0)
+        .to(trailShin, { rotation: 22 * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 0.5)
+        .to(trailShin, { rotation: 6 * dir, duration: half * 0.5, ease: "sine.inOut" }, half)
+        .to(trailShin, { rotation: (isRun ? 28 : 18) * dir, duration: half * 0.5, ease: "sine.inOut" }, half * 1.5);
     }
     if (leadFoot) {
-      tl.fromTo(leadFoot, { rotation: -10 * dir }, { rotation: 18 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
+      tl.fromTo(leadFoot, { rotation: -8 * dir }, { rotation: 16 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
     }
     if (trailFoot) {
-      tl.fromTo(trailFoot, { rotation: 18 * dir }, { rotation: -10 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
+      tl.fromTo(trailFoot, { rotation: 16 * dir }, { rotation: -8 * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.03);
     }
     if (leadArm) {
       tl.fromTo(leadArm, { rotation: armAmp * dir }, { rotation: -armAmp * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
@@ -185,16 +189,16 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
       tl.fromTo(trailArm, { rotation: -armAmp * dir }, { rotation: armAmp * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
     }
     if (leadFA) {
-      tl.fromTo(leadFA, { rotation: (isRun ? -42 : -14) * dir }, { rotation: (isRun ? -68 : -36) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.04);
+      tl.fromTo(leadFA, { rotation: (isRun ? -42 : -8) * dir }, { rotation: (isRun ? -68 : -20) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.05);
     }
     if (trailFA) {
-      tl.fromTo(trailFA, { rotation: (isRun ? -68 : -36) * dir }, { rotation: (isRun ? -42 : -14) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.04);
+      tl.fromTo(trailFA, { rotation: (isRun ? -68 : -20) * dir }, { rotation: (isRun ? -42 : -8) * dir, duration: half, ease: "sine.inOut", repeat: 1, yoyo: true }, 0.05);
     }
     return tl;
   };
 
   /**
-   * Airborne jump pose — matches buildDirectionalJumpTl limb articulation from thinman_dual_animations.html
+   * Airborne jump pose — matches buildDirectionalJumpTl launch articulation from canonical prototype
    * WITHOUT translating rig `y` (KAPLAY physics owns vertical displacement).
    */
   const buildAirborneJumpTl = (facing: ThinmanDirection) => {
@@ -213,24 +217,24 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
 
     const tl = gsap.timeline();
     if (els.face) tl.to(els.face, { x: 15 * dir, scaleX: 0.82, opacity: 1, duration: 0.12 }, 0);
-    if (els.rig) tl.to(els.rig, { y: 0, rotation: 7 * dir, scaleY: 1.07, scaleX: 0.95, duration: 0.18, ease: "power2.out" }, 0);
+    if (els.rig) tl.to(els.rig, { y: 0, rotation: 6 * dir, scaleY: 1.06, scaleX: 0.96, duration: 0.18, ease: "power2.out" }, 0);
     if (els.head) tl.to(els.head, { rotation: -3 * dir, y: -1.5, duration: 0.18, ease: "sine.out" }, 0);
-    if (els.shadow) tl.to(els.shadow, { scaleX: 0.44, opacity: 0.25, duration: 0.18, ease: "power2.out" }, 0);
+    if (els.shadow) tl.to(els.shadow, { scaleX: 0.44, opacity: 0.3, duration: 0.18, ease: "power2.out" }, 0);
     if (leadLeg) tl.to(leadLeg, { rotation: -42 * dir, duration: 0.18, ease: "sine.out" }, 0);
     if (leadShin) tl.to(leadShin, { rotation: 58 * dir, duration: 0.18, ease: "sine.out" }, 0.02);
     if (leadFoot) tl.to(leadFoot, { rotation: 16 * dir, duration: 0.16, ease: "sine.out" }, 0.02);
     if (trailLeg) tl.to(trailLeg, { rotation: 24 * dir, duration: 0.18, ease: "sine.out" }, 0);
-    if (trailShin) tl.to(trailShin, { rotation: 34 * dir, duration: 0.18, ease: "sine.out" }, 0.02);
+    if (trailShin) tl.to(trailShin, { rotation: 32 * dir, duration: 0.18, ease: "sine.out" }, 0.02);
     if (trailFoot) tl.to(trailFoot, { rotation: 22 * dir, duration: 0.16, ease: "sine.out" }, 0.02);
-    if (frontArm) tl.to(frontArm, { rotation: -118 * dir, duration: 0.18, ease: "sine.out" }, 0);
+    if (frontArm) tl.to(frontArm, { rotation: -118 * dir, y: 0, duration: 0.18, ease: "sine.out" }, 0);
     if (frontFA) tl.to(frontFA, { rotation: -22 * dir, duration: 0.18, ease: "sine.out" }, 0.02);
-    if (backArm) tl.to(backArm, { rotation: -58 * dir, duration: 0.2, ease: "sine.out" }, 0.02);
+    if (backArm) tl.to(backArm, { rotation: -58 * dir, y: 0, duration: 0.2, ease: "sine.out" }, 0.02);
     if (backFA) tl.to(backFA, { rotation: -26 * dir, duration: 0.2, ease: "sine.out" }, 0.04);
     return tl;
   };
 
   /**
-   * Airborne fall pose — matches buildFallTl limb flail from thinman_dual_animations.html
+   * Airborne fall pose — matches buildFallTl limb flail from canonical prototype
    * WITHOUT translating unit `y` (KAPLAY physics owns vertical displacement).
    */
   const buildFallTl = (facing: ThinmanDirection) => {
@@ -241,17 +245,17 @@ export function createThinmanController(root: HTMLElement): ThinmanController {
     if (els.rig) {
       tl.fromTo(
         els.rig,
-        { y: 0, rotation: -5 * dir, scaleY: 1.05, scaleX: 0.95 },
-        { y: 0, rotation: 5 * dir, scaleY: 1.07, scaleX: 0.94, duration: 0.4, ease: "sine.inOut" },
+        { y: 0, rotation: -6 * dir, scaleY: 1.05, scaleX: 0.95 },
+        { y: 0, rotation: 6 * dir, scaleY: 1.07, scaleX: 0.94, duration: 0.48, ease: "sine.inOut" },
         0,
       );
     }
-    if (els.armL) tl.fromTo(els.armL, { rotation: 138 }, { rotation: 162, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.armR) tl.fromTo(els.armR, { rotation: -138 }, { rotation: -162, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.legL) tl.fromTo(els.legL, { rotation: -24 }, { rotation: 18, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.legR) tl.fromTo(els.legR, { rotation: 22 }, { rotation: -20, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.shinL) tl.fromTo(els.shinL, { rotation: 34 }, { rotation: 54, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
-    if (els.shinR) tl.fromTo(els.shinR, { rotation: -34 }, { rotation: -54, duration: 0.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.armL) tl.fromTo(els.armL, { rotation: 138, y: 0 }, { rotation: 162, y: 0, duration: 0.24, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.armR) tl.fromTo(els.armR, { rotation: -138, y: 0 }, { rotation: -162, y: 0, duration: 0.24, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.legL) tl.fromTo(els.legL, { rotation: -24 }, { rotation: 18, duration: 0.24, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.legR) tl.fromTo(els.legR, { rotation: 22 }, { rotation: -20, duration: 0.24, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.shinL) tl.fromTo(els.shinL, { rotation: 34 }, { rotation: 54, duration: 0.24, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+    if (els.shinR) tl.fromTo(els.shinR, { rotation: -34 }, { rotation: -54, duration: 0.24, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
     return tl;
   };
 

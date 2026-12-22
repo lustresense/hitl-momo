@@ -118,7 +118,10 @@ function LevelSelectInner({
           <div className="bm-status" role="status" aria-live="polite" data-testid="r83-level-status">
             {shelf.statusMessage ? (
               <span ref={statusChipRef} className="k-chip" data-testid="r83-level-status-chip">
-                <OwnerIcon name="lock" size={14} />
+                <OwnerIcon
+                  name={shelf.statusMessage.toLowerCase().includes("selesaikan") || shelf.statusMessage.toLowerCase().includes("belum bisa") ? "lock" : "pull-down"}
+                  size={14}
+                />
                 {shelf.statusMessage}
               </span>
             ) : null}

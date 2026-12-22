@@ -202,11 +202,12 @@ describe("DreamLoader (REV-B03-06 & P0-06)", () => {
       expect(bubble.classList.contains("is-open")).toBe(true);
       expect(onReady).not.toHaveBeenCalled();
 
-      // After DREAM_REACT_MS (2400ms), bubble closes cleanly only once loading completes
+      // After DREAM_REACT_MS (2400ms), bubble closes cleanly only once loading completes (morph handoff)
       act(() => {
         vi.advanceTimersByTime(1500);
       });
-      expect(bubble.classList.contains("is-open")).toBe(false);
+      expect(bubble.classList.contains("is-open")).toBe(true);
+      expect(screen.getByTestId("dream-name-prompt").textContent).toBe("Oh, Udin! Halo Udin, selamat datang!");
     } finally {
       toSpy.mockRestore();
       vi.useRealTimers();

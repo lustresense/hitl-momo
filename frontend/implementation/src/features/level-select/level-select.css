@@ -54,6 +54,12 @@
   flex-wrap: wrap; row-gap: 24px; gap: clamp(26px, 5vw, 76px);
   margin-top: clamp(44px, 7.5dvh, 88px); perspective: 1000px;
 }
+@media (min-width: 700px) {
+  [data-ui="style-2"] .bm-shelf {
+    max-height: clamp(290px, 56dvh, 470px);
+    overflow: visible;
+  }
+}
 [data-ui="style-2"] .bm-slot { position: relative; display: flex; flex-direction: column; align-items: center; }
 [data-ui="style-2"] .bm-ring-clip { position: absolute; z-index: 5; top: -9px; left: 50%; width: 22px; height: 22px; transform: translateX(-50%); border-width: 2.5px; border-style: solid; border-radius: 50%; background: #fffdf6; }
 

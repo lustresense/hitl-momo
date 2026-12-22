@@ -17,7 +17,6 @@ import "./DreamLoader.css";
 
 const MAX_NICKNAME_CHARS = 24;
 const DREAM_REACT_MS = 2400;
-const BLAST_AFTER_BUBBLE_FADE_MS = 260;
 /** Batas progres selama Momo menunggu nama (awan atas baru turun setelah progres > 65%). */
 const ASK_PROGRESS_CAP = 35;
 
@@ -433,8 +432,11 @@ export function DreamLoader({
         hiddenGateEl = null;
         finishReady();
       };
+      if (bubbleCopyRef.current) {
+        gsap.set(bubbleCopyRef.current, { opacity: 0 });
+      }
       if (sharedRef.current) {
-        gsap.to(sharedRef.current, { opacity: 0, duration: 0.28, ease: "power1.out", onComplete: finishGate });
+        gsap.to(sharedRef.current, { opacity: 0, duration: 0.14, ease: "power1.out", onComplete: finishGate });
       } else {
         finishGate();
       }
@@ -563,14 +565,8 @@ export function DreamLoader({
       }
       if (bubbleCopyRef.current) {
         if (useNameBubbleOrigin) {
-          morphTl.to(bubbleCopyRef.current, { opacity: 0.15, duration: D * 0.18, ease: "power1.in" }, D * 0.34);
-          morphTl.call(() => {
-            if (bubbleCopyRef.current) {
-              bubbleCopyRef.current.textContent =
-                document.getElementById("gate-mumble")?.textContent || "Hai! Nyalakan kameranya dulu, yuk.";
-            }
-          }, undefined, D * 0.52);
-          morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.32, ease: "power2.out" }, D * 0.54);
+          // Fade out greeting text cleanly before cover bubble shows underneath (prevents double-text ghosting).
+          morphTl.to(bubbleCopyRef.current, { opacity: 0, duration: D * 0.28, ease: "power2.in" }, D * 0.22);
         } else {
           morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.38, ease: "power2.out" }, D * 0.56);
         }
@@ -684,10 +680,11 @@ export function DreamLoader({
         dreamNamePhaseRef.current = "done";
         setDreamNamePhase("done");
         if (blastDelayTimerRef.current !== null) window.clearTimeout(blastDelayTimerRef.current);
+        // Mulai blast & iris langsung tanpa menyembunyikan bubble terlebih dahulu agar tidak ada jeda kosong.
         blastDelayTimerRef.current = window.setTimeout(() => {
           blastDelayTimerRef.current = null;
           triggerBlastAndMorph();
-        }, BLAST_AFTER_BUBBLE_FADE_MS);
+        }, 60);
         return;
       }
 
@@ -867,7 +864,9 @@ export function DreamLoader({
     }
   };
 
-  const showDreamBubble = shouldAskNickname && (dreamNamePhase === "ask" || dreamNamePhase === "react");
+  const showDreamBubble =
+    shouldAskNickname &&
+    (dreamNamePhase === "ask" || dreamNamePhase === "react" || (dreamNamePhase === "done" && !isMorphingUi));
 
   return (
     <main
@@ -938,7 +937,7 @@ export function DreamLoader({
       {shouldAskNickname ? (
         <div
           ref={nameBubbleRef}
-          className={`dream-name-bubble${showDreamBubble ? " is-open" : ""}${dreamNamePhase === "react" ? " is-react" : ""}`}
+          className={`dream-name-bubble${showDreamBubble ? " is-open" : ""}${dreamNamePhase === "react" || dreamNamePhase === "done" ? " is-react" : ""}`}
           data-testid="dream-name-bubble"
           data-nui-off="true"
         >
@@ -949,7 +948,7 @@ export function DreamLoader({
             </div>
           ) : null}
           <p className="dream-name-prompt" data-testid="dream-name-prompt" aria-live="polite">
-            {dreamNamePhase === "react" ? (
+            {dreamNamePhase === "react" || dreamNamePhase === "done" ? (
               <>
                 Oh, <strong>{submittedName}</strong>! Halo {submittedName}, selamat datang!
               </>
@@ -957,7 +956,7 @@ export function DreamLoader({
               "Hai! Siapa nama panggilanmu?"
             )}
           </p>
-          <div className={`dream-name-collapse${dreamNamePhase === "react" ? " is-collapsed" : ""}`}>
+          <div className={`dream-name-collapse${dreamNamePhase === "react" || dreamNamePhase === "done" ? " is-collapsed" : ""}`}>
             <div className="dream-name-collapse-inner">
               <form
                 className="dream-name-form"

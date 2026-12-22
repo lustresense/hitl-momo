@@ -64,7 +64,10 @@ export function CoverCameraCard({
   const optionalNui = useOptionalNui();
   const hasStream = Boolean(stream);
   const isOn = cameraStatus === "requesting" || cameraStatus === "live";
-  const locked = false;
+  const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
+  const showNudge = !fallbackMode && pipMode && cameraStatus === "idle";
+  const plangMode = showModePicker && !pipMode && !morphing && !isOn;
+  const locked = !plangMode && gateState < 2 && !isOn;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -118,9 +121,6 @@ export function CoverCameraCard({
         ? COVER_GATE_COPY.cameraReadyLabel
         : COVER_GATE_COPY.cameraPreviewLabel);
 
-  const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
-  const showNudge = !fallbackMode && pipMode && cameraStatus === "idle";
-  const plangMode = showModePicker && !pipMode && !morphing && !isOn;
   const classes = [
     "camera-widget-card",
     "toggle-card",
@@ -248,7 +248,7 @@ export function CoverCameraCard({
             aria-disabled={locked || undefined}
             aria-label={isOn ? COVER_GATE_COPY.toggleOffLabel : COVER_GATE_COPY.toggleOnLabel}
             title={locked ? COVER_GATE_COPY.toggleLockedTitle : COVER_GATE_COPY.toggleOnLabel}
-            onClick={onToggleCamera}
+            onClick={() => onToggleCamera()}
           />
         </div>
 

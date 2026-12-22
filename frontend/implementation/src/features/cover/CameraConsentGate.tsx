@@ -19,8 +19,10 @@ export interface CameraConsentGateProps {
 }
 
 /**
- * Gelembung chat tidur Momo di kiri papan pilihan mode (Revisi #3 Style 2.0):
- * ringkas & bersih — tombol Kamera / Pointer berada di papan oranye yang ditiduri Momo.
+ * Gelembung chat tidur Momo di kiri papan:
+ * - gateState 0 (sleep): gelembung bersih menyuruh pilih mode di papan oranye (Kamera / Pointer).
+ * - gateState 1 (ngigau): Momo minta persetujuan izin kamera dulu + tombol Setuju / Kembali.
+ * - gateState 2 (setuju): saklar kamera di papan sebelah sudah terbuka dan berdenyut!
  */
 export function CameraConsentGate({
   gateState,
@@ -29,8 +31,12 @@ export function CameraConsentGate({
   cameraError,
   visible,
   gateRef,
+  onToggleCheck,
+  onConfirmGo,
+  onFallbackContinue,
 }: CameraConsentGateProps) {
   const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
+  const bubbleOnly = gateState === 0 && !cameraFailed;
   const mumbleText = cameraFailed
     ? `${cameraError ? `${cameraError} ` : ""}${COVER_GATE_COPY.cameraDeniedMumble}`
     : gateNudge === "unchecked"
@@ -43,7 +49,7 @@ export function CameraConsentGate({
     <div
       ref={gateRef}
       id="gate"
-      className={visible ? "show is-bubble-only" : "is-bubble-only"}
+      className={[visible ? "show" : "", bubbleOnly ? "is-bubble-only" : ""].filter(Boolean).join(" ")}
       role="group"
       aria-label={COVER_GATE_COPY.gateAriaLabel}
       aria-hidden={!visible || undefined}
@@ -58,6 +64,54 @@ export function CameraConsentGate({
           seg.bold ? <strong key={idx}>{seg.text}</strong> : seg.text,
         )}
       </div>
+
+      {gateState === 1 && !cameraFailed ? (
+        <>
+          <div className="gate-note-collapse">
+            <div className="gate-note-collapse__inner">
+              <div className="gate-note">
+                <div className="gate-note__title">{COVER_GATE_COPY.noteTitle}</div>
+                <p>{COVER_GATE_COPY.noteBody}</p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="gate-go"
+            className="nb-btn primary gate-go"
+            data-icon="check"
+            data-nui-off="true"
+            data-testid="r83-gate-accept"
+            onClick={() => onConfirmGo?.()}
+          >
+            {COVER_GATE_COPY.goLabel}
+          </button>
+
+          <button
+            type="button"
+            className="nb-btn ghost gate-fallback"
+            data-nui-off="true"
+            data-testid="r83-gate-back"
+            onClick={() => onToggleCheck?.(false)}
+          >
+            {COVER_GATE_COPY.backToModeLabel}
+          </button>
+        </>
+      ) : null}
+
+      {cameraFailed ? (
+        <button
+          type="button"
+          className="nb-btn gate-fallback"
+          data-icon="pointer"
+          data-nui-off="true"
+          data-testid="r83-camera-fallback-btn"
+          onClick={onFallbackContinue}
+        >
+          {COVER_GATE_COPY.cameraFallbackButton}
+        </button>
+      ) : null}
     </div>
   );
 }

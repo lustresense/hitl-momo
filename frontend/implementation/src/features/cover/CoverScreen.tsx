@@ -145,7 +145,7 @@ function CoverScreenInner({
           gateRef={refs.gate} gateState={state.gateState} gateNudge={state.gateNudge}
           cameraStatus={effectiveCameraStatus} cameraError={state.cameraError} visible={gateVisible && !isRequestLaunching}
           onToggleCheck={(checked) => dispatch({ type: "GATE_CHECK", checked })}
-          onConfirmGo={() => void cam.startCameraDirect()}
+          onConfirmGo={() => dispatch({ type: "GATE_CONFIRM" })}
           onStartCamera={() => void cam.startCameraDirect()}
           onFallbackContinue={() => {
             void onCameraToggle?.(false);
@@ -157,15 +157,23 @@ function CoverScreenInner({
           cardRef={refs.camera} gateState={state.gateState} cameraStatus={effectiveCameraStatus}
           cameraError={state.cameraError} pipMode={timeline.pipMode} morphing={timeline.morphing}
           nuiActive={isNuiActivePhase(state.phase) && state.phase !== "wake"} warming={nuiWarming} fallbackMode={state.fallbackMode} devTools={devTools}
-          showModePicker={(gateVisible && !isRequestLaunching) || state.fallbackMode}
-          onPickCamera={() => void cam.startCameraDirect()}
+          showModePicker={(state.phase === "sleep" && state.gateState === 0 && !isRequestLaunching) || state.fallbackMode}
+          onPickCamera={() => dispatch({ type: "GATE_CHECK", checked: true })}
           onPickPointer={() => {
             void onCameraToggle?.(false);
             dispatch({ type: "CONTINUE_WITHOUT_CAMERA" });
           }}
           stream={cam.stream}
           devices={cam.devices} selectedDeviceId={cam.selectedDeviceId}
-          onDeviceChange={cam.changeDevice} onToggleCamera={() => void cam.toggleCamera()} cameraSlot={cameraSlot}
+          onDeviceChange={cam.changeDevice}
+          onToggleCamera={() => {
+            if (state.gateState < 2) {
+              dispatch({ type: "CAMERA_TOGGLE_LOCKED" });
+              return;
+            }
+            void cam.toggleCamera();
+          }}
+          cameraSlot={cameraSlot}
         />
 
         <div ref={refs.momo} id="momo" className={momoSleeping ? "sleeping" : "awake"} data-testid="r83-cover-momo">

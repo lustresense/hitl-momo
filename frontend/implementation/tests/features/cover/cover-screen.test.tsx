@@ -89,23 +89,38 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[0].replaceAll("**", ""));
     expect(screen.getByText(COVER_GATE_COPY.plangPrivacyNote)).toBeDefined();
 
-    // Both equal 1-step choices are immediately enabled from start
-    const goBtn = screen.getByTestId("r83-gate-go") as HTMLButtonElement;
+    // Sleep state: Plang Mode is visible under Momo; bubble asks user to pick mode.
+    const camChoiceBtn = screen.getByTestId("r83-gate-go") as HTMLButtonElement;
     const fallbackBtn = screen.getByTestId("r83-camera-fallback-btn") as HTMLButtonElement;
-    expect(goBtn.disabled).toBe(false);
-    expect(goBtn.textContent).toBe(COVER_GATE_COPY.startCameraLabel);
+    expect(camChoiceBtn.disabled).toBe(false);
+    expect(camChoiceBtn.textContent).toBe(COVER_GATE_COPY.startCameraLabel);
     expect(fallbackBtn.textContent).toBe(COVER_GATE_COPY.cameraFallbackButton);
 
-    // 1-click camera start -> denied -> retry + fallback stay available (zero dead-end)
+    // Step 1: clicking Kamera on the Plang puts Momo into sleep-talking consent (gateState=1) with LOCKED toggle.
+    fireEvent.click(camChoiceBtn);
+    expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(true);
+    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[1].replaceAll("**", ""));
+    expect(screen.getByText(COVER_GATE_COPY.noteBody)).toBeDefined();
+
+    // Clicking locked toggle nudges user to click Setuju first (never calls getUserMedia early).
+    fireEvent.click(screen.getByTestId("r83-camera-toggle"));
+    expect(getUserMedia).toHaveBeenCalledTimes(0);
+    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.flashNeedContinue.replaceAll("**", ""));
+
+    // Step 2: clicking Setuju unlocks the camera toggle (gateState=2).
+    fireEvent.click(screen.getByTestId("r83-gate-accept"));
+    expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(false);
+    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[2].replaceAll("**", ""));
+
+    // Step 3: clicking the unlocked toggle starts camera -> denied -> Pointer fallback stays available (zero dead-end).
     await act(async () => {
-      fireEvent.click(goBtn);
+      fireEvent.click(screen.getByTestId("r83-camera-toggle"));
     });
     expect(getUserMedia).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("r83-gate-go").textContent).toBe(COVER_GATE_COPY.retryCameraLabel);
     expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
 
-    // Clicking fallback wakes Momo and progresses without camera
-    fireEvent.click(fallbackBtn);
+    // Clicking fallback wakes Momo with full spring wake without camera.
+    fireEvent.click(screen.getByTestId("r83-camera-fallback-btn"));
     expect(phases).toContain("wake");
     expect(screen.getByTestId("r83-cover-momo").classList.contains("awake")).toBe(true);
   });
@@ -341,9 +356,15 @@ describe("CoverScreen & r8.3 cover parity", () => {
 
     const { container } = render(<CoverScreen hasJoinToken={false} onComplete={vi.fn()} />);
 
-    // Click 1-step Kamera button on the Plang Mode while getUserMedia is still pending (never resolved yet)
+    // Click Kamera on Plang Mode -> accept consent -> click unlocked toggle while getUserMedia is still pending
     act(() => {
       fireEvent.click(screen.getByTestId("r83-gate-go"));
+    });
+    act(() => {
+      fireEvent.click(screen.getByTestId("r83-gate-accept"));
+    });
+    act(() => {
+      fireEvent.click(screen.getByTestId("r83-camera-toggle"));
     });
 
     expect(pendingGum).toHaveBeenCalledTimes(1);

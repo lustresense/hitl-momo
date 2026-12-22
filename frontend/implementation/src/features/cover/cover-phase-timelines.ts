@@ -81,7 +81,9 @@ export function runCameraRequestLaunch(
   addCameraLaunchToTimeline(gsap.timeline(), refs, layout, momoPose, syncMomo);
 }
 
-/** Animasi bangun cepat dengan PER / PEGAS saat memilih mode Pointer (Mouse / Sentuh). */
+/** Animasi bangun dengan PER / PEGAS saat memilih mode Pointer (Mouse / Sentuh):
+ * pelontaran vertikal tinggi & urutan bangun realistis (Kaget -> Grumbel -> Datar -> Menguap -> MelekDikit -> SenyumMulai -> Senang)
+ * sama persis seperti saat menyalakan kamera, tanpa kartu/PiP kamera. */
 export function runPointerSpringWakeTimeline(
   refs: CoverTimelineRefs,
   layout: CoverLayout,
@@ -102,33 +104,59 @@ export function runPointerSpringWakeTimeline(
     return;
   }
   const tl = gsap.timeline({ onComplete: () => cb.dispatch({ type: "WAKE_DONE" }) });
+  const launchProxy = { tau: 0 };
+
+  // Fase 1: Plang tertekan seperti pegas lalu melontarkan Momo jauh ke atas layar (parabola identik kamera!)
   if (cam) {
-    tl.to(cam, { y: 22, scaleY: 0.72, scaleX: 1.07, duration: 0.14, ease: "power2.in" }, 0)
-      .to(cam, { y: -14, scaleY: 1.08, scaleX: 0.96, duration: 0.16, ease: "power3.out" }, 0.14)
-      .to(cam, { y: 120, opacity: 0, duration: 0.36, ease: "power2.in" }, 0.30);
+    tl.to(cam, { y: 22, scaleY: 0.72, scaleX: 1.07, duration: 0.12, ease: "power2.in" }, 0)
+      .to(cam, { y: -14, scaleY: 1.08, scaleX: 0.96, duration: 0.15, ease: "power3.out" }, 0.12)
+      .to(cam, { y: 120, opacity: 0, duration: 0.34, ease: "power2.in" }, 0.27);
   }
-  tl.to(momoPose, { x: layout.mCX, y: layout.mCY + 22, s: 0.9, r: 0, duration: 0.14, ease: "power2.in", onUpdate: syncMomo }, 0)
-    .call(() => { if (refs.momo.current) refs.momo.current.style.zIndex = "8"; }, undefined, 0.14)
+  tl.to(momoPose, { x: layout.mCX, y: layout.mCY + 14, s: 0.92, r: 0, duration: 0.12, ease: "power2.in", onUpdate: syncMomo }, 0)
+    .to(launchProxy, {
+      tau: 1,
+      duration: 0.4248,
+      ease: "none",
+      onUpdate: () => {
+        const tSec = launchProxy.tau * 0.4248;
+        momoPose.x = layout.mCX - 36 * launchProxy.tau;
+        momoPose.y = layout.mCY + 10 - (3900 * tSec - 0.5 * 6200 * tSec * tSec);
+        momoPose.s = 1.15 - 0.08 * smooth01(launchProxy.tau / 0.6);
+        momoPose.r = -24 * smooth01(launchProxy.tau / 0.45) + 38 * smooth01((launchProxy.tau - 0.45) / 0.55);
+        syncMomo();
+        if (refs.momo.current && launchProxy.tau > 0.25) refs.momo.current.style.zIndex = "8";
+      },
+    }, 0.12)
+    .call(() => { if (refs.momo.current) refs.momo.current.style.zIndex = "8"; }, undefined, 0.38)
+    // Jeda di atas langit sebentar sebelum jatuh lagi (persis kamera!)
+    .to({}, { duration: 0.85 }, 0.55)
+    .addLabel("return", 1.4)
+    .call(() => cb.onMomoMood("Grumbel"), undefined, "return")
     .to(momoPose, {
-      x: (layout.mCX + layout.midCX) / 2,
-      y: Math.min(layout.mCY, layout.midCY) - 165,
-      s: layout.finalScale * 0.92,
-      r: -18,
-      duration: 0.28,
-      ease: "power3.out",
+      keyframes: [
+        { x: layout.mCX + layout.w * 0.075, y: -layout.mH * 0.82, s: 1.06, r: 28, duration: 0.125, ease: "sine.inOut" },
+        { x: layout.endCX + layout.w * 0.07, y: layout.h * 0.06, s: layout.finalScale * 1.03, r: 24, duration: 0.187, ease: "sine.inOut" },
+        { x: layout.endCX + 34, y: layout.endCY + 55, s: layout.finalScale * 0.95, r: -18, duration: 0.312, ease: "sine.inOut" },
+        { x: layout.endCX - 12, y: layout.endCY - 22, s: layout.finalScale * 1.025, r: 8, duration: 0.239, ease: "sine.out" },
+        { x: layout.endCX, y: layout.endCY, s: layout.finalScale, r: 0, duration: 0.177, ease: "sine.out" },
+      ],
       onUpdate: syncMomo,
-    }, 0.14)
-    .call(() => cb.onMomoMood("Semangat", { flap: true }), undefined, 0.38)
+    }, "return")
+    .call(() => cb.onMomoMood("Datar")).to({}, { duration: 0.6 })
+    .call(() => cb.onMomoMood("Menguap")).to({}, { duration: 1.45 })
+    .call(() => cb.onMomoMood("MelekDikit")).to({}, { duration: 0.24 })
+    .addLabel("glide")
+    .call(() => cb.onMomoMood("SenyumMulai"), undefined, "glide")
+    .call(() => cb.onMomoMood("Senang", { wave: true }), undefined, "glide+=0.62")
     .to(momoPose, {
-      x: layout.midCX,
-      y: layout.midCY,
-      s: layout.finalScale,
-      r: 0,
-      duration: 0.78,
-      ease: "elastic.out(1, 0.36)",
+      keyframes: [
+        { x: layout.midCX + 8, y: layout.midCY + 20, s: layout.finalScale * 0.98, r: -4, duration: 0.62 },
+        { x: layout.midCX - 3, y: layout.midCY - 7, s: layout.finalScale * 1.01, r: 2, duration: 0.32 },
+        { x: layout.midCX, y: layout.midCY, s: layout.finalScale, r: 0, duration: 0.22 },
+      ],
       onUpdate: syncMomo,
-    }, 0.42)
-    .call(() => cb.onMomoMood("Senang", { wave: true }), undefined, 0.85);
+    }, "glide")
+    .to({}, { duration: 0.28 });
 }
 
 /** Animasi bangun Momo + morph kartu kamera ke PIP kiri-bawah (`fase wake`). */

@@ -91,7 +91,7 @@ export function planCreationArt(item: WorldCreation): CreationArtPlan {
       pixelScale: INK_PIXEL_SCALE,
       frame: "none",
     }),
-    inkOpacity: item.behavior === "unresolved" ? UNRESOLVED_INK_OPACITY : 1,
+    inkOpacity: item.behavior === "unresolved" || item.behavior === "neutral" ? UNRESOLVED_INK_OPACITY : 1,
     label: {
       text: item.label,
       width: labelChipWidth(item.label, warning),

@@ -169,7 +169,16 @@ export function useAppState() {
     setStudentName(cleaned);
     setFromName(true);
   }, [resetStudentProgress]);
-  const handleLoadReady = useCallback(() => { navigateTo("/onboarding/cam", true); }, [navigateTo]);
+  const handleLoadReady = useCallback(() => { navigateTo("/onboarding", true); }, [navigateTo]);
+  useEffect(() => {
+    if (route.kind !== "cover") return;
+    const camEngaged = camera.cameraActive || camera.cameraState.status === "requesting" || camera.cameraState.status === "live";
+    if (camEngaged && pathname === "/onboarding") {
+      navigateTo("/onboarding/cam", true);
+    } else if (!camEngaged && pathname === "/onboarding/cam" && camera.cameraState.status === "idle") {
+      navigateTo("/onboarding", true);
+    }
+  }, [route.kind, camera.cameraActive, camera.cameraState.status, pathname, navigateTo]);
   const handleRulerConfirm = useCallback((studentNumber: number) => {
     selectedNumberRef.current = studentNumber;
     setRulerConfirmed(true);

@@ -78,6 +78,7 @@ function WorldScreenInner({
   const risingActionRef = useRef<"createAnother" | "redraw">("createAnother");
   const lastEscortAtRef = useRef(0);
   const lastPlayerYRef = useRef<number | null>(null);
+  const firstDragDemoDoneRef = useRef(false);
   const [momoFlapKey, setMomoFlapKey] = useState(0);
   const [momoPointKey, setMomoPointKey] = useState(0);
   const [momoPointSide, setMomoPointSide] = useState<"left" | "right">("left");
@@ -141,7 +142,7 @@ function WorldScreenInner({
     const dur = SKY_TRANSITION_DURATIONS.nextRiseS;
     const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
     const ctx = gsap.context(() => {
-      gsap.fromTo(cam, { yPercent: 0 }, { yPercent: -CAMERA_WORLD_Y_PERCENT, duration: dur, ease: "power2.inOut" });
+      gsap.fromTo(cam, { y: 0, force3D: true }, { y: vh * 2, duration: dur, ease: "power2.inOut", force3D: true });
       if (near) {
         gsap.set(near, { y: -vh * 1.05, opacity: 0 });
         gsap.to(near, { y: vh * 1.08, duration: dur, ease: "power2.inOut" });
@@ -259,9 +260,83 @@ function WorldScreenInner({
         setMomoPointSide(spot.pointSide);
         void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, 750);
       }
-    }, 650);
+    }, 1200);
     return () => window.clearInterval(id);
   }, [phase, postPlaceMode, runtime.outcome]);
+
+  useEffect(() => {
+    if (stage !== 1 || phase !== "placing" || runtime.outcome !== null) return;
+    if (firstDragDemoDoneRef.current || creations.snapshot().length > 0) return;
+    if (typeof window === "undefined") return;
+    firstDragDemoDoneRef.current = true;
+    let cancelled = false;
+    let demoTween: gsap.core.Timeline | null = null;
+    const cancelDemo = () => {
+      cancelled = true;
+      demoTween?.kill();
+    };
+    window.addEventListener("pointerdown", cancelDemo, { once: true });
+    const startTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      const canvas = canvasRef.current;
+      const game = runtime.gameRef.current;
+      if (!canvas || !game) return;
+      const rect = canvas.getBoundingClientRect();
+      const ox0 = Number(canvas.dataset.objectX);
+      const oy0 = Number(canvas.dataset.objectY);
+      const ow = Number(canvas.dataset.objectWidth) || 80;
+      const oh = Number(canvas.dataset.objectHeight) || 24;
+      if (!Number.isFinite(ox0) || !Number.isFinite(oy0) || rect.width <= 0) return;
+      const scale = Number(canvas.dataset.worldScale) || Math.min(rect.width / DEFAULT_WORLD_BOUNDS.width, rect.height / DEFAULT_WORLD_BOUNDS.height);
+      const offX = Number(canvas.dataset.worldOffsetX) || (rect.width - DEFAULT_WORLD_BOUNDS.width * scale) / 2;
+      const offY = Number(canvas.dataset.worldOffsetY) || (rect.height - DEFAULT_WORLD_BOUNDS.height * scale) / 2;
+      const targetX = Math.min(DEFAULT_WORLD_BOUNDS.width - ow - 20, Math.max(ox0 + 130, 355));
+      const targetY = Math.max(40, Math.min(oy0 + 24, 248));
+      const toScreen = (wx: number, wy: number) => ({
+        x: rect.left + offX + (wx + ow * 0.5) * scale,
+        y: rect.top + offY + Math.max(24, wy - 36) * scale,
+      });
+      const pStart = toScreen(ox0, oy0);
+      const pEnd = toScreen(targetX, targetY);
+      setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: "Kamu bisa geser ini ke sini!" });
+      setMomoFlapKey((k) => k + 1);
+      void momoRef.current?.flyToPoint({ x: pStart.x, y: pStart.y, s: 0.56 }, 520).then(() => {
+        if (cancelled) return;
+        const proxy = { x: ox0, y: oy0 };
+        demoTween = gsap.timeline({
+          onComplete: () => {
+            if (cancelled) return;
+            game.setPlacement(ox0, oy0);
+            const vw = window.innerWidth || 1280;
+            const vh = window.innerHeight || 720;
+            setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: WORLD_COPY.placement.landedBubble });
+            void momoRef.current?.flyToPoint({ x: vw * 0.14, y: vh * 0.18, s: 0.62 }, 620);
+          },
+        });
+        demoTween.to(proxy, {
+          x: targetX,
+          y: targetY,
+          duration: 0.9,
+          ease: "power2.inOut",
+          onStart: () => { void momoRef.current?.flyToPoint({ x: pEnd.x, y: pEnd.y, s: 0.56 }, 900); },
+          onUpdate: () => { if (!cancelled) game.setPlacement(proxy.x, proxy.y); },
+        });
+        demoTween.to({}, { duration: 0.45 });
+        demoTween.to(proxy, {
+          x: ox0,
+          y: oy0,
+          duration: 0.65,
+          ease: "power2.inOut",
+          onUpdate: () => { if (!cancelled) game.setPlacement(proxy.x, proxy.y); },
+        });
+      });
+    }, 420);
+    return () => {
+      window.clearTimeout(startTimer);
+      window.removeEventListener("pointerdown", cancelDemo);
+      cancelDemo();
+    };
+  }, [stage, phase, runtime.outcome, runtime.gameRef, creations]);
 
   const getThinmanRect = useCallback(() => {
     const canvas = canvasRef.current;

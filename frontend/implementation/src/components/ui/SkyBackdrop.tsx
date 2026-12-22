@@ -4,18 +4,35 @@ import { useEffect, useState } from "react";
 import { FAR_CLOUDS, NEAR_CLOUDS, scaleCloudWidth } from "@/src/features/world/sky-transition";
 
 /**
- * Clouds for the camera rise only. The drawing page itself is clean paper "in the sky": the student passes
- * through this band of clouds on the way up and then sees none. Decorative (aria-hidden).
+ * Sketchbook WebP clouds for camera rise/descend transitions, matching the stage art direction
+ * instead of thick-outlined cartoon SVG clouds. Decorative (aria-hidden).
  */
-const CLOUD = "M24 92 C4 92 2 62 26 60 C26 34 62 26 80 46 C92 20 134 20 144 46 C168 36 196 54 190 74 C214 74 216 94 192 94 Z";
+const SKETCHBOOK_CLOUD_SRCS = [
+  "/assets/stages/cloud_1.webp",
+  "/assets/stages/cloud_2.webp",
+  "/assets/stages/cloud_3.webp",
+  "/assets/stages/cloud_4.webp",
+] as const;
 const BASE_VIEWPORT_W = 1440;
 
-function Cloud({ x, y, w, flip }: { x: number; y: number; w: number; flip?: boolean }) {
+function Cloud({ x, y, w, flip, variant }: { x: number; y: number; w: number; flip?: boolean; variant: number }) {
+  const src = SKETCHBOOK_CLOUD_SRCS[variant % SKETCHBOOK_CLOUD_SRCS.length]!;
   return (
-    <svg className="sky-cloud" style={{ left: `${x}%`, top: `${y}%`, width: w, transform: flip ? "scaleX(-1)" : undefined }} viewBox="0 0 220 110" aria-hidden="true" focusable="false">
-      <path d={CLOUD} fill="#fffdf6" stroke="#1a1a1a" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M52 78 q14 -9 28 0 M110 66 q12 -8 24 0 M150 82 q10 -6 20 0" fill="none" stroke="#1a1a1a" strokeWidth="2.4" strokeLinecap="round" opacity=".5" />
-    </svg>
+    <img
+      src={src}
+      alt=""
+      draggable={false}
+      decoding="async"
+      className="sky-cloud"
+      style={{
+        left: `${x}%`,
+        top: `${y}%`,
+        width: w,
+        height: "auto",
+        transform: flip ? "scaleX(-1)" : undefined,
+      }}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -41,6 +58,7 @@ export function CloudBand({ layer }: { layer: "far" | "near" }) {
           y={bp.yPct}
           w={scaleCloudWidth(bp.baseWidthPx, viewportW)}
           flip={bp.flip}
+          variant={layer === "far" ? idx : idx + 2}
         />
       ))}
     </div>

@@ -262,7 +262,10 @@ html.hand-live [data-ui="style-2"] #gate button:disabled,
   transition: box-shadow .15s, outline-color .15s;
 }
 
-[data-ui="style-2"] .nui-target[data-nui="B"]:not(.thumb-confirm):not(.nui-lit) {
+html.hand-live [data-ui="style-2"] .nui-target[data-nui="B"]:not(.thumb-confirm):not(.nui-lit),
+html.hand-sim [data-ui="style-2"] .nui-target[data-nui="B"]:not(.thumb-confirm):not(.nui-lit),
+[data-ui="style-2"].hand-live .nui-target[data-nui="B"]:not(.thumb-confirm):not(.nui-lit),
+[data-ui="style-2"].hand-sim .nui-target[data-nui="B"]:not(.thumb-confirm):not(.nui-lit) {
   opacity: .76;
 }
 
@@ -289,7 +292,10 @@ html.hand-live [data-ui="style-2"] #gate button:disabled,
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange, #ef7a37) 45%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
 }
 
-[data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.nui-lit) {
+html.hand-live [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.nui-lit),
+html.hand-sim [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.nui-lit),
+[data-ui="style-2"].hand-live .thumb-confirm.nui-target[data-nui="B"]:not(.nui-lit),
+[data-ui="style-2"].hand-sim .thumb-confirm.nui-target[data-nui="B"]:not(.nui-lit) {
   opacity: .62;
 }
 

@@ -54,7 +54,7 @@ export function resolveR83Route(
   if (clean === "/" || clean === "/load") {
     return { kind: "load" };
   }
-  if (clean === "/onboarding/cam" || clean === "/onboarding/number") {
+  if (clean === "/onboarding" || clean === "/onboarding/cam" || clean === "/onboarding/number") {
     return { kind: "cover" };
   }
   if (clean === "/onboarding/card") {
@@ -88,7 +88,7 @@ export function pathForR83Route(route: R83Route): string {
     case "load":
       return "/";
     case "cover":
-      return "/onboarding/cam";
+      return "/onboarding";
     case "tutorial":
       return "/onboarding/card";
     case "levels":

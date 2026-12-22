@@ -165,6 +165,7 @@ export function PostPlaceGate({
           <NuiRing
             key={mode}
             label={ringLabel}
+            ctaIcon={mode === "need-more" ? "redraw" : "play"}
             holdMs={POST_PLACE_RING_HOLD_MS}
             mode="any"
             testId="r83-postplace-ring"

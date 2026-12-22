@@ -118,7 +118,7 @@ function computeDreamGeo(liftMomo = false): DreamGeo {
   const fw = Math.min(295, Math.max(220, vw > 580 ? vw * 0.23 : vw * 0.72));
   const bubble = gr && gr.width > 0 && gr.height > 0
     ? { x: gr.left, y: gr.top, w: gr.width, h: gr.height }
-    : { x: clamp(sleepHead.x - fw * 0.8, 16, vw - fw - 16), y: clamp(sleepHead.y - 94, 18, vh - 84), w: fw, h: 64 };
+    : { x: clamp(vw * 0.06, 20, vw - fw - 20), y: clamp(vh * 0.44, 24, vh - 220), w: fw, h: 180 };
   const liftOffset = liftMomo ? vh * 0.11 : vh * 0.04;
   return { vw, vh, momoCenter: { x: (vw - w) / 2, y: (vh - h) / 2 - liftOffset, w, h }, bar, sleepHead, bubble };
 }

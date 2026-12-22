@@ -74,7 +74,7 @@ describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
     }
 
     expect(pathForR83Route({ kind: "load" })).toBe("/");
-    expect(pathForR83Route({ kind: "cover" })).toBe("/onboarding/cam");
+    expect(pathForR83Route({ kind: "cover" })).toBe("/onboarding");
     expect(pathForR83Route({ kind: "ending" })).toBe("/ending");
   });
 

@@ -150,7 +150,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
     const { unmount } = render(<SketchbookShell />);
     expect(screen.getByTestId("dream-loader")).toBeTruthy();
     expect(screen.getByTestId("r83-entry-name-input")).toBeTruthy();
-    expect(screen.queryByTestId("r83-cover-screen")).toBeNull();
+    expect(screen.getByTestId("r83-cover-screen")).toBeTruthy();
     expect(screen.queryByTestId("dream-loader-skip")).toBeNull();
 
     // Submitting a nickname inside DreamLoader shows Momo's sleepy reaction without storing PII
@@ -168,7 +168,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
     render(<SketchbookShell />);
     expect(screen.getByTestId("dream-loader")).toBeTruthy();
     expect(screen.getByTestId("r83-entry-name-input")).toBeTruthy();
-    expect(screen.queryByTestId("r83-cover-screen")).toBeNull();
+    expect(screen.getByTestId("r83-cover-screen")).toBeTruthy();
     expect(screen.queryByTestId("dream-loader-skip")).toBeNull();
   });
 

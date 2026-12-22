@@ -19,9 +19,9 @@
 [data-ui="style-2"] .world .cloud-motion,
 [data-ui="style-2"] .world .fog-motion,
 [data-ui="style-2"] .world .mist-motion { transform-box: fill-box; will-change: transform; pointer-events: none; }
-[data-ui="style-2"] .world .cloud-near { animation: r83-cloudNear 21s ease-in-out infinite alternate; }
-[data-ui="style-2"] .world .cloud-far { animation: r83-cloudFar 29s ease-in-out infinite alternate; }
-[data-ui="style-2"] .world .cloud-mid { animation: r83-cloudMid 26s ease-in-out infinite alternate; }
+[data-ui="style-2"] .world .cloud-near { animation: r83-cloudNear 72s ease-in-out infinite alternate; }
+[data-ui="style-2"] .world .cloud-far { animation: r83-cloudFar 98s ease-in-out infinite alternate; }
+[data-ui="style-2"] .world .cloud-mid { animation: r83-cloudMid 86s ease-in-out infinite alternate; }
 [data-ui="style-2"] .world .fog-motion { animation: r83-fogBreathe 18s ease-in-out infinite alternate; }
 [data-ui="style-2"] .world .mist-motion { animation: r83-mistBreathe 23s ease-in-out infinite alternate; }
 @keyframes r83-cloudNear { 0% { translate: -7px 1px; } 100% { translate: 16px -2px; } }

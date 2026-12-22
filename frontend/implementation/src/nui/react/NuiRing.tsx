@@ -23,6 +23,7 @@ export interface NuiRingProps {
   onFire?: () => void;
   disabled?: boolean;
   icon?: OwnerIconName;
+  ctaIcon?: "camera" | "pointer" | "play" | "check" | "sparkle" | "throw" | "redraw" | "pin" | "retry" | "move";
   className?: string;
   style?: CSSProperties;
   testId?: string;
@@ -47,6 +48,7 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
     onFire,
     disabled = false,
     icon = "gesture-pinch",
+    ctaIcon,
     className,
     style,
     testId = "r83-nui-ring",
@@ -127,7 +129,7 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
   if (!isGestureMode) {
     return (
       <div ref={rootRef} className={["r83-mouse-confirm-wrap", className ?? ""].filter(Boolean).join(" ")} style={style} onContextMenu={preventContext}>
-        <button type="button" className="nb-btn nb-btn--accent r83-mouse-confirm-btn" disabled={disabled} aria-label={label} data-testid={testId} onClick={(e) => { if (disabled) return; e.stopPropagation(); triggerFire(); }}>{label}</button>
+        <button type="button" className="nb-btn nb-btn--accent r83-mouse-confirm-btn" data-icon={ctaIcon} disabled={disabled} aria-label={label} data-testid={testId} onClick={(e) => { if (disabled) return; e.stopPropagation(); triggerFire(); }}>{label}</button>
       </div>
     );
   }

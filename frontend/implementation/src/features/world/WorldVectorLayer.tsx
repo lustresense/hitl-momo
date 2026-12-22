@@ -50,7 +50,7 @@ function buildCreationFillSvg(item: WorldCreation): string {
   const box = footprintOf(item);
   const { rects } = rasterizeCreationShape(item);
   if (!rects.length) return "";
-  const opacity = item.behavior === "unresolved" ? 0.055 : 0.1;
+  const opacity = item.behavior === "unresolved" || item.behavior === "neutral" ? 0.045 : 0.1;
   const shapes = rects
     .map(
       (r) =>
@@ -91,7 +91,7 @@ function buildCreationSvgData(item: WorldCreation): CreationSvgData {
     rawW: item.w,
     rawH: item.h,
     angle: item.angle ?? 0,
-    opacity: item.behavior === "unresolved" ? 0.55 : 1,
+    opacity: item.behavior === "unresolved" || item.behavior === "neutral" ? 0.48 : 1,
     warning: item.behavior === "danger",
     label: item.label,
     inkSvg,
@@ -172,6 +172,8 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
     const hostRef = useRef<HTMLDivElement | null>(null);
     const thinmanElRef = useRef<HTMLDivElement | null>(null);
     const thinmanInnerRef = useRef<HTMLDivElement | null>(null);
+    const thinmanRigElRef = useRef<HTMLElement | null>(null);
+    const lastRigScaleRef = useRef<string>("");
     const thinmanCtrlRef = useRef<ThinmanController | null>(null);
     const pendingElRef = useRef<HTMLDivElement | null>(null);
 
@@ -192,7 +194,9 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
 
     // Mount smooth GSAP ThinmanController once on the ThinmanRig element
     useEffect(() => {
-      const rigEl = thinmanInnerRef.current?.querySelector<HTMLElement>(".character-thinman");
+      const rigEl = thinmanInnerRef.current?.querySelector<HTMLElement>(".character-thinman") ?? null;
+      thinmanRigElRef.current = rigEl;
+      lastRigScaleRef.current = "";
       if (!rigEl) return;
       const ctrl = createThinmanController(rigEl);
       thinmanCtrlRef.current = ctrl;
@@ -218,17 +222,23 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
         const p = state.player;
         const leftPx = (p.x + p.offsetX) * sx;
         const topPx = (p.y + p.offsetY) * sy;
-        tmEl.style.width = `${(p.width / WORLD_W) * 100}%`;
-        tmEl.style.height = `${(p.height / WORLD_H) * 100}%`;
+        const wPct = `${(p.width / WORLD_W) * 100}%`;
+        const hPct = `${(p.height / WORLD_H) * 100}%`;
+        if (tmEl.style.width !== wPct) tmEl.style.width = wPct;
+        if (tmEl.style.height !== hPct) tmEl.style.height = hPct;
         tmEl.style.transform = `translate3d(${leftPx.toFixed(2)}px, ${topPx.toFixed(2)}px, 0)`;
-        tmEl.style.opacity = "1";
+        if (tmEl.style.opacity !== "1") tmEl.style.opacity = "1";
 
-        const rigEl = tmInner.querySelector<HTMLElement>(".character-thinman");
+        const rigEl = thinmanRigElRef.current ?? tmInner.querySelector<HTMLElement>(".character-thinman");
         if (rigEl) {
+          thinmanRigElRef.current = rigEl;
           // Exact 1:1 proportion with WorldIntroOverlay (THINMAN_WORLD_H = 44 world units)
           const targetH = Math.max(24, THINMAN_WORLD_H * sy);
-          const rigScale = targetH / THINMAN_CANONICAL_H;
-          rigEl.style.transform = `scale(${rigScale.toFixed(4)})`;
+          const rigScale = (targetH / THINMAN_CANONICAL_H).toFixed(4);
+          if (lastRigScaleRef.current !== rigScale) {
+            lastRigScaleRef.current = rigScale;
+            rigEl.style.transform = `scale(${rigScale})`;
+          }
 
           const nextDir: ThinmanDirection =
             p.frameId === "WIN" ? "front" : p.facing === -1 ? "left" : "right";

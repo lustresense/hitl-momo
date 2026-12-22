@@ -17,20 +17,20 @@ export interface SketchbookCloudSpec {
   readonly bobDur: number;
 }
 
-/** Default leftward-drifting WebP clouds matching Stage 3 chimney wind. */
+/** Default leftward-drifting WebP clouds matching Stage 3 chimney wind (calm, non-distracting pace). */
 export const STAGE_CLOUD_SPECS: readonly SketchbookCloudSpec[] = [
-  { id: "c1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 7, widthPct: 14.5, opacity: 0.9, dur: 24, startProg: 0.72, bobY: 9, bobDur: 3.6 },
-  { id: "c2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 15, widthPct: 16.5, opacity: 0.85, dur: 32, startProg: 0.36, bobY: 7, bobDur: 4.3 },
-  { id: "c3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15.5, opacity: 0.88, dur: 21, startProg: 0.16, bobY: 10, bobDur: 3.2 },
-  { id: "c4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 22, widthPct: 14.0, opacity: 0.8, dur: 28, startProg: 0.58, bobY: 6, bobDur: 4.0 },
+  { id: "c1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 7, widthPct: 14.5, opacity: 0.9, dur: 96, startProg: 0.72, bobY: 6, bobDur: 7.2 },
+  { id: "c2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 15, widthPct: 16.5, opacity: 0.85, dur: 124, startProg: 0.36, bobY: 5, bobDur: 8.6 },
+  { id: "c3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15.5, opacity: 0.88, dur: 88, startProg: 0.16, bobY: 6, bobDur: 6.8 },
+  { id: "c4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 22, widthPct: 14.0, opacity: 0.8, dur: 112, startProg: 0.58, bobY: 4, bobDur: 8.0 },
 ];
 
 /** Ending Danau leftward-drifting WebP clouds (matching Stage 1-3 wind direction). */
 export const ENDING_CLOUD_SPECS: readonly SketchbookCloudSpec[] = [
-  { id: "ec1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 6, widthPct: 14, opacity: 0.88, dur: 26, startProg: 0.72, bobY: 8, bobDur: 3.8 },
-  { id: "ec2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 14, widthPct: 16, opacity: 0.82, dur: 34, startProg: 0.34, bobY: 7, bobDur: 4.4 },
-  { id: "ec3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15, opacity: 0.85, dur: 22, startProg: 0.15, bobY: 9, bobDur: 3.4 },
-  { id: "ec4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 21, widthPct: 13.5, opacity: 0.78, dur: 29, startProg: 0.56, bobY: 6, bobDur: 4.1 },
+  { id: "ec1", src: "/assets/stages/cloud_1.webp", width: 181, height: 85, topPct: 6, widthPct: 14, opacity: 0.88, dur: 100, startProg: 0.72, bobY: 6, bobDur: 7.4 },
+  { id: "ec2", src: "/assets/stages/cloud_2.webp", width: 217, height: 102, topPct: 14, widthPct: 16, opacity: 0.82, dur: 128, startProg: 0.34, bobY: 5, bobDur: 8.8 },
+  { id: "ec3", src: "/assets/stages/cloud_3.webp", width: 210, height: 114, topPct: 10, widthPct: 15, opacity: 0.85, dur: 92, startProg: 0.15, bobY: 6, bobDur: 7.0 },
+  { id: "ec4", src: "/assets/stages/cloud_4.webp", width: 221, height: 59, topPct: 21, widthPct: 13.5, opacity: 0.78, dur: 116, startProg: 0.56, bobY: 4, bobDur: 8.2 },
 ];
 
 export interface SketchbookCloudsLayerProps {

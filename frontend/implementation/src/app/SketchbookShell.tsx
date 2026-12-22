@@ -29,7 +29,7 @@ function R83ActiveView() {
   const dev = devTools();
   const { route } = s;
   const isLoadRoute = route.kind === "load";
-  const showCover = route.kind === "cover";
+  const showCover = route.kind === "cover" || isLoadRoute;
   const isPostCover = !showCover && !isLoadRoute;
   const [warmup, setWarmup] = useState<MonuiWarmupStatus>({ kind: "idle" });
   const [detectorState, setDetectorState] = useState<MonuiDetectorState>("idle");

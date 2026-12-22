@@ -79,6 +79,7 @@ export function CameraConsentGate({
         type="button"
         id="gate-go"
         className="nb-btn primary gate-go"
+        data-icon="camera"
         data-nui-off="true"
         data-testid="r83-gate-go"
         disabled={cameraOpening}
@@ -94,6 +95,7 @@ export function CameraConsentGate({
       <button
         type="button"
         className="nb-btn gate-fallback"
+        data-icon="pointer"
         data-nui-off="true"
         data-testid="r83-camera-fallback-btn"
         onClick={onFallbackContinue}

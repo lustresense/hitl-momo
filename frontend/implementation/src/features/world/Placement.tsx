@@ -319,7 +319,7 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
       {illegalError ? <div className="k-chip bad r83-place-error" role="status" data-testid="r83-place-error">{illegalError}</div> : null}
       {ringVisible ? (
         <div ref={ringHostRef} className="r83-ring-pinned" data-testid="r83-place-ring-host">
-          <NuiRing label={WORLD_COPY.placement.placeRingLabel} holdMs={PLACE_RING_HOLD_MS} mode="any" testId="r83-place-ring" onFire={handleCommit} />
+          <NuiRing label={WORLD_COPY.placement.placeRingLabel} ctaIcon="pin" holdMs={PLACE_RING_HOLD_MS} mode="any" testId="r83-place-ring" onFire={handleCommit} />
         </div>
       ) : null}
       <div className="r83-hint top tr" role="note" data-testid="r83-place-hint" style={{ opacity: 1 }}>{isPureMouse ? "Seret gambar untuk memindah · Putar pakai scroll atau tombol Putar" : WORLD_COPY.placement.hint}</div>

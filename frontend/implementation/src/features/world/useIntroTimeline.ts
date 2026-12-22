@@ -147,7 +147,7 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
         const dur = INTRO_RISE_DURATION_S;
         const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
         const tl = gsap.timeline();
-        tl.to(cam, { yPercent: 0, duration: dur, ease: "power2.inOut" }, 0);
+        tl.to(cam, { y: 0, yPercent: 0, duration: dur, ease: "power2.inOut", force3D: true }, 0);
         if (near) {
           gsap.set(near, { y: -vh * 1.05, opacity: 0 });
           tl.to(near, { y: vh * 1.08, duration: dur, ease: "power2.inOut" }, 0)
@@ -209,8 +209,8 @@ export function useIntroTimeline(options: UseIntroTimelineOptions): IntroTimelin
     const beats = buildIntroBeats(stage, characterDisplayName);
 
     ctxRef.current = gsap.context(() => {
-      gsap.set(cam, { yPercent: CAMERA_WORLD_Y_PERCENT });
-      gsap.fromTo(cam, { opacity: 0.15 }, { opacity: 1, duration: 0.32, ease: "power2.out" });
+      gsap.set(cam, { yPercent: 0, y: -vh * 2, force3D: true });
+      gsap.fromTo(cam, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" });
       if (chip) gsap.from(chip, { opacity: 0, y: -14, duration: 0.5, delay: 0.3 + SCENE_ENTER_DELAY_MS / 1000 });
     }, root);
 

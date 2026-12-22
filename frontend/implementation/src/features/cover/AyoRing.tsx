@@ -32,6 +32,7 @@ export function AyoRing({ visible, onConfirm, ringRef, hostRef }: AyoRingProps) 
           holdMs={HOLD_MS_DEFAULT}
           mode="any"
           icon="gesture-pinch"
+          ctaIcon="play"
           onFire={onConfirm}
           testId="r83-ayo-ring"
         />

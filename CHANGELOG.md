@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.17-alpha | 2026-12-22 | Perbaikan | `(0.40.17-alpha)` |
 | 0.40.16-alpha | 2026-12-21 | Perbaikan | `(0.40.16-alpha)` |
 | 0.40.15-alpha | 2026-12-21 | Perbaikan | `(0.40.15-alpha)` |
 | 0.40.14-alpha | 2026-12-21 | Perbaikan | `(0.40.14-alpha)` |
@@ -170,6 +171,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.17-alpha — 2026-12-22 — Perbaikan
+
+**Sumber:** can
+
+**Perubahan:**
+- 13 revisi review video CAN (morph DreamLoader ke kiri, /onboarding default, ikon CTA per aksi, anti-teleport/jitter transisi, posisi Momo & tombol kanvas, hide stroke di balik GuessPanel, awan WebP transisi & speed, demo drag Level 1, fix opacity tombol mouse, optimasi FPS gameplay, visual translusen objek neutral)
+
+**Commit:** commit berjudul `(0.40.17-alpha)`
+
+**Bukti:** tsc 0 error, Vitest cover/canvas/level-select/world/shared/camera-excl lulus, next build 29/29 (/onboarding)
 
 ---
 

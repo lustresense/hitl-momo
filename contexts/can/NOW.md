@@ -1,5 +1,20 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-12-22 — 13 Revisi UX, Transisi, Performa, & Routing dari Video Review Owner (`0.40.17-alpha`, branch `ujang-monorepo`)
+- **Onboarding & Transisi (`SketchbookShell.tsx`, `DreamLoader.tsx`, `routes.ts`, `useAppState.ts`, `app/onboarding/page.tsx`, `useRibbonShelf.ts`, `useIntroTimeline.ts`, `WorldScreen.tsx`):**
+  1. Morph `DreamLoader -> CoverScreen` kini menempel ke `#gate` kiri (`showCover` tetap mounted saat `isLoadRoute`, fallback mengarah kiri).
+  2. Route onboarding bawaan dipindah ke `/onboarding` (static page baru); `/onboarding/cam` hanya aktif otomatis saat kamera menyala.
+  3. Transisi `/onboarding -> /levels` tidak lagi teleport (`firstPlace: 520ms`), dan kamera intro/naik `/level1 <-> /canvas1` memakai GPU pixel `y` (`force3D: true`) anti-jitter.
+- **CTA, Kanvas, & Awan (`surfaces.css`, `nui.css`, `NuiRing.tsx`, `CanvasScreen.tsx`, `GuessRing.tsx`, `StickerStage.tsx`, `SkyBackdrop.tsx`, `SketchbookCloudsLayer.tsx`, `world.css`):**
+  1. Ikon CTA per aksi (`camera`, `pointer`, `play`, `check`, `sparkle`, `throw`, `redraw`, `pin`, `retry`, `move`) menggantikan panah seragam; bug opacity tombol mouse di `nui.css` di-scope khusus mode tangan.
+  2. Momo di kanvas dikunci di kiri atas; tombol `TEBAK GAMBARKU`, `LEMPAR`, dan `GAMBAR LAGI` di-anchor langsung di bawah bubble Momo; kanvas gambar disembunyikan saat `GuessPanel` terbuka agar tidak ada garis bocor di belakang kartu.
+  3. Awan transisi langit diganti WebP sketchbook (`cloud_1..4.webp`), arah lemparan stiker diberi drift horizontal ke zona pendaratan, dan kecepatan awan stage diperlambat.
+- **Gameplay & Feedback (`WorldScreen.tsx`, `WorldVectorLayer.tsx`, `creations.ts`):**
+  1. Demo drag-and-drop otomatis sekali jalan oleh Momo pada objek pertama Level 1 (langsung batal saat pointer disentuh).
+  2. Optimasi FPS gameplay: cache ref rig Thinman tanpa `querySelector` tiap frame, guard DOM writes, throttle escort Momo `650ms -> 1200ms`, dan shadow Momo disederhanakan.
+  3. Objek `neutral` (`pagar`, `awan`, `payung`, dll. sesuai `DIAS_BEHAVIOR`) kini tampil translusen (`opacity: 0.48`) agar jelas tidak padat/tembus.
+- **Bukti verifikasi lokal (`ujang-monorepo`):** `scripts/bump_version.py --check` (`ok 0.40.17-alpha`), `npm run typecheck` (0 error), Vitest feature/app suites (`cover`, `canvas`, `level-select`, `world`, `shared`, `camera-mouse-exclusivity`, `route-guard` lulus), `NEXT_PUBLIC_TEST_HOOKS=0 npm run build` (`29/29` halaman statis termasuk `/onboarding`).
+
 ## 2026-12-21 — Thinman 1:1 Canonical Animation & Proportion Fix (`0.40.16-alpha`, branch `ujang-monorepo`)
 - **Perbaikan 1:1 terhadap Prototipe Kanonik (`thinman_dual_version_animation_catalog_sketchbook_alive_momo_style.html`):**
   1. `thinman.css`: menambahkan `flex: none;` (memperbaiki bug Flexbox lebar Thinman gepeng `17px -> 43px`), menyamakan tinggi kanonik `219px -> 230px` agar bayangan tepat menempel di bawah kaki, menghapus override CSS `.facing-right/.facing-left .face` non-kanonik agar GSAP menggerakkan `.face` 1:1, dan menyamakan highlight `#ffffff` pada `.is-alive`.

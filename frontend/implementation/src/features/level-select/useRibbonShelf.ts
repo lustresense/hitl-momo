@@ -167,7 +167,7 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
           setMomoFlapKey((k) => k + 1);
         }
         momoPlacedRef.current = true;
-        void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, firstPlace ? 0 : immediate ? 360 : 620);
+        void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, firstPlace ? 520 : immediate ? 360 : 620);
       } else {
         setMomoBubbleSide(spot.bubbleSide);
       }

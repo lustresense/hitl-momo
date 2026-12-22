@@ -168,7 +168,7 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
     const ctx = st
       ? gsap.context(() => {
           gsap.set(st, { xPercent: -50, yPercent: -50 });
-          gsap.to(st, { y: travel, rotation: 10, scale: 0.62, duration: dur, ease: "power2.in" });
+          gsap.to(st, { x: -Math.round((window.innerWidth || 1280) * 0.22), y: travel, rotation: 8, scale: 0.54, duration: dur, ease: "power2.in", force3D: true });
           gsap.to(st, { opacity: 0, duration: 0.25, delay: Math.max(0, dur - 0.1) });
           if (clouds) {
             gsap.set(clouds, { y: vh * 0.95, opacity: 0 });
@@ -204,6 +204,7 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
     if (!rings || !st) return;
 
     const placeNow = () => {
+      const bubbleAnchor = bubbleRef?.current?.rect() ?? null;
       const b = st.getBoundingClientRect();
       const anchor: Rect =
         b.width > 0
@@ -217,16 +218,16 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
               height: window.innerHeight * 0.32,
             };
       const avoid = [
-        bubbleRef?.current?.rect(),
+        bubbleAnchor ? null : bubbleRef?.current?.rect(),
         measureLiveRect(document.querySelector("#cam-pip, .r83-cam-pip")),
         measureLiveRect(document.querySelector("#su-hint, .r83-hint")),
         measureLiveRect(document.getElementById("skipbar")),
       ];
       const layout = placeRing({
-        anchor,
+        anchor: bubbleAnchor ?? anchor,
         vp: { w: window.innerWidth, h: window.innerHeight },
         ring: { w: rings.offsetWidth || 120, h: rings.offsetHeight || 240 },
-        side: "side",
+        side: bubbleAnchor ? "under" : "side",
         avoid,
       });
       rings.style.left = `${layout.left}px`;
@@ -287,6 +288,7 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
             <>
               <NuiRing
                 label={CANVAS_COPY.sticker.throwLabel}
+                ctaIcon="throw"
                 holdMs={STICKER_RING_MS}
                 mode="any"
                 className="r-throw"
@@ -295,6 +297,7 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
               />
               <NuiRing
                 label={CANVAS_COPY.sticker.redrawLabel}
+                ctaIcon="redraw"
                 holdMs={STICKER_RING_MS}
                 mode="any"
                 className="r-redraw"

@@ -60,6 +60,7 @@ function NuiGuessRingInner({
     <div onClick={canClickFallback ? onSubmit : undefined}>
       <NuiRing
         label={CANVAS_COPY.momo.guessRingLabel}
+        ctaIcon="sparkle"
         holdMs={HOLD_MS_DECISION}
         mode="point"
         onFire={onSubmit}
@@ -88,10 +89,11 @@ export function GuessRing({
   const placeNow = useCallback(() => {
     const el = hostRef.current;
     if (!el || typeof window === "undefined") return;
-    const anchor = cfgRef.current.getDrawingRect();
+    const bubbleRect = cfgRef.current.bubbleRef?.current?.rect() ?? null;
+    const anchor = bubbleRect ?? cfgRef.current.getDrawingRect();
     if (!anchor) return;
     const avoid = [
-      cfgRef.current.bubbleRef?.current?.rect(),
+      bubbleRect ? null : cfgRef.current.bubbleRef?.current?.rect(),
       measureLiveRect(document.querySelector("#cam-pip, .r83-cam-pip")),
       measureLiveRect(document.querySelector("#su-hint, .r83-hint")),
       measureLiveRect(document.getElementById("skipbar")),
@@ -100,7 +102,7 @@ export function GuessRing({
       anchor,
       vp: { w: window.innerWidth, h: window.innerHeight },
       ring: { w: el.offsetWidth || RING_DEFAULT_W, h: el.offsetHeight || RING_DEFAULT_H },
-      side: "side",
+      side: bubbleRect ? "under" : "side",
       avoid,
     });
     el.style.left = `${layout.left}px`;
@@ -124,7 +126,7 @@ export function GuessRing({
     const throttle = createPlacementThrottle(BUBBLE_REPLACE_MS);
     let raf = 0;
     const tick = (now: number) => {
-      const a = cfgRef.current.getDrawingRect();
+      const a = cfgRef.current.bubbleRef?.current?.rect() ?? cfgRef.current.getDrawingRect();
       const sig = a
         ? `${Math.round(a.left)},${Math.round(a.top)},${Math.round(a.width)}x${Math.round(a.height)},${window.innerWidth}x${window.innerHeight}`
         : "none";

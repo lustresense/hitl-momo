@@ -90,6 +90,7 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
           type="button"
           className="nb-btn primary"
           data-a="retry"
+          data-icon="retry"
           data-testid="r83-fail-retry"
           onClick={() => handleFallbackClick(onRetry)}
         >
@@ -100,6 +101,7 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
           type="button"
           className="nb-btn"
           data-a="place"
+          data-icon="move"
           data-testid="r83-fail-place"
           onClick={() => handleFallbackClick(onReposition)}
         >
@@ -110,6 +112,7 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
           type="button"
           className="nb-btn"
           data-a="draw"
+          data-icon="redraw"
           data-testid="r83-fail-draw"
           onClick={() => handleFallbackClick(onRedraw)}
         >

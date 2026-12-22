@@ -218,9 +218,9 @@ export function CanvasScreen({
     }
     setMomoFlapKey((k) => k + 1);
     if (targetAnchor === "side") {
-      flySafeCanvas(vw * 0.16, isGuessingPhase ? Math.max(125, vh * 0.28) : vh * 0.5, isGuessingPhase ? 0.68 : 0.72, 700);
+      flySafeCanvas(Math.max(76, Math.min(132, vw * 0.085)), Math.max(96, Math.min(150, vh * 0.16)), isGuessingPhase ? 0.66 : 0.64, 650);
     } else {
-      flySafeCanvas(Math.max(82, vw * 0.08), Math.max(120, vh - 120), 0.66, 700);
+      flySafeCanvas(Math.max(76, Math.min(132, vw * 0.085)), Math.max(96, Math.min(150, vh * 0.16)), 0.64, 650);
     }
   }, [targetAnchor, isGuessingPhase, showFirstRecommendation, flySafeCanvas]);
 
@@ -259,7 +259,7 @@ export function CanvasScreen({
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 720;
       setMomoFlapKey((k) => k + 1);
-      flySafeCanvas(px < vw * 0.5 ? vw * 0.16 : vw * 0.08, py > vh * 0.5 ? vh * 0.18 : vh - 120, 0.6, 520);
+      flySafeCanvas(Math.max(72, Math.min(120, vw * 0.075)), Math.max(84, Math.min(128, vh * 0.13)), 0.6, 480);
     };
 
     const canvas = canvasRef.current;
@@ -400,7 +400,7 @@ export function CanvasScreen({
     <ScreenFrame variant="page" testId="r83-canvas-screen" ariaLabel={CANVAS_COPY.screenLabel(level.stage)}>
       {nui && isCanvasPage && !introDrawLocked && <CanvasCursor tool={ctrlState.activeTool} paperRef={paperRef} />}
       {!stamp && (
-        <div ref={paperRef} className="sk-wrap" id="skw" data-testid="r83-paper-wrap">
+        <div ref={paperRef} className="sk-wrap" id="skw" data-testid="r83-paper-wrap" style={showGuessPanel ? { visibility: "hidden", opacity: 0, pointerEvents: "none" } : undefined}>
           <canvas
             ref={canvasRef}
             width={1280}

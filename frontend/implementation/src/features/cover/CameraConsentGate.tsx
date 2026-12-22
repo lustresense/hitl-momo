@@ -2,6 +2,7 @@
 
 import type { RefObject } from "react";
 import { COVER_GATE_COPY } from "@/src/domain/copy/cover";
+import { parseBubbleSegments } from "@/src/features/shared";
 import type { CoverCameraStatus, GateNudge, GateState } from "./cover-machine";
 
 export interface CameraConsentGateProps {
@@ -18,9 +19,8 @@ export interface CameraConsentGateProps {
 }
 
 /**
- * Gerbang izin kamera 1-langkah & setara (`[P2]`):
- * menampilkan catatan privasi lokal + dua pilihan langsung sejak awal ("Mulai pakai Kamera" & "Main pakai Mouse / Sentuh").
- * Chrome murni (`[data-nui-off]`): mouse/sentuh tetap bekerja sebelum NUI aktif.
+ * Gelembung chat tidur Momo di kiri papan pilihan mode (Revisi #3 Style 2.0):
+ * ringkas & bersih — tombol Kamera / Pointer berada di papan oranye yang ditiduri Momo.
  */
 export function CameraConsentGate({
   gateState,
@@ -29,12 +29,8 @@ export function CameraConsentGate({
   cameraError,
   visible,
   gateRef,
-  onConfirmGo,
-  onStartCamera,
-  onFallbackContinue,
 }: CameraConsentGateProps) {
   const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
-  const cameraOpening = cameraStatus === "requesting";
   const mumbleText = cameraFailed
     ? `${cameraError ? `${cameraError} ` : ""}${COVER_GATE_COPY.cameraDeniedMumble}`
     : gateNudge === "unchecked"
@@ -43,16 +39,11 @@ export function CameraConsentGate({
         ? COVER_GATE_COPY.flashNeedContinue
         : COVER_GATE_COPY.mumbleLines[gateState];
 
-  const handlePrimaryClick = () => {
-    if (onStartCamera) onStartCamera();
-    else onConfirmGo?.();
-  };
-
   return (
     <div
       ref={gateRef}
       id="gate"
-      className={visible ? "show" : undefined}
+      className={visible ? "show is-bubble-only" : "is-bubble-only"}
       role="group"
       aria-label={COVER_GATE_COPY.gateAriaLabel}
       aria-hidden={!visible || undefined}
@@ -63,45 +54,10 @@ export function CameraConsentGate({
     >
       <div className="speaker">{COVER_GATE_COPY.speakerName}</div>
       <div id="gate-mumble" aria-live="polite" data-testid="r83-gate-mumble">
-        {mumbleText}
+        {parseBubbleSegments(mumbleText).map((seg, idx) =>
+          seg.bold ? <strong key={idx}>{seg.text}</strong> : seg.text,
+        )}
       </div>
-
-      <div className="gate-note-collapse">
-        <div className="gate-note-collapse__inner">
-          <div className="gate-note">
-            <div className="gate-note__title">{COVER_GATE_COPY.noteTitle}</div>
-            <p>{COVER_GATE_COPY.noteBody}</p>
-          </div>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        id="gate-go"
-        className="nb-btn primary gate-go"
-        data-icon="camera"
-        data-nui-off="true"
-        data-testid="r83-gate-go"
-        disabled={cameraOpening}
-        onClick={handlePrimaryClick}
-      >
-        {cameraOpening
-          ? COVER_GATE_COPY.cameraOpeningLabel
-          : cameraFailed
-            ? COVER_GATE_COPY.retryCameraLabel
-            : COVER_GATE_COPY.startCameraLabel}
-      </button>
-
-      <button
-        type="button"
-        className="nb-btn gate-fallback"
-        data-icon="pointer"
-        data-nui-off="true"
-        data-testid="r83-camera-fallback-btn"
-        onClick={onFallbackContinue}
-      >
-        {COVER_GATE_COPY.cameraFallbackButton}
-      </button>
     </div>
   );
 }

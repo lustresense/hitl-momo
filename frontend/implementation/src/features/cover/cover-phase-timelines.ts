@@ -81,6 +81,56 @@ export function runCameraRequestLaunch(
   addCameraLaunchToTimeline(gsap.timeline(), refs, layout, momoPose, syncMomo);
 }
 
+/** Animasi bangun cepat dengan PER / PEGAS saat memilih mode Pointer (Mouse / Sentuh). */
+export function runPointerSpringWakeTimeline(
+  refs: CoverTimelineRefs,
+  layout: CoverLayout,
+  cb: CoverPhaseTimelineCallbacks,
+): void {
+  cb.setPipMode(false);
+  cb.setMorphing(false);
+  cb.onMomoMood("Kaget", { flap: true });
+  const momoPose = { x: layout.mCX, y: layout.mCY, s: 1, r: 3 };
+  const syncMomo = () => setMomoCenterPose(refs.momo.current, momoPose.x, momoPose.y, momoPose.s, momoPose.r, layout);
+  const cam = refs.camera.current;
+  if (cb.reduced) {
+    if (cam) gsap.set(cam, { opacity: 0 });
+    if (refs.momo.current) refs.momo.current.style.zIndex = "8";
+    setMomoCenterPose(refs.momo.current, layout.midCX, layout.midCY, layout.finalScale, 0, layout);
+    cb.onMomoMood("Senang", { wave: true });
+    cb.dispatch({ type: "WAKE_DONE" });
+    return;
+  }
+  const tl = gsap.timeline({ onComplete: () => cb.dispatch({ type: "WAKE_DONE" }) });
+  if (cam) {
+    tl.to(cam, { y: 22, scaleY: 0.72, scaleX: 1.07, duration: 0.14, ease: "power2.in" }, 0)
+      .to(cam, { y: -14, scaleY: 1.08, scaleX: 0.96, duration: 0.16, ease: "power3.out" }, 0.14)
+      .to(cam, { y: 120, opacity: 0, duration: 0.36, ease: "power2.in" }, 0.30);
+  }
+  tl.to(momoPose, { x: layout.mCX, y: layout.mCY + 22, s: 0.9, r: 0, duration: 0.14, ease: "power2.in", onUpdate: syncMomo }, 0)
+    .call(() => { if (refs.momo.current) refs.momo.current.style.zIndex = "8"; }, undefined, 0.14)
+    .to(momoPose, {
+      x: (layout.mCX + layout.midCX) / 2,
+      y: Math.min(layout.mCY, layout.midCY) - 165,
+      s: layout.finalScale * 0.92,
+      r: -18,
+      duration: 0.28,
+      ease: "power3.out",
+      onUpdate: syncMomo,
+    }, 0.14)
+    .call(() => cb.onMomoMood("Semangat", { flap: true }), undefined, 0.38)
+    .to(momoPose, {
+      x: layout.midCX,
+      y: layout.midCY,
+      s: layout.finalScale,
+      r: 0,
+      duration: 0.78,
+      ease: "elastic.out(1, 0.36)",
+      onUpdate: syncMomo,
+    }, 0.42)
+    .call(() => cb.onMomoMood("Senang", { wave: true }), undefined, 0.85);
+}
+
 /** Animasi bangun Momo + morph kartu kamera ke PIP kiri-bawah (`fase wake`). */
 export function runWakePhaseTimeline(
   refs: CoverTimelineRefs,

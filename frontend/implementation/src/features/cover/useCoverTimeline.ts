@@ -16,6 +16,7 @@ import type { CoverAction, CoverCameraStatus, CoverPhase, GateNudge, GateState }
 import {
   runBookCurlPhaseTimeline,
   runCameraRequestLaunch,
+  runPointerSpringWakeTimeline,
   runWakePhaseTimeline,
   type CoverPhaseTimelineCallbacks,
 } from "./cover-phase-timelines";
@@ -28,6 +29,7 @@ export interface UseCoverTimelineOptions {
   readonly phase: CoverPhase;
   readonly gateState?: GateState;
   readonly cameraStatus?: CoverCameraStatus;
+  readonly fallbackMode?: boolean;
   readonly introLineIndex: number;
   readonly gateNudge: GateNudge;
   readonly dispatch: (action: CoverAction) => void;
@@ -56,6 +58,7 @@ export function useCoverTimeline({
   phase,
   gateState,
   cameraStatus = "idle",
+  fallbackMode = false,
   introLineIndex,
   gateNudge,
   dispatch,
@@ -150,11 +153,15 @@ export function useCoverTimeline({
       }
 
       if (phase === "wake") {
+        setBookRevealed(false);
+        if (fallbackMode) {
+          runPointerSpringWakeTimeline(refs, layout, callbacks);
+          return;
+        }
         const offsetSec =
           requestLaunchAtRef.current !== null
             ? Math.max(0, (performance.now() - requestLaunchAtRef.current) / 1000)
             : 0;
-        setBookRevealed(false);
         runWakePhaseTimeline(refs, layout, callbacks, offsetSec);
         return;
       }
@@ -202,7 +209,7 @@ export function useCoverTimeline({
       }
     }, refs.root);
     return () => ctx.revert();
-  }, [phase, isRequestLaunching, refs]);
+  }, [phase, isRequestLaunching, fallbackMode, refs]);
 
   useIsoLayoutEffect(() => {
     if (phase !== "intro" || typeof window === "undefined") return;

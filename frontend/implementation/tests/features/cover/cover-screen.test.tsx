@@ -86,8 +86,8 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(screen.getByTestId("r83-cover-screen").getAttribute("data-variant")).toBe("cover");
     expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
     expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(false);
-    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[0]);
-    expect(screen.getByText(COVER_GATE_COPY.noteBody)).toBeDefined();
+    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[0].replaceAll("**", ""));
+    expect(screen.getByText(COVER_GATE_COPY.plangPrivacyNote)).toBeDefined();
 
     // Both equal 1-step choices are immediately enabled from start
     const goBtn = screen.getByTestId("r83-gate-go") as HTMLButtonElement;
@@ -341,9 +341,9 @@ describe("CoverScreen & r8.3 cover parity", () => {
 
     const { container } = render(<CoverScreen hasJoinToken={false} onComplete={vi.fn()} />);
 
-    // Click 1-step camera toggle while getUserMedia is still pending (never resolved yet)
+    // Click 1-step Kamera button on the Plang Mode while getUserMedia is still pending (never resolved yet)
     act(() => {
-      fireEvent.click(screen.getByTestId("r83-camera-toggle"));
+      fireEvent.click(screen.getByTestId("r83-gate-go"));
     });
 
     expect(pendingGum).toHaveBeenCalledTimes(1);

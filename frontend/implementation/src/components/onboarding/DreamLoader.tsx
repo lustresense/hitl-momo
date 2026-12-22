@@ -255,6 +255,60 @@ export function DreamLoader({
   }, [shouldAskNickname, dreamNamePhase]);
 
   useEffect(() => {
+    if (!shouldAskNickname || dreamNamePhase !== "react") return;
+    const bubbleEl = nameBubbleRef.current;
+    if (!bubbleEl || typeof window === "undefined") return;
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 768;
+    const geo = computeDreamGeo(true);
+    const sideBubble = vw >= 720;
+    const targetW = Math.min(320, vw - 36);
+    const targetLeft = sideBubble
+      ? Math.min(vw - targetW - 24, geo.momoCenter.x + geo.momoCenter.w + 22)
+      : (vw - targetW) / 2;
+    const targetTop = sideBubble
+      ? Math.max(90, geo.momoCenter.y + geo.momoCenter.h * 0.24)
+      : Math.max(90, geo.momoCenter.y + geo.momoCenter.h + 18);
+
+    bubbleEl.dataset.tail = sideBubble ? "left" : "top";
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fromRect = bubbleEl.getBoundingClientRect();
+    if (fromRect.width > 0) {
+      gsap.set(bubbleEl, {
+        left: fromRect.left,
+        top: fromRect.top,
+        bottom: "auto",
+        width: fromRect.width,
+        xPercent: 0,
+        x: 0,
+        y: 0,
+      });
+    }
+    gsap.to(bubbleEl, {
+      left: targetLeft,
+      top: targetTop,
+      width: targetW,
+      scale: 1,
+      duration: reduced ? 0.16 : 0.62,
+      ease: "back.out(1.35)",
+    });
+    if (sharedRef.current) {
+      gsap.to(sharedRef.current, {
+        opacity: 0,
+        y: 18,
+        scale: 0.94,
+        duration: reduced ? 0.12 : 0.36,
+        ease: "power2.in",
+      });
+    }
+    return () => {
+      gsap.killTweensOf(bubbleEl);
+    };
+  }, [shouldAskNickname, dreamNamePhase]);
+
+  useEffect(() => {
     return () => {
       if (reactTimerRef.current !== null) {
         window.clearTimeout(reactTimerRef.current);
@@ -415,17 +469,21 @@ export function DreamLoader({
       hiddenGateEl = realGate;
 
       const activeName = submittedNameRef.current;
-      const greetingText = activeName
-        ? `Oh, ${activeName}! Halo ${activeName}, selamat datang!`
-        : null;
       const nameBubbleEl = nameBubbleRef.current;
       const nbRect = nameBubbleEl?.getBoundingClientRect();
       const useNameBubbleOrigin = Boolean(shouldAskNickname && nameBubbleEl && nbRect && nbRect.width > 0 && nbRect.height > 0);
 
       if (bubbleCopyRef.current) {
-        bubbleCopyRef.current.textContent = useNameBubbleOrigin && greetingText
-          ? greetingText
-          : document.getElementById("gate-mumble")?.textContent || "Hai! Nyalakan kameranya dulu, yuk.";
+        if (useNameBubbleOrigin && activeName) {
+          bubbleCopyRef.current.replaceChildren();
+          bubbleCopyRef.current.append("Oh, ");
+          const strong = document.createElement("strong");
+          strong.textContent = activeName;
+          bubbleCopyRef.current.append(strong, `! Halo ${activeName}, selamat datang!`);
+        } else {
+          bubbleCopyRef.current.textContent =
+            document.getElementById("gate-mumble")?.textContent || "Hai! Nyalakan kameranya dulu, yuk.";
+        }
       }
       applyTailPlacement(bubbleTailRef.current, realGate, cs);
       if (realGate) {
@@ -444,19 +502,17 @@ export function DreamLoader({
           width: nbRect.width,
           height: nbRect.height,
           borderRadius: "22px",
-          backgroundColor: "#eff3db",
+          backgroundColor: "#c8d9a4",
+          y: 0,
+          scale: 1,
           opacity: 1,
         });
         if (barUiRef.current) gsap.set(barUiRef.current, { opacity: 0 });
         if (bubbleCopyRef.current) gsap.set(bubbleCopyRef.current, { opacity: 1 });
       }
 
-      const irisCx = useNameBubbleOrigin
-        ? geo.bubble.x + geo.bubble.w / 2
-        : geo.sleepHead.x;
-      const irisCy = useNameBubbleOrigin
-        ? geo.bubble.y + Math.min(geo.bubble.h * 0.45, 72)
-        : geo.sleepHead.y;
+      const irisCx = geo.bubble.x + geo.bubble.w / 2;
+      const irisCy = geo.bubble.y + Math.min(geo.bubble.h * 0.45, 72);
 
       const D = reducedMotion ? 0.25 : DUR.morph;
       const iris = { r: Math.hypot(geo.vw, geo.vh) };
@@ -531,6 +587,11 @@ export function DreamLoader({
     function triggerBlastAndMorph() {
       if (state.phase === "blast" || state.phase === "morph" || state.phase === "done") return;
       state.phase = "blast";
+      if (shouldAskNickname) {
+        // Saat mode tanya nama, langsung morph mulus dari bubble sapaan ke bubble sampul (tanpa bar melompat).
+        gsap.to(state, { blastV: 1, duration: 0.72, ease: "power2.in", onUpdate: updateTopClouds, onComplete: startDreamMorph });
+        return;
+      }
       if (sharedRef.current) {
         gsap.to(sharedRef.current, { scale: 1.03, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" });
       }

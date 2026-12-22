@@ -23,11 +23,14 @@ export interface CoverCameraCardProps {
   readonly warming?: boolean;
   readonly fallbackMode?: boolean;
   readonly devTools?: boolean;
+  readonly showModePicker?: boolean;
   readonly stream?: MediaStream | null;
   readonly devices?: readonly CoverCameraDevice[];
   readonly selectedDeviceId?: string;
   readonly onDeviceChange?: (deviceId: string) => void;
   readonly onToggleCamera: () => void;
+  readonly onPickCamera?: () => void;
+  readonly onPickPointer?: () => void;
   readonly cameraSlot?: ReactNode;
 }
 
@@ -47,11 +50,14 @@ export function CoverCameraCard({
   warming = false,
   fallbackMode = false,
   devTools = false,
+  showModePicker = false,
   stream = null,
   devices = [],
   selectedDeviceId = "",
   onDeviceChange,
   onToggleCamera,
+  onPickCamera,
+  onPickPointer,
   cameraSlot,
 }: CoverCameraCardProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -112,10 +118,14 @@ export function CoverCameraCard({
         ? COVER_GATE_COPY.cameraReadyLabel
         : COVER_GATE_COPY.cameraPreviewLabel);
 
+  const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
   const showNudge = !fallbackMode && pipMode && cameraStatus === "idle";
+  const plangMode = showModePicker && !pipMode && !morphing && !isOn;
   const classes = [
     "camera-widget-card",
     "toggle-card",
+    plangMode ? "is-plang-mode" : "",
+    fallbackMode && nuiActive ? "is-hidden-pointer" : "",
     locked ? "locked" : "",
     gateState >= 2 && !isOn && !pipMode && cameraStatus === "idle" ? "nudge" : "",
     isOn ? "on" : "",
@@ -135,6 +145,40 @@ export function CoverCameraCard({
         data-testid="r83-camera-card"
         aria-label={COVER_GATE_COPY.cameraCardAriaLabel}
       >
+        {plangMode ? (
+          <div className="plang-picker" data-nui-off="true">
+            <div className="plang-row">
+              <button
+                type="button"
+                id="gate-go"
+                className="plang-btn is-cam"
+                data-nui-off="true"
+                data-testid="r83-gate-go"
+                onClick={() => (onPickCamera ? onPickCamera() : onToggleCamera())}
+              >
+                <span className="plang-ic" aria-hidden="true">
+                  <OwnerIcon name="camera" size={16} />
+                </span>
+                <span>{cameraFailed ? COVER_GATE_COPY.retryCameraLabel : COVER_GATE_COPY.startCameraLabel}</span>
+              </button>
+              <button
+                type="button"
+                className="plang-btn is-mouse"
+                data-nui-off="true"
+                data-testid="r83-camera-fallback-btn"
+                onClick={onPickPointer}
+              >
+                <span className="plang-ic" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m4 4 7.07 17 2.51-7.39L21 11.07 4 4Z" />
+                  </svg>
+                </span>
+                <span>{COVER_GATE_COPY.cameraFallbackButton}</span>
+              </button>
+            </div>
+            <p className="plang-privacy">{COVER_GATE_COPY.plangPrivacyNote}</p>
+          </div>
+        ) : null}
         <div className="video-wrap">
           {hasStream ? (
             <>

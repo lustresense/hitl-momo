@@ -86,6 +86,7 @@ function CoverScreenInner({
 
   const timeline = useCoverTimeline({
     phase: state.phase, gateState: state.gateState, cameraStatus: effectiveCameraStatus,
+    fallbackMode: state.fallbackMode,
     introLineIndex: state.introLineIndex, gateNudge: state.gateNudge,
     dispatch, onMomoMood,
   });
@@ -155,7 +156,14 @@ function CoverScreenInner({
         <CoverCameraCard
           cardRef={refs.camera} gateState={state.gateState} cameraStatus={effectiveCameraStatus}
           cameraError={state.cameraError} pipMode={timeline.pipMode} morphing={timeline.morphing}
-          nuiActive={isNuiActivePhase(state.phase) && state.phase !== "wake"} warming={nuiWarming} fallbackMode={state.fallbackMode} devTools={devTools} stream={cam.stream}
+          nuiActive={isNuiActivePhase(state.phase) && state.phase !== "wake"} warming={nuiWarming} fallbackMode={state.fallbackMode} devTools={devTools}
+          showModePicker={(gateVisible && !isRequestLaunching) || state.fallbackMode}
+          onPickCamera={() => void cam.startCameraDirect()}
+          onPickPointer={() => {
+            void onCameraToggle?.(false);
+            dispatch({ type: "CONTINUE_WITHOUT_CAMERA" });
+          }}
+          stream={cam.stream}
           devices={cam.devices} selectedDeviceId={cam.selectedDeviceId}
           onDeviceChange={cam.changeDevice} onToggleCamera={() => void cam.toggleCamera()} cameraSlot={cameraSlot}
         />

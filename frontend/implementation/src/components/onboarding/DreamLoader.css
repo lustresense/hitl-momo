@@ -333,7 +333,7 @@
   position: fixed;
   z-index: 10;
   left: 50%;
-  bottom: 110px;
+  bottom: 112px;
   width: min(410px, calc(100vw - 32px));
   padding: 16px 20px 18px;
   border-radius: 24px;
@@ -345,14 +345,11 @@
   visibility: hidden;
   pointer-events: none;
   transform: translate(-50%, 14px) scale(0.94);
-  transform-origin: 50% 0%;
-  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.38s linear;
+  transform-origin: 50% 50%;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.34s linear;
   cursor: auto !important;
+  will-change: transform, left, top, width, border-radius, opacity;
 }
 
 .dream-name-bubble.is-open {
@@ -363,10 +360,10 @@
 }
 
 .dream-name-bubble.is-react {
-  width: min(360px, calc(100vw - 32px));
-  padding: 14px 20px 16px;
+  text-align: left;
+  padding: 14px 18px;
   border-radius: 22px;
-  transform: translate(-50%, -18px) scale(1.02);
+  background: #c8d9a4;
 }
 
 .dream-name-bubble.is-morph-source {
@@ -375,9 +372,38 @@
   transition: none;
 }
 
-.dream-name-prompt strong {
+.dream-name-tail {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-radius: 4px 0 0 0;
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dream-name-bubble.is-react[data-tail="left"] .dream-name-tail {
+  left: -7px;
+  top: 24px;
+  transform: rotate(-45deg);
+  border-radius: 3px 0 0 0;
+}
+
+.dream-name-prompt {
+  margin: 0;
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.dream-name-prompt strong,
+.dream-bubble-copy strong {
   display: inline;
-  padding: 0 6px;
+  padding: 0 5px 1px;
   border-radius: 7px;
   background: var(--ink);
   color: var(--paper);
@@ -401,22 +427,6 @@
   .dream-name-collapse {
     transition-duration: 0.16s;
   }
-
-  .dream-name-bubble.is-react {
-    transform: translate(-50%, 0) scale(1);
-  }
-}
-
-.dream-name-tail {
-  position: absolute;
-  left: 50%;
-  top: -8px;
-  width: 16px;
-  height: 16px;
-  background: var(--leaf);
-  border-radius: 4px 0 0 0;
-  transform: translateX(-50%) rotate(45deg);
-  pointer-events: none;
 }
 
 .dream-class-badge {
@@ -432,14 +442,6 @@
   font-weight: 800;
   letter-spacing: 0.02em;
   box-shadow: 0 1px 2px rgba(55, 31, 13, 0.1), 0 6px 12px -8px rgba(55, 31, 13, 0.28);
-}
-
-.dream-name-prompt {
-  margin: 0;
-  font-size: clamp(16px, 1.35vw, 19px);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--ink);
 }
 
 .dream-name-collapse {

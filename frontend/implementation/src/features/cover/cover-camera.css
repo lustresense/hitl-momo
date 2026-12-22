@@ -17,8 +17,94 @@
   background: var(--nb-orange);
   border: 3px solid transparent;
   border-radius: 18px;
-  box-shadow: 0 9px 0 0 var(--nb-orange), var(--lc-sh);
-  will-change: top, left, width, height;
+  box-shadow: 0 9px 0 0 var(--nb-orange-deep), var(--lc-sh);
+  transform-origin: 50% 80%;
+  will-change: top, left, width, height, transform;
+}
+
+/* Mode Plang Pilihan (Kamera vs Pointer) di papan oranye yang ditiduri Momo */
+[data-ui="style-2"].r83-cover-root #camera.is-plang-mode {
+  padding: 10px 12px;
+  gap: 0;
+  justify-content: center;
+}
+[data-ui="style-2"].r83-cover-root #camera.is-plang-mode .video-wrap,
+[data-ui="style-2"].r83-cover-root #camera.is-plang-mode .toggle-row,
+[data-ui="style-2"].r83-cover-root #camera.is-plang-mode .camera-select-wrap {
+  display: none;
+}
+[data-ui="style-2"].r83-cover-root #camera.is-hidden-pointer {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-ui="style-2"].r83-cover-root .plang-picker {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+}
+[data-ui="style-2"].r83-cover-root .plang-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+[data-ui="style-2"].r83-cover-root .plang-btn {
+  appearance: none;
+  border: 0;
+  min-height: 66px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: var(--lc-sh-sm);
+  transition: transform .15s var(--nb-ease-pop), background .15s ease, box-shadow .15s ease;
+}
+[data-ui="style-2"].r83-cover-root .plang-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lc-sh);
+}
+[data-ui="style-2"].r83-cover-root .plang-btn:active {
+  transform: translateY(1px) scale(.97);
+}
+[data-ui="style-2"].r83-cover-root .plang-btn:focus-visible {
+  outline: 3px solid var(--nb-ink);
+  outline-offset: 2px;
+}
+[data-ui="style-2"].r83-cover-root .plang-btn.is-cam {
+  background: #fff4ea;
+}
+[data-ui="style-2"].r83-cover-root .plang-btn.is-mouse {
+  background: var(--nb-leaf-soft);
+}
+[data-ui="style-2"].r83-cover-root .plang-ic {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--nb-ink);
+  color: var(--nb-paper);
+}
+[data-ui="style-2"].r83-cover-root .plang-btn.is-mouse .plang-ic {
+  background: var(--nb-green);
+}
+[data-ui="style-2"].r83-cover-root .plang-privacy {
+  margin: 0;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: rgba(46, 13, 6, 0.85);
 }
 
 [data-ui="style-2"].r83-cover-root #camera .video-wrap,

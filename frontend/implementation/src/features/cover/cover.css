@@ -204,6 +204,23 @@
 [data-ui="style-2"] #bubble .speaker, [data-ui="style-2"] #gate .speaker { display: none !important; }
 [data-ui="style-2"] #bubble #dialog, [data-ui="style-2"] #gate-mumble { font-family: var(--font-body); font-size: 16px; font-weight: 600; line-height: 1.4; }
 [data-ui="style-2"] #bubble #dialog strong { background: var(--lc-ink); color: var(--nb-paper); font-weight: 700; padding: 1px 8px 2px; border-radius: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+[data-ui="style-2"] #gate.is-bubble-only {
+  width: min(328px, calc(100vw - 28px));
+  padding: 14px 18px;
+}
+[data-ui="style-2"] #gate.is-bubble-only #gate-mumble {
+  min-height: 0;
+  margin-bottom: 0;
+}
+[data-ui="style-2"] #gate-mumble strong {
+  background: var(--lc-ink);
+  color: var(--nb-paper);
+  font-weight: 800;
+  padding: 0 6px 1px;
+  border-radius: 7px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 [data-ui="style-2"] #gate-mumble { min-height: 2.68em; margin-bottom: 8px; transition: opacity .18s ease, margin-bottom .32s cubic-bezier(.22, 1, .36, 1); }
 [data-ui="style-2"] .gate-note-collapse {
   display: grid;

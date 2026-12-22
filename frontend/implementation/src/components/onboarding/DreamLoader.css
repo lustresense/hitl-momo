@@ -334,7 +334,7 @@
   position: fixed;
   z-index: 10;
   left: 50%;
-  bottom: 112px;
+  bottom: 110px;
   width: min(410px, calc(100vw - 32px));
   padding: 16px 20px 18px;
   border-radius: 24px;
@@ -346,11 +346,10 @@
   visibility: hidden;
   pointer-events: none;
   transform: translate(-50%, 14px) scale(0.94);
-  transform-origin: 50% 50%;
-  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.34s linear;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.38s linear;
   cursor: auto !important;
-  will-change: transform, left, top, width, border-radius, opacity;
 }
 
 .dream-name-bubble.is-open {
@@ -361,15 +360,11 @@
 }
 
 .dream-name-bubble.is-react {
-  text-align: left;
-  padding: 14px 18px;
-  border-radius: 22px;
-  background: #c8d9a4;
+  padding-bottom: 16px;
 }
 
-.dream-name-bubble.is-morph-source {
-  opacity: 0;
-  visibility: hidden;
+/* Dissolve halus saat Momo naik ke awan: gsap yang memegang opacity/transform, bukan transisi CSS. */
+.dream-name-bubble.is-dissolving {
   transition: none;
 }
 
@@ -379,18 +374,10 @@
   top: -8px;
   width: 16px;
   height: 16px;
-  background: inherit;
+  background: var(--leaf);
   border-radius: 4px 0 0 0;
   transform: translateX(-50%) rotate(45deg);
   pointer-events: none;
-  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dream-name-bubble.is-react[data-tail="left"] .dream-name-tail {
-  left: -7px;
-  top: 24px;
-  transform: rotate(-45deg);
-  border-radius: 3px 0 0 0;
 }
 
 .dream-name-prompt {

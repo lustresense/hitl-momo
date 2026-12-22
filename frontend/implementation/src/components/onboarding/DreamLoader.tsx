@@ -13,6 +13,7 @@ import {
   type MonuiWarmupStatus,
 } from "@/src/app/hand-worker-warmup";
 import { normalizeName } from "@/src/features/cover/normalize-name";
+import { COVER_GATE_COPY } from "@/src/domain/copy/cover";
 import { parseBubbleSegments } from "@/src/features/shared/bubble-placement";
 import "./DreamLoader.css";
 
@@ -279,60 +280,6 @@ export function DreamLoader({
   }, [shouldAskNickname, dreamNamePhase]);
 
   useEffect(() => {
-    if (!shouldAskNickname || dreamNamePhase !== "react") return;
-    const bubbleEl = nameBubbleRef.current;
-    if (!bubbleEl || typeof window === "undefined") return;
-    const vw = window.innerWidth || 1024;
-    const vh = window.innerHeight || 768;
-    const geo = computeDreamGeo(true);
-    const sideBubble = vw >= 720;
-    const targetW = Math.min(320, vw - 36);
-    const targetLeft = sideBubble
-      ? Math.min(vw - targetW - 24, geo.momoCenter.x + geo.momoCenter.w + 22)
-      : (vw - targetW) / 2;
-    const targetTop = sideBubble
-      ? Math.max(90, geo.momoCenter.y + geo.momoCenter.h * 0.24)
-      : Math.max(90, geo.momoCenter.y + geo.momoCenter.h + 18);
-
-    bubbleEl.dataset.tail = sideBubble ? "left" : "top";
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fromRect = bubbleEl.getBoundingClientRect();
-    if (fromRect.width > 0) {
-      gsap.set(bubbleEl, {
-        left: fromRect.left,
-        top: fromRect.top,
-        bottom: "auto",
-        width: fromRect.width,
-        xPercent: 0,
-        x: 0,
-        y: 0,
-      });
-    }
-    gsap.to(bubbleEl, {
-      left: targetLeft,
-      top: targetTop,
-      width: targetW,
-      scale: 1,
-      duration: reduced ? 0.16 : 0.62,
-      ease: "back.out(1.35)",
-    });
-    if (sharedRef.current) {
-      gsap.to(sharedRef.current, {
-        opacity: 0,
-        y: 18,
-        scale: 0.94,
-        duration: reduced ? 0.12 : 0.36,
-        ease: "power2.in",
-      });
-    }
-    return () => {
-      gsap.killTweensOf(bubbleEl);
-    };
-  }, [shouldAskNickname, dreamNamePhase]);
-
-  useEffect(() => {
     return () => {
       if (reactTimerRef.current !== null) {
         window.clearTimeout(reactTimerRef.current);
@@ -492,22 +439,9 @@ export function DreamLoader({
       squashedMomoArt = momoArt;
       hiddenGateEl = realGate;
 
-      const activeName = submittedNameRef.current;
-      const nameBubbleEl = nameBubbleRef.current;
-      const nbRect = nameBubbleEl?.getBoundingClientRect();
-      const useNameBubbleOrigin = Boolean(shouldAskNickname && nameBubbleEl && nbRect && nbRect.width > 0 && nbRect.height > 0);
-      const targetGateFormatted =
-        "Eh, kayaknya ada orang… kamu pilih dulu modenya, pakai **kamera** atau langsung **pointer**.";
-
+      // Teks bubble Momo di sampul (dengan highlight **...**) — bar progres morph jadi bubble ini persis 1:1.
       if (bubbleCopyRef.current) {
-        if (useNameBubbleOrigin && activeName) {
-          renderFormattedBubbleCopy(bubbleCopyRef.current, `Oh, **${activeName}**! Halo ${activeName}, selamat datang!`);
-        } else {
-          renderFormattedBubbleCopy(
-            bubbleCopyRef.current,
-            document.getElementById("gate-mumble")?.textContent || targetGateFormatted,
-          );
-        }
+        renderFormattedBubbleCopy(bubbleCopyRef.current, COVER_GATE_COPY.mumbleLines[0]);
       }
       applyTailPlacement(bubbleTailRef.current, realGate, cs);
       if (realGate) {
@@ -515,33 +449,12 @@ export function DreamLoader({
         realGate.style.opacity = "0";
       }
 
-      if (useNameBubbleOrigin && sharedRef.current && nbRect) {
-        nameBubbleEl?.classList.add("is-morph-source");
-        gsap.set(sharedRef.current, {
-          x: 0,
-          xPercent: 0,
-          left: nbRect.left,
-          top: nbRect.top,
-          bottom: "auto",
-          width: nbRect.width,
-          height: nbRect.height,
-          borderRadius: "22px",
-          backgroundColor: "#c8d9a4",
-          y: 0,
-          scale: 1,
-          opacity: 1,
-        });
-        if (barUiRef.current) gsap.set(barUiRef.current, { opacity: 0 });
-        if (bubbleCopyRef.current) gsap.set(bubbleCopyRef.current, { opacity: 1 });
-      }
-
-      const startCx = useNameBubbleOrigin && nbRect ? nbRect.left + nbRect.width / 2 : geo.sleepHead.x;
-      const startCy = useNameBubbleOrigin && nbRect ? nbRect.top + nbRect.height / 2 : geo.sleepHead.y;
-      const targetCx = geo.bubble.x + geo.bubble.w / 2;
-      const targetCy = geo.bubble.y + geo.bubble.h / 2;
+      // Seluruh langit menutup ke arah bubble Momo (titik tengah bubble di sampul).
+      const irisCx = geo.bubble.x + geo.bubble.w / 2;
+      const irisCy = geo.bubble.y + geo.bubble.h / 2;
 
       const D = reducedMotion ? 0.25 : DUR.morph;
-      const iris = { r: Math.hypot(geo.vw, geo.vh), t: 0 };
+      const iris = { r: Math.hypot(geo.vw, geo.vh) };
       const morphTl = gsap.timeline({
         onComplete: () => {
           if (momoArt) gsap.set(momoArt, { clearProps: "transform" });
@@ -553,20 +466,15 @@ export function DreamLoader({
       });
       morphTimelineRef.current = morphTl;
 
-      // Seluruh layar langit biru menyusut MENGIKUTI titik tengah bubble chat Momo yang sedang morph ke #gate!
+      // Langit biru menutup (iris) ke arah bubble Momo, sementara bar progres morph jadi bubble itu.
       if (skyRef.current) {
         morphTl.to(iris, {
           r: 0,
-          t: 1,
-          duration: D * 0.84,
+          duration: D * 0.82,
           ease: "expo.inOut",
-          onUpdate: () => {
-            const cx = lerp(startCx, targetCx, iris.t);
-            const cy = lerp(startCy, targetCy, iris.t);
-            syncSkyClip(iris.r, cx, cy);
-          },
+          onUpdate: () => syncSkyClip(iris.r, irisCx, irisCy),
         }, 0);
-        morphTl.to(skyRef.current, { opacity: 0, duration: D * 0.30, ease: "power2.in" }, D * 0.56);
+        morphTl.to(skyRef.current, { opacity: 0, duration: D * 0.35, ease: "power2.in" }, D * 0.52);
       }
 
       if (sharedRef.current) {
@@ -585,28 +493,13 @@ export function DreamLoader({
           borderTopRightRadius: cs?.borderTopRightRadius || "22px",
           borderBottomRightRadius: cs?.borderBottomRightRadius || "22px",
           borderBottomLeftRadius: cs?.borderBottomLeftRadius || "22px",
-          duration: D * 0.84,
+          duration: D * 0.82,
           ease: "expo.inOut",
         }, 0);
       }
 
-      if (!useNameBubbleOrigin && barUiRef.current) {
-        morphTl.to(barUiRef.current, { opacity: 0, duration: D * 0.28, ease: "power2.out" }, 0.05);
-      }
-      if (bubbleCopyRef.current) {
-        if (useNameBubbleOrigin) {
-          // Cross-fade mulus dari sapaan nama -> copy persis #gate (dengan highlight <strong>) tanpa box kosong!
-          morphTl.to(bubbleCopyRef.current, { opacity: 0, duration: D * 0.20, ease: "power2.in" }, D * 0.24);
-          morphTl.call(() => {
-            if (bubbleCopyRef.current) {
-              renderFormattedBubbleCopy(bubbleCopyRef.current, targetGateFormatted);
-            }
-          }, undefined, D * 0.45);
-          morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.26, ease: "power2.out" }, D * 0.46);
-        } else {
-          morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.38, ease: "power2.out" }, D * 0.56);
-        }
-      }
+      if (barUiRef.current) morphTl.to(barUiRef.current, { opacity: 0, duration: D * 0.28, ease: "power2.out" }, 0.05);
+      if (bubbleCopyRef.current) morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.38, ease: "power2.out" }, D * 0.56);
       if (bubbleTailRef.current) {
         morphTl.fromTo(bubbleTailRef.current, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: D * 0.34, ease: "back.out(1.8)" }, D * 0.62);
       }
@@ -619,13 +512,20 @@ export function DreamLoader({
     function triggerBlastAndMorph() {
       if (state.phase === "blast" || state.phase === "morph" || state.phase === "done") return;
       state.phase = "blast";
-      if (shouldAskNickname) {
-        // Saat mode tanya nama, langsung morph mulus dari bubble sapaan ke bubble sampul (tanpa bar melompat).
-        gsap.to(state, { blastV: 1, duration: 0.72, ease: "power2.in", onUpdate: updateTopClouds, onComplete: startDreamMorph });
-        return;
-      }
       if (sharedRef.current) {
         gsap.to(sharedRef.current, { scale: 1.03, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" });
+      }
+      // Bubble sapaan nama TIDAK hilang mendadak: ia melarut (dissolve) halus selama Momo naik ke awan.
+      const nameBubbleEl = nameBubbleRef.current;
+      if (nameBubbleEl) {
+        nameBubbleEl.classList.add("is-dissolving");
+        gsap.to(nameBubbleEl, {
+          opacity: 0,
+          y: -14,
+          duration: DUR.blast * 0.9,
+          ease: "power2.inOut",
+          onComplete: () => { nameBubbleEl.style.visibility = "hidden"; },
+        });
       }
       gsap.to(state, { blastV: 1, duration: DUR.blast, ease: "power2.in", onUpdate: updateTopClouds, onComplete: startDreamMorph });
     }
@@ -716,11 +616,11 @@ export function DreamLoader({
         dreamNamePhaseRef.current = "done";
         setDreamNamePhase("done");
         if (blastDelayTimerRef.current !== null) window.clearTimeout(blastDelayTimerRef.current);
-        // Mulai blast & iris langsung tanpa menyembunyikan bubble terlebih dahulu agar tidak ada jeda kosong.
+        // Blast langsung jalan: bubble nama melarut selama Momo naik (bukan menghilang dulu baru naik).
         blastDelayTimerRef.current = window.setTimeout(() => {
           blastDelayTimerRef.current = null;
           triggerBlastAndMorph();
-        }, 60);
+        }, 0);
         return;
       }
 

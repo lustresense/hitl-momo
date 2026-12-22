@@ -635,6 +635,13 @@
   z-index: -1;
 }
 
+/* Layar muat awal (DreamLoader): latar biru langit solid agar dot-canvas tidak pernah berkedip sebelum onboarding. */
+[data-ui="style-2"][data-variant="sky"],
+[data-ui="style-2"] .r83-screen-frame--sky {
+  background-color: #a8c8d8;
+  background-image: radial-gradient(circle at 50% 24%, #b9d7e5 0%, #a8c8d8 58%, #95b9cc 100%);
+}
+
 /* Semua halaman setelah cover: murni kertas krem + dot grid 22px */
 [data-ui="style-2"][data-variant="page"],
 [data-ui="style-2"] .paper,

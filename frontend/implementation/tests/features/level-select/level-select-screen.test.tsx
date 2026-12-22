@@ -131,7 +131,7 @@ describe("LevelSelectScreen (r8.3)", () => {
     expect(onSelect).toHaveBeenCalledWith(LEVELS[0]);
   });
 
-  it("auto-pulls and calls onSelectLevel on plain click, and stays inert when entryHold is true", async () => {
+  it("nudges and shows drag hint on plain click (no auto-launch), and stays inert when entryHold is true", () => {
     const onSelect = vi.fn();
     const { rerender } = render(
       <LevelSelectScreen
@@ -155,8 +155,30 @@ describe("LevelSelectScreen (r8.3)", () => {
     );
     fireEvent.click(screen.getByTestId("r83-level-card-1"));
 
-    await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1), { timeout: 3000 });
-    expect(onSelect).toHaveBeenCalledWith(LEVELS[0]);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByTestId("r83-level-status").textContent).toContain("Tarik pita ke bawah sampai penuh");
+  });
+
+  it("rebounds and prompts user to keep pulling when unlocked ribbon is released before 4 notches", () => {
+    const onSelect = vi.fn();
+    render(
+      <LevelSelectScreen
+        entryHold={false}
+        onSelectLevel={onSelect}
+        isLevelUnlocked={(stage) => stage === 1}
+        freshUnlockStage={null}
+      />,
+    );
+
+    const card1 = screen.getByTestId("r83-level-card-1");
+    act(() => {
+      card1.dispatchEvent(pointerEvent("pointerdown", 120));
+      card1.dispatchEvent(pointerEvent("pointermove", 120 + NOTCH_PX * 2));
+      card1.dispatchEvent(pointerEvent("pointerup", 120 + NOTCH_PX * 2));
+    });
+
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByTestId("r83-level-status").textContent).toContain("4 takik penuh");
   });
 
   it("rejects locked Level 2 pull, keeps onSelectLevel uncalled, and shows locked message", () => {
@@ -318,8 +340,8 @@ describe("LevelSelectScreen (r8.3)", () => {
     expect(ctrlRef.current?.getStatus().handAttached).toBe(false);
 
     fireEvent.click(card1);
-    await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1), { timeout: 3000 });
-    expect(onSelect).toHaveBeenCalledWith(LEVELS[0]);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByTestId("r83-level-status").textContent).toContain("Tarik pita ke bawah sampai penuh");
   });
 
   it("resumes full mouse pointer pull launch after detaching HandDetector", async () => {

@@ -62,15 +62,19 @@ export function useRibbonAnimations({
   useIsoLayoutEffect(() => {
     if (entryHold || typeof window === "undefined") return;
     const ctx = gsap.context(() => {
+      // Semua 3 pita selalu terlihat (opacity: 1) agar tidak pernah glitch/hilang saat transisi dari sampul.
       gsap.from(".bm-slot", {
-        opacity: 0,
-        y: -60,
-        duration: 0.6,
-        stagger: 0.12,
-        ease: "back.out(1.4)",
-        clearProps: "transform,opacity",
+        y: -16,
+        scaleY: 0.96,
+        duration: 0.36,
+        stagger: 0.03,
+        ease: "power3.out",
+        transformOrigin: "50% 0%",
+        clearProps: "transform",
       });
-      if (hintRef.current) gsap.fromTo(hintRef.current, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+      if (hintRef.current) {
+        gsap.fromTo(hintRef.current, { y: 6, opacity: 0.85 }, { y: 0, opacity: 1, duration: 0.25, ease: "power2.out" });
+      }
     }, rootRef);
     return () => ctx.revert();
   }, [entryHold, rootRef, hintRef]);
@@ -128,23 +132,28 @@ export function useRibbonAnimations({
       }
       gsap.killTweensOf(lenObj);
       const tl = gsap.timeline();
-      // Tactile release snap on the pulled bookmark without slamming it into the top spiral
+      // Energi transisi ala Cover saat menyalakan kamera: tarik pegas singkat, Momo meloncat naik, lalu buka halaman halus.
       tl.to(lenObj, {
-        length: restLength + 14,
-        duration: 0.09,
+        length: restLength + 24,
+        duration: 0.08,
         ease: "power2.out",
         onUpdate: () => paintRibbon(level.stage, lenObj.length),
       }).to(lenObj, {
-        length: restLength,
-        duration: 0.16,
-        ease: "power2.inOut",
+        length: Math.max(120, restLength - 18),
+        duration: 0.14,
+        ease: "power3.out",
+        onUpdate: () => paintRibbon(level.stage, lenObj.length),
+      }).to(lenObj, {
+        length: restLength + 6,
+        duration: 0.14,
+        ease: "back.out(2.2)",
         onUpdate: () => paintRibbon(level.stage, lenObj.length),
       });
 
       const badge = refs.btn.querySelector<HTMLElement>(".bm-badge");
       if (badge) {
-        tl.fromTo(badge, { scale: 1 }, { scale: 1.16, duration: 0.12, ease: "power2.out" }, 0.02)
-          .to(badge, { scale: 1, duration: 0.14, ease: "power2.inOut" }, 0.14);
+        tl.fromTo(badge, { scale: 1 }, { scale: 1.24, duration: 0.12, ease: "power2.out" }, 0.02)
+          .to(badge, { scale: 1, duration: 0.18, ease: "elastic.out(1, 0.5)" }, 0.14);
       }
 
       const sheet = rootRef.current?.querySelector<HTMLElement>(".bm-sheet") ?? rootRef.current;
@@ -157,38 +166,38 @@ export function useRibbonAnimations({
         : [];
 
       if (otherSlots.length > 0) {
-        tl.to(otherSlots, { opacity: 0.42, y: -6, duration: 0.18, ease: "power2.out" }, 0.06);
+        tl.to(otherSlots, { opacity: 0.25, y: -14, scale: 0.96, duration: 0.22, ease: "power2.out" }, 0.04);
       }
 
-      tl.add(() => hideBubble(), 0.08);
+      tl.add(() => hideBubble(), 0.06);
       if (hintRef.current) {
-        tl.to(hintRef.current, { opacity: 0, y: 8, duration: 0.18, ease: "power2.in" }, 0.08);
+        tl.to(hintRef.current, { opacity: 0, y: 10, duration: 0.16, ease: "power2.in" }, 0.05);
       }
       if (momoEl) {
-        tl.to(momoEl, { opacity: 0, y: -32, duration: 0.24, ease: "power2.in" }, 0.10);
+        tl.to(momoEl, { y: 10, scaleX: 1.05, scaleY: 0.93, duration: 0.06, ease: "power2.out" }, 0)
+          .to(momoEl, { y: -180, scaleX: 0.96, scaleY: 1.08, rotation: -12, opacity: 0, duration: 0.34, ease: "power3.in" }, 0.06);
       }
 
-      // Smooth upward page-lift through the spiral rings revealing the clean dot-paper underneath
       if (sheet) {
-        tl.add(() => sheet.classList.add("is-turning"), 0.15);
+        tl.add(() => sheet.classList.add("is-turning"), 0.14);
         tl.to(
           sheet,
           {
             yPercent: -102,
-            duration: 0.48,
-            ease: "power3.inOut",
+            duration: 0.44,
+            ease: "expo.inOut",
           },
           0.16,
         );
       }
       if (shade) {
-        tl.to(shade, { opacity: 0.75, duration: 0.2, ease: "power1.out" }, 0.16)
-          .to(shade, { opacity: 0, duration: 0.28, ease: "power1.in" }, 0.36);
+        tl.to(shade, { opacity: 0.65, duration: 0.18, ease: "power1.out" }, 0.14)
+          .to(shade, { opacity: 0, duration: 0.26, ease: "power1.in" }, 0.34);
       }
       tl.add(() => {
         hideBubble();
         onSelectLevel(level);
-      }, 0.65);
+      }, 0.6);
       trackTween(tl);
     },
     [rootRef, hintRef, refsByStage, lenMapRef, hideBubble, onSelectLevel, paintRibbon, trackTween],
@@ -213,6 +222,33 @@ export function useRibbonAnimations({
     [lenMapRef, launchRibbon, paintRibbon, trackTween],
   );
 
+  const nudgeUnlockedRibbon = useCallback(
+    (stage: number, restLength: number) => {
+      const lenObj = lenMapRef.current.get(stage);
+      const refs = refsByStage.current.get(stage);
+      if (!lenObj || !refs?.btn) return;
+      gsap.killTweensOf(lenObj);
+      lenObj.length = restLength;
+      trackTween(
+        gsap
+          .timeline()
+          .to(lenObj, {
+            length: restLength + 28,
+            duration: 0.14,
+            ease: "power2.out",
+            onUpdate: () => paintRibbon(stage, lenObj.length),
+          })
+          .to(lenObj, {
+            length: restLength,
+            duration: 0.55,
+            ease: "elastic.out(1, 0.45)",
+            onUpdate: () => paintRibbon(stage, lenObj.length),
+          }),
+      );
+    },
+    [lenMapRef, refsByStage, paintRibbon, trackTween],
+  );
+
   const shakeLockedRibbon = useCallback(
     (stage: number) => {
       const btn = refsByStage.current.get(stage)?.btn;
@@ -224,7 +260,7 @@ export function useRibbonAnimations({
   );
 
   return useMemo(
-    () => ({ trackTween, launchRibbon, autoPullRibbon, shakeLockedRibbon }),
-    [trackTween, launchRibbon, autoPullRibbon, shakeLockedRibbon],
+    () => ({ trackTween, launchRibbon, autoPullRibbon, nudgeUnlockedRibbon, shakeLockedRibbon }),
+    [trackTween, launchRibbon, autoPullRibbon, nudgeUnlockedRibbon, shakeLockedRibbon],
   );
 }

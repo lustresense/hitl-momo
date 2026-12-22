@@ -10,10 +10,16 @@
   z-index: 99999 !important;
   isolation: isolate;
   overflow: hidden;
+  background-color: var(--sky);
+  background-image: radial-gradient(circle at 50% 24%, #b9d7e5 0%, var(--sky) 58%, #95b9cc 100%);
   color: var(--ink);
   font-family: var(--font-body, "Hanken Grotesk", system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
   user-select: none;
+}
+
+.dream-stage.is-morphing {
+  background: transparent;
 }
 
 .dream-stage,
@@ -339,8 +345,12 @@
   visibility: hidden;
   pointer-events: none;
   transform: translate(-50%, 14px) scale(0.94);
+  transform-origin: 50% 0%;
   transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0.38s linear;
   cursor: auto !important;
 }
@@ -353,7 +363,48 @@
 }
 
 .dream-name-bubble.is-react {
-  padding-bottom: 16px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px 20px 16px;
+  border-radius: 22px;
+  transform: translate(-50%, -18px) scale(1.02);
+}
+
+.dream-name-bubble.is-morph-source {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+.dream-name-prompt strong {
+  display: inline;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 800;
+}
+
+.dream-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dream-name-bubble,
+  .dream-name-collapse {
+    transition-duration: 0.16s;
+  }
+
+  .dream-name-bubble.is-react {
+    transform: translate(-50%, 0) scale(1);
+  }
 }
 
 .dream-name-tail {

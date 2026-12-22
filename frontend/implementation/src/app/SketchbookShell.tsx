@@ -93,7 +93,7 @@ function R83ActiveView() {
 
   return (
     <HandReacquireAlertProvider enabled={isPostCover && s.camera.cameraActive}>
-      <PaperOverlay />
+      <PaperOverlay showGrain={!isLoadRoute} />
       <CameraDock
         active={s.camera.cameraActive}
         showPip={isPostCover && (s.camera.cameraActive || s.camera.cameraState.status === "requesting" || s.camera.cameraState.status === "denied" || s.camera.cameraState.status === "unavailable" || Boolean(s.camera.cameraState.error))}
@@ -226,12 +226,18 @@ function R83ActiveView() {
   );
 }
 
+export type InitialShellVariant = "sky" | "page";
+
+export interface SketchbookShellProps {
+  readonly initialVariant?: InitialShellVariant;
+}
+
 /**
  * Root shell mode r8.3 (satu-satunya shell UI aktif; toggle `NEXT_PUBLIC_UI_R83` & shell lama telah dihapus).
  * Membungkus seluruh alur Sampul -> Tutorial -> Pilih Level -> Kanvas -> Dunia -> Penutup
  * di dalam 1 `NuiProvider` tunggal dan 1 `WebcamHandDetector` tunggal (O-11).
  */
-export function SketchbookShell() {
+export function SketchbookShell({ initialVariant = "page" }: SketchbookShellProps = {}) {
   const [hydrated, setHydrated] = useState(false);
   /** Satu-satunya saklar tombol "Lewati" (admin > bawaan build). Lihat docs/SKIP_BUTTON.md. */
   const skipVisible = useSkipButtonVisible();
@@ -240,12 +246,18 @@ export function SketchbookShell() {
     setHydrated(true);
   }, []);
 
+  const preHydrateVariant = initialVariant === "sky" ? "sky" : "page";
+  const preHydrateClass =
+    preHydrateVariant === "sky"
+      ? "r83-shell-root r83-screen-frame r83-screen-frame--sky"
+      : "r83-shell-root r83-screen-frame r83-screen-frame--paper";
+
   return (
     <div
       data-ui="style-2"
-      data-variant={hydrated ? undefined : "page"}
+      data-variant={hydrated ? undefined : preHydrateVariant}
       data-testid="r83-shell-root"
-      className={hydrated ? "r83-shell-root" : "r83-shell-root r83-screen-frame r83-screen-frame--paper"}
+      className={hydrated ? "r83-shell-root" : preHydrateClass}
     >
       {hydrated ? (
         <SkipButtonVisibilityContext.Provider value={skipVisible}>

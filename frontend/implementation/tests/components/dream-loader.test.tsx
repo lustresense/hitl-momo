@@ -192,7 +192,7 @@ describe("DreamLoader (REV-B03-06 & P0-06)", () => {
       });
 
       const bubble = screen.getByTestId("dream-name-bubble");
-      expect(screen.getByTestId("dream-name-prompt").textContent).toBe("Hai, Udin! Selamat datang, ya!");
+      expect(screen.getByTestId("dream-name-prompt").textContent).toBe("Oh, Udin! Halo Udin, selamat datang!");
       expect(bubble.classList.contains("is-open")).toBe(true);
 
       // Must NOT disappear abruptly at 900ms (previous bug)

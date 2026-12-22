@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import gsap from "gsap";
 import { consumeFreshUnlock, isStageCompleted } from "@/src/app/level-progress";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
-import { formatMomoLevelPrompt, type RibbonVisualState } from "@/src/domain/copy/levels";
+import { LEVEL_SELECT_COPY, formatMomoLevelPrompt, type RibbonVisualState } from "@/src/domain/copy/levels";
 import type { LevelDefinition } from "@/src/domain/levels";
 import { collectScreenObstacles, resolveSafeMomoSpot, type BubbleSide, type MomoStageHandle } from "@/src/features/shared";
 import { isChromeElement, useNui } from "@/src/nui";
@@ -193,6 +193,13 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     anims.shakeLockedRibbon(stage);
   }, [anims]);
 
+  const flashPullHint = useCallback((stage: number, restLength: number, msg: string, nudge = false) => {
+    setStatusMessage(msg); setMomoExpression("Semangat");
+    if (statusTimer.current) clearTimeout(statusTimer.current);
+    statusTimer.current = setTimeout(() => { setStatusMessage(""); setMomoExpression("Senang"); statusTimer.current = null; }, STATUS_FLASH_MS);
+    if (nudge) anims.nudgeUnlockedRibbon(stage, restLength);
+  }, [anims]);
+
   const applyPullMove = useCallback((res: RibbonPullMoveResult | null) => {
     if (!res) return;
     const btn = refsByStage.current.get(res.stage)?.btn;
@@ -223,7 +230,10 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
       anims.trackTween(gsap.to(lenObj, { length: rel.restLength, duration: isLocked ? SPRING_LOCKED_DURATION_S : SPRING_REBOUND_DURATION_S, ease: isLocked ? "elastic.out(1, 0.5)" : "elastic.out(1, 0.4)", onUpdate: () => paintRibbon(rel.stage, lenObj.length) }));
     } else paintRibbon(rel.stage, rel.restLength);
     if (rel.action === "rebound-locked" && rel.tugged) flashLocked(rel.stage, rel.message);
-  }, [resolvedSlots, anims, flashLocked, paintRibbon]);
+    if (rel.action === "rebound" && rel.fromLength - rel.restLength > 6) {
+      flashPullHint(rel.stage, rel.restLength, LEVEL_SELECT_COPY.pullMoreHint, false);
+    }
+  }, [resolvedSlots, anims, flashLocked, flashPullHint, paintRibbon]);
 
   const handleActivateResult = useCallback((res: RibbonActivateResult) => {
     if (res.action === "launch") { const slot = resolvedSlots.find((s) => s.level.stage === res.stage); if (slot) anims.autoPullRibbon(slot.level, slot.restLength); }
@@ -360,8 +370,15 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   const onClick = useCallback((stage: number) => {
     if (entryHold || nui.getStatus().handAttached || pullCtrl.consumeSuppressedClick(stage)) return;
     applyLitDom(stage);
-    handleActivateResult(pullCtrl.activate(stage));
-  }, [entryHold, nui, pullCtrl, applyLitDom, handleActivateResult]);
+    const slot = resolvedSlots.find((s) => s.level.stage === stage);
+    if (!slot) return;
+    if (slot.locked) {
+      handleActivateResult(pullCtrl.activate(stage));
+      return;
+    }
+    // Wajib ditarik/drag ke bawah (mouse maupun NUI): klik biasa hanya memantul & memberi petunjuk.
+    flashPullHint(stage, slot.restLength, LEVEL_SELECT_COPY.pullHint, true);
+  }, [entryHold, nui, pullCtrl, resolvedSlots, applyLitDom, handleActivateResult, flashPullHint]);
 
   const gazeTarget = useCallback(() => (litStageRef.current ? refsByStage.current.get(litStageRef.current)?.btn?.getBoundingClientRect() ?? null : null), []);
   return { dims, resolvedSlots, allDone, bubbleText, bubbleVisible, momoExpression, momoBubbleSide, momoFlapKey, momoPointKey, momoPointSide, gazeTarget, statusMessage, registerRefs, onPointerDown, onPointerMove, onPointerUp, onClick };

@@ -224,8 +224,11 @@ export function DreamLoader({
   const barFillRef = useRef<HTMLDivElement>(null);
   const barTextRef = useRef<HTMLSpanElement>(null);
   const barUiRef = useRef<HTMLDivElement>(null);
+  const nameBubbleRef = useRef<HTMLDivElement>(null);
   const bubbleCopyRef = useRef<HTMLDivElement>(null);
   const bubbleTailRef = useRef<HTMLDivElement>(null);
+  const submittedNameRef = useRef("");
+  const [isMorphingUi, setIsMorphingUi] = useState(false);
 
   const stateRef = useRef({
     phase: "intro" as "intro" | "loading" | "blast" | "morph" | "done",
@@ -361,9 +364,9 @@ export function DreamLoader({
       }
     }
 
-    function syncSkyClip(radius: number) {
+    function syncSkyClip(radius: number, cx = geo.sleepHead.x, cy = geo.sleepHead.y) {
       if (!skyRef.current) return;
-      skyRef.current.style.clipPath = `circle(${Math.max(0, radius).toFixed(1)}px at ${geo.sleepHead.x.toFixed(1)}px ${geo.sleepHead.y.toFixed(1)}px)`;
+      skyRef.current.style.clipPath = `circle(${Math.max(0, radius).toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
     }
 
     function handOver(gateEl: HTMLElement | null) {
@@ -388,7 +391,12 @@ export function DreamLoader({
       morphStartedRef.current = true;
       state.phase = "morph";
       state.morphing = true;
+      setIsMorphingUi(true);
       geo = computeDreamGeo(shouldAskNickname);
+
+      const reducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       if (momoRef.current) momoRef.current.style.visibility = "hidden";
       if (skipBtnRef.current) {
@@ -406,8 +414,18 @@ export function DreamLoader({
       squashedMomoArt = momoArt;
       hiddenGateEl = realGate;
 
+      const activeName = submittedNameRef.current;
+      const greetingText = activeName
+        ? `Oh, ${activeName}! Halo ${activeName}, selamat datang!`
+        : null;
+      const nameBubbleEl = nameBubbleRef.current;
+      const nbRect = nameBubbleEl?.getBoundingClientRect();
+      const useNameBubbleOrigin = Boolean(shouldAskNickname && nameBubbleEl && nbRect && nbRect.width > 0 && nbRect.height > 0);
+
       if (bubbleCopyRef.current) {
-        bubbleCopyRef.current.textContent = document.getElementById("gate-mumble")?.textContent || "Hai! Nyalakan kameranya dulu, yuk.";
+        bubbleCopyRef.current.textContent = useNameBubbleOrigin && greetingText
+          ? greetingText
+          : document.getElementById("gate-mumble")?.textContent || "Hai! Nyalakan kameranya dulu, yuk.";
       }
       applyTailPlacement(bubbleTailRef.current, realGate, cs);
       if (realGate) {
@@ -415,7 +433,32 @@ export function DreamLoader({
         realGate.style.opacity = "0";
       }
 
-      const D = DUR.morph;
+      if (useNameBubbleOrigin && sharedRef.current && nbRect) {
+        nameBubbleEl?.classList.add("is-morph-source");
+        gsap.set(sharedRef.current, {
+          x: 0,
+          xPercent: 0,
+          left: nbRect.left,
+          top: nbRect.top,
+          bottom: "auto",
+          width: nbRect.width,
+          height: nbRect.height,
+          borderRadius: "22px",
+          backgroundColor: "#eff3db",
+          opacity: 1,
+        });
+        if (barUiRef.current) gsap.set(barUiRef.current, { opacity: 0 });
+        if (bubbleCopyRef.current) gsap.set(bubbleCopyRef.current, { opacity: 1 });
+      }
+
+      const irisCx = useNameBubbleOrigin
+        ? geo.bubble.x + geo.bubble.w / 2
+        : geo.sleepHead.x;
+      const irisCy = useNameBubbleOrigin
+        ? geo.bubble.y + Math.min(geo.bubble.h * 0.45, 72)
+        : geo.sleepHead.y;
+
+      const D = reducedMotion ? 0.25 : DUR.morph;
       const iris = { r: Math.hypot(geo.vw, geo.vh) };
       const morphTl = gsap.timeline({
         onComplete: () => {
@@ -429,7 +472,12 @@ export function DreamLoader({
       morphTimelineRef.current = morphTl;
 
       if (skyRef.current) {
-        morphTl.to(iris, { r: 0, duration: D * 0.82, ease: "expo.inOut", onUpdate: () => syncSkyClip(iris.r) }, 0);
+        morphTl.to(iris, {
+          r: 0,
+          duration: D * 0.82,
+          ease: "expo.inOut",
+          onUpdate: () => syncSkyClip(iris.r, irisCx, irisCy),
+        }, 0);
         morphTl.to(skyRef.current, { opacity: 0, duration: D * 0.35, ease: "power2.in" }, D * 0.52);
       }
 
@@ -454,8 +502,23 @@ export function DreamLoader({
         }, 0);
       }
 
-      if (barUiRef.current) morphTl.to(barUiRef.current, { opacity: 0, duration: D * 0.28, ease: "power2.out" }, 0.05);
-      if (bubbleCopyRef.current) morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.38, ease: "power2.out" }, D * 0.56);
+      if (!useNameBubbleOrigin && barUiRef.current) {
+        morphTl.to(barUiRef.current, { opacity: 0, duration: D * 0.28, ease: "power2.out" }, 0.05);
+      }
+      if (bubbleCopyRef.current) {
+        if (useNameBubbleOrigin) {
+          morphTl.to(bubbleCopyRef.current, { opacity: 0.15, duration: D * 0.18, ease: "power1.in" }, D * 0.34);
+          morphTl.call(() => {
+            if (bubbleCopyRef.current) {
+              bubbleCopyRef.current.textContent =
+                document.getElementById("gate-mumble")?.textContent || "Hai! Nyalakan kameranya dulu, yuk.";
+            }
+          }, undefined, D * 0.52);
+          morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.32, ease: "power2.out" }, D * 0.54);
+        } else {
+          morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.38, ease: "power2.out" }, D * 0.56);
+        }
+      }
       if (bubbleTailRef.current) {
         morphTl.fromTo(bubbleTailRef.current, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: D * 0.34, ease: "back.out(1.8)" }, D * 0.62);
       }
@@ -707,12 +770,13 @@ export function DreamLoader({
     setNameError(null);
     try {
       await onSubmitNicknameRef.current?.(cleaned);
+      submittedNameRef.current = cleaned;
       setSubmittedName(cleaned);
       setSubmitting(false);
       reactHoldDoneRef.current = false;
       dreamNamePhaseRef.current = "react";
       setDreamNamePhase("react");
-      setStatusText(`Hai, ${cleaned}! Selamat datang, ya!`);
+      setStatusText(`Oh, ${cleaned}! Halo ${cleaned}, selamat datang!`);
       maybeCompleteRef.current();
       if (reactTimerRef.current !== null) window.clearTimeout(reactTimerRef.current);
       reactTimerRef.current = window.setTimeout(() => {
@@ -748,7 +812,7 @@ export function DreamLoader({
     <main
       ref={stageRef}
       id="dream"
-      className={`dream-stage${shouldAskNickname ? " is-asking-name" : ""}`}
+      className={`dream-stage${shouldAskNickname ? " is-asking-name" : ""}${isMorphingUi ? " is-morphing" : ""}`}
       data-testid="dream-loader"
       data-model-failed={loadFailed ? "true" : "false"}
       aria-label="Loading Momo Dream"
@@ -812,6 +876,7 @@ export function DreamLoader({
 
       {shouldAskNickname ? (
         <div
+          ref={nameBubbleRef}
           className={`dream-name-bubble${showDreamBubble ? " is-open" : ""}${dreamNamePhase === "react" ? " is-react" : ""}`}
           data-testid="dream-name-bubble"
           data-nui-off="true"
@@ -823,9 +888,13 @@ export function DreamLoader({
             </div>
           ) : null}
           <p className="dream-name-prompt" data-testid="dream-name-prompt" aria-live="polite">
-            {dreamNamePhase === "react"
-              ? `Hai, ${submittedName}! Selamat datang, ya!`
-              : "Hai! Siapa nama panggilanmu?"}
+            {dreamNamePhase === "react" ? (
+              <>
+                Oh, <strong>{submittedName}</strong>! Halo {submittedName}, selamat datang!
+              </>
+            ) : (
+              "Hai! Siapa nama panggilanmu?"
+            )}
           </p>
           <div className={`dream-name-collapse${dreamNamePhase === "react" ? " is-collapsed" : ""}`}>
             <div className="dream-name-collapse-inner">
@@ -836,16 +905,23 @@ export function DreamLoader({
                   void handleNicknameSubmit(e);
                 }}
               >
+                <label htmlFor="dream-nickname-input" className="dream-visually-hidden">
+                  Nama panggilan
+                </label>
                 <input
                   ref={nameInputRef}
+                  id="dream-nickname-input"
+                  name="nickname"
                   type="text"
                   className="dream-name-input"
                   data-testid="r83-entry-name-input"
                   data-nui-off="true"
                   maxLength={MAX_NICKNAME_CHARS}
                   placeholder="Contoh: Rani"
-                  autoComplete="off"
-                  aria-label="Nama panggilan"
+                  autoComplete="nickname"
+                  enterKeyHint="done"
+                  aria-invalid={nameError ? "true" : undefined}
+                  aria-describedby={nameError ? "dream-nickname-error" : undefined}
                   disabled={submitting || dreamNamePhase === "react"}
                   value={nameInput}
                   onChange={(e) => {
@@ -864,7 +940,7 @@ export function DreamLoader({
                 </button>
               </form>
               {nameError ? (
-                <p className="dream-name-error" role="alert" data-testid="r83-entry-submit-error">
+                <p id="dream-nickname-error" className="dream-name-error" role="alert" data-testid="r83-entry-submit-error">
                   {nameError}
                 </p>
               ) : null}

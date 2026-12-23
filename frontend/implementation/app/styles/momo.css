@@ -80,6 +80,21 @@
   box-decoration-break: clone;
 }
 
+[data-ui="style-2"] .r83-bubble strong[data-tone="safe"] {
+  background: var(--nb-green);
+  color: #fffaf0;
+}
+
+[data-ui="style-2"] .r83-bubble strong[data-tone="neutral"] {
+  background: #5d6470;
+  color: #fffaf0;
+}
+
+[data-ui="style-2"] .r83-bubble strong[data-tone="danger"] {
+  background: var(--nb-danger);
+  color: #fffaf0;
+}
+
 [data-ui="style-2"] .r83-bubble::after {
   content: "";
   position: absolute;

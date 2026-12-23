@@ -76,6 +76,15 @@ export const CANVAS_COPY = {
     alt: (label: string) => `Stiker ${label}`,
     line: (label: string) =>
       `${label} siap! Sentil atas atau tahan **Lempar** di atas. Mau ulang? Tahan **Gambar lagi** di bawah.`,
+    reactionLine: (label: string, behavior: "solid" | "neutral" | "danger") => {
+      if (behavior === "danger") {
+        return `Lah, **danger:${label}** ini mah **danger:bahaya**! Kertasnya bisa sobek kena Thinman. Yakin mau **Lempar** atau **Gambar lagi**?`;
+      }
+      if (behavior === "neutral") {
+        return `Eh, **neutral:${label}** itu cuma **neutral:hiasan** lho, nanti tembus kalau diinjek Thinman. Tetap mau **Lempar** atau **Gambar lagi**?`;
+      }
+      return `Sip! **safe:${label}** ini **safe:aman dipijak**, Thinman bisa lewat di atasnya. Yuk **Lempar** ke panggung!`;
+    },
   },
   mission: {
     buttonAriaLabel: "Rekomendasi benda",

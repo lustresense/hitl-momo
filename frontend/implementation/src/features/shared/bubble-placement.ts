@@ -65,7 +65,8 @@ export interface PlacementSignatureInput {
   extraKey?: string;
 }
 
-export interface BubbleSegment { text: string; bold: boolean }
+export type BubbleHighlightTone = "safe" | "neutral" | "danger";
+export interface BubbleSegment { text: string; bold: boolean; tone?: BubbleHighlightTone }
 
 export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 
@@ -282,7 +283,17 @@ export function parseBubbleSegments(input: string): BubbleSegment[] {
   const out: BubbleSegment[] = [];
   for (let i = 0; i < limit; i++) {
     const chunk = parts[i] ?? "";
-    if (chunk) out.push({ text: chunk, bold: i % 2 === 1 });
+    if (!chunk) continue;
+    if (i % 2 === 1) {
+      const toneMatch = /^(safe|neutral|danger):([\s\S]+)$/.exec(chunk);
+      if (toneMatch) {
+        out.push({ text: toneMatch[2]!, bold: true, tone: toneMatch[1] as BubbleHighlightTone });
+      } else {
+        out.push({ text: chunk, bold: true });
+      }
+    } else {
+      out.push({ text: chunk, bold: false });
+    }
   }
   if (hasUnclosed) {
     const tail = `**${parts[parts.length - 1] ?? ""}`;

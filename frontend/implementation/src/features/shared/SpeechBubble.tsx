@@ -254,7 +254,15 @@ export const SpeechBubble = forwardRef<SpeechBubbleHandle, SpeechBubbleProps>(fu
       style={{ position: "fixed", zIndex: alertActive ? 63 : 49, pointerEvents: activeVisible && hasExtra ? "auto" : "none" }}
     >
       <div ref={textRef} className="r83-bubble__text">
-        {segments.map((seg, idx) => (seg.bold ? <strong key={idx}>{seg.text}</strong> : seg.text))}
+        {segments.map((seg, idx) =>
+          seg.bold ? (
+            <strong key={idx} data-tone={seg.tone}>
+              {seg.text}
+            </strong>
+          ) : (
+            seg.text
+          ),
+        )}
       </div>
       {rawHasExtra ? (
         <div className="r83-bubble__extra" style={alertActive ? { display: "none" } : undefined}>

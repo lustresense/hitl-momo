@@ -148,7 +148,16 @@ export function resolveCanvasMomoVisual(params: {
   } = params;
   const tone = momoLevelTone(level.stage);
   if (stamp) {
-    return { expression: "Bangga", fog: 0, text: CANVAS_COPY.sticker.line(formatObjectLabel(stamp.label)) };
+    const rawBehavior = level.behaviorMap[stamp.label];
+    const behavior: "solid" | "neutral" | "danger" =
+      rawBehavior === "danger" || rawBehavior === "neutral" ? rawBehavior : "solid";
+    const expression: MomoExpression =
+      behavior === "danger" ? "Kaget" : behavior === "neutral" ? "Bingung" : "Bangga";
+    return {
+      expression,
+      fog: 0,
+      text: CANVAS_COPY.sticker.reactionLine(formatObjectLabel(stamp.label), behavior),
+    };
   }
   if (phase === "predicting") {
     return { expression: tone.guessMood, fog: tone.fog, text: CANVAS_COPY.momo.predicting };

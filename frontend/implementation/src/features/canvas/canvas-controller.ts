@@ -1,10 +1,16 @@
 import type { DrawingInput } from "@/src/domain/types";
 import type { DrawingSurface } from "@/src/input";
 import { StrokeStore } from "@/src/input/types";
-import { ERASER_RADIUS_PX, GUESS_IDLE_MS } from "@/src/nui/core/constants";
+import {
+  CAM_RENDER_SMOOTH_PASSES,
+  ERASER_RADIUS_PX,
+  GUESS_IDLE_MS,
+  POINTER_RENDER_SMOOTH_PASSES,
+} from "@/src/nui/core/constants";
 import type { InputSample } from "@/src/nui/core/types";
 import * as cr from "./canvas-render";
 import { addDemoSample, type DemoSampleKind } from "./demo-sample";
+import { PointerStrokeSmoother } from "./pointer-stroke-smoother";
 import type {
   CanvasControllerOptions,
   CanvasControllerState,
@@ -33,6 +39,7 @@ export class CanvasController {
   private readonly clock: () => number;
   private readonly stateListeners = new Set<(state: CanvasControllerState) => void>();
   private readonly usedTools = new Set<CanvasToolId>();
+  private readonly pointerSmoother = new PointerStrokeSmoother();
 
   private canvas: HTMLCanvasElement | null = null;
   private activeTool: ActiveBrushTool = "pencil";
@@ -44,6 +51,9 @@ export class CanvasController {
   private erasingActive = false;
   private eraseChanged = false;
   private disposed = false;
+  private renderRafId: number | null = null;
+  private activeMetrics: CanvasSurfaceMetrics | null = null;
+  private lastDrawSource: InputSample["source"] = "mouse";
 
   constructor(options: CanvasControllerOptions = {}) {
     this.store = new StrokeStore();
@@ -74,11 +84,15 @@ export class CanvasController {
   attachCanvas(canvas: HTMLCanvasElement): () => void {
     this.disposed = false;
     this.canvas = canvas;
+    this.activeMetrics = null;
     this.resizeForDpr();
     const stopRo = cr.observeCanvasResize(canvas, () => this.resizeForDpr());
     return () => {
       stopRo();
-      if (this.canvas === canvas) this.canvas = null;
+      if (this.canvas === canvas) {
+        this.canvas = null;
+        this.activeMetrics = null;
+      }
     };
   }
 
@@ -87,6 +101,7 @@ export class CanvasController {
   }
 
   resizeForDpr(): void {
+    this.activeMetrics = null;
     if (this.canvas) cr.syncCanvasDprSize(this.canvas);
     this.render();
   }
@@ -147,20 +162,34 @@ export class CanvasController {
     }
 
     const useNib = this.activeTool === "pencil" && sample.nib !== undefined;
-    const vpX = useNib ? sample.nib!.x : sample.x;
-    const vpY = useNib ? sample.nib!.y : sample.y;
-    const metrics = this.metrics();
-    const pt = cr.viewportToCanvasPoint(vpX, vpY, metrics);
+    const rawX = useNib ? sample.nib!.x : sample.x;
+    const rawY = useNib ? sample.nib!.y : sample.y;
+    const smoothPointer = this.activeTool === "pencil" && sample.source !== "hand" && sample.nib === undefined;
+    const isStart = sample.pinch && !this.prevPinch;
+    const isDrag = sample.pinch && this.prevPinch && this.drawingActive;
+    const vp =
+      smoothPointer && isDrag
+        ? this.pointerSmoother.update(rawX, rawY, sample.t)
+        : { x: rawX, y: rawY };
+    const metrics = this.activeMetrics ?? this.metrics();
 
-    if (sample.pinch && !this.prevPinch) {
-      if (!chrome && this.isInsidePaper(vpX, vpY, metrics)) this.beginInteractivePass(sample, metrics, pt);
+    if (isStart) {
+      const freshMetrics = this.metrics();
+      const freshPt = cr.viewportToCanvasPoint(rawX, rawY, freshMetrics);
+      if (!chrome && this.isInsidePaper(rawX, rawY, freshMetrics)) {
+        this.lastDrawSource = sample.source;
+        this.beginInteractivePass(sample, freshMetrics, freshPt, smoothPointer, rawX, rawY);
+      }
     } else if (sample.pinch && this.prevPinch) {
       if (this.erasingActive) {
-        if (this.store.eraseAt(pt, this.eraserRadiusCanvasPx())) this.eraseChanged = true;
-        this.render();
-      } else if (this.drawingActive) {
-        this.store.addPoint(pt);
-        this.render();
+        const pt = cr.viewportToCanvasPoint(rawX, rawY, metrics);
+        if (this.store.eraseAt(pt, this.eraserRadiusCanvasPx())) {
+          this.eraseChanged = true;
+          this.scheduleRender();
+        }
+      } else if (this.drawingActive && vp !== null) {
+        this.store.addPoint(cr.viewportToCanvasPoint(vp.x, vp.y, metrics));
+        this.scheduleRender();
       }
     } else if (!sample.pinch && this.prevPinch && (this.drawingActive || this.erasingActive)) {
       this.completeStrokeAndReschedule();
@@ -173,7 +202,7 @@ export class CanvasController {
   }
 
   eraserRadiusCanvasPx(): number {
-    return cr.measureEraserCanvasRadius(this.canvas, this.metrics(), this.eraserCssPx);
+    return cr.measureEraserCanvasRadius(this.canvas, this.activeMetrics ?? this.metrics(), this.eraserCssPx);
   }
 
   toDrawingInput(): DrawingInput {
@@ -197,18 +226,50 @@ export class CanvasController {
   }
 
   render(): void {
-    if (this.canvas) cr.paintCanvasStrokes(this.canvas, this.store, this.metrics().dpr);
-    this.opts.onRender?.();
+    this.cancelScheduledRender();
+    this.renderNow();
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.cancelScheduledRender();
+    this.activeMetrics = null;
     this.clearIdleTimer();
     this.stateListeners.clear();
   }
 
+  private renderNow(): void {
+    if (this.canvas) {
+      const smoothPasses =
+        this.lastDrawSource === "hand" ? CAM_RENDER_SMOOTH_PASSES : POINTER_RENDER_SMOOTH_PASSES;
+      cr.paintCanvasStrokes(this.canvas, this.store, (this.activeMetrics ?? this.metrics()).dpr, smoothPasses);
+    }
+    this.opts.onRender?.();
+  }
+
+  private scheduleRender(): void {
+    if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+      this.renderNow();
+      return;
+    }
+    if (this.renderRafId !== null) return;
+    this.renderRafId = window.requestAnimationFrame(() => {
+      this.renderRafId = null;
+      if (!this.disposed) this.renderNow();
+    });
+  }
+
+  private cancelScheduledRender(): void {
+    if (this.renderRafId !== null && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+      window.cancelAnimationFrame(this.renderRafId);
+    }
+    this.renderRafId = null;
+  }
+
   private clearSurface(): void {
+    this.pointerSmoother.reset();
+    this.activeMetrics = null;
     this.store.clear();
     this.clearIdleTimer();
     this.idleReady = false;
@@ -216,15 +277,25 @@ export class CanvasController {
     this.emitState();
   }
 
-  private beginInteractivePass(sample: InputSample, metrics: CanvasSurfaceMetrics, pt: { x: number; y: number }): void {
+  private beginInteractivePass(
+    sample: InputSample,
+    metrics: CanvasSurfaceMetrics,
+    pt: { x: number; y: number },
+    smoothPointer: boolean,
+    rawX: number,
+    rawY: number,
+  ): void {
     this.clearIdleTimer();
     this.idleReady = false;
+    this.activeMetrics = metrics;
+    this.pointerSmoother.reset();
     if (this.activeTool === "eraser") {
       this.erasingActive = true;
       this.store.beginErase();
       this.eraseChanged = this.store.eraseAt(pt, this.eraserRadiusCanvasPx());
     } else {
       this.drawingActive = true;
+      if (smoothPointer) this.pointerSmoother.begin(rawX, rawY, sample.t);
       const seeded = sample.source === "hand" ? this.opts.getNibBridge?.()?.beginNib(sample.t) : undefined;
       cr.seedStrokeStart(this.store, metrics, pt, seeded);
     }
@@ -258,11 +329,15 @@ export class CanvasController {
     }
     if (this.drawingActive) {
       this.drawingActive = false;
+      const endPt = recordUsage ? this.pointerSmoother.finish() : null;
+      if (endPt) this.store.addPoint(cr.viewportToCanvasPoint(endPt.x, endPt.y, this.activeMetrics ?? this.metrics()));
+      else this.pointerSmoother.reset();
       const active = this.store.getStrokes().active;
       const meaningful = active !== null && active.length >= 2;
       this.store.endStroke();
       if (recordUsage && meaningful) this.recordToolUsed("pencil");
     }
+    this.activeMetrics = null;
   }
 
   private recordToolUsed(tool: CanvasToolId): void {

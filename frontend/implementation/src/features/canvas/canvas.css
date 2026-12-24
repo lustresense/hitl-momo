@@ -5,7 +5,7 @@
  */
 
 /* ---------- Kertas & kanvas gambar ---------- */
-[data-ui="style-2"] .sk-wrap { position: absolute; inset: 0; }
+[data-ui="style-2"] .sk-wrap { position: absolute; inset: 0; contain: layout style paint; }
 [data-ui="style-2"] .sk-wrap canvas,
 [data-ui="style-2"] .r83-draw-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair;

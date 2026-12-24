@@ -12,14 +12,20 @@ import {
   ERASER_RADIUS_PX,
   ERASER_STROKE_PX,
 } from "../core/constants";
-import { resolveToolbarSnap } from "../core/toolbar-snap";
-import { detectCursorSurface, isPointInCamPip, type CursorSurfaceKind } from "./cursor-surface";
+import { resolveToolbarSnapCached } from "../core/toolbar-snap";
+import {
+  detectCursorSurfaceFromElement,
+  getCamPipRect,
+  isPointInRect,
+  type CursorSurfaceKind,
+} from "./cursor-surface";
 import { useNui, useNuiStatus } from "./NuiProvider";
 
 /** PLAN Lampiran A & hand.css:18-19 (angka bersumber dari core/constants.ts). */
 export const CURSOR_PENCIL_OFFSET = { x: CURSOR_PENCIL_OFFSET_X, y: CURSOR_PENCIL_OFFSET_Y } as const;
 const HAND_ICON_SIZE_PX = 30;
-const SURFACE_MOVE_STEP_PX = 4;
+const SURFACE_MOVE_STEP_PX = 8;
+const CAM_PIP_CACHE_TTL_MS = 120;
 const ERASER_HALF_PX = ERASER_RADIUS_PX;
 const ERASER_BORDER_PX = ERASER_STROKE_PX;
 const FROZEN_COLOR = "#9a968c";
@@ -40,26 +46,28 @@ export interface CanvasCursorProps {
   global?: boolean;
 }
 
-function isOverChrome(x: number, y: number): boolean {
-  if (typeof document === "undefined" || typeof document.elementFromPoint !== "function") return false;
-  const el = document.elementFromPoint(x, y);
-  return el !== null && el.closest(CHROME_SELECTOR) !== null;
-}
-
 const NON_PAPER_SELECTOR =
   ".nui-target, button, .nb-toolbar, .draw-tools, .tut-tools, .drawing-corner, .mission-pop, .r83-bubble, .r83-guess-ring-host, #cam-pip";
 
-function isOverPaper(x: number, y: number, paper: HTMLElement | null): boolean {
-  if (isPointInCamPip(x, y)) return false;
-  if (resolveToolbarSnap(x, y) !== null) return false;
+function readHitElement(x: number, y: number): Element | null {
+  if (typeof document === "undefined" || typeof document.elementFromPoint !== "function") return null;
+  return document.elementFromPoint(x, y);
+}
+
+function isHitOverPaper(
+  hit: Element | null,
+  inCamPip: boolean,
+  hasSnap: boolean,
+  paper: HTMLElement | null,
+): boolean {
+  if (inCamPip || hasSnap) return false;
   if (typeof document === "undefined" || typeof document.elementFromPoint !== "function") {
     return paper !== null;
   }
-  const el = document.elementFromPoint(x, y);
-  if (!el) return false;
-  if (el.closest(NON_PAPER_SELECTOR)) return false;
-  if (paper) return paper.contains(el);
-  return el.closest(".sk-wrap") !== null;
+  if (!hit) return false;
+  if (hit.closest(NON_PAPER_SELECTOR)) return false;
+  if (paper) return paper.contains(hit);
+  return hit.closest(".sk-wrap") !== null;
 }
 
 /**
@@ -91,6 +99,38 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
 
   useEffect(() => {
     if (!active) return;
+    let cachedPipRect: DOMRect | null = null;
+    let cachedPipAtMs = -Infinity;
+    let lastShown = false;
+    let lastX = Number.NaN;
+    let lastY = Number.NaN;
+    let lastPinched = false;
+    let lastLost = false;
+    let lastOver = false;
+    let lastTool: CanvasToolKind | null = null;
+    let lastSnapSlot: number | null = null;
+    let lastInFrame = false;
+    let lastSource: string | null = null;
+    let lastOwnerActive = false;
+
+    const invalidatePipRect = () => {
+      cachedPipAtMs = -Infinity;
+    };
+    const readCamPipRect = (now: number): DOMRect | null => {
+      if (now - cachedPipAtMs > CAM_PIP_CACHE_TTL_MS) {
+        cachedPipRect = getCamPipRect();
+        cachedPipAtMs = now;
+      }
+      return cachedPipRect;
+    };
+    const onResize = () => {
+      invalidatePipRect();
+      lastX = Number.NaN;
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", onResize, { passive: true });
+    }
+
     const clearHoveredTarget = () => {
       hoveredTargetRef.current?.classList.remove("nui-point-hover");
       hoveredTargetRef.current = null;
@@ -99,7 +139,7 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
       if (handOpenRef.current) handOpenRef.current.style.display = pinched ? "none" : "block";
       if (handPinchRef.current) handPinchRef.current.style.display = pinched ? "block" : "none";
     };
-    const syncSurface = (root: HTMLDivElement, sx: number, sy: number) => {
+    const syncSurface = (root: HTMLDivElement, sx: number, sy: number, hit: Element | null, inCamPip: boolean) => {
       const prevPos = lastSurfacePosRef.current;
       if (
         prevPos &&
@@ -109,8 +149,8 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
         return;
       }
       lastSurfacePosRef.current = { x: sx, y: sy };
-      const next = detectCursorSurface(sx, sy);
-      if (next !== lastSurfaceRef.current || !root.dataset.surface) {
+      const next = detectCursorSurfaceFromElement(hit, inCamPip);
+      if (next !== lastSurfaceRef.current || root.dataset.surface !== next) {
         lastSurfaceRef.current = next;
         root.dataset.surface = next;
       }
@@ -119,44 +159,94 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
       clearHoveredTarget();
       prevSnapSlotRef.current = null;
       lastSurfacePosRef.current = null;
-      root.style.display = "none";
-      root.classList.remove("is-pinch", "is-lost");
-      delete root.dataset.frozen;
-      delete root.dataset.surface;
-      delete root.dataset.toolbarSnap;
+      if (lastShown || root.style.display !== "none") {
+        root.style.display = "none";
+        root.classList.remove("is-pinch", "is-lost");
+        delete root.dataset.frozen;
+        delete root.dataset.surface;
+        delete root.dataset.toolbarSnap;
+      }
+      lastShown = false;
+      lastX = Number.NaN;
+      lastY = Number.NaN;
+      lastPinched = false;
+      lastLost = false;
+      lastOver = false;
+      lastTool = null;
+      lastSnapSlot = null;
     };
     const applyFrame = (frame: ReturnType<typeof controller.getFrame>) => {
       const root = rootRef.current;
       if (!root) return;
-      const paper = paperRef?.current ?? null;
-      const drawingHandNib =
-        frame.source === "hand" && toolRef.current === "pencil" && frame.pinch ? frame.nib : null;
-      let cx = frame.x;
-      let cy = frame.y;
-      let over = false;
+      const rawX = frame.x;
+      const rawY = frame.y;
       const pinched = frame.down || frame.pinch;
       const lost = frame.frozen;
+      const curTool = toolRef.current;
+      const nib = frame.source === "hand" && curTool === "pencil" && frame.pinch ? frame.nib : null;
+      const effX = nib ? nib.x : rawX;
+      const effY = nib ? nib.y : rawY;
+
+      // Fast skip: zero DOM reads/writes when cursor inputs are unchanged from the previous frame.
+      if (
+        effX === lastX &&
+        effY === lastY &&
+        pinched === lastPinched &&
+        lost === lastLost &&
+        curTool === lastTool &&
+        frame.inFrame === lastInFrame &&
+        frame.source === lastSource &&
+        frame.ownerActive === lastOwnerActive
+      ) {
+        return;
+      }
+
+      const now = frame.now;
+      const paper = paperRef?.current ?? null;
+      let cx = rawX;
+      let cy = rawY;
+      let over = false;
 
       if (global) {
         if (!frame.inFrame || frame.source !== "hand" || !frame.ownerActive) {
           hideCursor(root);
+          lastInFrame = frame.inFrame;
+          lastSource = frame.source;
+          lastOwnerActive = frame.ownerActive;
           return;
         }
-        root.style.display = "block";
-        root.style.transform = `translate(${cx}px, ${cy}px)`;
-        root.classList.toggle("is-pinch", pinched);
-        root.classList.toggle("is-lost", lost);
-        if (lost) root.dataset.frozen = "true";
-        else delete root.dataset.frozen;
-        syncSurface(root, cx, cy);
+        const inCamPip = isPointInRect(cx, cy, readCamPipRect(now));
+        const hit = inCamPip ? null : readHitElement(cx, cy);
+        if (!lastShown) {
+          root.style.display = "block";
+          lastShown = true;
+        }
+        root.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+        if (pinched !== lastPinched) root.classList.toggle("is-pinch", pinched);
+        if (lost !== lastLost) {
+          root.classList.toggle("is-lost", lost);
+          if (lost) root.dataset.frozen = "true";
+          else delete root.dataset.frozen;
+        }
+        syncSurface(root, cx, cy, hit, inCamPip);
         if (handRef.current) handRef.current.style.display = "block";
-        syncHandIcon(pinched);
+        if (pinched !== lastPinched) syncHandIcon(pinched);
+        lastX = effX;
+        lastY = effY;
+        lastPinched = pinched;
+        lastLost = lost;
+        lastTool = curTool;
+        lastInFrame = frame.inFrame;
+        lastSource = frame.source;
+        lastOwnerActive = frame.ownerActive;
         return;
       }
 
       const missingHand = frame.source === "hand" && !frame.ownerActive;
       const canSnap = frame.inFrame && !missingHand && (!pinched || prevSnapSlotRef.current !== null);
-      const snap = canSnap ? resolveToolbarSnap(cx, cy, prevSnapSlotRef.current) : null;
+      const snap = canSnap ? resolveToolbarSnapCached(cx, cy, prevSnapSlotRef.current) : null;
+      let hitEl: Element | null = null;
+      let hitInCamPip = false;
 
       if (frame.inFrame && !missingHand) {
         if (snap) {
@@ -164,35 +254,66 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
           cx = snap.snapPoint.x;
           cy = snap.snapPoint.y;
           over = false;
+          hitEl = snap.buttonEl;
         } else {
           prevSnapSlotRef.current = null;
-          if (drawingHandNib !== null && isOverPaper(drawingHandNib.x, drawingHandNib.y, paper)) {
-            cx = drawingHandNib.x;
-            cy = drawingHandNib.y;
-            over = true;
+          const pipRect = readCamPipRect(now);
+          if (nib !== null) {
+            const nibInPip = isPointInRect(nib.x, nib.y, pipRect);
+            const nibHit = nibInPip ? null : readHitElement(nib.x, nib.y);
+            if (isHitOverPaper(nibHit, nibInPip, false, paper)) {
+              cx = nib.x;
+              cy = nib.y;
+              over = true;
+              hitEl = nibHit;
+              hitInCamPip = nibInPip;
+            } else {
+              hitInCamPip = isPointInRect(cx, cy, pipRect);
+              hitEl = hitInCamPip ? null : readHitElement(cx, cy);
+              over = isHitOverPaper(hitEl, hitInCamPip, false, paper);
+            }
           } else {
-            over = isOverPaper(cx, cy, paper);
+            hitInCamPip = isPointInRect(cx, cy, pipRect);
+            hitEl = hitInCamPip ? null : readHitElement(cx, cy);
+            over = isHitOverPaper(hitEl, hitInCamPip, false, paper);
           }
         }
       } else {
         prevSnapSlotRef.current = null;
       }
-      if (!frame.inFrame || missingHand || (!snap && frame.source !== "hand" && isOverChrome(cx, cy))) {
+
+      if (
+        !frame.inFrame ||
+        missingHand ||
+        (!snap && frame.source !== "hand" && hitEl !== null && hitEl.closest(CHROME_SELECTOR) !== null)
+      ) {
         hideCursor(root);
+        lastInFrame = frame.inFrame;
+        lastSource = frame.source;
+        lastOwnerActive = frame.ownerActive;
         return;
       }
 
-      root.style.display = "block";
-      root.style.transform = `translate(${cx}px, ${cy}px)`;
-      root.classList.toggle("is-pinch", pinched);
-      root.classList.toggle("is-lost", lost);
-      if (lost) root.dataset.frozen = "true";
-      else delete root.dataset.frozen;
-      if (snap) root.dataset.toolbarSnap = String(snap.slotIndex);
-      else delete root.dataset.toolbarSnap;
+      if (!lastShown) {
+        root.style.display = "block";
+        lastShown = true;
+      }
+      root.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (pinched !== lastPinched) root.classList.toggle("is-pinch", pinched);
+      if (lost !== lastLost) {
+        root.classList.toggle("is-lost", lost);
+        if (lost) root.dataset.frozen = "true";
+        else delete root.dataset.frozen;
+      }
+      const nextSnapSlot = snap ? snap.slotIndex : null;
+      if (nextSnapSlot !== lastSnapSlot) {
+        if (nextSnapSlot !== null) root.dataset.toolbarSnap = String(nextSnapSlot);
+        else delete root.dataset.toolbarSnap;
+        lastSnapSlot = nextSnapSlot;
+      }
 
       if (over) {
-        clearHoveredTarget();
+        if (hoveredTargetRef.current) clearHoveredTarget();
       } else if (snap) {
         const el = snap.buttonEl;
         if (el !== hoveredTargetRef.current) {
@@ -200,45 +321,64 @@ export function CanvasCursor({ tool = "pencil", paperRef, testId = "r83-canvas-c
           el.classList.add("nui-point-hover");
           hoveredTargetRef.current = el;
         }
-      } else if (typeof document !== "undefined" && typeof document.elementFromPoint === "function") {
-        const el = document.elementFromPoint(cx, cy)?.closest<HTMLElement>('.nui-target[data-nui="D"]') ?? null;
+      } else if (hitEl) {
+        const el = hitEl.closest<HTMLElement>('.nui-target[data-nui="D"]') ?? null;
         if (el !== hoveredTargetRef.current) {
           hoveredTargetRef.current?.classList.remove("nui-point-hover");
           el?.classList.add("nui-point-hover");
           hoveredTargetRef.current = el;
         }
-      } else {
+      } else if (hoveredTargetRef.current) {
         clearHoveredTarget();
       }
 
-      const isEraser = toolRef.current === "eraser";
-      if (handRef.current) handRef.current.style.display = over ? "none" : "block";
+      const isEraser = curTool === "eraser";
+      if (handRef.current && (over !== lastOver || !lastTool)) {
+        handRef.current.style.display = over ? "none" : "block";
+      }
       if (!over) {
-        syncSurface(root, cx, cy);
-        syncHandIcon(pinched);
-      } else {
+        syncSurface(root, cx, cy, hitEl, hitInCamPip);
+        if (pinched !== lastPinched || over !== lastOver || !lastTool) syncHandIcon(pinched);
+      } else if (root.dataset.surface) {
         delete root.dataset.surface;
       }
       if (pencilRef.current) {
         pencilRef.current.style.display = over && !isEraser ? "block" : "none";
-        pencilRef.current.style.color = lost ? FROZEN_COLOR : INK_COLOR;
-        pencilRef.current.style.opacity = lost ? FROZEN_OPACITY : "1";
+        if (lost !== lastLost || !lastTool) {
+          pencilRef.current.style.color = lost ? FROZEN_COLOR : INK_COLOR;
+          pencilRef.current.style.opacity = lost ? FROZEN_OPACITY : "1";
+        }
       }
       if (eraserRef.current) {
         eraserRef.current.style.display = over && isEraser ? "grid" : "none";
-        eraserRef.current.style.borderStyle = pinched ? "solid" : "dashed";
-        eraserRef.current.style.borderColor = lost
-          ? FROZEN_COLOR
-          : pinched
-            ? "var(--nb-orange, #ef7a37)"
-            : INK_COLOR;
-        eraserRef.current.style.color = lost ? FROZEN_COLOR : INK_COLOR;
-        eraserRef.current.style.opacity = lost ? FROZEN_OPACITY : "1";
+        if (pinched !== lastPinched || lost !== lastLost || !lastTool) {
+          eraserRef.current.style.borderStyle = pinched ? "solid" : "dashed";
+          eraserRef.current.style.borderColor = lost
+            ? FROZEN_COLOR
+            : pinched
+              ? "var(--nb-orange, #ef7a37)"
+              : INK_COLOR;
+          eraserRef.current.style.color = lost ? FROZEN_COLOR : INK_COLOR;
+          eraserRef.current.style.opacity = lost ? FROZEN_OPACITY : "1";
+        }
       }
+
+      lastX = effX;
+      lastY = effY;
+      lastPinched = pinched;
+      lastLost = lost;
+      lastOver = over;
+      lastTool = curTool;
+      lastInFrame = frame.inFrame;
+      lastSource = frame.source;
+      lastOwnerActive = frame.ownerActive;
     };
     const unsub = controller.subscribeFrame(applyFrame);
     applyFrame(controller.getFrame());
     return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("resize", onResize);
+      }
       unsub();
       clearHoveredTarget();
     };

@@ -72,19 +72,25 @@ function readElementVisualRgb(el: Element): Rgba | null {
  * across paper, green toolbars/bubbles, orange ribbons/tools, and dark camera PIP without heavy shadows.
  */
 /** `#cam-pip` uses `pointer-events: none`, so `elementFromPoint` passes through to paper behind it. */
-export function isPointInCamPip(x: number, y: number): boolean {
-  if (typeof document === "undefined") return false;
+export function getCamPipRect(): DOMRect | null {
+  if (typeof document === "undefined") return null;
   const pip = document.getElementById("cam-pip");
-  if (!pip || typeof pip.getBoundingClientRect !== "function") return false;
+  if (!pip || typeof pip.getBoundingClientRect !== "function") return null;
   const rect = pip.getBoundingClientRect();
-  if (rect.width <= 0 || rect.height <= 0) return false;
+  return rect.width > 0 && rect.height > 0 ? rect : null;
+}
+
+export function isPointInRect(x: number, y: number, rect: DOMRect | null): boolean {
+  if (!rect || rect.width <= 0 || rect.height <= 0) return false;
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
 
-export function detectCursorSurface(x: number, y: number): CursorSurfaceKind {
-  if (isPointInCamPip(x, y)) return "dark";
-  if (typeof document === "undefined" || typeof document.elementFromPoint !== "function") return "light";
-  const hit = document.elementFromPoint(x, y);
+export function isPointInCamPip(x: number, y: number): boolean {
+  return isPointInRect(x, y, getCamPipRect());
+}
+
+export function detectCursorSurfaceFromElement(hit: Element | null, inCamPip = false): CursorSurfaceKind {
+  if (inCamPip) return "dark";
   if (!hit) return "light";
   if (hit.closest("#cam-pip")) return "dark";
 
@@ -95,4 +101,10 @@ export function detectCursorSurface(x: number, y: number): CursorSurfaceKind {
     cur = cur.parentElement;
   }
   return "light";
+}
+
+export function detectCursorSurface(x: number, y: number): CursorSurfaceKind {
+  if (isPointInCamPip(x, y)) return "dark";
+  if (typeof document === "undefined" || typeof document.elementFromPoint !== "function") return "light";
+  return detectCursorSurfaceFromElement(document.elementFromPoint(x, y), false);
 }

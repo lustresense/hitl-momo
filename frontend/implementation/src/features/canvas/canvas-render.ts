@@ -155,7 +155,39 @@ export function computeDrawingViewportRect(store: StrokeStore, m: CanvasSurfaceM
   return { left, top, right, bottom, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
 }
 
-export function paintCanvasStrokes(canvas: HTMLCanvasElement, store: StrokeStore, dpr: number): void {
+function laplacianPass(s: RawStroke, weight: number): RawStroke {
+  const out: StrokePoint[] = new Array(s.length);
+  out[0] = s[0]!;
+  for (let i = 1; i < s.length - 1; i++) {
+    const a = s[i - 1]!;
+    const b = s[i]!;
+    const c = s[i + 1]!;
+    out[i] = {
+      x: b.x + weight * ((a.x + c.x) * 0.5 - b.x),
+      y: b.y + weight * ((a.y + c.y) * 0.5 - b.y),
+    };
+  }
+  out[s.length - 1] = s[s.length - 1]!;
+  return out;
+}
+
+/** Zero-lag shrink-free Taubin smoothing (endpoints pinned; StrokeStore stays untouched). */
+function smoothForPaint(s: RawStroke, passes: number): RawStroke {
+  if (s.length < 4 || passes <= 0) return s;
+  let cur = s;
+  for (let p = 0; p < passes; p++) {
+    cur = laplacianPass(cur, 0.5);
+    cur = laplacianPass(cur, -0.52);
+  }
+  return cur;
+}
+
+export function paintCanvasStrokes(
+  canvas: HTMLCanvasElement,
+  store: StrokeStore,
+  dpr: number,
+  smoothPasses = 3,
+): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -169,8 +201,9 @@ export function paintCanvasStrokes(canvas: HTMLCanvasElement, store: StrokeStore
   const all = active ? [...completed, active] : completed;
   canvas.dataset.strokeCount = String(completed.length + (active ? 1 : 0));
 
-  for (const s of all) {
-    if (s.length === 0) continue;
+  for (const raw of all) {
+    if (raw.length === 0) continue;
+    const s = smoothForPaint(raw, smoothPasses);
     ctx.beginPath();
     const p0 = s[0]!;
     ctx.moveTo(p0.x, p0.y);

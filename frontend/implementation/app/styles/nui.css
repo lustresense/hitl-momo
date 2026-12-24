@@ -178,6 +178,7 @@ html.hand-live [data-ui="style-2"] #gate button:disabled,
   z-index: 10000;
   pointer-events: none;
   display: none;
+  will-change: transform;
 }
 
 [data-ui="style-2"] #hand-cursor .hc-ring {

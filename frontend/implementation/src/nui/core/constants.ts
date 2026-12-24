@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Konstanta paritas r8.3 (PLAN Lampiran A & §5.3.4 R1).
  * Sumber sandbox: proto-html/r83/shared/hand.js, hand.css, ui.js, lc.js,
  * kartu/kartu.js, level/{canvas,place,stamp}.js, onboarding/cam/index.html.
@@ -117,9 +117,17 @@ export const R1_ANCHOR_LANDMARK = 5;
 export const R1_COMPUTE_WIDTH_PX = 1280;
 export const R1_ONE_EURO_MIN_CUTOFF = 1.2;
 export const R1_ONE_EURO_BETA = 0.025;
-/** Saat mencubit, filter tetap lebih halus dari terbuka agar garis lurus rapi, namun tetap gesit. */
+/** Responsif saat mencubit (lag ~13 px @20fps); kehalusan visual 3x ditangani Taubin zero-delay di renderer. */
 export const R1_ONE_EURO_BETA_PINCH = 0.018;
-export const R1_ONE_EURO_MIN_CUTOFF_PINCH = 1.0;
+export const R1_ONE_EURO_MIN_CUTOFF_PINCH = 1.2;
+/** Render-time Taubin smoothing pass count (zero lag, zero shrink): cam 3x, pointer 8x. */
+export const CAM_RENDER_SMOOTH_PASSES = 3;
+export const POINTER_RENDER_SMOOTH_PASSES = 8;
+/** Low-delay mouse/touch stabilizer (lag ~12 px @600px/s, circR ~37.9/40); visual 8x smoothing runs in renderer. */
+export const POINTER_STROKE_ONE_EURO_MIN_CUTOFF = 0.9;
+export const POINTER_STROKE_ONE_EURO_BETA = 0.006;
+export const POINTER_STROKE_CHASE_TAU_MS = 6;
+export const POINTER_STROKE_MIN_DIST_PX = 8;
 /** A palm moving farther than this (fraction of frame width) in one frame is a tracking glitch, not the hand. */
 export const R1_OUTLIER_JUMP = 0.12;
 /** At most this many glitch frames in a row are skipped; after that the new position is trusted. */
@@ -127,7 +135,7 @@ export const R1_OUTLIER_MAX_SKIP = 2;
 export const R1_ONE_EURO_D_CUTOFF = 1.0;
 export const R1_DEADZONE_PX = 4;
 export const R1_CONTROL_BOX = { x0: 0.12, x1: 0.88, y0: 0.1, y1: 0.8 } as const;
-export const R1_DISPLAY_TAU_MS = 35;
+export const R1_DISPLAY_TAU_MS = 16;
 /** Pinch thresholds on the 3D (tilt-robust) thumb-index / palm ratio. 0.3 missed real pinches (Dias 2026-12-10). */
 export const R1_PINCH_ENTER_R = 0.34;
 export const R1_PINCH_HOLD_R = 0.42;
@@ -145,7 +153,7 @@ export const R1_T_GAP_MEDIAN_MULT = 3;
 export const R1_REACQUIRE_OPEN_FRAMES = 2;
 export const R1_NIB_LANDMARK = 8;
 export const R1_NIB_ONE_EURO_MIN_CUTOFF = 1.2;
-export const R1_NIB_ONE_EURO_BETA = 0.022;
+export const R1_NIB_ONE_EURO_BETA = 0.02;
 export const R1_NIB_ROLLBACK_MS = 200;
 export const R1_TARGET_MIN_PX = 64;
 export const R1_TARGET_GAP_PX = 24;

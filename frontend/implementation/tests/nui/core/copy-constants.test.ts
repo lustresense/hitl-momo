@@ -148,7 +148,7 @@ describe("Lampiran A & R1 parity constants", () => {
     ]);
     expect(R1_DEADZONE_PX).toBe(4);
     expect(R1_CONTROL_BOX).toEqual({ x0: 0.12, x1: 0.88, y0: 0.1, y1: 0.8 });
-    expect(R1_DISPLAY_TAU_MS).toBe(35);
+    expect(R1_DISPLAY_TAU_MS).toBe(16);
     expect([
       R1_PINCH_ENTER_R,
       R1_PINCH_HOLD_R,
@@ -161,7 +161,7 @@ describe("Lampiran A & R1 parity constants", () => {
     ]);
     expect([R1_T_GAP_MIN_MS, R1_T_GAP_MAX_MS, R1_REACQUIRE_OPEN_FRAMES]).toEqual([250, 500, 2]);
     expect([R1_TARGET_MIN_PX, R1_TARGET_GAP_PX, R1_STICKY_HOVER_PAD_PX]).toEqual([64, 24, 24]);
-    expect([R1_NIB_LANDMARK, R1_NIB_ONE_EURO_MIN_CUTOFF, R1_NIB_ONE_EURO_BETA]).toEqual([8, 1.2, 0.022]);
+    expect([R1_NIB_LANDMARK, R1_NIB_ONE_EURO_MIN_CUTOFF, R1_NIB_ONE_EURO_BETA]).toEqual([8, 1.2, 0.02]);
   });
 
   it("re-exports single-source R1 constants in sources/hand/* without drift (SEDANG-5)", () => {

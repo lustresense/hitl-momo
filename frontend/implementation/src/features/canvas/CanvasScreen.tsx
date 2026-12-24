@@ -245,9 +245,11 @@ export function CanvasScreen({
       if (quietTimer !== null) { window.clearTimeout(quietTimer); quietTimer = null; }
       setQuietWhileDrawing(false);
     };
+    let lastEvadeCheckAt = 0;
     const maybeEvade = (px: number, py: number) => {
       const now = performance.now();
-      if (now - lastEvadeAtRef.current < 480) return;
+      if (now - lastEvadeAtRef.current < 480 || now - lastEvadeCheckAt < 180) return;
+      lastEvadeCheckAt = now;
       const mHandle = momoRef.current;
       if (!mHandle) return;
       const mRect = poseRect(mHandle.pose(), mHandle.base());

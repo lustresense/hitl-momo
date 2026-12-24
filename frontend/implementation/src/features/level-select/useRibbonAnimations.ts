@@ -158,7 +158,7 @@ export function useRibbonAnimations({
 
       const sheet = rootRef.current?.querySelector<HTMLElement>(".bm-sheet") ?? rootRef.current;
       const shade = rootRef.current?.querySelector<HTMLElement>(".bm-turn-shade") ?? null;
-      const momoEl = rootRef.current?.querySelector<HTMLElement>(".r83-momo") ?? null;
+      const momoEl = rootRef.current?.querySelector<HTMLElement>(".s2-momo") ?? null;
       const otherSlots = rootRef.current
         ? Array.from(rootRef.current.querySelectorAll<HTMLElement>(".bm-slot")).filter(
             (slot) => !slot.contains(refs.btn),

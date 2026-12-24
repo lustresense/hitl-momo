@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.18-alpha | 2026-12-24 | Perbaikan | `(0.40.18-alpha)` |
 | 0.40.17-alpha | 2026-12-22 | Perbaikan | `(0.40.17-alpha)` |
 | 0.40.16-alpha | 2026-12-21 | Perbaikan | `(0.40.16-alpha)` |
 | 0.40.15-alpha | 2026-12-21 | Perbaikan | `(0.40.15-alpha)` |
@@ -171,6 +172,20 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.18-alpha — 2026-12-24 — Perbaikan
+
+**Sumber:** Owner 2026-12-24 / paket sketchbook-style-2 (momo-style-2.patch)
+
+**Perubahan:**
+- Pasang momo-style-2.patch: tampilan Momo tanpa outline (warna ditanam di SVG momo-engine.ts dan DreamLoader.tsx, hapus tinta #2E0D06/#380C02), pisahkan app/styles/momo-character.css sebagai pemilik tunggal filter/bayangan Momo, ganti .r83-momo -> .s2-momo di sumber dan tes, tambah guard test tests/features/shared/momo-style-2.test.ts.
+- Tambah acuan tunggal docs/design/VISUAL-STYLE.md dan docs/design/MOMO.md lalu silang-rujuk di AGENTS.md, contexts/can/AGENTS.md, frontend/implementation/AGENTS.md, frontend/implementation/DESIGN.md, ARCHITECTURE_ACTUAL.md, README.md, NOW.md, contexts/can/NOW.md, dan contexts/can/SESSION_HANDOFF.md.
+
+**Commit:** commit berjudul `(0.40.18-alpha)`
+
+**Bukti:** typecheck 0 error; vitest 4/4 suite (25/25 tes: momo-style-2, paper-overlay, hand-reacquire-alert, ending-screen); next build 29/29 (NEXT_PUBLIC_TEST_HOOKS=0); full suite, e2e/, dan kamera fisik NOT_TESTED
 
 ---
 

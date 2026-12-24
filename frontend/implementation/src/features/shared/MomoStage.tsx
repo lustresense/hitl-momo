@@ -381,7 +381,7 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
   return (
     <div
       ref={hostRef}
-      className={`r83-momo${className ? ` ${className}` : ""}`}
+      className={`s2-momo${className ? ` ${className}` : ""}`}
       data-anchor={alertActive ? "top" : at}
       data-hand-alert={alertActive ? "true" : undefined}
       aria-hidden={!visibleNow || undefined}

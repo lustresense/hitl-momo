@@ -838,33 +838,42 @@ export function DreamLoader({
         </svg>
 
         <svg ref={momoRef} id="dr-momo" className="dream-momo" style={{ transform: "translate3d(calc(50vw - 88px), calc(40vh - 100px), 0)" }} viewBox="0 0 1389 2058" role="img" aria-label="Momo terbang di mimpi">
+          <defs>
+            <linearGradient id="dr-gb" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0" stopColor="#e3f4d2" />
+              <stop offset="0.5" stopColor="#bfe0a1" />
+              <stop offset="1" stopColor="#9ccb78" />
+            </linearGradient>
+            <linearGradient id="dr-gw" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#f0925a" />
+              <stop offset="0.55" stopColor="#e4551b" />
+              <stop offset="1" stopColor="#c9481a" />
+            </linearGradient>
+          </defs>
           <g ref={momoGroupRef} id="dr-mg">
             <g ref={tailGroupRef} id="dr-tail">
-              <path d={M.tail} fill="#2e0d06" />
-              <path d={M.bow} fill="#2e0d06" />
+              <path d={M.tail} fill="#305817" />
+              <path d={M.bow} fill="#305817" />
             </g>
             <g ref={wingLRef} id="dr-wl">
-              <path d={M.flapL} fill="#2e0d06" />
-              <path d={M.o12} fill="#e4551b" />
+              <path d={M.o12} fill="url(#dr-gw)" stroke="url(#dr-gw)" strokeWidth={46} strokeLinejoin="round" />
             </g>
             <g ref={wingRRef} id="dr-wr">
-              <path d={M.flapR} fill="#2e0d06" />
-              <path d={M.o11} fill="#e4551b" />
+              <path d={M.o11} fill="url(#dr-gw)" stroke="url(#dr-gw)" strokeWidth={46} strokeLinejoin="round" />
             </g>
             <g>
-              <path d={M.body} fill="#2e0d06" />
-              <path d={M.green} fill="#b5da93" />
-              <path d={M.w9} fill="#e4551b" />
-              <path d={M.w10} fill="#e4551b" />
-              <path d={M.d3} fill="#e4551b" />
-              <path d={M.d4} fill="#e4551b" />
+              <path d={M.green} fill="url(#dr-gb)" />
+              <path d={M.w9} fill="url(#dr-gw)" stroke="url(#dr-gw)" strokeWidth={46} strokeLinejoin="round" />
+              <path d={M.w10} fill="url(#dr-gw)" stroke="url(#dr-gw)" strokeWidth={46} strokeLinejoin="round" />
+              <path d={M.d3} fill="url(#dr-gw)" />
+              <path d={M.d4} fill="url(#dr-gw)" />
             </g>
             <g transform="translate(0, -34)">
-              <path d={M.eyeLp} fill="#380c02" />
+              <path d={M.eyeLp} fill="#305817" />
               <path d={M.eyeLh} fill="#fff" transform="translate(0, -8)" />
-              <path d={M.eyeRp} fill="#380c02" />
+              <path d={M.eyeRp} fill="#305817" />
               <path d={M.eyeRh} fill="#fff" transform="translate(0, -8)" />
-              <path d={M.mouth} fill="#380c02" transform="translate(0, 14)" />
+              <path d={M.mouth} fill="#305817" transform="translate(0, 14)" />
             </g>
           </g>
         </svg>

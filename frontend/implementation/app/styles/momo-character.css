@@ -1,0 +1,19 @@
+/*
+ * Style 2.0: tampilan karakter Momo (paper cutout, tanpa outline).
+ * SATU-SATUNYA file CSS yang boleh mengatur tampilan Momo.
+ * Warna ditanam di SVG (momo-engine.ts dan DreamLoader.tsx), jadi di sini hanya bayangan.
+ * Dilarang menimpa fill/stroke Momo dari CSS. Lihat docs/design/MOMO.md.
+ */
+[data-ui="style-2"] .s2-momo,
+[data-ui="style-2"] #momo {
+  filter: drop-shadow(0 6px 10px rgba(30, 60, 15, .28));
+}
+
+[data-ui="style-2"] .s2-momo[data-flying="true"] {
+  filter: drop-shadow(0 6px 8px rgba(30, 60, 15, .26));
+  will-change: transform;
+}
+
+[data-ui="style-2"] #dr-momo {
+  filter: drop-shadow(0 2px 2px rgba(30, 60, 15, .40)) drop-shadow(0 12px 14px rgba(30, 60, 15, .30));
+}

@@ -27,7 +27,8 @@ Untuk menjalankan atau memigrasikan DEV, baca `README.md` dan `SETUP.md` sebelum
 |---|---|
 | CAN policy and product | `contexts/can/AGENTS.md` → `SOUL.md` → `DECISIONS.md` → `SOURCE_OF_TRUTH.md` |
 | CAN active work | `contexts/can/NOW.md`, `REVISIONS.md`, `project/OWNER_MANDATES.md`, `WORKING_CONTEXT.md`, `PROJECT_MEMORY.md`, `SESSION_HANDOFF.md` |
-| CAN engineering | `frontend/implementation/AGENTS.md`, `docs/execution/ARCHITECTURE_ACTUAL.md`, `RUN_GUIDE.md`, actual source/tests and relevant handoffs |
+| CAN engineering | `frontend/implementation/AGENTS.md`, `frontend/implementation/DESIGN.md`, `frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md`, `RUN_GUIDE.md`, actual source/tests and relevant handoffs |
+| Visual Style & Momo (Style 2.0) | `docs/design/VISUAL-STYLE.md`, `docs/design/MOMO.md`, `frontend/implementation/DESIGN.md`, `frontend/implementation/app/styles/momo-character.css`, `frontend/implementation/tests/features/shared/momo-style-2.test.ts` |
 | CAN team/rules | `contexts/can/docs/team/TEAM_OPERATING_MODEL.md`, `ROLE_PROTOCOL.md`, `contexts/can/.agents/rules/*.md` and task-relevant `contexts/can/.agents/skills/*/SKILL.md` |
 | DIAS | `contexts/dias/AGENTS.md`, `contexts/dias/README.md`, `contexts/dias/NOW.md`, owner-specific source/tests |
 | Shared | `README.md`, `NOW.md`, `docs/architecture/README.md`, `contracts/README.md`, `contracts/API_INVENTORY.md` |
@@ -47,4 +48,4 @@ Canonical paths in this table are relative to repository root. Documents are **r
 
 ## Frontend Style 2.0 single-source rule
 
-- `frontend/implementation/` uses **Style 2.0** (`[data-ui="style-2"]`, Sketchbook Universe paper-cutout design system; `D-20261217-01`) as its sole official UI, stylesheet layer (`app/styles/200-style2-fonts.css`..`204-style2-momo.css` + zero-overlap feature CSS), and programmatic kite Momo mascot (`src/components/momo/MomoAvatar.tsx`, `momo-engine.ts`, `momo-art.ts`, `momo-wing.ts`). Do not layer legacy styles (neobrutalism, `110-r83-*`, `lc.css`, `bold.css`), cross-file CSS overrides, feature-flag forks, static placeholder Momo assets, or donor archive snapshots back into `frontend/implementation/` or `docs/history/dias/frontend-implementation-donor/`.
+- `frontend/implementation/` uses **Style 2.0** (`[data-ui="style-2"]`, Sketchbook Universe paper-cutout; `D-20261217-01`) as its sole official UI. Before any visual or mascot work read [docs/design/VISUAL-STYLE.md](docs/design/VISUAL-STYLE.md) and [docs/design/MOMO.md](docs/design/MOMO.md). Momo has no outline, its colors live in the SVG, and only `app/styles/momo-character.css` styles its appearance. Do not layer legacy styles, cross-file CSS overrides, feature-flag forks, static Momo assets, or history snapshots back into `frontend/implementation/`.

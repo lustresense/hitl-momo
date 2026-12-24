@@ -1,14 +1,15 @@
 /*
  * Global styles for Sketchbook Universe (Style 2.0).
  * Imported in deterministic cascade order so Next.js 14 css-loader bundles
- * all 6 partials cleanly (reset -> fonts -> tokens -> surfaces -> nui -> momo -> thinman).
- * See contexts/can/DECISIONS.md (D-20261217-01) for design history.
+ * all 7 partials cleanly (fonts -> tokens -> surfaces -> nui -> momo -> momo-character -> thinman).
+ * See docs/design/VISUAL-STYLE.md, docs/design/MOMO.md, and contexts/can/DECISIONS.md (D-20261217-01).
  */
 @import "./styles/fonts.css";
 @import "./styles/tokens.css";
 @import "./styles/surfaces.css";
 @import "./styles/nui.css";
 @import "./styles/momo.css";
+@import "./styles/momo-character.css";
 @import "./styles/thinman.css";
 
 * {

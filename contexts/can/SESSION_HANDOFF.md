@@ -1,3 +1,12 @@
+# CAN Agent Session Checkpoint — 2026-12-24 (`0.40.18-alpha`, branch `dev-can`)
+
+- Basis `dev-can` (`78dfdaea`, sebelumnya `ujang-monorepo`), dinaikkan via `scripts/bump_version.py` ke **`0.40.18-alpha`** (`ok 0.40.18-alpha`).
+- **Yang masuk:** `momo-style-2.patch` (Momo tanpa outline, warna tertanam di SVG, `app/styles/momo-character.css` sebagai pemilik tunggal tampilan Momo, `.r83-momo` → `.s2-momo`, guard test `tests/features/shared/momo-style-2.test.ts`), plus `docs/design/VISUAL-STYLE.md` & `docs/design/MOMO.md` yang saling dirujuk oleh `AGENTS.md`, `contexts/can/AGENTS.md`, `frontend/implementation/AGENTS.md`, `frontend/implementation/DESIGN.md`, `ARCHITECTURE_ACTUAL.md`, `README.md`, `NOW.md`, dan `contexts/can/NOW.md`.
+- **Bukti:** `npm run typecheck` (0 error), Vitest terkait `4/4` suite (`25/25` lulus), `NEXT_PUBLIC_TEST_HOOKS=0 npm run build` (`29/29` halaman statis). **Belum diuji:** full Vitest suite, `e2e/`, screenshot visual & kamera fisik (`NOT_TESTED`).
+- **Langkah berikutnya:** uji visual screenshot Momo (bandingkan cover/loader/gameplay) dan jalankan full suite/`e2e/` bila diperlukan.
+
+---
+
 # CAN Agent Session Checkpoint — 2026-12-20 (`0.40.0-alpha`, branch `feat/sketchbook-stages-v2`, STATIC_ONLY — belum build/push)
 
 - Repo kerja sandbox berbasis clone `ujang-monorepo` (`0d1c820`, `0.39.1-alpha`); `ujang-monorepo` dan `main` tidak disentuh. Seluruh 5 fase integrasi Style 2.0 Sketchbook Stages & Ending Danau di-commit lokal pada branch **`feat/sketchbook-stages-v2`** (`0.40.0-alpha` via `scripts/bump_version.py --check` = `ok 0.40.0-alpha`).

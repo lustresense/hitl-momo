@@ -58,7 +58,7 @@ describe("Unified single-Momo top-center hand reacquire alert", () => {
       </NuiProvider>,
     );
 
-    expect(document.querySelectorAll(".r83-momo")).toHaveLength(1);
+    expect(document.querySelectorAll(".s2-momo")).toHaveLength(1);
     expect(document.querySelectorAll(".r83-bubble")).toHaveLength(1);
     expect(document.querySelector('[data-testid="r83-hand-reacquire-nudge"]')).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("Gambar tangga dulu ya");
@@ -72,14 +72,14 @@ describe("Unified single-Momo top-center hand reacquire alert", () => {
 
     // Before debounce elapsed -> stays normal
     act(() => { vi.advanceTimersByTime(HAND_REACQUIRE_DEBOUNCE_MS - 50); });
-    expect(document.querySelector(".r83-momo")?.getAttribute("data-anchor")).toBe("corner");
+    expect(document.querySelector(".s2-momo")?.getAttribute("data-anchor")).toBe("corner");
 
     // After debounce -> same single Momo + bubble switch to top-center alert
     act(() => { vi.advanceTimersByTime(100); });
-    expect(document.querySelectorAll(".r83-momo")).toHaveLength(1);
+    expect(document.querySelectorAll(".s2-momo")).toHaveLength(1);
     expect(document.querySelectorAll(".r83-bubble")).toHaveLength(1);
-    expect(document.querySelector(".r83-momo")?.getAttribute("data-anchor")).toBe("top");
-    expect(document.querySelector(".r83-momo")?.getAttribute("data-hand-alert")).toBe("true");
+    expect(document.querySelector(".s2-momo")?.getAttribute("data-anchor")).toBe("top");
+    expect(document.querySelector(".s2-momo")?.getAttribute("data-hand-alert")).toBe("true");
     const bubble = screen.getByRole("status");
     expect(bubble.getAttribute("data-side")).toBe("down");
     expect(bubble.getAttribute("data-anchor")).toBe("top");
@@ -91,8 +91,8 @@ describe("Unified single-Momo top-center hand reacquire alert", () => {
       detector.emit({ t: now, videoWidth: 1280, videoHeight: 720, hands: [] });
       ctrl?.stepNow(now);
     });
-    expect(document.querySelector(".r83-momo")?.getAttribute("data-anchor")).toBe("corner");
-    expect(document.querySelector(".r83-momo")?.getAttribute("data-hand-alert")).toBeNull();
+    expect(document.querySelector(".s2-momo")?.getAttribute("data-anchor")).toBe("corner");
+    expect(document.querySelector(".s2-momo")?.getAttribute("data-hand-alert")).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("Gambar tangga dulu ya");
   });
 });

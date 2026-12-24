@@ -4,11 +4,6 @@
  */
 
 /* ---------- Fullscreen app & scene containers ---------- */
-[data-ui="style-2"] .r83-momo,
-[data-ui="style-2"] #momo {
-  filter: drop-shadow(0 8px 14px rgba(34, 20, 13, 0.24)) drop-shadow(0 2px 4px rgba(34, 20, 13, 0.14));
-}
-
 [data-ui="style-2"] #app {
   position: fixed;
   inset: 0;
@@ -430,7 +425,7 @@
 }
 
 /* ---------- layout.css:38-48 + Style 2.0*/
-[data-ui="style-2"] .r83-momo,
+[data-ui="style-2"] .s2-momo,
 [data-ui="style-2"] #momo {
   position: fixed;
   left: 0;
@@ -440,7 +435,7 @@
   transform-origin: 0 0;
 }
 
-[data-ui="style-2"] .r83-momo svg,
+[data-ui="style-2"] .s2-momo svg,
 [data-ui="style-2"] #momo svg {
   width: 100%;
   height: 100%;
@@ -449,18 +444,18 @@
   shape-rendering: geometricPrecision;
 }
 
-[data-ui="style-2"] .r83-momo .cL,
-[data-ui="style-2"] .r83-momo .cR,
+[data-ui="style-2"] .s2-momo .cL,
+[data-ui="style-2"] .s2-momo .cR,
 [data-ui="style-2"] #momo .cL,
 [data-ui="style-2"] #momo .cR {
   vector-effect: none;
   stroke-linecap: round;
 }
 
-[data-ui="style-2"] .r83-momo .root,
-[data-ui="style-2"] .r83-momo .tA,
-[data-ui="style-2"] .r83-momo .fL,
-[data-ui="style-2"] .r83-momo .fR,
+[data-ui="style-2"] .s2-momo .root,
+[data-ui="style-2"] .s2-momo .tA,
+[data-ui="style-2"] .s2-momo .fL,
+[data-ui="style-2"] .s2-momo .fR,
 [data-ui="style-2"] #momo .root,
 [data-ui="style-2"] #momo .tA,
 [data-ui="style-2"] #momo .fL,

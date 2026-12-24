@@ -89,7 +89,7 @@ export function usePinnedRingPosition(
       const pipEl = document.getElementById("cam-pip");
       const bubbleEl = bubbleRef?.current?.element() ?? null;
       const tutCardEl = document.querySelector(".tut-card.is-open .tut-back");
-      const momoEl = document.querySelector(".r83-momo");
+      const momoEl = document.querySelector(".s2-momo");
       const avoid = [
         measureLiveRect(hintEl),
         measureLiveRect(skipEl),

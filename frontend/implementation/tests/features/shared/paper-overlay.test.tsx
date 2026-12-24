@@ -231,59 +231,35 @@ describe("r8.3 fonts & CSS performance guardrails", () => {
 });
 
 describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => {
-  it("BERAT-5: MomoStage uses .r83-momo without inline zIndex override and matches Style 2.0 SVG selectors", () => {
+  it("BERAT-5: MomoStage uses .s2-momo without inline zIndex override and renders the outline-free Style 2.0 Momo", () => {
     const { container } = render(
       <ScreenFrame>
         <MomoStage expression="Tenang" />
       </ScreenFrame>,
     );
 
-    const momo = container.querySelector<HTMLDivElement>('[data-ui="style-2"] .r83-momo');
+    const momo = container.querySelector<HTMLDivElement>('[data-ui="style-2"] .s2-momo');
     expect(momo).not.toBeNull();
-    expect(container.querySelector(".r83-momo-stage")).toBeNull();
+    expect(container.querySelector(".s2-momo-stage")).toBeNull();
     expect(momo?.style.zIndex).toBe("");
     expect(momo?.style.position).toBe("fixed");
     expect(momo?.style.pointerEvents).toBe("none");
 
-    // Verify real MomoEngine SVG elements match the 112/114 CSS selectors
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .root > path[fill="#2E0D06" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fL > path[fill="#2E0D06" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fR > path[fill="#2E0D06" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .tA path').length).toBeGreaterThanOrEqual(3);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .tA circle').length).toBeGreaterThanOrEqual(2);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .bow path')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo path[fill="#B2DB8E" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo path[fill="#E4551B" i]')).toHaveLength(6);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(3)')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .root > path[fill="#E4551B" i]:nth-of-type(4)')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fL > path[fill="#E4551B" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .fR > path[fill="#E4551B" i]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .cL')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo .cR')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo [stroke="#2E0D06" i]').length).toBeGreaterThan(0);
-    expect(container.querySelectorAll('[data-ui="style-2"] .r83-momo [stroke="#380C02" i]').length).toBeGreaterThan(0);
+    // Warna ditanam di SVG: tidak ada tinta gelap lama dan tidak ada CSS tambalan
+    const svg = momo?.querySelector("svg")?.outerHTML ?? "";
+    expect(svg).not.toMatch(/#2e0d06|#380c02/i);
+    expect(svg).toContain('fill="#305817"');
+    expect(container.querySelectorAll('[data-ui="style-2"] .s2-momo .tA circle').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('[data-ui="style-2"] .s2-momo .bow path')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .s2-momo .cL')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-ui="style-2"] .s2-momo .cR')).toHaveLength(1);
 
-    const paperCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/surfaces.css"), "utf8");
     const momoCss = fs.readFileSync(path.join(ROOT_DIR, "app/styles/momo.css"), "utf8");
 
-    // Preserve existing sandbox selectors & add MomoEngine selectors
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .root > path[fill="#2E0D06" i]');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .fL > path[fill="#2E0D06" i]');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .fR > path[fill="#2E0D06" i]');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .tA path');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo .bow path');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo path[fill="#B2DB8E" i]');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo path[fill="#b5da93" i]');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo path[fill="#E4551B" i]');
-    expect(paperCss).toContain('[data-ui="style-2"] .r83-momo [stroke="#2E0D06" i]');
-    expect(paperCss).toContain("fill: url(#lc-body) #b5da93;");
-    expect(paperCss).toContain("fill: url(#lc-wing) #e4551b;");
-    expect(paperCss).toContain("stroke: url(#lc-wing) #e4551b;");
-
-    expect(momoCss).toMatch(/\[data-ui="style-2"\] \.r83-momo,\s*\[data-ui="style-2"\] #momo\s*\{[^}]*z-index:\s*30;/);
-    expect(momoCss).toContain('[data-ui="style-2"] .r83-momo .cL');
-    expect(momoCss).toContain('[data-ui="style-2"] .r83-momo .cR');
-    expect(momoCss).toContain('[data-ui="style-2"] .r83-momo .root');
+    expect(momoCss).toMatch(/\[data-ui="style-2"\] \.s2-momo,\s*\[data-ui="style-2"\] #momo\s*\{[^}]*z-index:\s*30;/);
+    expect(momoCss).toContain('[data-ui="style-2"] .s2-momo .cL');
+    expect(momoCss).toContain('[data-ui="style-2"] .s2-momo .cR');
+    expect(momoCss).toContain('[data-ui="style-2"] .s2-momo .root');
   });
 
   it("SEDANG-2: momo.css defines [data-side=\"down\"]::after, .is-visible, .has-extra, and .r83-bubble__extra", () => {

@@ -1,34 +1,35 @@
 # Actual architecture (derived from source, not from proposals)
 
-> Documentation baseline: **0.40.9-alpha** (`feat/sketchbook-stages-v2`, `STATIC_ONLY`).
+> Documentation baseline: **0.40.18-alpha** (`dev-can`).
+> Acuan visual & maskot: [`docs/design/VISUAL-STYLE.md`](../../../../docs/design/VISUAL-STYLE.md), [`docs/design/MOMO.md`](../../../../docs/design/MOMO.md), [`frontend/implementation/DESIGN.md`](../../DESIGN.md).
 
-## Style 2.0 Canonical Architecture (0.40.9-alpha)
+## Style 2.0 Canonical Architecture (0.40.18-alpha)
 
 | Layer | Canonical Path | Responsibility |
 |---|---|---|
-| Routing & Global CSS | `app/*`, `app/globals.css`, `app/styles/{fonts,tokens,surfaces,nui,momo,thinman}.css` | Next.js static export routes + deterministic CSS Cascade Layers (`@layer reset, fonts, tokens, surfaces, nui, momo, thinman`), 100% scoped to `[data-ui="style-2"]` |
+| Routing & Global CSS | `app/*`, `app/globals.css`, `app/styles/{fonts,tokens,surfaces,nui,momo,momo-character,thinman}.css` | Next.js static export routes + deterministic CSS import order (7 partials), 100% scoped to `[data-ui="style-2"]`. Momo appearance (`filter` / drop-shadow) owned only by `momo-character.css`; position/size/bubble in `momo.css` |
 | App Shell & State | `src/app/{SketchbookApp,SketchbookShell,CameraDock,routes,route-guard,state-machine,camera-monitor,hand-detector-bridge,hand-worker-warmup}.*`, `src/app/hooks/*` | Shell orchestration, route guards, camera/worker lifecycle, session & flow hooks (`useAppState`, `useFlow`, `useCameraLifecycle`, `useClassroomSession`, `useLevelSession`, `useRouteState`) |
-| Feature Screens | `src/features/{cover,tutorial,level-select,world,canvas,ending,shared}/*` | Self-contained screen modules: WebP Style 2.0 cutouts (`SketchbookStageLayer`), clouds & Level 3 smoke (`shared/`), Ending Danau (`ParachuteScene`, `PondScene`, `pond-timeline` via safe `DOMParser`), consolidated types/helpers (`PageEdgeWalkers`, `ending-types`, `tutorial-*`) |
-| Characters & UI | `src/components/momo/*`, `src/components/thinman/*`, `src/components/onboarding/DreamLoader.*`, `src/components/ui/*` | Programmatic kite Momo (`momo-art.ts` preserved) + pure HTML/CSS Dual-Version Thinman (`ThinmanRig`: Sketchbook & Alive + modular GSAP `thinman-controller.ts`) |
+| Feature Screens | `src/features/{cover,tutorial,level-select,world,canvas,ending,shared}/*` | Self-contained screen modules: WebP Style 2.0 cutouts (`SketchbookStageLayer`), clouds & Level 3 smoke (`shared/`), Ending Danau (`ParachuteScene`, `PondScene`, `pond-timeline` via safe `DOMParser`), `MomoStage` (`.s2-momo`), `SpeechBubble`, `SkipBar`, `PaperOverlay` |
+| Characters & UI | `src/components/momo/*`, `src/components/thinman/*`, `src/components/onboarding/DreamLoader.*`, `src/components/ui/*` | Programmatic outline-free kite Momo (`momo-art.ts`, `momo-engine.ts`, `momo-wing.ts`, `MomoAvatar.tsx`, colors baked in SVG; guarded by `tests/features/shared/momo-style-2.test.ts`) + pure HTML/CSS Dual-Version Thinman (`ThinmanRig`: Sketchbook & Alive + modular GSAP `thinman-controller.ts`) |
 | Game Engine | `src/game/*`, `src/game/runtime/*`, `src/game/character/*` | KAPLAY runtime, 16:9 `stage-geometry.ts` (800x450), placement rules, collision/physics, character bridge |
 | NUI & Runtime Engine | `src/nui/{core,react,sources,runtime,dev}/*` | Pointer/hand NUI framework (non-cam free click + visible cursor; `cursor: none` only on `html.hand-live`) + promoted shared runtime (`worker/`, `vision/`, `tracking/`, `storage/`, `gesture/`, `lab-camera.ts`); zero inverted `src/app/` -> `nui-lab/` dependencies |
 | NUI Lab UI | `src/components/nui-lab/{NuiLabPage.*,panels,core,tasks}/*` | Lab calibration UI & analytics consuming `src/nui/runtime/` |
 | Domain & Backend | `src/domain/*`, `src/api/*`, `src/prediction/*`, `src/events/*`, `src/config/*` | HITL decision/behavior resolvers, localized copy, classroom/submission clients, Top-3 prediction provider, telemetry sinks |
 | Runtime Assets | `public/assets/stages/*.webp` (10), `public/fonts/*.woff2` (2), `public/mediapipe/*`, `public/models/*` | Clean Style 2.0 WebP stage/cloud/parachute assets (zero EXIF/XMP), self-hosted fonts, MediaPipe WASM & gesture models |
 
-## UI r8.3 (baseline 0.32.1-alpha) — tampilan bawaan
+## UI Style 2.0 (sebelumnya r8.3) — tampilan tunggal aktif
 
-Identitas aktif: `src/components/onboarding/DreamLoader.tsx` → `src/app/hooks/useR83AppState.ts` → `R83SketchbookShell.tsx` (`skipNameStep`). Provider STT di `src/features/cover/name/providers/stt-lab.ts` masih stub; route eksternal DEV bukan dependency produk (D-20261126-03). Keputusan -04/-05/-06 membedakan onboarding aktif, lab/legacy dan tiga tingkat interaksi. Perilaku ring baru adalah desain disetujui, bukan klaim implementasi. Tools kanvas tetap; webcam fisik NOT_TESTED.
+Identitas aktif: `src/components/onboarding/DreamLoader.tsx` → `src/app/hooks/useAppState.ts` → `SketchbookShell.tsx`. Provider STT di `src/features/cover/name/providers/stt-lab.ts` masih stub; route eksternal DEV bukan dependency produk (D-20261126-03). Keputusan -04/-05/-06 membedakan onboarding aktif, lab/legacy dan tiga tingkat interaksi. Perilaku ring baru adalah desain disetujui, bukan klaim implementasi. Tools kanvas tetap; webcam fisik NOT_TESTED.
 | Bagian | File | Tugas |
 |---|---|---|
-| Pemilih tampilan | `src/app/SketchbookApp.tsx` -> `src/app/R83SketchbookShell.tsx`, `next.config.mjs` | UI r8.3 tunggal; flag `NEXT_PUBLIC_UI_R83` & shell lama telah dihapus (`0.34.0-alpha`) |
-| Shell dan state | `src/app/R83SketchbookShell.tsx`, `src/app/hooks/useR83AppState.ts` | rute, sesi kelas (nama panggilan), serah terima antar layar |
+| Pemilih tampilan | `src/app/SketchbookApp.tsx` -> `src/app/SketchbookShell.tsx`, `next.config.mjs` | UI Style 2.0 tunggal; flag `NEXT_PUBLIC_UI_R83` & shell lama telah dihapus (`0.34.0-alpha`) |
+| Shell dan state | `src/app/SketchbookShell.tsx`, `src/app/hooks/useAppState.ts` | rute, sesi kelas (nama panggilan), serah terima antar layar |
 | Layar | `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}` | satu folder per layar |
 | Input tangan | `src/nui/` | cubit, tarik, joystick, cincin |
-| Lewati | `src/features/shared/R83SkipBar.tsx`, `src/config/skip-button.ts` | satu bilah per adegan, Alt+Q; saklar: admin > bawaan build |
+| Lewati | `src/features/shared/SkipBar.tsx`, `src/config/skip-button.ts` | satu bilah per adegan, Alt+Q; saklar: admin > bawaan build |
 | Data hasil skip | `src/app/hooks/useLevelSession.ts` | percobaan yang disentuh "Lewati" tidak dikirim |
 
-Bagian di bawah ini merangkum modul r8.3 aktif dan lapisan bersama (domain, prediksi, events, runtime game). Setelah `/onboarding/cam` (`CoverScreen`) membuka buku, alur langsung masuk ke `/onboarding/card` (`TutorialScreen`); `NameStep`/`stt-lab` di sampul telah dihapus (`0.34.0-alpha`).
+Bagian di bawah ini merangkum modul aktif dan lapisan bersama (domain, prediksi, events, runtime game). Setelah `/onboarding/cam` (`CoverScreen`) membuka buku, alur langsung masuk ke `/onboarding/card` (`TutorialScreen`); `NameStep`/`stt-lab` di sampul telah dihapus (`0.34.0-alpha`).
 
 Static-export Next.js 14 app (no server code) + React 18 + KAPLAY 3001 (gameplay canvas only) + `@mediapipe/tasks-vision` (hand input). Everything partner-specific is a client adapter.
 
@@ -42,7 +43,7 @@ Static-export Next.js 14 app (no server code) + React 18 + KAPLAY 3001 (gameplay
 | Prediction | `src/prediction/*` | `PredictionProvider` interface, `MockPredictionProvider` (default, MOCK), `PartnerHttpProvider` (adapter), strict `validation.ts`, provenance |
 | Events | `src/events/*`, `src/domain/events.ts` | envelope (+ids, schema `draft-0`), console / ring-buffer / HTTP-batch sinks; HTTP off unless `NEXT_PUBLIC_EVENT_ENDPOINT` |
 | Game runtime | `src/game/*`, `src/game/runtime/*` (`kaplay-runtime.ts` is a facade) | stage geometry (L1 gap, L2 vertical/2 objects, L3 hazard), KAPLAY runtime, placement rules, sketch renderer (student strokes → object sprite), Character A, `JumpAssist` (coyote/buffer 100 ms) |
-| UI | `src/app/R83SketchbookShell.tsx`, `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}/*`, `src/components/onboarding/DreamLoader.tsx`, `app/styles/110..114-r83-*.css` | layar r8.3 tunggal, animated Momo (`components/momo/*`), NUI (`src/nui/`), design system |
+| UI | `src/app/SketchbookShell.tsx`, `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}/*`, `src/components/onboarding/DreamLoader.tsx`, `app/styles/{fonts,tokens,surfaces,nui,momo,momo-character,thinman}.css` | layar Style 2.0 tunggal, outline-free animated Momo (`components/momo/*`), NUI (`src/nui/`), design system (`docs/design/VISUAL-STYLE.md`, `docs/design/MOMO.md`) |
 | Config | `src/config/env.ts` | `NEXT_PUBLIC_*` getters + provider factory (never falls back from a broken partner config to MOCK) |
 
 ## Data flow

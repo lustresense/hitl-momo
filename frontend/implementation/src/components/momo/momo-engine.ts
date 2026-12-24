@@ -19,7 +19,8 @@ type Num = Record<string, number>;
 type Reaction = [number, number, Record<string, number | number[]>, string?];
 interface Spec { f: Num; m: Num; re: Reaction[] }
 
-const INK = "#2E0D06";
+/** Hijau tua gaya paper cutout (70% #3e771a + 30% #111111). Tidak ada tinta cokelat/hitam. */
+const INK = "#305817";
 /** Artwork height in SVG units (viewBox 1389 x 2058). */
 export const MOMO_ART_HEIGHT = 2058;
 /** width / height of the artwork. */
@@ -44,27 +45,30 @@ function reducedMotionFactor(): number {
 }
 
 function momoSVG(id: string): string {
-  const ml = `fill="none" stroke="#380C02" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"`;
-  const bk = `fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
-  const o = 'fill="#E4551B"';
+  const ml = `fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"`;
+  const bk = `fill="${INK}"`;
+  const o = `fill="url(#${id}gw)"`;
+  const edge = `${o} stroke="url(#${id}gw)" stroke-width="46" stroke-linejoin="round"`;
+  const stop = (list: Array<[number, string]>) => list.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join("");
+  const grads = `<linearGradient id="${id}gb" x1="0.2" y1="0" x2="0.8" y2="1">${stop([[0, "#e3f4d2"], [0.5, "#bfe0a1"], [1, "#9ccb78"]])}</linearGradient><linearGradient id="${id}gw" x1="0" y1="0" x2="1" y2="1">${stop([[0, "#f0925a"], [0.55, "#e4551b"], [1, "#c9481a"]])}</linearGradient>`;
   const [b, c] = [J.j1, J.j2];
   const clip = (n: string, y0: number, y1: number) => `<clipPath id="${id}${n}"><rect x="-50" y="${y0}" width="1500" height="${y1 - y0}"/></clipPath>`;
   const tail = (n: string) => `<path ${bk} clip-path="url(#${id}${n})" d="${M.tail}"/>`;
   const line = `fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"`;
-  const drop = 'fill="#CDEBF5" stroke="#2E0D06" stroke-width="9" stroke-linejoin="round"';
-  return `<svg viewBox="0 0 1389 2058" role="img" aria-label="Momo"><defs>${clip("a", 0, b[1])}${clip("b", b[1], c[1])}${clip("c", c[1], 2200)}<clipPath id="${id}L"><rect class="lidL" x="0" y="506" width="1400" height="120"/></clipPath><clipPath id="${id}R"><rect class="lidR" x="0" y="506" width="1400" height="120"/></clipPath></defs>
+  const drop = `fill="#CDEBF5" stroke="${INK}" stroke-width="9" stroke-linejoin="round"`;
+  return `<svg viewBox="0 0 1389 2058" role="img" aria-label="Momo"><defs>${grads}${clip("a", 0, b[1])}${clip("b", b[1], c[1])}${clip("c", c[1], 2200)}<clipPath id="${id}L"><rect class="lidL" x="0" y="506" width="1400" height="120"/></clipPath><clipPath id="${id}R"><rect class="lidR" x="0" y="506" width="1400" height="120"/></clipPath></defs>
   <g class="root">
    <g class="tA">${tail("a")}<circle cx="${b[0]}" cy="${b[1]}" r="${J.r}" fill="${INK}"/><g class="tB">${tail("b")}<circle cx="${c[0]}" cy="${c[1]}" r="${J.r}" fill="${INK}"/><g class="tC">${tail("c")}</g></g></g>
    <g class="bow"><path ${bk} d="${M.bow}"/></g>
-   <g class="fL"><path ${bk} d="${M.flapL}"/><path ${o} d="${M.o12}"/></g><g class="fR"><path ${bk} d="${M.flapR}"/><path ${o} d="${M.o11}"/></g>
-   <path ${bk} d="${M.body}"/><path fill="#B2DB8E" d="${M.green}"/>
-   <path ${o} d="${M.w9}"/><path ${o} d="${M.w10}"/><path ${o} d="${M.d3}"/><path ${o} d="${M.d4}"/>
+   <g class="fL"><path ${edge} d="${M.o12}"/></g><g class="fR"><path ${edge} d="${M.o11}"/></g>
+   <path fill="url(#${id}gb)" d="${M.green}"/>
+   <path ${edge} d="${M.w9}"/><path ${edge} d="${M.w10}"/><path ${o} d="${M.d3}"/><path ${o} d="${M.d4}"/>
    <path class="brL" ${line} d="M472 480Q522 446 572 480"/><path class="brR" ${line} d="M817 480Q867 446 917 480"/>
-   <path class="mS" fill="#380C02" d="${M.mouth}"/><path class="mF" opacity="0" ${ml} d="M620 712H770"/><path class="mK" opacity="0" ${ml} d="M595 752Q695 660 795 752"/><path class="mW" opacity="0" ${ml} d="M600 724Q647.5 690 695 724T790 724"/>
-   <ellipse class="mO" cx="695" cy="716" rx="40" ry="50" fill="#380C02"/>
-   <g class="mY" opacity="0"><ellipse cx="695" cy="710" rx="97" ry="116" fill="#380C02"/><ellipse cx="695" cy="766" rx="53" ry="27" fill="#E4551B"/></g>
-   <g class="mD"><path fill="#380C02" d="M585 662Q695 650 805 662Q800 775 695 775Q590 775 585 662Z"/><ellipse cx="695" cy="754" rx="42" ry="19" fill="#E4551B"/></g>
-   <g class="eL"><g clip-path="url(#${id}L)"><path fill="#380C02" d="${M.eyeLp}"/><path fill="#FEFEFE" d="${M.eyeLh}"/></g><path class="cL" opacity="0" ${ml} d="M470 566Q522 600 574 566"/></g><g class="eR"><g clip-path="url(#${id}R)"><path fill="#380C02" d="${M.eyeRp}"/><path fill="#FEFEFE" d="${M.eyeRh}"/></g><path class="cR" opacity="0" ${ml} d="M815 566Q867 600 919 566"/></g>
+   <path class="mS" fill="${INK}" d="${M.mouth}"/><path class="mF" opacity="0" ${ml} d="M620 712H770"/><path class="mK" opacity="0" ${ml} d="M595 752Q695 660 795 752"/><path class="mW" opacity="0" ${ml} d="M600 724Q647.5 690 695 724T790 724"/>
+   <ellipse class="mO" cx="695" cy="716" rx="40" ry="50" fill="${INK}"/>
+   <g class="mY" opacity="0"><ellipse cx="695" cy="710" rx="97" ry="116" fill="${INK}"/><ellipse cx="695" cy="766" rx="53" ry="27" fill="#E4551B"/></g>
+   <g class="mD"><path fill="${INK}" d="M585 662Q695 650 805 662Q800 775 695 775Q590 775 585 662Z"/><ellipse cx="695" cy="754" rx="42" ry="19" fill="#E4551B"/></g>
+   <g class="eL"><g clip-path="url(#${id}L)"><path fill="${INK}" d="${M.eyeLp}"/><path fill="#FEFEFE" d="${M.eyeLh}"/></g><path class="cL" opacity="0" ${ml} d="M470 566Q522 600 574 566"/></g><g class="eR"><g clip-path="url(#${id}R)"><path fill="${INK}" d="${M.eyeRp}"/><path fill="#FEFEFE" d="${M.eyeRh}"/></g><path class="cR" opacity="0" ${ml} d="M815 566Q867 600 919 566"/></g>
    <g class="tear"><g class="tearI"><path ${drop} d="M500 650Q474 700 500 724Q526 700 500 650Z"/></g></g>
    <g class="sweat"><g class="sweatI"><path ${drop} d="M905 392Q885 430 905 450Q925 430 905 392Z"/></g></g>
    <g class="fog" opacity="0" pointer-events="none"><g class="fogI">${FOG_PUFFS}</g></g>
@@ -74,7 +78,7 @@ function momoSVG(id: string): string {
 /** Kabut Penghapus (R14): soft eraser-dust puffs drawn over Momo's face. Paper white with a thin ink edge. */
 const FOG_PUFFS = [
   [600, 590, 190, 120], [800, 570, 210, 130], [700, 680, 260, 120], [500, 680, 140, 90], [900, 690, 150, 90],
-].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#F4F1EA" stroke="#2E0D06" stroke-width="10" stroke-dasharray="40 30" opacity="0.92"/>`).join("");
+].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#F4F1EA" stroke="${INK}" stroke-width="10" stroke-dasharray="40 30" opacity="0.92"/>`).join("");
 
 /** Clamp a fog level to 0..1. */
 export function clampFog(v: number): number {

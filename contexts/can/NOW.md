@@ -1,5 +1,10 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-12-24 — Pembersihan Momo Style 2.0 & Silang-Rujuk Dokumen (`0.40.18-alpha`, branch `dev-can`)
+- **Momo & CSS single-owner (`momo-style-2.patch`):** dipasang bersih di atas `78dfdaea`. Tampilan Momo tanpa outline dengan warna tertanam di SVG (`momo-engine.ts`, `DreamLoader.tsx`), `app/styles/momo-character.css` satu-satunya pemilik `filter`/bayangan Momo, `app/styles/momo.css` khusus posisi/ukuran/balon, seluruh referensi kode/tes `.r83-momo` diganti menjadi `.s2-momo`, dan guard test `tests/features/shared/momo-style-2.test.ts` ditambahkan.
+- **Dokumentasi saling merujuk:** `docs/design/VISUAL-STYLE.md` & `docs/design/MOMO.md` menjadi acuan tunggal dan terhubung ke `AGENTS.md`, `contexts/can/AGENTS.md`, `frontend/implementation/AGENTS.md`, `frontend/implementation/DESIGN.md`, `ARCHITECTURE_ACTUAL.md`, `README.md`, `NOW.md`, dan `SESSION_HANDOFF.md`. `app/globals.css` dikoreksi menjadi 7 partial.
+- **Bukti (`0.40.18-alpha`):** `bump_version.py --check` (`ok 0.40.18-alpha`), `npm run typecheck` (0 error), Vitest `4/4` suite (`25/25` lulus), `NEXT_PUBLIC_TEST_HOOKS=0 npm run build` (`29/29` halaman statis). Full Vitest suite, `e2e/`, screenshot visual & kamera fisik: `NOT_TESTED`.
+
 ## 2026-12-22 — 13 Revisi UX, Transisi, Performa, & Routing dari Video Review Owner (`0.40.17-alpha`, branch `ujang-monorepo`)
 - **Onboarding & Transisi (`SketchbookShell.tsx`, `DreamLoader.tsx`, `routes.ts`, `useAppState.ts`, `app/onboarding/page.tsx`, `useRibbonShelf.ts`, `useIntroTimeline.ts`, `WorldScreen.tsx`):**
   1. Morph `DreamLoader -> CoverScreen` kini menempel ke `#gate` kiri (`showCover` tetap mounted saat `isLoadRoute`, fallback mengarah kiri).

@@ -1,40 +1,42 @@
 # Sketchbook Universe — Official Style 2.0 Design System
 
-> Documentation baseline: **0.39.1-alpha** (docs-only; implementation baseline `0.39.0-alpha`, source `e784c36`).
+> Documentation baseline: **0.40.18-alpha** (`dev-can`).
+> **Single source of truth:** Baca [**docs/design/VISUAL-STYLE.md**](../../docs/design/VISUAL-STYLE.md) dan [**docs/design/MOMO.md**](../../docs/design/MOMO.md) sebelum mengubah UI, CSS, `DreamLoader`, atau Momo. Bila dokumen berbeda dengan kode aktual, **kode yang menang** lalu dokumen diperbarui.
 
-This document describes the active **Style 2.0** visual system used by `frontend/implementation/`.
-For historical context on earlier explorations (Style 1.0, transitional `r8.3` / neobrutalist base, and external interaction references), see `contexts/can/DECISIONS.md` (`D-20261217-01`).
+Dokumen ini adalah ringkasan cepat arsitektur Style 2.0 di `frontend/implementation/` yang merujuk langsung ke dua acuan kanonik di root repo. Untuk riwayat keputusan penamaan (`D-20261217-01`), lihat [`contexts/can/DECISIONS.md`](../../contexts/can/DECISIONS.md).
 
-## Visual Identity (Style 2.0)
-- **Theme:** Tactile paper-cutout sketchbook (warm cream dot-grid paper, authentic cover fiber texture, soft warm drop-shadows, borderless cutout surfaces, sage-leaf & warm orange accents).
+## Visual Identity (ringkas — detail di `docs/design/VISUAL-STYLE.md`)
+- **Tema:** Buku sketsa potongan kertas berwarna (hangat, bersih, ramah anak, tanpa border terlihat pada permukaan UI, bayangan lembut paper-cutout).
 - **Scope Attribute:** `[data-ui="style-2"]`
-- **Fonts:** Self-hosted in `public/fonts/` and declared in `app/styles/200-style2-fonts.css`:
-  - Display / hero headings: `Bowlby One` (`BowlbyOne-Regular.woff2`)
-  - Body / UI copy & panel headings: `Hanken Grotesk` (`HankenGrotesk-Variable.woff2`)
-- **Core Tokens (`app/styles/201-style2-tokens.css` & `app/styles/202-style2-surfaces.css`):**
-  - Paper surface: `#fffaf0` (`--nb-paper`), `#f7f5ea` (`--paper`), `#ffffff` (`--lc-pill`)
-  - Ink: `#111111` (`--nb-ink` / `--lc-ink`), `#23211d` (`--ink`)
-  - Primary accent: `#ef7a37` (`--nb-orange`), `#df6930` (`--orange`), `#ba4c10` (`--nb-orange-deep`)
-  - Secondary sage/leaf: `#c8d9a4` (`--nb-leaf`), `#eff3db` (`--nb-leaf-soft`), `#4a8c1f` (`--green-strong`)
-  - Paper-cutout shadows: `--lc-sh`, `--lc-sh-sm`
+- **Fonts (`app/styles/fonts.css`, self-hosted di `public/fonts/`):** `Bowlby One` (`--font-head`) dan `Hanken Grotesk` (`--font-body`, 400–900).
+- **Tokens (`app/styles/tokens.css`):** warna kertas (`--nb-paper`, `--nb-bg`), tinta (`--nb-ink`), oranye (`--nb-orange`, `--nb-orange-press`, `--nb-orange-deep`), hijau (`--nb-green`, `--nb-green-press`, `--nb-leaf`, `--nb-leaf-soft`, `--lc-deep-green`), kuning (`--nb-yellow`), langit (`--nb-sky`), bahaya (`--nb-danger`).
+- **Permukaan & bayangan (`app/styles/surfaces.css`):** `.nb-btn`, `--lc-sh`, `--lc-sh-sm`, `--su-paper-texture`.
 
-## Canonical Architecture
-- **Entry Shell:** `src/app/SketchbookApp.tsx` -> `src/app/R83SketchbookShell.tsx` (`data-ui="style-2"`)
-- **Screens & Co-located CSS:** `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}/`
-- **Official Momo Mascot (DO NOT use static `public/assets/momo.svg`):**
-  - `src/components/momo/MomoAvatar.tsx`
-  - `src/components/momo/momo-engine.ts` (GSAP + dynamic SVG `viewBox="0 0 1389 2058"`)
-  - `src/components/momo/momo-art.ts` (official kite paths & tail joints)
-  - `src/components/momo/momo-wing.ts`
-  - Style 2.0 paper-cutout skin: `app/styles/202-style2-surfaces.css` §12 + `src/features/shared/PaperOverlay.tsx`
-  - Stage & speech bubble: `src/features/shared/MomoStage.tsx`, `src/features/shared/R83Bubble.tsx`
-- **Global Shared Stylesheets (`app/globals.css`):**
-  - `app/styles/200-style2-fonts.css`
-  - `app/styles/201-style2-tokens.css`
-  - `app/styles/202-style2-surfaces.css`
-  - `app/styles/203-style2-nui.css`
-  - `app/styles/204-style2-momo.css`
+## Canonical Architecture (File Aktual)
+- **Entry Shell:** `src/app/SketchbookApp.tsx` → `src/app/SketchbookShell.tsx` (`data-ui="style-2"`)
+- **Screens & Colocated CSS:** `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}/`
+- **Momo Mascot (detail wajib di `docs/design/MOMO.md`):**
+  - `src/components/momo/MomoAvatar.tsx`, `momo-engine.ts`, `momo-art.ts`, `momo-wing.ts` (layang-layang SVG `viewBox="0 0 1389 2058"`, **tanpa outline**, warna ditanam di SVG — tanpa `#2E0D06` / `#380C02`).
+  - Wrapper & balon: `src/features/shared/MomoStage.tsx` (class `.s2-momo`, bukan `.r83-momo`) dan `src/features/shared/SpeechBubble.tsx`.
+  - Pengecualian loader: `src/components/onboarding/DreamLoader.tsx` (warna harus identik).
+  - Penjaga otomatis: `tests/features/shared/momo-style-2.test.ts`.
+- **Global Shared Stylesheets (`app/globals.css`, urutan cascade deterministik):**
+  1. `app/styles/fonts.css` — font self-hosted
+  2. `app/styles/tokens.css` — token warna, ruang, gerak
+  3. `app/styles/surfaces.css` — permukaan UI bersama (tombol, kartu, overlay kertas)
+  4. `app/styles/nui.css` — tampilan kursor & cincin NUI
+  5. `app/styles/momo.css` — **hanya** posisi, ukuran, dan balon Momo (`.s2-momo`, `#momo`)
+  6. `app/styles/momo-character.css` — **satu-satunya** file CSS yang boleh mengatur tampilan/bayangan (`filter`) Momo
+  7. `app/styles/thinman.css` — gaya karakter Thinman (Dual-Version Sketchbook & Alive)
 
 ## Rules
-- **Single-Layer Style 2.0 (No Legacy Neobrutalist Fallbacks):** Never re-introduce hard ink-border / offset-shadow neobrutalist base rules or `:where(...)` override layers. Edit the canonical Style 2.0 stylesheets directly.
-- **Performance Guardrails:** No live fullscreen SVG `<filter>`, no `mix-blend-mode` on fullscreen overlays, no new `backdrop-filter`.
+- **Replace, Don't Layer:** Jangan menumpuk override CSS, feature flag gaya, atau varian maskot lama (`110-r83-*`, `200-style2-*`, `r83-momo`, neobrutalisme).
+- **Zero CSS Patching on Momo:** Dilarang menimpa `fill`, `stroke`, atau `filter` Momo di luar `app/styles/momo-character.css`.
+- **Performance Guardrails:** Hindari live fullscreen SVG `<filter>`, `mix-blend-mode` pada overlay fullscreen, dan `backdrop-filter` baru.
+
+## Dokumen Terkait
+- [`docs/design/VISUAL-STYLE.md`](../../docs/design/VISUAL-STYLE.md) — spesifikasi penuh Style 2.0
+- [`docs/design/MOMO.md`](../../docs/design/MOMO.md) — rig, fisika, 22 ekspresi, dan resep adegan Momo
+- [`frontend/implementation/AGENTS.md`](AGENTS.md) — SOP implementasi frontend CAN
+- [`frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md`](docs/execution/ARCHITECTURE_ACTUAL.md) — arsitektur aktual kode
+- [`AGENTS.md`](../../AGENTS.md) — aturan root & routing lintas-owner

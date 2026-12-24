@@ -119,7 +119,7 @@ describe("EndingScreen & BackToCoverRing (r8.3 5 fase penutup)", () => {
     expect(chute.style.left).toMatch(/%$/);
     expect(chute.style.top).toMatch(/%$/);
     // Momo starts directly at the corner anchor without clipping or stray origin jump.
-    const momo = frame.querySelector<HTMLElement>(".r83-momo");
+    const momo = frame.querySelector<HTMLElement>(".s2-momo");
     expect(momo?.getAttribute("data-anchor")).toBe("corner");
     expect(screen.getByText(ENDING_COPY.payung.launchLine)).toBeDefined();
     expect(onChoose).not.toHaveBeenCalled();

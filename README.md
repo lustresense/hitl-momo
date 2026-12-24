@@ -157,7 +157,7 @@ docker compose up -d --build   # BELUM DIUJI: lingkungan pengujian tidak punya d
 
 ## Kontrol interaksi game (Style 2.0)
 
-Baseline aktif `0.39.0-alpha` (**Style 2.0** `[data-ui="style-2"]` sebagai sistem visual & UI tunggal tanpa legacy neobrutalism/override; riwayat penamaan fase awal dicatat di [DECISIONS.md](contexts/can/DECISIONS.md) `D-20261217-01`); keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06, dan D-20261217-01. Nama panggilan diketik di DreamLoader, tanpa STT, `NameStep` sampul, atau penggaris (sampul langsung membuka buku menuju tiga kartu tutorial). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
+Baseline aktif `0.40.18-alpha` (**Style 2.0** `[data-ui="style-2"]` sebagai sistem visual & UI tunggal tanpa legacy neobrutalism/override; acuan wajib visual & maskot di [VISUAL-STYLE.md](docs/design/VISUAL-STYLE.md), [MOMO.md](docs/design/MOMO.md), dan [DESIGN.md](frontend/implementation/DESIGN.md); riwayat penamaan fase awal di [DECISIONS.md](contexts/can/DECISIONS.md) `D-20261217-01`); keputusan pengendali [DECISIONS.md](contexts/can/DECISIONS.md) D-20261126-01, -03 s.d. -06, dan D-20261217-01. Nama panggilan diketik di DreamLoader, tanpa STT, `NameStep` sampul, atau penggaris (sampul langsung membuka buku menuju tiga kartu tutorial). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
 
 | Interaksi | Desain yang berlaku |
 |---|---|

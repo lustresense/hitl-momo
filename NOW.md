@@ -1,5 +1,10 @@
 # NOW.md — Status integrasi bersama
 
+## 2026-12-24 — Pembersihan Momo Style 2.0 & Silang-Rujuk Dokumen (`0.40.18-alpha`, branch `dev-can`)
+- **Momo & Style 2.0 (`momo-style-2.patch`):** tampilan Momo tanpa outline (warna ditanam langsung di SVG `momo-engine.ts` dan `DreamLoader.tsx`, hapus tinta `#2E0D06`/`#380C02`), `app/styles/momo-character.css` dipisahkan sebagai pemilik tunggal bayangan/filter Momo, `momo.css` khusus posisi/ukuran/balon, selector `.r83-momo` diganti ke `.s2-momo`, plus guard test `tests/features/shared/momo-style-2.test.ts`.
+- **Dokumen kanonik saling merujuk:** `docs/design/VISUAL-STYLE.md` dan `docs/design/MOMO.md` ditambahkan dan disilang-rujuk dari `AGENTS.md`, `contexts/can/AGENTS.md`, `frontend/implementation/AGENTS.md`, `frontend/implementation/DESIGN.md`, `frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md`, `README.md`, `NOW.md`, `contexts/can/NOW.md`, dan `contexts/can/SESSION_HANDOFF.md`. Referensi basi (`200-style2-*.css`, `110..114-r83-*.css`, `R83SketchbookShell`, `useR83AppState`, `surfaces.css §12`) pada dokumen aktif sudah diselaraskan ke kode aktual.
+- **Bukti (`0.40.18-alpha`):** `bump_version.py --check` (`ok 0.40.18-alpha`), `npm run typecheck` (0 error), Vitest terkait `4/4` suite (`25/25` tes lulus termasuk `momo-style-2.test.ts`), `NEXT_PUBLIC_TEST_HOOKS=0 npm run build` (`29/29` halaman statis). **Belum diuji:** full Vitest suite, `e2e/`, screenshot visual & kamera fisik (`NOT_TESTED`).
+
 ## Status aktif — Style 2.0 (`0.39.0-alpha`; dokumentasi lokal `0.39.1-alpha`)
 - Branch `exp/style-2-on-0.39`, source `e784c36`; perubahan Style 2.0 telah di-commit. Dokumentasi sinkronisasi ini lokal, belum commit/push. Root `VERSION`, kedua `package.json`, `backend/app/main.py`, dan `CHANGELOG.md` ikut disinkronkan ke `0.39.1-alpha` oleh `bump_version.py` (docs-only; versi produk tidak berubah semantik, hanya metadata).
 - Lihat laporan `docs/report/2026-12-17-documentation-version-sync.md`. Tiga kelompok untracked sebelum sinkronisasi dibiarkan utuh.

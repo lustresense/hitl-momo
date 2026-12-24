@@ -16,7 +16,7 @@ Penjaga otomatis: `tests/features/shared/momo-style-2.test.ts`.
 
 ## 1. Fungsi Momo di game
 
-Momo teman berbentuk gelembung teks. Di kode game tertulis jelas: ekspresinya **hanya visual**, dia tidak pernah mengambil keputusan dan tidak pernah membuat objek. Keputusan tetap di siswa (human in the loop).
+Momo adalah teman berbentuk layang-layang yang bicara lewat bubble teks. Di kode game tertulis jelas: ekspresinya **hanya visual**, dia tidak pernah mengambil keputusan dan tidak pernah membuat objek. Keputusan tetap di siswa (human in the loop).
 
 | Layar | Peran Momo |
 |---|---|
@@ -49,10 +49,10 @@ Gaya resmi: **paper cutout tanpa outline**. Kedalaman cuma dari gradasi halus da
 | Mata, mulut, ekor, pita | `#305817` (hijau tua) |
 | Kilau mata | `#FEFEFE` |
 | Bayangan | `drop-shadow(0 6px 10px rgba(30,60,15,.28))` |
-| Dunia sekitar | krem `#f7f5ea`, oranye `#ef7a37`, hijau `#4a931b`, daun `#c8d9a4`, kuning `#f0c451` |
+| Air mata dan keringat | `#CDEBF5` |
 
 Bentuk:
-- `viewBox="0 0 1389 2058"`, rasio sekitar 2 : 3. Ukuran acuan tinggi 222 px. Jangan digepengkan.
+- `viewBox="0 0 1389 2058"`, rasio sekitar 2 : 3. Ukuran dasar di `MomoStage` 176 × 261 px, lalu diskalakan per posisi. Jangan digepengkan.
 - Isinya badan belah ketupat, dua sayap pita di kiri kanan, simpul pita di bawah, ekor tiga ruas.
 - Muka: dua mata berkilau, alis (hanya muncul di ekspresi tertentu), mulut.
 - Tanpa garis tepi, tanpa efek neon atau 3D.
@@ -73,11 +73,11 @@ Urutan lapisan dari belakang ke depan: ekor (`tA` > `tB` > `tC`), `bow`, sayap `
 | mulut | `mS` senyum, `mF` datar, `mK` cemberut, `mW` menggerutu, `mO` bulat, `mY` menguap, `mD` tertawa | 695, 705 |
 
 Saluran angka di engine:
-- `P`: gerak sesaat (`x`, `y`, `r`, `sx`, `sy`, `fl`, `fr`, `bf` kepak, `wv` dan `hi` dadah).
+- `P`: gerak sesaat (`x`, `y`, `r`, `sx`, `sy`, `fl`, `fr`, `bf` kepak, `wv` sayap kiri untuk dadah, `wvR` sayap kanan untuk menunjuk).
 - `F`: muka (kelopak `el` `er`, arah mata `dx` `dy`, alis, pilihan mulut).
 - `mo`: watak gerak (`amp` seberapa besar, `spd` seberapa cepat, `flut` kibasan sayap, `sway` ayunan ekor).
 
-Satuan `x` dan `y` di `P` adalah satuan art, bukan piksel. 1 px di ukuran acuan kira kira 9,3 satuan. `y` negatif berarti naik. `r` positif berarti miring ke kanan (searah jarum jam).
+Satuan `x` dan `y` di `P` adalah satuan art, bukan piksel. Tinggi art 2058 satuan, jadi 1 px = 2058 dibagi tinggi host dalam px. `y` negatif berarti naik. `r` positif berarti miring ke kanan (searah jarum jam).
 
 ## 5. Fisika
 
@@ -91,7 +91,7 @@ Tiga gelombang dengan periode yang tidak kelipatan, supaya tidak terasa mengulan
 | Geser samping | `amp * 14 * sin` | 9,1 detik |
 
 ### 5.2 Bagian lentur mengikuti, bukan memimpin
-Sayap, ekor, dan pita memakai pegas teredam (`k = 70`, `c = 6,2`):
+Sayap, ekor, dan pita memakai pegas teredam (dasar `k = 70`, `c = 6,2`; ruas ekor memakai `k` 0,55 sampai 0,8 kalinya):
 
 `v += (k * (target - a) - c * v) * dt` lalu `a += v * dt`
 
@@ -219,7 +219,49 @@ Skala kecil, `Senang` atau `Tenang`, tidak menutupi tombol atau teks. Dadah hany
 
 > Baca `docs/design/MOMO.md` dan `docs/design/VISUAL-STYLE.md` dulu. Pakai komponen Momo yang ada, jangan gambar ulang dan jangan menambal warna lewat CSS. Sebelum ngoding, tulis urutan adegan per detik. Sesudahnya kirim screenshot di 4 titik waktu.
 
-## 14. Dokumen terkait
+## 14. Bubble chat Momo (satu gaya untuk semua layar)
+
+Acuannya bubble intro "Halo, aku Momo" dari prototipe v20 (`.intro-bubble`), disetujui Can. Token `--momo-bubble-*` ada di `app/styles/momo.css`. Berlaku untuk **semua** bubble Momo: cover, kartu kamera, intro, tutorial, level, world, canvas. Simpan nilainya di satu tempat (token), layar lain hanya mengatur ukuran dan posisi.
+
+```css
+--momo-bubble-bg: linear-gradient(180deg, #d3e9bc 0%, #c3dfa6 100%);
+--momo-bubble-edge: rgba(47, 85, 22, .28);
+--momo-bubble-ink: #213712;
+--momo-bubble-accent: #c9481a;
+--momo-bubble-shadow: 0 16px 34px rgba(18, 24, 12, .28), inset 0 1.5px 0 rgba(255, 255, 255, .65);
+```
+
+### 14.1 Badan
+| Properti | Nilai |
+|---|---|
+| Latar | `linear-gradient(180deg, #d3e9bc, #c3dfa6)` |
+| Garis tepi | `2.5px solid rgba(47,85,22,.28)` |
+| Radius | 22px |
+| Padding | `18px 22px 15px` |
+| Bayangan | `0 16px 34px rgba(18,24,12,.28), inset 0 1.5px 0 rgba(255,255,255,.65)` |
+| Teks | Hanken Grotesk 16px, tebal 700, baris 1.52, `#213712`, rata kiri |
+| Ekor | kotak 18px diputar 45 derajat, warna dan garis sama dengan badan, menghadap Momo |
+
+### 14.2 Kata penting
+Teks berwarna, **tanpa blok latar**: `color: #c9481a; font-weight: 900; background: none; padding: 0`.
+Usulan untuk nada lain (belum disetujui Owner), juga hanya warna teks: aman `#2f5516`, netral `#4b515c`, bahaya `#a8231b`.
+Maksimal dua kata penting per bubble.
+
+Catatan kontras: `#c9481a` di atas hijau ini sekitar 3,3:1, di bawah 4,5:1 (WCAG AA teks biasa). Owner memilih warna ini. Cadangan yang lolos AA: `#9c3408`.
+
+### 14.3 Kaki bubble (hanya kalau dialog bertahap)
+- Pemisah `1.5px solid rgba(47,85,22,.14)`, jarak atas 13px dan 11px.
+- Kiri: titik 8px `rgba(47,85,22,.25)`; titik aktif jadi 24px `#2f5516`.
+- Kanan: tombol "Lanjut →" bentuk pil, latar `#2f5516`, teks `#fffaf0`, 13px tebal 800, padding `7px 17px`, area sentuh minimal 46px (dipakai juga lewat gestur tangan).
+
+Bubble satu kalimat (cover, komentar) tidak pakai kaki.
+
+### 14.4 Jangan
+- Blok hitam atau blok warna di belakang kata penting.
+- Bubble krem atau gaya sendiri di layar tertentu.
+- Menghapus cara lanjut yang sudah ada (tahan jempol, cubit) saat menambah tombol "Lanjut".
+
+## 15. Dokumen terkait
 
 - Sistem visual Style 2.0: [VISUAL-STYLE.md](VISUAL-STYLE.md)
 - Ringkasan arsitektur frontend: [`ARCHITECTURE_ACTUAL.md`](../../frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md)

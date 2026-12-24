@@ -36,7 +36,16 @@
   overflow: hidden;
 }
 
-/* ---------- layout.css:9-13 + Style 2.0*/
+/* ---------- Bubble Momo: satu gaya untuk semua layar (VISUAL-STYLE.md bagian 8) ---------- */
+[data-ui="style-2"] {
+  --momo-bubble-bg: linear-gradient(180deg, #d3e9bc 0%, #c3dfa6 100%);
+  --momo-bubble-tail: #d3e9bc;
+  --momo-bubble-tail-low: #c3dfa6;
+  --momo-bubble-edge: rgba(47, 85, 22, .28);
+  --momo-bubble-ink: #213712;
+  --momo-bubble-accent: #c9481a;
+  --momo-bubble-shadow: 0 16px 34px rgba(18, 24, 12, .28), inset 0 1.5px 0 rgba(255, 255, 255, .65);
+}
 [data-ui="style-2"] .r83-bubble {
   position: fixed;
   z-index: 46;
@@ -44,21 +53,21 @@
   top: 0;
   box-sizing: content-box;
   width: min(340px, calc(100vw - 24px));
-  padding: 12px 18px;
-  border: var(--nb-border) solid transparent;
-  border-radius: 22px;
-  background: var(--nb-leaf);
-  color: var(--lc-ink);
-  box-shadow: var(--lc-sh);
   font-family: var(--font-body);
   font-size: clamp(15px, 1.1vw, 18px);
-  font-weight: 600;
-  line-height: 1.4;
   will-change: transform;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   --tail-y: 24px;
+  padding: 18px 22px 15px;
+  border: 2.5px solid var(--momo-bubble-edge);
+  border-radius: 22px;
+  background: var(--momo-bubble-bg);
+  color: var(--momo-bubble-ink);
+  box-shadow: var(--momo-bubble-shadow);
+  font-weight: 700;
+  line-height: 1.52;
 }
 
 [data-ui="style-2"] .r83-bubble[data-side="right"] {
@@ -66,28 +75,20 @@
 }
 
 [data-ui="style-2"] .r83-bubble strong {
-  background: var(--lc-ink);
-  color: var(--nb-paper);
-  font-weight: 700;
-  padding: 1px 8px 2px;
-  border-radius: 8px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  color: var(--momo-bubble-accent);
+  font-weight: 900;
 }
 
 [data-ui="style-2"] .r83-bubble strong[data-tone="safe"] {
-  background: var(--nb-green);
-  color: var(--nb-paper);
+  color: #2f5516;
 }
 
 [data-ui="style-2"] .r83-bubble strong[data-tone="neutral"] {
-  background: #5d6470;
-  color: var(--nb-paper);
+  color: #4b515c;
 }
 
 [data-ui="style-2"] .r83-bubble strong[data-tone="danger"] {
-  background: var(--nb-danger);
-  color: var(--nb-paper);
+  color: #a8231b;
 }
 
 [data-ui="style-2"] .r83-bubble::after {
@@ -95,13 +96,13 @@
   position: absolute;
   width: 18px;
   height: 18px;
-  background: var(--nb-leaf);
+  background: var(--momo-bubble-tail);
   box-sizing: border-box;
   left: -11px;
   top: var(--tail-y);
   transform: translateY(-50%) rotate(45deg);
-  border-left: var(--nb-border) solid transparent;
-  border-bottom: var(--nb-border) solid transparent;
+  border-left: 2.5px solid var(--momo-bubble-edge);
+  border-bottom: 2.5px solid var(--momo-bubble-edge);
   border-radius: 0 0 0 7px;
 }
 
@@ -110,8 +111,8 @@
   right: -11px;
   border-left: 0;
   border-bottom: 0;
-  border-right: var(--nb-border) solid transparent;
-  border-top: var(--nb-border) solid transparent;
+  border-right: 2.5px solid var(--momo-bubble-edge);
+  border-top: 2.5px solid var(--momo-bubble-edge);
   border-radius: 0 7px 0 0;
 }
 
@@ -121,9 +122,10 @@
   bottom: -11px;
   transform: translateX(-50%) rotate(45deg);
   border: 0;
-  border-right: var(--nb-border) solid transparent;
-  border-bottom: var(--nb-border) solid transparent;
+  border-right: 2.5px solid var(--momo-bubble-edge);
+  border-bottom: 2.5px solid var(--momo-bubble-edge);
   border-radius: 0 0 7px 0;
+  background: var(--momo-bubble-tail-low);
 }
 
 [data-ui="style-2"] .r83-bubble[data-side="down"]::after {
@@ -132,8 +134,8 @@
   bottom: auto;
   transform: translateX(-50%) rotate(45deg);
   border: 0;
-  border-left: var(--nb-border) solid transparent;
-  border-top: var(--nb-border) solid transparent;
+  border-left: 2.5px solid var(--momo-bubble-edge);
+  border-top: 2.5px solid var(--momo-bubble-edge);
   border-radius: 7px 0 0 0;
 }
 
@@ -175,10 +177,11 @@
   position: relative;
   z-index: 2;
   padding: 15px 22px;
-  border: var(--nb-border) solid transparent;
+  border: 2.5px solid var(--momo-bubble-edge);
   border-radius: 22px;
-  background: var(--nb-leaf);
-  box-shadow: var(--lc-sh);
+  background: var(--momo-bubble-bg);
+  color: var(--momo-bubble-ink);
+  box-shadow: var(--momo-bubble-shadow);
 }
 
 [data-ui="style-2"] .r83-bubble.r83-bubble--rec > .r83-bubble__text::after {
@@ -186,13 +189,13 @@
   position: absolute;
   width: 18px;
   height: 18px;
-  background: var(--nb-leaf);
+  background: var(--momo-bubble-tail);
   box-sizing: border-box;
   left: -11px;
   top: 50%;
   transform: translateY(-50%) rotate(45deg);
-  border-left: var(--nb-border) solid transparent;
-  border-bottom: var(--nb-border) solid transparent;
+  border-left: 2.5px solid var(--momo-bubble-edge);
+  border-bottom: 2.5px solid var(--momo-bubble-edge);
   border-radius: 0 0 0 7px;
 }
 
@@ -201,8 +204,8 @@
   right: -11px;
   border-left: 0;
   border-bottom: 0;
-  border-right: var(--nb-border) solid transparent;
-  border-top: var(--nb-border) solid transparent;
+  border-right: 2.5px solid var(--momo-bubble-edge);
+  border-top: 2.5px solid var(--momo-bubble-edge);
   border-radius: 0 7px 0 0;
 }
 

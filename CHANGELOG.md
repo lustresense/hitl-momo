@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.20-alpha | 2026-12-24 | Perbaikan | `(0.40.20-alpha)` |
 | 0.40.19-alpha | 2026-12-24 | Perbaikan | `(0.40.19-alpha)` |
 | 0.40.18-alpha | 2026-12-24 | Perbaikan | `(0.40.18-alpha)` |
 | 0.40.17-alpha | 2026-12-22 | Perbaikan | `(0.40.17-alpha)` |
@@ -173,6 +174,20 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.20-alpha — 2026-12-24 — Perbaikan
+
+**Sumber:** Patch bubble-momo.zip / Can 2026-12-24
+
+**Perubahan:**
+- Samakan gaya semua bubble Momo (cover, kartu kamera, bubble bersama, tutorial) ke gradasi hijau, garis tipis, dan kata penting teks oranye tanpa blok latar menggunakan token --momo-bubble-* di app/styles/momo.css.
+- Perbarui docs/design/MOMO.md (koreksi fakta dan bagian 14 bubble) dan docs/design/VISUAL-STYLE.md (cakupan seluruh game).
+
+**Commit:** commit berjudul `(0.40.20-alpha)`
+
+**Bukti:** typecheck PASS; lint PASS (7 pre-existing no-img-element warnings); vitest 1707 pass / 85 fail (identical failing names vs 634a66f8); guard tests 12/12 pass; build PASS; Playwright screenshots 7 views verified; e2e & physical webcam NOT_TESTED
 
 ---
 

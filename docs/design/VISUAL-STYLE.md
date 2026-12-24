@@ -1,6 +1,6 @@
 # VISUAL-STYLE.md: Style 2.0 Sketchbook Universe
 
-Satu-satunya gaya resmi game. Nama resminya **Style 2.0** (selector `[data-ui="style-2"]`). Soal karakter Momo: [MOMO.md](MOMO.md).
+Panduan visual seluruh game. Satu-satunya gaya resmi game. Nama resminya **Style 2.0** (selector `[data-ui="style-2"]`). Karakter dan bubble chat Momo diatur di [MOMO.md](MOMO.md).
 
 Kalau isi file ini beda dengan kode, **kode yang menang**, lalu file ini diperbarui.
 
@@ -8,7 +8,8 @@ Kalau isi file ini beda dengan kode, **kode yang menang**, lalu file ini diperba
 
 Buku sketsa dengan potongan kertas berwarna yang ditempel. Hangat, bersih, ramah untuk anak. Kedalaman dari bayangan lembut dan tekstur kertas, bukan dari garis tepi tebal.
 
-- Permukaan UI (tombol, kartu, balon): tanpa border terlihat, pakai bayangan.
+- Permukaan UI (tombol, kartu): tanpa border terlihat, pakai bayangan.
+- Bubble Momo: bergaris hijau tipis, ikuti MOMO.md bagian 14.
 - Momo: tanpa outline sama sekali.
 - Ilustrasi dunia (Thinman, tanah, awan gambar tangan): boleh bergaris, itu gambar di buku. Jangan diseragamkan dengan Momo.
 
@@ -24,7 +25,7 @@ Buku sketsa dengan potongan kertas berwarna yang ditempel. Hangat, bersih, ramah
 | `--nb-orange-deep` | `#ba4c10` | aksen gelap |
 | `--nb-green` | `#4a8c1f` | hijau utama |
 | `--nb-green-press` | `#3e771a` | hijau ditekan |
-| `--nb-leaf` | `#c8d9a4` | balon Momo, label |
+| `--nb-leaf` | `#c8d9a4` | label, isian hijau |
 | `--nb-leaf-soft` | `#eff3db` | isian lembut |
 | `--nb-yellow` | `#f0d487` | cincin tahan |
 | `--nb-sky` | `#a8c8d8` | langit |
@@ -49,7 +50,9 @@ Huruf disimpan sendiri di `/fonts/`, jangan ambil dari CDN.
 | Tombol `.nb-btn` | radius 14px, tinggi minimal 46px, tebal 800, huruf kapital, `--lc-sh-sm` |
 | Tombol `.primary` | latar `--nb-orange` |
 | Tombol `.ghost` | latar `--lc-tone`, tanpa bayangan |
-| Balon Momo | radius 22px, latar `--nb-leaf`, `--lc-sh` |
+| Balon Momo | lihat MOMO.md bagian 14 |
+| Stiker (kanvas dan world) | latar putih, radius 18px, `--lc-sh` |
+| Selotip | kuning `rgba(240,212,135,.92)`, `--lc-sh-sm` |
 | Bayangan `--lc-sh` | `0 1px 2px rgba(55,31,13,.10), 0 12px 24px -12px rgba(55,31,13,.34)` |
 | Bayangan `--lc-sh-sm` | `0 1px 2px rgba(55,31,13,.10), 0 7px 14px -9px rgba(55,31,13,.32)` |
 | Tekstur kertas | `--su-paper-texture` |
@@ -61,6 +64,8 @@ Tombol: hover naik 1px, ditekan turun 1px dan mengecil 0,985. Fokus keyboard har
 - Pegas halus untuk elemen yang muncul: `--nb-ease-pop` = `cubic-bezier(.34, 1.56, .64, 1)`.
 - Gerakan menjawab aksi pengguna. Jangan menganimasikan semua hal sekaligus.
 - Hormati `prefers-reduced-motion`.
+
+Layar yang harus konsisten: cover, loader, onboarding, tutorial, pilih level, canvas, world, ending.
 
 ## 6. Peta file
 

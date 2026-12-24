@@ -192,8 +192,8 @@
 [data-ui="style-2"] #shade { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: rgba(17, 17, 17, .70); }
 [data-ui="style-2"] #spot { position: fixed; left: 50%; top: 37%; width: min(620px, 98vw); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 6; opacity: 0; pointer-events: none; background: radial-gradient(circle, rgba(255, 250, 240, .24), rgba(255, 250, 240, .07) 40%, transparent 72%); }
 
-[data-ui="style-2"] #bubble { position: fixed; z-index: 9; width: min(340px, calc(100vw - 32px)); opacity: 0; pointer-events: none; padding: 10px 14px; border: 3px solid transparent; border-radius: 22px; background: var(--nb-leaf); box-shadow: var(--lc-sh); color: var(--lc-ink); line-height: 1.4; }
-[data-ui="style-2"] #gate { position: fixed; z-index: 9; width: min(360px, calc(100vw - 28px)); padding: 14px 16px; border: 3px solid transparent; border-radius: 22px; background: var(--nb-leaf); box-shadow: var(--lc-sh); color: var(--lc-ink); opacity: 0; pointer-events: none; transition: opacity .4s ease, top .36s cubic-bezier(.22, 1, .36, 1); isolation: isolate; }
+[data-ui="style-2"] #bubble { position: fixed; z-index: 9; width: min(340px, calc(100vw - 32px)); opacity: 0; pointer-events: none; padding: 10px 14px; border: 2.5px solid var(--momo-bubble-edge); border-radius: 22px; background: var(--momo-bubble-bg); color: var(--momo-bubble-ink); box-shadow: var(--momo-bubble-shadow); line-height: 1.52; }
+[data-ui="style-2"] #gate { position: fixed; z-index: 9; width: min(360px, calc(100vw - 28px)); padding: 14px 16px; opacity: 0; pointer-events: none; transition: opacity .4s ease, top .36s cubic-bezier(.22, 1, .36, 1); isolation: isolate; border: 2.5px solid var(--momo-bubble-edge); border-radius: 22px; background: var(--momo-bubble-bg); color: var(--momo-bubble-ink); box-shadow: var(--momo-bubble-shadow); line-height: 1.52; }
 [data-ui="style-2"] #gate.show { opacity: 1; pointer-events: auto; }
 [data-ui="style-2"] #stage[data-phase="sleep"] #bubble,
 [data-ui="style-2"] #stage[data-phase="gate"] #bubble,
@@ -202,8 +202,8 @@
   visibility: hidden !important;
 }
 [data-ui="style-2"] #bubble .speaker, [data-ui="style-2"] #gate .speaker { display: none !important; }
-[data-ui="style-2"] #bubble #dialog, [data-ui="style-2"] #gate-mumble { font-family: var(--font-body); font-size: 16px; font-weight: 600; line-height: 1.4; }
-[data-ui="style-2"] #bubble #dialog strong { background: var(--lc-ink); color: var(--nb-paper); font-weight: 700; padding: 1px 8px 2px; border-radius: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+[data-ui="style-2"] #bubble #dialog, [data-ui="style-2"] #gate-mumble { font-family: var(--font-body); font-size: 16px; font-weight: 700; line-height: 1.52; }
+[data-ui="style-2"] #bubble #dialog strong { color: var(--momo-bubble-accent); font-weight: 900; }
 [data-ui="style-2"] #gate.is-bubble-only {
   width: min(328px, calc(100vw - 28px));
   padding: 14px 18px;
@@ -213,13 +213,8 @@
   margin-bottom: 0;
 }
 [data-ui="style-2"] #gate-mumble strong {
-  background: var(--lc-ink);
-  color: var(--nb-paper);
-  font-weight: 800;
-  padding: 0 6px 1px;
-  border-radius: 7px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  color: var(--momo-bubble-accent);
+  font-weight: 900;
 }
 [data-ui="style-2"] #gate-mumble { min-height: 2.68em; margin-bottom: 8px; transition: opacity .18s ease, margin-bottom .32s cubic-bezier(.22, 1, .36, 1); }
 [data-ui="style-2"] .gate-note-collapse {
@@ -240,10 +235,10 @@
   pointer-events: none;
 }
 [data-ui="style-2"] .gate-note-collapse .gate-note { margin-bottom: 0; }
-[data-ui="style-2"] #gate::after, [data-ui="style-2"] #bubble::after { content: ""; position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 0; background: var(--nb-leaf); pointer-events: none; }
-[data-ui="style-2"] #gate[data-side="left"]::after { left: auto; right: -9px; top: clamp(18px, var(--tail-y, 22px), 46px); bottom: auto; transform: translateY(-50%) rotate(45deg); border-right: 3px solid transparent; border-top: 3px solid transparent; border-radius: 0 3px 0 0; }
-[data-ui="style-2"] #gate[data-side="right"]::after, [data-ui="style-2"] #bubble::after { left: -9px; right: auto; top: clamp(18px, var(--tail-y, 22px), 46px); bottom: auto; transform: translateY(-50%) rotate(45deg); border-left: 3px solid transparent; border-bottom: 3px solid transparent; border-radius: 0 0 0 3px; }
-[data-ui="style-2"] #gate[data-side="above"]::after { left: var(--tail-x, 50%); right: auto; top: auto; bottom: -9px; transform: translateX(-50%) rotate(45deg); border-right: 3px solid transparent; border-bottom: 3px solid transparent; border-radius: 0 0 3px 0; }
+[data-ui="style-2"] #gate::after, [data-ui="style-2"] #bubble::after { content: ""; position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 0; background: var(--momo-bubble-tail); pointer-events: none; }
+[data-ui="style-2"] #gate[data-side="left"]::after { left: auto; right: -9px; top: clamp(18px, var(--tail-y, 22px), 46px); bottom: auto; transform: translateY(-50%) rotate(45deg); border-right: 2.5px solid var(--momo-bubble-edge); border-top: 2.5px solid var(--momo-bubble-edge); border-radius: 0 3px 0 0; }
+[data-ui="style-2"] #gate[data-side="right"]::after, [data-ui="style-2"] #bubble::after { left: -9px; right: auto; top: clamp(18px, var(--tail-y, 22px), 46px); bottom: auto; transform: translateY(-50%) rotate(45deg); border-left: 2.5px solid var(--momo-bubble-edge); border-bottom: 2.5px solid var(--momo-bubble-edge); border-radius: 0 0 0 3px; }
+[data-ui="style-2"] #gate[data-side="above"]::after { left: var(--tail-x, 50%); right: auto; top: auto; bottom: -9px; transform: translateX(-50%) rotate(45deg); background: var(--momo-bubble-tail-low); border-right: 2.5px solid var(--momo-bubble-edge); border-bottom: 2.5px solid var(--momo-bubble-edge); border-radius: 0 0 3px 0; }
 
 [data-ui="style-2"] .gate-note { display: block; margin-bottom: 10px; padding: 10px 12px 11px; border-color: transparent; background: var(--lc-soft); border-radius: 14px; font-size: 13px; font-weight: 600; line-height: 1.5; }
 [data-ui="style-2"] .gate-note__title { margin: 0 0 4px; font-size: 11px; font-weight: 900; letter-spacing: .14em; color: var(--lc-mute); text-transform: uppercase; }

@@ -729,17 +729,8 @@
   box-sizing: border-box;
   width: min(216px, calc(100vw - 24px));
   max-width: min(216px, calc(100vw - 24px));
-  background: var(--nb-paper);
-  border: 2px solid color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
-  border-radius: 20px;
-  box-shadow: var(--lc-sh);
   font-size: clamp(14px, 1vw, 15.5px);
-  line-height: 1.38;
   padding: 12px 15px;
-}
-[data-ui="style-2"] .r83-bubble.r83-bubble--tut::after {
-  background: var(--nb-paper);
-  border-color: color-mix(in srgb, var(--nb-ink, #1d1d1b) 14%, transparent);
 }
 [data-ui="style-2"] .r83-bubble.r83-bubble--tut.r83-bubble--tut-confirm {
   width: min(228px, calc(100vw - 24px));
@@ -749,7 +740,7 @@
 [data-ui="style-2"] .r83-bubble.r83-bubble--tut > .r83-bubble__extra {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1.5px dashed rgba(29, 29, 27, 0.16);
+  border-top: 1.5px solid rgba(47, 85, 22, .14);
   display: flex;
   justify-content: center;
 }

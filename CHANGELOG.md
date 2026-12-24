@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.21-alpha | 2026-12-24 | Dokumen | `(0.40.21-alpha)` |
 | 0.40.20-alpha | 2026-12-24 | Perbaikan | `(0.40.20-alpha)` |
 | 0.40.19-alpha | 2026-12-24 | Perbaikan | `(0.40.19-alpha)` |
 | 0.40.18-alpha | 2026-12-24 | Perbaikan | `(0.40.18-alpha)` |
@@ -174,6 +175,20 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.21-alpha — 2026-12-24 — Dokumen
+
+**Sumber:** Can 2026-12-24
+
+**Perubahan:**
+- Ganti istilah Owner menjadi Can pada docs/design/MOMO.md bagian 14.2.
+- Perbaiki komentar referensi bubble di frontend/implementation/app/styles/momo.css ke MOMO.md bagian 14.
+
+**Commit:** commit berjudul `(0.40.21-alpha)`
+
+**Bukti:** guard tests momo-style-2 + style-2-guard; bump_version --check ok; perubahan teks dokumentasi dan komentar CSS saja
 
 ---
 

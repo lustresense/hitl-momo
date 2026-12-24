@@ -36,7 +36,7 @@
   overflow: hidden;
 }
 
-/* ---------- Bubble Momo: satu gaya untuk semua layar (VISUAL-STYLE.md bagian 8) ---------- */
+/* ---------- Bubble Momo: satu gaya untuk semua layar (MOMO.md bagian 14) ---------- */
 [data-ui="style-2"] {
   --momo-bubble-bg: linear-gradient(180deg, #d3e9bc 0%, #c3dfa6 100%);
   --momo-bubble-tail: #d3e9bc;

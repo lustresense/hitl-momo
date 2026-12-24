@@ -244,10 +244,10 @@ Acuannya bubble intro "Halo, aku Momo" dari prototipe v20 (`.intro-bubble`), dis
 
 ### 14.2 Kata penting
 Teks berwarna, **tanpa blok latar**: `color: #c9481a; font-weight: 900; background: none; padding: 0`.
-Usulan untuk nada lain (belum disetujui Owner), juga hanya warna teks: aman `#2f5516`, netral `#4b515c`, bahaya `#a8231b`.
+Usulan untuk nada lain (belum disetujui Can), juga hanya warna teks: aman `#2f5516`, netral `#4b515c`, bahaya `#a8231b`.
 Maksimal dua kata penting per bubble.
 
-Catatan kontras: `#c9481a` di atas hijau ini sekitar 3,3:1, di bawah 4,5:1 (WCAG AA teks biasa). Owner memilih warna ini. Cadangan yang lolos AA: `#9c3408`.
+Catatan kontras: `#c9481a` di atas hijau ini sekitar 3,3:1, di bawah 4,5:1 (WCAG AA teks biasa). Can memilih warna ini. Cadangan yang lolos AA: `#9c3408`.
 
 ### 14.3 Kaki bubble (hanya kalau dialog bertahap)
 - Pemisah `1.5px solid rgba(47,85,22,.14)`, jarak atas 13px dan 11px.

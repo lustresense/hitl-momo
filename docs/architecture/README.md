@@ -30,17 +30,28 @@ flowchart LR
 
 Ada **satu backend HTTP**. Game dan dashboard adalah dua aplikasi browser yang sama-sama memanggil backend itu lewat REST. Tidak ada server Next.js untuk game: game dibangun sebagai file statis.
 
-## 2. Siapa memiliki apa
+## 2. Siapa memiliki apa & Aturan Baku Client-Side vs Server-Side
 
-| Lapisan | Folder | Owner | Berjalan di |
-|---|---|---|---|
-| Game: canvas, MediaPipe, KAPLAY, physics, state machine HITL, Momo | `frontend/implementation/` | Can | browser siswa |
-| Klien REST di game: join kelas, outbox, submission | `frontend/implementation/src/api/` | Can | browser siswa |
-| Kontrak REST | `contracts/` | Bersama | tidak berjalan; dicek oleh test dua sisi |
-| API, inferensi model, database | `backend/`, `weights/`, `config.py` | Dias | server |
-| Dashboard guru dan admin | `frontend/admin/` | Dias | browser guru, server Next.js |
-| Training model (manual) | `train/` | Dias | mesin training, tidak jalan di produksi |
-| Reverse proxy dan komposisi deploy | `deploy/`, `docker-compose.yml` | Bersama | server |
+| Lapisan (Istilah IT) | Folder | Penanggung jawab | Berjalan di | Aturan Penempatan |
+|---|---|---|---|---|
+| **Client — Presentation / UI (Style 2.0)** | `frontend/implementation/{app,src/features,src/components}/` | Can | browser siswa | Layar, Style 2.0 CSS (`[data-ui="style-2"]`), GSAP Momo & Thinman, tampilan Top-3/confidence |
+| **Client — Game Engine / Simulation (60fps)** | `frontend/implementation/src/game/` | Can | browser siswa | Loop 60fps KAPLAY 3001, physics, collider, geometri stage |
+| **Client — Edge Input / Perception** | `frontend/implementation/src/{nui,camera,input}/` | Can | browser siswa | Webcam & MediaPipe WASM (*client-side ML*), pointer/touch; **frame kamera dilarang dikirim ke server** |
+| **Client — Domain & API Adapter** | `frontend/implementation/src/{domain,api,prediction,events}/` | Can | browser siswa | State machine HITL, outbox IndexedDB, HTTP client ke server |
+| **Shared — Kontrak REST** | `contracts/` | Can dan Dias | tidak berjalan; dicek test dua sisi | Satu-satunya jembatan payload Client ↔ Server |
+| **Server — API, Auth, ML Inference & DB** | `backend/`, `weights/`, `train/` | Dias | server (training manual terpisah) | Wajib di server untuk DB terpusat, auth/rahasia, inference Keras `/predict`, dan ekspor CSV/ZIP |
+| **Client — Admin Dashboard** | `frontend/admin/` | Dias | browser guru, server Next.js | Web dashboard guru/admin (`/admin*`) |
+| **Shared — Reverse proxy & deploy** | `deploy/`, `docker-compose.yml` | Can dan Dias | server | Satu origin di produksi |
+
+> **Rule of thumb:** butuh 60fps, interaksi langsung, atau akses kamera/canvas → **Client** (`frontend/implementation/`). Butuh database bersama, auth/rahasia, atau model Keras → **Server** (`backend/`) lewat `contracts/`.
+
+**Tumpukan 3 lapis Game Engine KAPLAY ↔ Visual Style 2.0 (`WorldScreen.tsx`):**
+
+```text
+LAPIS 3 (Depan)   : WorldVectorLayer.tsx    — ThinmanRig (GSAP) & kreasi siswa + pill label Style 2.0
+LAPIS 2 (Tengah)  : <canvas 800×450>        — KAPLAY 3001 latar transparan, physics 60fps, emit onVisualSync
+LAPIS 1 (Belakang): SketchbookStageLayer.tsx — WebP Style 2.0 (stage_1..3_cutout.webp, awan, asap Stage 3)
+```
 
 **Logika gameplay ada di browser, bukan di server.** Server tidak menjalankan KAPLAY, physics, atau state machine. Server hanya menjawab tiga hal: prediksi gambar, identitas kelas dan siswa, dan penyimpanan hasil. Ini mengikuti keputusan produk Can (lihat `contexts/can/DECISIONS.md`). Memindahkan logika game ke server adalah keputusan produk yang belum diambil, dan KAPLAY tidak bisa berjalan di server (lihat `docs/migration/UNRESOLVED.md`, B1).
 

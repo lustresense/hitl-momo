@@ -1,6 +1,6 @@
 /*
  * Sketchbook Universe — Style 2.0 Surfaces & Paper-Cutout Textures
- * Canonical Style 2.0 visual layer: soft paper-cutout shadows, Momo paper-cutout skin,
+ * Canonical Style 2.0 visual layer: soft paper-cutout shadows (Momo appearance owned by momo-character.css),
  * level ribbons, cover fiber texture, inner dot-grid, and static 256px grain overlay.
  * Performance guardrails: no live fullscreen SVG filter, no mix-blend-mode on
  * fullscreen overlay layer, no new backdrop-filter.
@@ -253,7 +253,7 @@
 /* ---------- 8. Cover: kartu kamera, toggle, select ---------- */
 [data-ui="style-2"] .camera-prototype-root .camera-widget-card.toggle-card:not(.pip) {
   border-color: transparent !important;
-  box-shadow: 0 9px 0 0 var(--nb-orange), var(--lc-sh) !important;
+  box-shadow: 0 9px 18px -6px color-mix(in srgb, var(--nb-orange-deep) 45%, transparent), var(--lc-sh) !important;
 }
 
 [data-ui="style-2"] .camera-prototype-root .camera-widget-card.toggle-card.morphing,
@@ -366,7 +366,7 @@
 }
 
 [data-ui="style-2"] .bm-outer--body {
-  fill: url(#lc-rib-or) #ef7a37;
+  fill: url(#lc-rib-or) var(--nb-orange);
   stroke: color-mix(in srgb, var(--nb-orange) 55%, var(--nb-orange-deep));
   stroke-width: 2;
   stroke-linejoin: round;
@@ -539,8 +539,8 @@
 /* Layar muat awal (DreamLoader): latar biru langit solid agar dot-canvas tidak pernah berkedip sebelum onboarding. */
 [data-ui="style-2"][data-variant="sky"],
 [data-ui="style-2"] .r83-screen-frame--sky {
-  background-color: #a8c8d8;
-  background-image: radial-gradient(circle at 50% 24%, #b9d7e5 0%, #a8c8d8 58%, #95b9cc 100%);
+  background-color: var(--nb-sky);
+  background-image: radial-gradient(circle at 50% 24%, #b9d7e5 0%, var(--nb-sky) 58%, #95b9cc 100%);
 }
 
 /* Semua halaman setelah cover: murni kertas krem + dot grid 22px */

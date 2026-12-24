@@ -1,7 +1,7 @@
 # Setup DEV monorepo
 
 ## Scope dan batas
-Snapshot ini berisi source game, admin, backend serta model dan label Dias DEV. Root repo sama untuk semua komponen; prosesnya berbeda. STT Lab adalah eksperimen eksternal yang **tidak termasuk** snapshot ini; STT dibatalkan dari alur produk (D-20261126-03), sehingga tidak perlu diaktifkan untuk menjalankan game R8.3. Routing lama tetap didokumentasikan sebagai keadaan konfigurasi, bukan tugas integrasi. Clone tidak membawa database, user admin, secret, konfigurasi Cloudflare atau build hasil mesin lain. Kesamaan runtime tidak dijamin sampai diuji di laptop tujuan.
+Snapshot ini berisi source game, admin, backend serta model dan label Dias DEV. Root repo sama untuk semua komponen; prosesnya berbeda. STT Lab adalah eksperimen eksternal yang **tidak termasuk** snapshot ini; STT dibatalkan dari alur produk (D-20261126-03), sehingga tidak perlu diaktifkan untuk menjalankan game Style 2.0. Routing lama tetap didokumentasikan sebagai keadaan konfigurasi, bukan tugas integrasi. Clone tidak membawa database, user admin, secret, konfigurasi Cloudflare atau build hasil mesin lain. Kesamaan runtime tidak dijamin sampai diuji di laptop tujuan.
 
 ## Routing DEV teramati di WSL
 
@@ -22,7 +22,7 @@ SHA-256 model `ecd1638605ecdd61596bb518d80771af444e2698670a2babf16c109ac71d69bc`
 
 ## Menjalankan lokal dengan port DEV
 
-Dari terminal Linux atau WSL Ubuntu, clone branch `main` lalu masuk root repo. Prasyarat: Git, Python 3.12 dengan modul venv, Node.js 22 (diuji 22.23.4) beserta npm, dan Caddy 2. Python 3.11 tidak cocok dengan NumPy yang dipatok; Python 3.14 tidak cocok dengan TensorFlow yang dipatok. Pastikan perintah berikut tersedia sebelum lanjut:
+Dari terminal Linux atau WSL Ubuntu, clone branch `main` (stabil) atau `dev-can` (pengembangan aktif Can), lalu masuk root repo. Prasyarat: Git, Python 3.12 dengan modul venv, Node.js 22 (diuji 22.23.4) beserta npm, dan Caddy 2. Python 3.11 tidak cocok dengan NumPy yang dipatok; Python 3.14 tidak cocok dengan TensorFlow yang dipatok. Pastikan perintah berikut tersedia sebelum lanjut:
 
 ```bash
 git --version

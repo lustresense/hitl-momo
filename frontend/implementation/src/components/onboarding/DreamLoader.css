@@ -81,7 +81,7 @@
   width: 164px;
   border-radius: 110px;
   background: var(--paper);
-  box-shadow: 0 6px 0 rgba(46, 76, 83, 0.14);
+  box-shadow: 0 6px 14px -4px rgba(46, 76, 83, 0.16);
   will-change: transform;
 }
 
@@ -129,7 +129,7 @@
   pointer-events: none;
   will-change: transform;
   transform: translate3d(0, -108%, 0);
-  filter: drop-shadow(0 8px 0 rgba(46, 76, 83, 0.14));
+  filter: drop-shadow(0 8px 14px rgba(46, 76, 83, 0.18));
 }
 
 .chase {

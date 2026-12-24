@@ -1,11 +1,11 @@
-> **SOUL.md** (dulu `INSTRUCTION.md`; diganti nama 2026-11-05 atas instruksi Owner). Isi = versi terbaru dari project GPT Owner (2026-11-02). Yang berubah hanya nama berkas dan istilah: `CHANGELOG.md` menjadi `DECISIONS.md`, "changelog" menjadi "keputusan". Versi `INSTRUCTION.md` lama tetap ada di riwayat git.
+> **SOUL.md** (dulu `INSTRUCTION.md`; diganti nama 2026-11-05 atas instruksi Can). Isi = versi terbaru dari project GPT Can (2026-11-02). Yang berubah hanya nama berkas dan istilah: `CHANGELOG.md` menjadi `DECISIONS.md`, "changelog" menjadi "keputusan". Versi `INSTRUCTION.md` lama tetap ada di riwayat git.
 
 # Instruksi Proyek — PA Sketchbook Universe / AI HITL
 *(v5.1 — Instruksi Proyek + Mode Cermin Jujur + Protokol WORKING_STATE + Protokol kloning sumber lintas sesi + Tone of Voice, satu file)*
 
 File ini terdiri dari dua bagian. **Bagian A** berisi instruksi proyek (section 0–8). **Bagian B** berisi Tone of Voice (section T1–T18). Tidak ada file lain yang perlu dibaca untuk gaya respons.
 
-Konteks produk aktif 2026-11-26 mengikuti `DECISIONS.md` D-20261126-01 s.d. -06: R8.3, nama panggilan diketik di DreamLoader, STT/penggaris dicabut, Momo text bubble, tiga kartu, pemisahan NUI lab, dan tiga tingkat interaksi. Perubahan ring berbasis kursor adalah keputusan desain, bukan bukti runtime; tools kanvas tidak diubah. Rujuk ledger untuk detail; aturan kerja/TOV tetap.
+Konteks produk aktif mengikuti `DECISIONS.md` (`D-20261217-01`, `D-20261224-01/-02`, `D-20261126-01` s.d. `-06`): Style 2.0, nama panggilan diketik di DreamLoader, STT/penggaris dicabut, Momo text bubble, tiga kartu, pemisahan NUI lab, dan tiga tingkat interaksi. Perubahan ring berbasis kursor adalah keputusan desain, bukan bukti runtime; tools kanvas tidak diubah. Rujuk ledger untuk detail; aturan kerja/TOV tetap.
 
 ---
 
@@ -54,7 +54,7 @@ Di dalam file notulensi, prioritaskan transkrip/pernyataan langsung dosen dan pe
 - Target: siswa SMP kelas 7–9.
 - Inti pengalaman: siswa menggambar objek → sistem memberi Top-3 prediksi dan confidence → siswa memilih **Accept / Correct / Override** → objek mendapat label/behavior → konsekuensi tampil dalam gameplay 2D → interaksi dicatat. **Redraw** adalah jalur iterasi/recovery yang mengembalikan siswa ke fase gambar ketika perlu merevisi objek atau setelah kondisi gagal; bukan otomatis tombol keputusan keempat pada Probe UI.
 - Hierarki desain: **Interaksi → Gameplay/Storyline → Edukasi**. Edukasi hadir lewat pengalaman, bukan ceramah di awal.
-- Lore: pengguna adalah Illustrator dari luar sketchbook dan satu-satunya pencipta objek serta pengambil keputusan akhir. Momo adalah pendamping/pembaca pola; Momo tidak dapat menggambar atau menciptakan objek. Momo cukup memakai respons kontekstual berbasis text bubble; jangan menambahkan voice, NLP, LLM, atau percakapan bebas. Wujud visual Momo belum final.
+- Lore: pengguna adalah Illustrator dari luar sketchbook dan satu-satunya pencipta objek serta pengambil keputusan akhir. Momo adalah pendamping/pembaca pola; Momo tidak dapat menggambar atau menciptakan objek. Momo cukup memakai respons kontekstual berbasis text bubble; jangan menambahkan voice, NLP, LLM, atau percakapan bebas. Visual dan animasi Momo mengikuti `docs/design/MOMO.md`.
 - Pembagian scope: penulis menangani interaksi, UI/UX, preprocessing input gambar di sisi antarmuka, canvas/finger tracking bila benar-benar dipakai, tampilan Top-3/confidence, keputusan siswa, gameplay 2D, Momo, dan event flow. Partner menangani model klasifikasi, keluaran prediksi/confidence, kontrak data, logging/database, dashboard/export, dan analisis pola. Integrasi keduanya adalah satu alur sistem.
 - Metodologi kerja yang dipakai: Fishbone (Concept, Design, Material Collecting, Assembly, User Testing, Distribution), kecuali pengguna memberi keputusan baru.
 - User flow global dibagi menjadi tiga fase: pembuatan input/gambar, evaluasi prediksi dan penentuan label, lalu gameplay/konsekuensi. Jalur gagal, revisi, pengulangan, dan selesai harus terlihat. Use case bukan flowchart: tampilkan aktor dan aktivitas yang dapat mereka akses tanpa urutan proses.

@@ -5,7 +5,9 @@
   --lab-surface-muted: #f8fafc;
   --lab-text: var(--nb-ink, #111111);
   --lab-muted: var(--ink-soft, #57534e);
-  --lab-border: var(--nb-ink, #111111);
+  --lab-border: rgba(55, 31, 13, 0.16);
+  --lab-sh: 0 1px 2px rgba(55, 31, 13, 0.10), 0 12px 24px -12px rgba(55, 31, 13, 0.34);
+  --lab-sh-sm: 0 1px 2px rgba(55, 31, 13, 0.10), 0 7px 14px -9px rgba(55, 31, 13, 0.32);
   --lab-accent: var(--nb-orange, #ef7a37);
   --lab-accent-text: #111111;
   --lab-focus: #1d4ed8;
@@ -16,7 +18,7 @@
   padding: 14px 18px 24px;
   background: var(--dot-grid-pattern, var(--lab-bg));
   color: var(--lab-text);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .nui-lab[data-low-glare="true"] {
@@ -25,7 +27,7 @@
   --lab-surface-muted: #0f172a;
   --lab-text: #f8fafc;
   --lab-muted: #cbd5e1;
-  --lab-border: #64748b;
+  --lab-border: rgba(248, 250, 252, 0.2);
   --lab-accent: #f97316;
   --lab-accent-text: #0f172a;
   --lab-focus: #60a5fa;
@@ -89,8 +91,8 @@
   min-height: 44px;
   color: var(--lab-text);
   background: var(--lab-panel);
-  border: 2px solid var(--lab-border);
-  box-shadow: 3px 3px 0 var(--lab-border);
+  border: 1px solid var(--lab-border);
+  box-shadow: var(--lab-sh-sm);
   border-radius: 12px;
   padding: 8px 14px;
   text-decoration: none;
@@ -171,10 +173,10 @@
 .nui-lab__panel {
   min-width: 0;
   padding: 16px;
-  border: 2.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 16px;
   background: var(--lab-panel);
-  box-shadow: 4px 4px 0 var(--lab-border);
+  box-shadow: var(--lab-sh);
 }
 
 .nui-lab__camera-panel {
@@ -197,7 +199,7 @@
   overflow: hidden;
   border-radius: 12px;
   background: var(--lab-stage);
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
 }
 
 .nui-lab__video,
@@ -251,7 +253,7 @@
   justify-content: space-between;
   gap: 6px 10px;
   padding: 8px 10px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 10px;
   background: var(--lab-surface-muted);
   font-size: 0.82rem;
@@ -316,11 +318,11 @@
   min-height: 44px;
   min-width: 44px;
   padding: 8px 14px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 12px;
   background: var(--lab-panel);
   color: var(--lab-text);
-  box-shadow: 3px 3px 0 var(--lab-border);
+  box-shadow: var(--lab-sh-sm);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -381,7 +383,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  border: 2.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 14px;
   background: var(--lab-canvas-paper);
   touch-action: none;
@@ -407,7 +409,7 @@
   gap: 4px;
   min-width: 0;
   padding: 8px 6px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 12px;
   background: var(--lab-surface-muted);
   color: var(--lab-text);
@@ -427,7 +429,7 @@
 .nui-lab__gesture-guide > span[data-active="true"] {
   background: #eff3db;
   color: #111111;
-  box-shadow: 3px 3px 0 var(--lab-border);
+  box-shadow: var(--lab-sh-sm);
   outline: 2px solid var(--lab-accent);
   outline-offset: 1px;
 }
@@ -441,7 +443,7 @@
 
 .nui-lab__gesture-hud > * {
   padding: 7px 10px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 9px;
   color: #111111;
   background: #fffaf0;
@@ -480,7 +482,7 @@
 .nui-lab__lock-banner {
   margin: 0;
   padding: 9px 12px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 11px;
   background: #eff3db;
   color: #111111;
@@ -505,7 +507,7 @@
 .nui-lab__stat {
   min-width: 0;
   padding: 8px 10px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 10px;
   background: var(--lab-surface-muted);
 }
@@ -531,7 +533,7 @@
   justify-content: space-between;
   gap: 10px 14px;
   padding: 12px 14px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 14px;
   background: var(--lab-surface-muted);
 }
@@ -549,7 +551,7 @@
 
 .nui-lab__finger-pill {
   padding: 4px 10px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 800;
@@ -571,7 +573,7 @@
 }
 
 .nui-lab__pose {
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 12px;
   padding: 10px;
   background: var(--lab-surface-muted);
@@ -582,7 +584,7 @@
 .nui-lab__pose[data-active="true"] {
   background: #c8d9a4;
   color: #111111;
-  box-shadow: 3px 3px 0 var(--lab-border);
+  box-shadow: var(--lab-sh-sm);
 }
 
 .nui-lab__pose small {
@@ -645,10 +647,10 @@
   flex-direction: column;
   gap: 12px;
   padding: 24px;
-  border: 3px solid #111111;
+  border: 0;
   border-radius: 22px;
   background: #fffaf0;
-  box-shadow: 7px 7px 0 #111111;
+  box-shadow: var(--lab-sh);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -658,7 +660,7 @@
 
 .nui-lab__landing-card:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 9px 9px 0 #111111;
+  box-shadow: var(--lab-sh);
 }
 
 .nui-lab__landing-card strong {
@@ -683,10 +685,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  border: 2.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 16px;
   background: var(--lab-panel);
-  box-shadow: 4px 4px 0 var(--lab-border);
+  box-shadow: var(--lab-sh);
 }
 
 .nui-lab__info-card code {
@@ -712,7 +714,7 @@
   align-items: center;
   padding: 4px 11px;
   border-radius: 999px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   background: #e2e8f0;
   color: #0f172a;
   font-size: 0.78rem;
@@ -736,7 +738,7 @@
 
 /* Collapsible Diagnostics Section */
 .nui-lab__diagnostics-details {
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 14px;
   background: var(--lab-panel);
   padding: 10px 14px;
@@ -761,7 +763,7 @@
   display: inline-flex;
   align-items: center;
   padding: 5px 12px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 800;
@@ -795,7 +797,7 @@
   border-radius: 14px;
   background: #fef2f2;
   color: #7f1d1d;
-  box-shadow: 4px 4px 0 #991b1b;
+  box-shadow: 0 2px 4px rgba(153, 27, 27, 0.14), 0 10px 20px -10px rgba(153, 27, 27, 0.32);
 }
 
 .nui-lab__r19-section {
@@ -805,9 +807,9 @@
 
 .nui-lab__r19-state {
   padding: 12px 14px;
-  border: 2.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 14px;
-  box-shadow: 3px 3px 0 var(--lab-border);
+  box-shadow: var(--lab-sh-sm);
   background: #fffaf0;
   color: #111111;
   display: grid;
@@ -856,7 +858,7 @@
 .nui-lab__r19-card,
 .nui-lab__r19-readonly {
   padding: 12px 14px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 14px;
   background: var(--lab-panel);
   display: grid;
@@ -884,11 +886,11 @@
 .nui-lab__vkey-cap {
   min-height: 60px;
   padding: 10px 8px;
-  border: 2.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 12px;
   background: var(--lab-surface-muted);
   color: var(--lab-text);
-  box-shadow: 3px 3px 0 var(--lab-border);
+  box-shadow: var(--lab-sh-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -919,7 +921,7 @@
   background: var(--lab-accent);
   color: #111111;
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--lab-border);
+  box-shadow: var(--lab-sh-sm);
 }
 
 .nui-lab__vkey-cap[data-active="true"] small {
@@ -928,7 +930,7 @@
 
 .nui-lab__vkey-diagonal {
   padding: 8px 12px;
-  border: 2px dashed var(--lab-border);
+  border: 1.5px dashed rgba(55, 31, 13, 0.28);
   border-radius: 10px;
   font-size: 0.86rem;
   font-weight: 800;
@@ -971,7 +973,7 @@
 
 .nui-lab__r19-prob-bar {
   height: 10px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 999px;
   background: #f1f5f9;
   overflow: hidden;
@@ -1005,7 +1007,7 @@
 
 .nui-lab__debug-detail {
   padding: 12px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 12px;
   background: var(--lab-surface-muted);
 }
@@ -1093,7 +1095,7 @@
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 12px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 12px;
   background: var(--lab-panel);
 }
@@ -1118,7 +1120,7 @@
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 10px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 10px;
   background: var(--lab-surface-muted);
 }
@@ -1135,7 +1137,7 @@
 .nui-lab__select {
   min-height: 40px;
   padding: 6px 10px;
-  border: 2px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 10px;
   background: var(--lab-panel);
   color: var(--lab-text);
@@ -1149,7 +1151,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 10px;
   background: var(--lab-surface-muted);
   font-size: 0.82rem;
@@ -1158,7 +1160,7 @@
 
 .nui-lab__comp-chip {
   padding: 4px 8px;
-  border: 1.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 8px;
   background: var(--lab-panel);
 }
@@ -1227,7 +1229,7 @@
   display: grid;
   gap: 6px;
   padding: 14px;
-  border: 2.5px solid var(--lab-border);
+  border: 1px solid var(--lab-border);
   border-radius: 14px;
   background: #dcfce7;
   color: #0f172a;

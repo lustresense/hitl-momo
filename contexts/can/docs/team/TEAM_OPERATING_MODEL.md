@@ -1,107 +1,43 @@
-# Sketchbook Universe — Team Operating Model
+# Sketchbook Universe — Team Operating Model (Can)
 
 ```text
-                     CAN(USER)
-      PROJECT OWNER / PRODUCT & R&D LEAD
-             FINAL APPROVER
-                    │
-       ┌────────────┴─────────────┐
-       │                          │
-       ▼                          ▼
-   R&D TEAM                    IT TEAM
-       │                          │
- ┌─────┴──────┐            ┌─────┴──────────┐
- │            │            │                │
- ▼            ▼            ▼                ▼
-Discussion   Dola       IT Orchestrator   IT Worker
-AI           AI
- │            │        Hermes / direct    OpenCode
- │            │        Antigravity /      Antigravity
- │            │        other harness      delegated
- │            │
- ▼            ▼
-Product      Visual
-Research     R&D
-Reasoning
-PRD
-Requirements
+                           CAN
+             PRODUCT, DESIGN & FRONTEND LEAD
+                     FINAL APPROVER
+                            │
+        ┌───────────────────┴───────────────────┐
+        │                                       │
+        ▼                                       ▼
+    R&D / DESIGN                            IT TEAM
+(Discussion / Visual R&D)           (Orchestrator & Workers)
+        │                                       │
+        ▼                                       ▼
+DECISIONS.md & docs/design/*       frontend/implementation/ + tests
 ```
 
-## CAN(USER)
+## Can
 
-**Project Owner / Product & R&D Lead / Final Approver.**
+Product, visual direction, student UX, and frontend lead for Sketchbook Universe (`frontend/implementation/`, `contexts/can/`):
+- defines goals and chooses direction;
+- approves substantive product/research decisions (`contexts/can/DECISIONS.md`);
+- approves visual direction (`docs/design/VISUAL-STYLE.md`, `docs/design/MOMO.md`);
+- accepts/rejects R&D and IT proposals.
 
-CAN(USER):
-- describes goals/problems;
-- chooses final direction;
-- approves substantive product/research decisions;
-- selects visual direction;
-- can accept/reject R&D and IT proposals;
-- remains above runtime orchestrators.
+## Dias (Partner Scope — Separate Router)
 
-## R&D Team
+Model/ML inference, training, FastAPI backend, SQLite database, and admin dashboard (`backend/`, `weights/`, `train/`, `frontend/admin/`, `contexts/dias/`). Cross-scope changes coordinate via `contracts/` and both routers (`contexts/can/AGENTS.md` and `contexts/dias/AGENTS.md`).
 
-### Discussion AI
-Examples: ChatGPT or another model used for project reasoning.
+## AI Agent Roles
 
-Responsibilities:
-- product research;
-- requirement analysis;
-- challenge/critique;
-- UX/gameplay reasoning;
-- research synthesis;
-- PRD creation;
-- R&D handoffs;
-- audit of IT output.
+- **Discussion / R&D AI:** product reasoning, UX/gameplay critique, research synthesis. Does not pretend to hold local repo state.
+- **IT Orchestrator:** direct session (Antigravity, Claude Code, Codex, Helium, etc.) inspecting real code, executing or delegating bounded tasks, verifying, and reconciling docs.
+- **IT Worker:** explicitly delegated `ROLE: WORKER` executing bounded file scope and reporting results; cannot alter governance or approve product decisions.
 
-Discussion AI is not the default coding worker and does not pretend to have the user's local filesystem.
+## Shared Operational Flow (Active)
 
-### Dola AI
-**Visual R&D Specialist.**
-
-Used for visual reference generation, UI exploration, Momo/character exploration, composition, and visual language.
-
-Dola is not the frontend engineer. Selected Dola references guide IT; exploratory outputs are not automatically approvals.
-
-## IT Team
-
-### IT Orchestrator
-Examples:
-- Hermes started directly;
-- Antigravity started directly;
-- another direct harness with no delegated worker role.
-
-Responsibilities:
-- inspect actual implementation state;
-- break down engineering work;
-- delegate bounded tasks;
-- integrate results;
-- verify;
-- maintain engineering continuation context;
-- escalate product decisions to R&D/CAN(USER).
-
-### IT Worker
-Examples:
-- OpenCode session explicitly assigned `ROLE: WORKER`;
-- Antigravity invoked/delegated by Hermes;
-- another explicitly delegated agent.
-
-Responsibilities:
-- execute assigned scope;
-- edit implementation within permission;
-- test/verify;
-- report findings/blockers.
-
-Worker does not silently become product authority or rewrite project governance.
-
-## Shared office
-
-The repository is the shared operational brain.
-
-- R&D → IT: `.ops/inbox/rnd/`
-- Visual R&D → IT: `.ops/inbox/visual/`
-- IT → R&D review: `.ops/outbox/rnd/`
-- Orchestrator → worker: `.ops/tasks/`
-- Worker → orchestrator/R&D: `.ops/results/`
-
-Tool/model vendors are replaceable. The operating model stays stable.
+The repository itself is the single shared workspace (legacy `.ops/inbox/*` is archived in `docs/history/can/ops-archive/`):
+- Approved product decisions → `contexts/can/DECISIONS.md`
+- Visual & mascot specs → `docs/design/VISUAL-STYLE.md` & `docs/design/MOMO.md`
+- Live status & cross-session continuity → `contexts/can/NOW.md` & `contexts/can/SESSION_HANDOFF.md`
+- Active engineering docs → `frontend/implementation/docs/execution/{ARCHITECTURE_ACTUAL,RUN_GUIDE}.md`
+- Version log → root `VERSION` & `CHANGELOG.md`

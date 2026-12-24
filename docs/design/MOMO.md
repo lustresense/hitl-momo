@@ -8,7 +8,7 @@ Acuan tunggal buat orang atau AI agent soal Momo. Berlaku untuk **Style 2.0** (`
 2. **Momo tidak punya outline.** Tidak ada tinta cokelat atau hitam di badan, sayap, ekor, atau muka.
 3. **Warna ditanam di SVG.** Dilarang menimpa `fill` atau `stroke` Momo dari CSS, dan dilarang pakai `display: none` untuk menyembunyikan lapisan.
 4. **CSS tampilan Momo cuma di `app/styles/momo-character.css`** (bayangan). `momo.css` hanya posisi, ukuran, dan balon.
-5. **Nama class pembungkus: `s2-momo`.** `r83-momo` sudah tidak ada.
+5. **Nama class pembungkus: `s2-momo`.**
 6. **Posisi diatur `MomoStage`, gerak badan dan muka diatur engine.**
 7. **Lihat dulu, baru klaim selesai.** Screenshot, bandingkan dengan Momo di cover.
 
@@ -222,6 +222,6 @@ Skala kecil, `Senang` atau `Tenang`, tidak menutupi tombol atau teks. Dadah hany
 ## 14. Dokumen terkait
 
 - Sistem visual Style 2.0: [VISUAL-STYLE.md](VISUAL-STYLE.md)
-- Ringkasan arsitektur frontend: [`frontend/implementation/DESIGN.md`](../../frontend/implementation/DESIGN.md) dan [`ARCHITECTURE_ACTUAL.md`](../../frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md)
+- Ringkasan arsitektur frontend: [`ARCHITECTURE_ACTUAL.md`](../../frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md)
 - Aturan agen & routing: [`AGENTS.md`](../../AGENTS.md), [`contexts/can/AGENTS.md`](../../contexts/can/AGENTS.md), dan [`frontend/implementation/AGENTS.md`](../../frontend/implementation/AGENTS.md)
 - Penjaga otomatis: [`tests/features/shared/momo-style-2.test.ts`](../../frontend/implementation/tests/features/shared/momo-style-2.test.ts)

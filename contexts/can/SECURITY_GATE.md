@@ -399,7 +399,7 @@ schemathesis run "$SCHEMA_PATH" \
 |---|---|---|---|
 | **HARD BLOCK** | • Security control tampering detected in diff.<br>• Any secret/token detected (CRITICAL, HIGH, MEDIUM, LOW).<br>• Failing security invariant or adversarial test.<br>• Opengrep finding with native severity `ERROR`.<br>• Trivy detected fixable `CRITICAL`/`HIGH` dependency CVE.<br>• Trivy misconfiguration detected in Docker/IaC files.<br>• Schemathesis 500 Server Crash on valid schema input.<br>• Working tree does not match `verified_commit`. | Pipeline aborts immediately (Exit Code 1 or 2). Workspace quarantined. | Task returned to Worker A with failure logs. Merge strictly forbidden. |
 | **WARNING** | • Opengrep `WARNING` findings on LOW risk tiers.<br>• Upstream unfixable CVE with no available vendor patch.<br>• ZAP Baseline missing non-critical HTTP headers.<br>• Expired exception grace notification (7 days prior). | Emits warning log. Does not halt pipeline. | Recorded in Kanban task metadata as technical debt. |
-| **MANUAL / OWNER APPROVAL** | • Legitimate false positive requiring signed exception.<br>• Introduction of new runtime dependency package.<br>• Architectural change to auth/session primitives.<br>• Invariant specification modifications. | Halts automation safely. Requires cryptographic signature. | Task moved to `blocked` (`kind="needs_input"`). |
+| **MANUAL / CAN APPROVAL** | • Legitimate false positive requiring signed exception.<br>• Introduction of new runtime dependency package.<br>• Architectural change to auth/session primitives.<br>• Invariant specification modifications. | Halts automation safely. Requires cryptographic signature. | Task moved to `blocked` (`kind="needs_input"`). |
 
 ---
 
@@ -417,7 +417,7 @@ schemathesis run "$SCHEMA_PATH" \
       "file_path": "src/components/canvas/export_debug.ts",
       "fingerprint": "a9f8e7d6c5b4a321...",
       "reason": "Internal canvas debug preview rendered purely in client-side memory without user-supplied HTML injection vectors.",
-      "approved_by": "Farchan Deano (Owner)",
+      "approved_by": "Farchan Deano (Can)",
       "created_at": "2026-10-04T08:00:00Z",
       "expires_at": "2026-11-04T08:00:00Z"
     }
@@ -616,7 +616,7 @@ Options:
 2. **On `Exit Code 1` (SECURITY VIOLATION):**
    - Orchestrator comments findings and returns task to Worker A.
 3. **On `Exit Code 2` (TAMPERING DETECTED):**
-   - Orchestrator engages quarantine, blocks Kanban card, and escalates directly to repository owner.
+   - Orchestrator engages quarantine, blocks Kanban card, and escalates directly to Can.
 
 ---
 

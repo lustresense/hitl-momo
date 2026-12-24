@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.40.19-alpha | 2026-12-24 | Perbaikan | `(0.40.19-alpha)` |
 | 0.40.18-alpha | 2026-12-24 | Perbaikan | `(0.40.18-alpha)` |
 | 0.40.17-alpha | 2026-12-22 | Perbaikan | `(0.40.17-alpha)` |
 | 0.40.16-alpha | 2026-12-21 | Perbaikan | `(0.40.16-alpha)` |
@@ -172,6 +173,19 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.40.19-alpha — 2026-12-24 — Perbaikan
+
+**Sumber:** Can 2026-12-24 / Arsitektur target docs, karantina docs/history, Style 2.0 penuh (M-053; D-20261224-01/-02)
+
+**Perubahan:**
+- Arsitektur target docs, hapus permanen DESIGN.md, karantina arsip docs/history/, pangkas router AGENTS.md & tata contexts/dias/AGENTS.md (0 ubah arsitektur/kode Dias), terminologi Can/Can dan Dias, kunci D-20261224-01/-02 & M-053, bersihkan sisa gaya lama CSS + tambah style-2-guard.test.ts
+
+**Commit:** commit berjudul `(0.40.19-alpha)`
+
+**Bukti:** verify_agent_bootstrap.py OK (23 paths, 7 rules); 0 broken links & 0 active DESIGN.md links; typecheck 0 error; Vitest 11/12 (75/77) + 30/31 nui-lab (326/328) dengan style-2-guard.test.ts 5/5 & momo-style-2.test.ts 4/4 PASS (kegagalan baseline pra-ada: i2-integration L105/L203 & monui7-yolo ONNX opsional); next build 29/29; eslint guard test 0 warning; 6 screenshot headless Chrome diverifikasi; security-guidance 0 temuan; webcam fisik & tablet SMP NOT_TESTED
 
 ---
 

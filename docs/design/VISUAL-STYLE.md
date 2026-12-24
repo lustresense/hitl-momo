@@ -1,6 +1,6 @@
 # VISUAL-STYLE.md: Style 2.0 Sketchbook Universe
 
-Satu-satunya gaya resmi game. Nama resminya **Style 2.0** (selector `[data-ui="style-2"]`). Nama lama seperti "r83" jangan dipakai untuk hal baru. Soal karakter Momo: [MOMO.md](MOMO.md).
+Satu-satunya gaya resmi game. Nama resminya **Style 2.0** (selector `[data-ui="style-2"]`). Soal karakter Momo: [MOMO.md](MOMO.md).
 
 Kalau isi file ini beda dengan kode, **kode yang menang**, lalu file ini diperbarui.
 
@@ -81,12 +81,12 @@ Semua selector diawali `[data-ui="style-2"]`.
 
 - **Ganti di tempat, jangan ditumpuk.** Tidak ada file override, tidak ada feature flag gaya.
 - Satu urusan satu pemilik. Kalau butuh mengubah tampilan sesuatu, ubah di filenya, bukan menimpa dari file lain.
-- Perubahan arah visual butuh persetujuan Owner.
+- Perubahan arah visual butuh persetujuan Can.
 - Jangan menyalin gaya dari riwayat (`docs/history/`) atau prototipe lama.
 
 ## 8. Dokumen terkait
 
 - Karakter dan animasi Momo: [MOMO.md](MOMO.md)
-- Ringkasan arsitektur frontend: [`frontend/implementation/DESIGN.md`](../../frontend/implementation/DESIGN.md) dan [`ARCHITECTURE_ACTUAL.md`](../../frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md)
+- Ringkasan arsitektur frontend: [`ARCHITECTURE_ACTUAL.md`](../../frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md)
 - Aturan agen & routing: [`AGENTS.md`](../../AGENTS.md), [`contexts/can/AGENTS.md`](../../contexts/can/AGENTS.md), dan [`frontend/implementation/AGENTS.md`](../../frontend/implementation/AGENTS.md)
 - Penjaga otomatis Momo: [`tests/features/shared/momo-style-2.test.ts`](../../frontend/implementation/tests/features/shared/momo-style-2.test.ts)

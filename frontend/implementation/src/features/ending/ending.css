@@ -71,11 +71,11 @@
 }
 
 [data-ui="style-2"] .tm.alive .ch .fill {
-  fill: #fffaf0;
+  fill: var(--nb-paper);
 }
 
 [data-ui="style-2"] .tm.alive .tm-art {
-  filter: drop-shadow(0 3px 0 rgba(34, 34, 32, 0.16)) drop-shadow(0 0 8px rgba(255, 250, 240, 0.55));
+  filter: drop-shadow(0 3px 6px rgba(34, 34, 32, 0.18)) drop-shadow(0 0 8px rgba(255, 250, 240, 0.55));
 }
 
 /* ===== Parasut Sketchbook WebP ===== */
@@ -99,8 +99,9 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #e8d5a6;
-  border: 2px solid #111;
+  background: var(--nb-yellow);
+  border: 0;
+  box-shadow: 0 2px 6px rgba(55, 31, 13, .20);
 }
 
 /* ===== Masker Air Depan Danau & Ombak Tangan ===== */

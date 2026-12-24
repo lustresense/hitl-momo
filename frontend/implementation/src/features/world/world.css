@@ -37,15 +37,15 @@
 
 /* ===== Thinman, goal pulse & HUD actions (level.css:52-57) ===== */
 [data-ui="style-2"] .thinman-art svg { display: block; width: 100%; height: auto; overflow: visible; }
-[data-ui="style-2"] .goalbox { position: absolute; aspect-ratio: 1; border: 3px dashed #ef7a37; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }
+[data-ui="style-2"] .goalbox { position: absolute; aspect-ratio: 1; border: 3px dashed var(--nb-orange); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }
 [data-ui="style-2"] .hud.tr2 { right: 14px; top: 58px; }
 [data-ui="style-2"] .r83-world-actions { position: absolute; left: auto; right: 14px; top: 102px; z-index: 12; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 [data-ui="style-2"] .r83-world-actions .nb-btn { min-height: 38px; padding: 6px 12px; font-size: 12.5px; }
 [data-ui="style-2"] .r83-world-actions .nb-btn::after { display: none; }
 [data-ui="style-2"] .r83-world-actions .nb-btn.is-stuck-nudge {
-  outline: 3px solid var(--nb-orange, #ef7a37);
+  outline: 3px solid var(--nb-orange);
   outline-offset: 2px;
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange, #ef7a37) 24%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange) 24%, transparent);
 }
 [data-ui="style-2"] .r83-world-dpad {
   position: fixed;
@@ -76,8 +76,8 @@
 [data-ui="style-2"] .r83-world-dpad .r83-dpad-btn.is-pressed,
 [data-ui="style-2"] .r83-world-dpad .r83-dpad-btn:active {
   transform: translateY(1px) scale(0.96);
-  background: var(--nb-orange, #ef7a37);
-  color: #fffaf0;
+  background: var(--nb-orange);
+  color: var(--nb-paper);
 }
 @media (max-width: 960px) {
   [data-ui="style-2"] .r83-world-dpad { right: 14px; bottom: 92px; }
@@ -200,18 +200,19 @@
   gap: 5px;
   padding: 2px 10px;
   border-radius: 999px;
-  border: 2.5px solid #181818;
-  background: #fffaf0;
-  color: #181818;
-  font-family: var(--nb-font, "Hanken Grotesk", sans-serif);
+  border: 0;
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  font-family: var(--font-body);
   font-size: clamp(11px, 1.15vw, 15px);
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
-  box-shadow: 0 2px 0 rgba(24, 24, 24, 0.14);
+  box-shadow: var(--lc-sh-sm);
 }
 [data-ui="style-2"] .r83-vec-label.is-warn {
-  background: #ef7a37;
+  background: var(--nb-orange);
+  color: var(--nb-paper);
 }
 [data-ui="style-2"] .r83-vec-label__bang {
   font-weight: 900;

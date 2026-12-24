@@ -1,24 +1,15 @@
-# CAN frontend implementation SOP
+# Can Frontend Implementation SOP
 
-For Claude Code, Codex, Antigravity or any agent, start from **root `AGENTS.md`** and explicitly read `contexts/can/AGENTS.md`, including every mandatory bootstrap source it names. Do not assume nested files are loaded automatically.
+Start from root [`AGENTS.md`](../../AGENTS.md) and [`contexts/can/AGENTS.md`](../../contexts/can/AGENTS.md) (read their required docs in full). Then read `docs/execution/ARCHITECTURE_ACTUAL.md`, `docs/execution/RUN_GUIDE.md`, and task-relevant code/tests.
 
-Then read the CAN-approved product decisions (`contexts/can/DECISIONS.md`), `contexts/can/NOW.md`, `contexts/can/REVISIONS.md`, `contexts/can/SESSION_HANDOFF.md`, `docs/execution/ARCHITECTURE_ACTUAL.md`, `docs/execution/RUN_GUIDE.md`, and task-relevant actual code/tests. Use repository-root-relative paths for CAN contexts.
+## Mandatory Style 2.0 & Architecture Rules
 
-## Implementation invariants
+- **Single UI system:** **Style 2.0** (`[data-ui="style-2"]`) is the only official UI across student screens, `/preview/*`, and `/nui-lab/*`. Always read [`docs/design/VISUAL-STYLE.md`](../../docs/design/VISUAL-STYLE.md) and [`docs/design/MOMO.md`](../../docs/design/MOMO.md) before editing UI, CSS, `DreamLoader`, or Momo.
+- **Replace, Don't Layer:** Edit in place. No CSS override layers, no style feature flags, no hard-offset 0-blur shadows, no thick dark ink UI borders, no legacy webfonts (`Inter`/`Plus Jakarta Sans`). Exception: `app/styles/thinman.css` (hand-drawn illustration lines per `VISUAL-STYLE.md` §1).
+- **One Momo:** `src/components/momo/` (`MomoAvatar.tsx`, `momo-engine.ts`, `momo-art.ts`, `momo-wing.ts`); loader copy in `src/components/onboarding/DreamLoader.tsx` with identical colors. Outline-free, zero `#2E0D06`/`#380C02`, appearance owned solely by `app/styles/momo-character.css`; wrapper class `.s2-momo` and position/bubble in `app/styles/momo.css`.
+- **4 Client Layers:** Presentation (`app/`, `src/features/`, `src/components/`), Game Engine (`src/game/`, KAPLAY 3001), Edge Input (`src/nui/`, `src/camera/`, `src/input/` — no camera frames sent to server), Domain/API (`src/domain/`, `src/api/`, `src/prediction/`, `src/events/`).
+- **Data & safety:** Never fabricate `REAL` predictions, logs, or API responses. Keep `data-testid` attributes intact; only enable `NEXT_PUBLIC_TEST_HOOKS=1` for tests. Skip button toggle follows [`docs/SKIP_BUTTON.md`](../../docs/SKIP_BUTTON.md) (`src/config/skip-button.ts`) — do not delete the button.
 
-- Visual system (orange/green, dots, outlines, shadows) remains Owner-governed. Do not redesign without the latest explicit Owner authorization.
-- Frontend displays model Top-3/confidence, HITL choices and gameplay. DIAS owns classifier/model, backend/database, admin and training. Never fabricate REAL prediction, API, logs, database or dashboard.
-- Preserve the active Style 2.0 NUI engine in `src/nui/`, camera permissions/lifecycle, fallback pointer and guarded UI. Old gesture-mode paths belong to legacy/lab unless actual current source proves shared usage; do not restore old product mappings. D-20261126-03 through -06: typed name, no product STT/ruler, three interaction levels; cursor-ring redesign remains unverified and canvas tools are unchanged. NUI tests with synthetic landmarks are NOT proof of real webcam accuracy or robustness. Keep existing `data-testid` identifiers and only enable `NEXT_PUBLIC_TEST_HOOKS=1` for tests.
-- For relevant work run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `NEXT_PUBLIC_TEST_HOOKS=0 npm run build`, and relevant `e2e/` flows, then real camera tests when hardware is available. Report blocked gates instead of invented PASS.
-- Asked to show or hide the "Lewati" (skip) button? Follow root `docs/SKIP_BUTTON.md`: use the switch, do not delete the component. The rule lives in `src/config/skip-button.ts`.
-- Audit-only requests must not edit. Editing, commit, push, merge and deploy are separate permissions. Ujang owns installation/deployment unless the user explicitly changes this. A branch instruction from a historical session is not current permission.
+## Verification Gates
 
-After changes reconcile task-relevant CAN mandates, REVISIONS, NOW/WORKING_CONTEXT, handoff, architecture/run guide, root VERSION/CHANGELOG per root SOP. Product `DECISIONS.md` only changes through explicit Owner approval.
-
-## Official Style 2.0 UI & Mascot Canonical Paths (Replace, Don't Layer)
-
-- **Single official UI:** **Style 2.0** (`[data-ui="style-2"]`, Sketchbook Universe; `D-20261217-01`) is the ONLY frontend UI. Legacy neobrutalism, `110-r83-*` / `lc.css` / `bold.css` override layers, pre-Style-2.0 screens, legacy CSS (`00`–`105`), legacy feature flag (`NEXT_PUBLIC_UI_R83`), `public/assets/momo.svg`, `public/assets/momo-placeholder/`, and `proto-html/` have been removed.
-- **Replace, Don't Layer rule:** Never stack new UI screens, CSS override layers, or mascot variants on top of old ones behind a feature flag. Replace in place with strict single-owner CSS (zero cross-file overrides) and remove superseded files in the same change.
-- **Canonical Shell & Screens:** `src/app/SketchbookApp.tsx` -> `src/app/SketchbookShell.tsx`, `src/app/routes.ts`, `src/app/hooks/useAppState.ts`, `src/features/{cover,tutorial,level-select,canvas,world,ending,shared}/`, `src/components/onboarding/DreamLoader.tsx`, `src/components/thinman/` (Dual-Version Sketchbook & Alive), `src/nui/runtime/`.
-- **Canonical Momo Mascot (programmatic kite SVG):** `src/components/momo/MomoAvatar.tsx`, `momo-engine.ts`, `momo-art.ts`, `momo-wing.ts` (outline-free, colors baked in), appearance owned only by `app/styles/momo-character.css`, plus `src/features/shared/MomoStage.tsx` and `SpeechBubble.tsx`. Read `docs/design/MOMO.md` first (repo root). Never use static placeholder SVGs or PNGs for Momo.
-- **Canonical Stylesheets (Zero-Overlap):** `app/globals.css` imports `app/styles/{fonts,tokens,surfaces,nui,momo,momo-character,thinman}.css`, plus colocated feature CSS. See `docs/design/VISUAL-STYLE.md` (repo root).
+Run inside `frontend/implementation/`: `npm run typecheck`, `npm run lint`, relevant Vitest suites (always include `tests/features/shared/momo-style-2.test.ts` and `tests/features/shared/style-2-guard.test.ts`), and `NEXT_PUBLIC_TEST_HOOKS=0 npm run build`. Capture screenshots for UI/Momo edits. Report `NOT_TESTED` honestly (e.g., physical webcam).

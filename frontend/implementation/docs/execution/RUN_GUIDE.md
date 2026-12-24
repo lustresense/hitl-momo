@@ -1,70 +1,61 @@
-# Run guide
+# Run Guide — `frontend/implementation/` (Style 2.0)
 
-> Documentation baseline: **0.39.1-alpha** (docs-only; implementation baseline `0.39.0-alpha`, source `e784c36`).
+> Satu-satunya runbook build, test, dan E2E frontend game siswa (`dev-can`, `0.40.19-alpha`).
+> Untuk setup full-stack dengan backend/admin/Caddy, baca [`SETUP.md`](../../../../SETUP.md).
+> Arsip handoff & verifikasi lama disimpan di [`docs/history/frontend-docs/execution-handoffs/`](../../../../docs/history/frontend-docs/execution-handoffs/).
 
-## UI r8.3 (baseline 0.32.1-alpha)
-Nama panggilan diketik di DreamLoader; tidak memerlukan STT Lab atau penggaris. Uji tiga kartu dan NUI produk sesuai D-20261126-01/-03/-04/-05; uji ring sesuai -06 setelah revisi source tersedia, tanpa mengubah tools kanvas. Bagian run lama di bawah hanya untuk legacy/lab atau komponen bersama yang masih relevan.
-```bash
-# backend, dari folder backend/ (CORS_ORIGINS harus memuat alamat game)
-CORS_ORIGINS=http://localhost:3000,http://localhost:3002 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-# game, dari frontend/implementation
-npm run build:local      # partner mode, API 127.0.0.1:8000, alat dev aktif; sajikan ./out di :3000
-npm run build            # build biasa: tampilan r8.3, tombol Lewati mengikuti saklar
-```
-- E2E r8.3: `node e2e/r83/r83-flow.mjs` (build dengan `NEXT_PUBLIC_TEST_HOOKS=1 NEXT_PUBLIC_DEV_TOOLS=1 NEXT_PUBLIC_SKIP_BUTTON=0 NEXT_PUBLIC_PREDICTION_MODE=mock`; `NEXT_PUBLIC_UI_R83` dan E2E tampilan lama telah dihapus pada pembersihan single-source `0.34.0-alpha`).
-- Saklar tombol Lewati: `docs/SKIP_BUTTON.md` di folder utama repo.
+## Prasyarat & Install
 
-Requirements: Node ≥ 20 (frontend Dockerfile saat ini menggunakan node:20-alpine), a Chromium for E2E (`CHROMIUM_PATH`, or `/opt/pw-browsers/chromium`), ffmpeg compatible with playwright-core only if you want video.
+Node.js ≥ 20 (Dockerfile memakai `node:20-alpine`; DEV diuji Node 22). Selalu pasang dependency dengan `npm ci` di `frontend/implementation/`.
 
 ```bash
 cd frontend/implementation
 npm ci
-npm run dev                          # http://localhost:3000 (MOCK predictions, DEV banner)
-NEXT_PUBLIC_TEST_HOOKS=0 npx next build   # static export -> ./out (any static host; deploy at domain root)
+npm run dev   # http://localhost:3000 (prediksi mock)
 ```
-Quality gates: `npx vitest run` · `npx tsc --noEmit` · `npx next lint` · build above.
 
-E2E (all serve `./out`, so build first; trusted mouse/keyboard only):
+## Build Lokal & Produksi
+
 ```bash
-node e2e/normal-journey.mjs   # Onboarding -> L1 -> L2 -> L3 -> Summary + video (set NO_VIDEO=1 to skip)
-node e2e/recovery-paths.mjs   # fall->retry->win, hazard->Redraw->reposition->win
-node e2e/mediapipe-probe.mjs  # fake-camera MediaPipe init/lifecycle (not real hands)
-node e2e/probe-l1-physics.mjs # trajectory probe (diagnostic)
-node e2e/run.mjs              # legacy hook-based functional suite (starts next dev with TEST_HOOKS=1)
+# 1. Build produksi (static export -> ./out, 29 halaman)
+NEXT_PUBLIC_TEST_HOOKS=0 npm run build
+
+# 2. Build lokal tersambung backend Dias (127.0.0.1:8000)
+# Jalankan backend dulu: CORS_ORIGINS=http://localhost:3000,http://localhost:3002 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+npm run build:local
 ```
-Evidence lands under `docs/execution/evidence/`. Real partner mode: copy `.env.example`, set `NEXT_PUBLIC_PREDICTION_MODE=partner` + endpoint **only after** the contract is agreed (see `PARTNER_CONTRACT_ACTUAL.md`).
 
-## Owner handoff update 2026-11-15 (0.17.0-alpha source / documentation sync 0.17.1-alpha)
-- Runtime Next.js ini memasang dependency dari `package.json` dan `package-lock.json` dengan `npm ci`; **jangan** jalankan `pip install -r frontend/implementation/requirements.txt`. File requirements frontend adalah penjelas untuk Ujang.
-- Untuk Ujang, dari root repository: `bash frontend/implementation/scripts/ujang-verify-web.sh`. Urutannya `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `NEXT_PUBLIC_TEST_HOOKS=0 npm run build`.
-- Sesudah lolos, ulangi E2E relevan termasuk cover, penggaris, Card 1, Card 3, gesture icons, fallback kamera, dan perjalanan game menggunakan browser nyata. Kemudian validasi webcam USB via `/nui-lab` untuk low-light/backlight dan false-trigger.
-- Commit di `ujang-monorepo` tidak otomatis membuat web ter-deploy; hanya Ujang yang menangani instalasi, deployment, HTTPS dan URL. Owner cukup membuka situs setelah ada bukti.
-- Evidence commit `cebbaa4` adalah `STATIC_ONLY`/`NOT_TESTED`. Build/E2E/webcam/deployment harus dilaporkan terpisah.
+Kontrak endpoint & payload: [`contracts/API_INVENTORY.md`](../../../../contracts/API_INVENTORY.md).
+Saklar tombol "Lewati" (`Alt+Q`): [`docs/SKIP_BUTTON.md`](../../../../docs/SKIP_BUTTON.md).
 
-## Verifikasi REV-B04 0.18.0-alpha (belum dijalankan)
+## Quality Gates & Guard Tests
 
-Dari repo root `python3 scripts/bump_version.py --check`. Dari `frontend/implementation` jalankan `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, dan `NEXT_PUBLIC_TEST_HOOKS=0 npm run build`. Berhenti bila ada satu gate gagal, perbaiki dulu. Untuk QA, serve static `out/` dengan host yang menangani direct URL `/onboarding/cam`, lalu cek root -> loader -> cover dan direct refresh, Back/Forward, satu camera card, bubble mobile/desktop. Uji `/nui-lab` dan kamera USB nyata untuk wave, face occlusion, lampu atas/backlight/low-light, FPS efektif, on/off x10 serta izin kamera ditolak; lihat matriks pada `REV-B04-0.18.0-alpha.md`.
+```bash
+npm run typecheck
+npm run lint
+npm test
+# Guard tests Style 2.0 & Momo (wajib lulus setiap edit UI/CSS/Momo):
+npx vitest run tests/features/shared/momo-style-2.test.ts tests/features/shared/style-2-guard.test.ts
+# Suite integrasi kontrak & layar utama:
+npx vitest run tests/features/shared/paper-overlay.test.tsx tests/features/shared/hand-reacquire-alert.test.tsx tests/features/cover/cover-screen.test.tsx tests/features/ending/ending-screen.test.tsx tests/app/i2-integration.test.tsx tests/api/contract-fixtures.test.ts
+```
 
-**Status sekarang:** GitHub source / tests staged, `STATIC_ONLY`. Perintah ini belum dieksekusi. Ujang pemilik npm, browser, kamera fisik, server dan deploy. `main` tidak tersentuh; Card 3 tetap 0.17.1-alpha.
+## E2E & Audit Browser
 
-## Verifikasi koreksi B04-004 kamera ON → Momo bangun (0.18.1-alpha)
+Seluruh skrip menyajikan `./out`, jadi build terlebih dahulu (set `CHROMIUM_PATH` bila perlu):
 
-Sesudah `npm ci`, `npm run typecheck`, `npm run lint`, `npm test` dan `NEXT_PUBLIC_TEST_HOOKS=0 npm run build`, uji lewat tunnel dev menggunakan browser nyata dengan **test hooks OFF**. Saat masuk `/onboarding/cam`, kamera harus OFF dan Momo tidur. Setelah user ON dan izin diberikan serta stream playable, Momo harus bangun dan kamera card asli morph ke PIP **tanpa waving**. Pastikan Momo mengatakan seluruh kalimat sebelum jempol `Aku mengerti` dan baru berpindah ke penggaris ketika buku mencapai midpoint.
+```bash
+# Alur game siswa (build dengan NEXT_PUBLIC_TEST_HOOKS=1 NEXT_PUBLIC_DEV_TOOLS=1 NEXT_PUBLIC_SKIP_BUTTON=0 NEXT_PUBLIC_PREDICTION_MODE=mock)
+node e2e/r83/r83-flow.mjs
+node e2e/normal-journey.mjs    # Onboarding -> L1 -> L2 -> L3 -> Ending (NO_VIDEO=1 untuk skip video)
+node e2e/recovery-paths.mjs    # fall -> retry -> win, hazard -> Redraw -> reposition -> win
+node e2e/mediapipe-probe.mjs   # probe init/lifecycle MediaPipe dengan kamera palsu (bukan tangan nyata)
+```
 
-Kasus negatif wajib adalah permission denied, browser tanpa kamera, video playback error, OFF selama permission prompt, ON/OFF cepat, unmount/pagehide, stream ended, direct refresh dan dua kamera. Tidak boleh auto-wake hanya karena click, tidak boleh membuka kamera otomatis selama loader. Fallback pointer/mouse tetap dapat dipakai tanpa webcam. Kamera card visual Claude dan mapping Card3 versi 0.17.1-alpha harus sama. Lampirkan screenshot/video, hasil test, SHA deploy dan URL. Sumber: D-20261115-03, `REV-B04-0.18.1-alpha.md`. Status source pada pembuatan catatan ini `STATIC_ONLY`.
+*(Catatan: folder skrip `e2e/r83/` dipertahankan namanya agar runner tidak berubah.)*
 
-## Alat audit gameplay (2026-11-16)
-- Overlay collider: `NO_VIDEO=1 SHAPE=free LEVELS=1 OUT=<dir> node e2e/collider-audit.mjs` (pink = objek, biru = tanah, hijau = bendera, oranye = pemain; screenshot polos dan overlay). Satu bab per run.
-- Papan petunjuk: `OUT=<dir> node e2e/signpost-shot.mjs`.
-- Satu bab saja: `UNLOCK_ALL=1 LEVELS=2 NO_VIDEO=1 node e2e/normal-journey.mjs`.
-- Rencana level: `e2e/lib/level-plans.json` (tiap siklus membawa `w`,`h`); jaga dengan `npx vitest run tests/game`.
+## Catatan Verifikasi
 
-## NUI Lab integrated into main 0.21.0-alpha (2026-11-16)
-- Entry pages in the existing Next.js static-export build are `/nui-lab`, `/nui-lab/gesture`, `/nui-lab/canvas`, `/nui-lab/diagnostics`. No branch-specific deployment configuration needed if Ujang deploys `main`.
-- Historical 0.21.0-alpha mapping (pinch Coret, five extended fingers Hapus, 1-finger Undo, 2-finger Redo) is retained as lab/legacy evidence, not R8.3 product mapping (D-20261126-05). Lab had full-frame hand lock and manual relock; webcam browser testing was not run at that snapshot.
-- Use `NUILAB_MAIN_HANDOFF_2026-11-16.md` for static export, deep-link, build, device permission and hard-case validation. Status at source push: STATIC_ONLY / NOT_TESTED.
-
-## NUI Lab 0.22.0-alpha (P0-P2 Auto-Lock source only, 2026-11-16)
-- `main` routes unchanged: `/nui-lab`, `/nui-lab/gesture`, `/nui-lab/canvas` and `/nui-lab/diagnostics`.
-- Experimental classifier toggle is lab-only; MediaPipe hand_landmarker.task and game drawing defaults untouched. Lock automatically resets only after ≥2 empty detection samples across ≥300 ms; crossing and bystander scenarios require real tests.
-- Handoff: `NUILAB_AUTOLOCK_HANDOFF_2026-11-16.md`; status STATIC_ONLY/NOT_TESTED until Ujang QA (typecheck/lint/Vitest/Next build/webcam/tunnel).
+- Nama panggilan diketik langsung di `DreamLoader`; alur onboarding tidak memakai STT maupun penggaris (`D-20261126-03`).
+- Pisahkan kelas bukti secara jujur: `UNIT_ONLY`, `MOCK_MODEL`, `REAL_MODEL`, browser E2E, dan kamera fisik (`NOT_TESTED` bila tidak ada perangkat).
+- Perubahan UI/Momo wajib dicek visual via screenshot (bandingkan dengan cover, pastikan Momo tanpa outline dan 0 border/shadow gaya lama).

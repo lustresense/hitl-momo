@@ -202,11 +202,11 @@ html.hand-live [data-ui="style-2"] #gate button:disabled,
 [data-ui="style-2"] #hand-cursor[data-surface="orange"] .hc-ring,
 [data-ui="style-2"] #hand-cursor[data-surface="green-dark"] .hc-ring,
 [data-ui="style-2"] #hand-cursor[data-surface="dark"] .hc-ring {
-  color: var(--nb-paper, #fffaf0);
+  color: var(--nb-paper);
 }
 
 [data-ui="style-2"] #hand-cursor[data-surface="orange"] .hc-ring circle[fill="#E86435" i] {
-  fill: var(--nb-ink, #111111);
+  fill: var(--nb-ink);
 }
 
 [data-ui="style-2"] #hand-cursor .hc-ring svg {
@@ -271,14 +271,14 @@ html.hand-sim [data-ui="style-2"] .nui-target[data-nui="B"]:not(.thumb-confirm):
 
 [data-ui="style-2"] .nui-target[data-nui="B"].nui-lit:not(.thumb-confirm) {
   opacity: 1;
-  outline: 3.5px solid var(--nb-orange, #ef7a37);
+  outline: 3.5px solid var(--nb-orange);
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange, #ef7a37) 26%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange) 26%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
   transform: translateY(-2px) scale(1.03);
 }
 
 [data-ui="style-2"] .nui-target[data-nui="D"].nui-point-hover:not(.thumb-confirm) {
-  outline: 3px solid var(--nb-orange, #ef7a37);
+  outline: 3px solid var(--nb-orange);
   outline-offset: 2px;
   transform: scale(1.03);
 }
@@ -289,7 +289,7 @@ html.hand-sim [data-ui="style-2"] .nui-target[data-nui="B"]:not(.thumb-confirm):
 
 [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"].nui-lit .thumb-confirm__face,
 [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="D"].nui-point-hover .thumb-confirm__face {
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange, #ef7a37) 45%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nb-orange) 45%, transparent), var(--lc-sh, 0 2px 8px rgba(0, 0, 0, .18));
 }
 
 html.hand-live [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.nui-lit),
@@ -328,14 +328,14 @@ html.hand-sim [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.n
 }
 
 [data-ui="style-2"] .nui-badge .t {
-  fill: var(--nb-paper, #fffaf0);
+  fill: var(--nb-paper);
   stroke: color-mix(in srgb, var(--nb-ink, #1d1d1b) 25%, transparent);
   stroke-width: 4;
 }
 
 [data-ui="style-2"] .nui-badge .f {
   fill: none;
-  stroke: var(--nb-green, #4a8c1f);
+  stroke: var(--nb-green);
   stroke-width: 4;
   stroke-linecap: round;
 }
@@ -418,21 +418,21 @@ html.hand-sim [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.n
 }
 
 [data-ui="style-2"] .nui-joy .a {
-  fill: color-mix(in srgb, var(--nb-paper, #fffaf0) 50%, transparent);
+  fill: color-mix(in srgb, var(--nb-paper) 50%, transparent);
   stroke: var(--nb-ink, #1d1d1b);
   stroke-width: 2.5;
   stroke-dasharray: 5 5;
 }
 
 [data-ui="style-2"] .nui-joy .l {
-  stroke: var(--nb-orange, #ef7a37);
+  stroke: var(--nb-orange);
   stroke-width: 4;
   stroke-linecap: round;
 }
 
 [data-ui="style-2"] .nui-joy .k {
-  fill: var(--nb-orange, #ef7a37);
-  stroke: var(--nb-paper, #fffaf0);
+  fill: var(--nb-orange);
+  stroke: var(--nb-paper);
   stroke-width: 2.5;
 }
 
@@ -446,7 +446,7 @@ html.hand-sim [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.n
   padding: 10px 14px;
   border-radius: 14px;
   background: var(--nb-ink, #1d1d1b);
-  color: var(--nb-paper, #fffaf0);
+  color: var(--nb-paper);
   font: 600 12.5px/1.45 "Hanken Grotesk", system-ui, sans-serif;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
   pointer-events: none;
@@ -477,7 +477,7 @@ html.hand-sim [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.n
 }
 
 [data-ui="style-2"] .bm-ribbon.nui-lit .bm-badge {
-  background: var(--nb-orange, #ef7a37);
+  background: var(--nb-orange);
   color: var(--nb-ink, #1d1d1b);
   transform: scale(1.15);
 }
@@ -487,7 +487,7 @@ html.hand-sim [data-ui="style-2"] .thumb-confirm.nui-target[data-nui="B"]:not(.n
 }
 
 [data-ui="style-2"] .bm-ribbon.nui-lit .bm-name {
-  text-decoration: underline 3px var(--nb-orange, #ef7a37);
+  text-decoration: underline 3px var(--nb-orange);
   text-underline-offset: 4px;
 }
 

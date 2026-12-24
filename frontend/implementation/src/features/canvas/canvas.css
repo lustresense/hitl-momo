@@ -36,7 +36,7 @@
 [data-ui="style-2"] .nb-tool__label { font-size: 11px; font-weight: 900; line-height: 1; letter-spacing: 0.01em; pointer-events: none; }
 [data-ui="style-2"] .tut-tool__tick {
   position: absolute; top: -9px; right: -9px; display: grid; place-items: center;
-  width: 24px; height: 24px; color: #fffaf0; background: var(--nb-green);
+  width: 24px; height: 24px; color: var(--nb-paper); background: var(--nb-green);
   border: 2.5px solid transparent; border-radius: 50%; box-shadow: var(--lc-sh-sm);
   transform: scale(0); pointer-events: none;
 }
@@ -70,7 +70,7 @@
 }
 [data-ui="style-2"] .mission-pop .r83-rec-chips {
   margin-top: 10px; padding: 11px 14px; justify-content: flex-start; gap: 10px 16px;
-  border-radius: 14px; background: var(--nb-paper, #fffaf0);
+  border-radius: 14px; background: var(--nb-paper);
   border: 1.5px solid color-mix(in srgb, var(--nb-leaf) 72%, var(--nb-ink) 18%);
 }
 [data-ui="style-2"] .r83-rec-chip {
@@ -85,7 +85,7 @@
 [data-ui="style-2"] .momo-guess { display: grid; gap: 10px; }
 [data-ui="style-2"] .momo-guess .g-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
 [data-ui="style-2"] .momo-guess .g-body { display: grid; grid-template-columns: clamp(70px, 6vw, 96px) 1fr; gap: 10px; align-items: start; }
-[data-ui="style-2"] .g-thumb { aspect-ratio: 1; padding: 8px; border-radius: 14px; background: #fffaf0; }
+[data-ui="style-2"] .g-thumb { aspect-ratio: 1; padding: 8px; border-radius: 14px; background: var(--nb-paper); }
 [data-ui="style-2"] .g-thumb svg { width: 100%; height: 100%; display: block; }
 [data-ui="style-2"] .t3 { display: grid; gap: 6px; }
 [data-ui="style-2"] .t3-row {

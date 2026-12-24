@@ -2,7 +2,7 @@
 
 Untuk siapa saja, manusia atau AI, yang diminta "munculin tombol skip", "sembunyiin tombol skip", atau "matiin skip buat testing".
 
-**Aturan utama: cukup ubah saklarnya. Jangan hapus kode tombolnya.** Saklar ini mengatur bar "Lewati ›" di bagian bawah game tampilan r8.3.
+**Aturan utama: cukup ubah saklarnya. Jangan hapus kode tombolnya.** Saklar ini mengatur bar "Lewati ›" di bagian bawah game siswa (Style 2.0).
 
 ## Shortcut keyboard: Alt+Q
 
@@ -52,14 +52,14 @@ Perubahan variabel `NEXT_PUBLIC_*` baru berlaku setelah game di-**build ulang**.
 
 ## Yang tidak diatur saklar ini
 
-Tampilan lama (hanya muncul kalau di-build dengan `NEXT_PUBLIC_UI_R83=0`; bawaannya tampilan r8.3) punya tombol "Lewati" sendiri sebagai bagian produk, misalnya di kartu tutorial. Tombol itu tidak ikut disembunyikan.
+Tombol "Lewati" yang memang menjadi bagian produk di dalam alur kartu tutorial tidak ikut disembunyikan oleh saklar ini.
 
 ## Untuk yang ngoding
 
 | Bagian | File |
 |---|---|
 | Aturan tampil atau sembunyi | `frontend/implementation/src/config/skip-button.ts` |
-| Komponen tombol | `frontend/implementation/src/features/shared/R83SkipBar.tsx` |
+| Komponen tombol | `frontend/implementation/src/features/shared/SkipBar.tsx` |
 | API (`GET` publik, `PUT` hanya admin; `{"enabled": true \| false \| null}`) | `backend/app/dashboard.py` |
 | Perintah terminal | `scripts/skip_button.py` |
 | Halaman admin | `frontend/admin/app/(dashboard)/tombol-lewati/page.tsx` |

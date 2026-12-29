@@ -198,7 +198,7 @@ export function coverReducer(state: CoverMachineState, action: CoverAction): Cov
     case "INTRO_NEXT": {
       if (state.phase !== "intro") return state;
       const nextIdx = state.introLineIndex + 1;
-      if (nextIdx >= INTRO_LINE_COUNT) {
+      if (nextIdx >= INTRO_LINE_COUNT - 1) {
         return { ...state, phase: "ayo", introLineIndex: INTRO_LINE_COUNT - 1 };
       }
       return { ...state, introLineIndex: nextIdx };

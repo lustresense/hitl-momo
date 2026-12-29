@@ -154,32 +154,41 @@ function populateAtmosphere(cloudsEl: HTMLDivElement | null, speedEl: HTMLDivEle
 
 function applyTailPlacement(tailEl: HTMLDivElement | null, gateEl: HTMLElement | null, cs: CSSStyleDeclaration | null) {
   if (!tailEl) return;
-  const ink = "3px solid transparent";
-  const bg = cs?.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" ? cs.backgroundColor : "#c8d9a4";
-  Object.assign(tailEl.style, { background: bg, border: "0", left: "", top: "", bottom: "", right: "", borderRadius: "" });
+  const edge = "2.5px solid rgba(47, 85, 22, 0.28)";
+  Object.assign(tailEl.style, {
+    background: "#d3e9bc",
+    border: "0",
+    left: "",
+    top: "",
+    bottom: "",
+    right: "",
+    borderRadius: "",
+  });
   const side = gateEl?.dataset.side;
   if (side === "above") {
+    tailEl.style.background = "#c3dfa6";
     tailEl.style.left = cs?.getPropertyValue("--tail-x") || "50%";
-    tailEl.style.bottom = "-9px";
+    tailEl.style.bottom = "-11px";
     tailEl.style.transform = "translateX(-50%) rotate(45deg)";
-    tailEl.style.borderRight = ink;
-    tailEl.style.borderBottom = ink;
-    tailEl.style.borderRadius = "0 0 3px 0";
+    tailEl.style.borderRight = edge;
+    tailEl.style.borderBottom = edge;
+    tailEl.style.borderRadius = "0 0 7px 0";
   } else if (side === "left") {
-    // Bubble berada di kiri Momo -> ekor mengarah ke KANAN (persis #gate[data-side="left"]::after).
-    tailEl.style.right = "-9px";
-    tailEl.style.top = `clamp(18px, ${cs?.getPropertyValue("--tail-y") || "28px"}, 46px)`;
+    // Bubble berada di kiri Momo -> ekor mengarah ke KANAN (persis #gate.is-bubble-only[data-side="left"]::after).
+    tailEl.style.background = "#cbe4b1";
+    tailEl.style.right = "-11px";
+    tailEl.style.top = "50%";
     tailEl.style.transform = "translateY(-50%) rotate(45deg)";
-    tailEl.style.borderRight = ink;
-    tailEl.style.borderTop = ink;
-    tailEl.style.borderRadius = "0 3px 0 0";
+    tailEl.style.borderRight = edge;
+    tailEl.style.borderTop = edge;
+    tailEl.style.borderRadius = "0 7px 0 0";
   } else {
-    tailEl.style.left = "-9px";
+    tailEl.style.left = "-11px";
     tailEl.style.top = `clamp(18px, ${cs?.getPropertyValue("--tail-y") || "28px"}, 46px)`;
     tailEl.style.transform = "translateY(-50%) rotate(45deg)";
-    tailEl.style.borderLeft = ink;
-    tailEl.style.borderBottom = ink;
-    tailEl.style.borderRadius = "0 0 0 3px";
+    tailEl.style.borderLeft = edge;
+    tailEl.style.borderBottom = edge;
+    tailEl.style.borderRadius = "0 0 0 7px";
   }
 }
 
@@ -397,18 +406,13 @@ export function DreamLoader({
     function handOver(gateEl: HTMLElement | null) {
       if (gateEl) {
         gateEl.style.opacity = "";
-        void gateEl.offsetWidth;
-      }
-      const finishGate = () => {
-        if (gateEl) gateEl.style.transition = "";
+        gateEl.style.transition = "";
         hiddenGateEl = null;
-        finishReady();
-      };
-      if (sharedRef.current) {
-        gsap.to(sharedRef.current, { opacity: 0, duration: 0.08, ease: "power1.out", onComplete: finishGate });
-      } else {
-        finishGate();
       }
+      if (sharedRef.current) {
+        gsap.set(sharedRef.current, { opacity: 0 });
+      }
+      finishReady();
     }
 
     function startDreamMorph() {
@@ -416,12 +420,12 @@ export function DreamLoader({
       morphStartedRef.current = true;
       state.phase = "morph";
       state.morphing = true;
+      // Synchronously mark stage transparent BEFORE frame 0 of the iris so Cover peeks through immediately.
+      stageRef.current?.classList.add("is-morphing");
       setIsMorphingUi(true);
       geo = computeDreamGeo(shouldAskNickname);
 
-      const reducedMotion =
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion = false;
 
       if (momoRef.current) momoRef.current.style.visibility = "hidden";
       if (skipBtnRef.current) {
@@ -449,12 +453,29 @@ export function DreamLoader({
         realGate.style.opacity = "0";
       }
 
-      // Seluruh langit menutup ke arah bubble Momo (titik tengah bubble di sampul).
-      const irisCx = geo.bubble.x + geo.bubble.w / 2;
-      const irisCy = geo.bubble.y + geo.bubble.h / 2;
+      // Langit biru menutup sebagai lingkaran tepat ke arah kepala Momo yang tidur.
+      const irisCx = geo.sleepHead.x;
+      const irisCy = geo.sleepHead.y;
+      const irisStartR = Math.max(
+        Math.hypot(irisCx, irisCy),
+        Math.hypot(geo.vw - irisCx, irisCy),
+        Math.hypot(irisCx, geo.vh - irisCy),
+        Math.hypot(geo.vw - irisCx, geo.vh - irisCy),
+      ) + 16;
+
+      if (sharedRef.current) {
+        gsap.set(sharedRef.current, {
+          borderRadius: "24px",
+          borderTopLeftRadius: "24px",
+          borderTopRightRadius: "24px",
+          borderBottomRightRadius: "24px",
+          borderBottomLeftRadius: "24px",
+        });
+      }
 
       const D = reducedMotion ? 0.25 : DUR.morph;
-      const iris = { r: Math.hypot(geo.vw, geo.vh) };
+      const iris = { r: irisStartR };
+      syncSkyClip(irisStartR, irisCx, irisCy);
       const morphTl = gsap.timeline({
         onComplete: () => {
           if (momoArt) gsap.set(momoArt, { clearProps: "transform" });
@@ -466,40 +487,44 @@ export function DreamLoader({
       });
       morphTimelineRef.current = morphTl;
 
-      // Langit biru menutup (iris) ke arah bubble Momo, sementara bar progres morph jadi bubble itu.
+      // Langit biru menutup (iris) ke arah kepala Momo, sementara bar progres morph jadi bubble.
       if (skyRef.current) {
+        gsap.set(skyRef.current, { opacity: 1 });
         morphTl.to(iris, {
           r: 0,
-          duration: D * 0.82,
-          ease: "expo.inOut",
+          duration: D * 0.86,
+          ease: "power3.inOut",
           onUpdate: () => syncSkyClip(iris.r, irisCx, irisCy),
         }, 0);
-        morphTl.to(skyRef.current, { opacity: 0, duration: D * 0.35, ease: "power2.in" }, D * 0.52);
+        morphTl.to(skyRef.current, { opacity: 0, duration: D * 0.14, ease: "power2.in" }, D * 0.78);
       }
 
       if (sharedRef.current) {
-        const bg = cs?.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" ? cs.backgroundColor : "#c8d9a4";
         morphTl.to(sharedRef.current, {
           x: 0,
+          y: 0,
+          scale: 1,
           xPercent: 0,
           left: geo.bubble.x,
           top: geo.bubble.y,
           bottom: "auto",
           width: geo.bubble.w,
           height: geo.bubble.h,
-          backgroundColor: bg,
-          ...(cs?.boxShadow ? { boxShadow: cs.boxShadow } : {}),
+          backgroundColor: "#cbe4b1",
+          borderColor: "rgba(47, 85, 22, 0.28)",
+          borderWidth: "2.5px",
+          boxShadow: cs?.boxShadow || "0 16px 34px rgba(18, 24, 12, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.65)",
           borderTopLeftRadius: cs?.borderTopLeftRadius || "22px",
           borderTopRightRadius: cs?.borderTopRightRadius || "22px",
           borderBottomRightRadius: cs?.borderBottomRightRadius || "22px",
           borderBottomLeftRadius: cs?.borderBottomLeftRadius || "22px",
-          duration: D * 0.82,
-          ease: "expo.inOut",
+          duration: D * 0.84,
+          ease: "power3.inOut",
         }, 0);
       }
 
       if (barUiRef.current) morphTl.to(barUiRef.current, { opacity: 0, duration: D * 0.28, ease: "power2.out" }, 0.05);
-      if (bubbleCopyRef.current) morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.38, ease: "power2.out" }, D * 0.56);
+      if (bubbleCopyRef.current) morphTl.to(bubbleCopyRef.current, { opacity: 1, duration: D * 0.34, ease: "power2.out" }, D * 0.56);
       if (bubbleTailRef.current) {
         morphTl.fromTo(bubbleTailRef.current, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: D * 0.34, ease: "back.out(1.8)" }, D * 0.62);
       }
@@ -710,8 +735,7 @@ export function DreamLoader({
           barFillRef.current.classList.add("is-full");
         }
         if (barTextRef.current) barTextRef.current.textContent = "100%";
-        restoreGateAndMomo();
-        finishReady();
+        triggerBlastAndMorph();
       }
     };
 

@@ -6,8 +6,10 @@ export const CAMERA_WORLD_Y_PERCENT = -66.6667;
 
 export const SKY_TRANSITION_DURATIONS = {
   introRiseS: 2.1,
-  nextRiseS: 1.8,
-  descendS: 1.5,
+  nextRiseS: 1.55,
+  skyRisePauseMs: 80,
+  descendS: 1.35,
+  descendWithStickerS: 1.12,
   stickerThrowS: STAMP_THROW_MS / 1000,
   stickerFadeS: 0.25,
   stickerFadeAtS: (STAMP_THROW_MS - 100) / 1000,
@@ -44,7 +46,7 @@ export interface SkyTransitionSpec {
     readonly fromYPercent: number;
     readonly toYPercent: number;
     readonly durationS: number;
-    readonly ease: "power2.inOut";
+    readonly ease: "power2.inOut" | "power3.inOut" | "power3.out";
   };
   readonly nearClouds: {
     readonly fromY: number;
@@ -52,6 +54,8 @@ export interface SkyTransitionSpec {
     readonly durationS: number;
     readonly ease: "power1.inOut";
   };
+  /** Saat turun bersama stiker, lewati rush awan dekat ganda karena throwClouds sudah berjalan saat lempar. */
+  readonly skipNearClouds: boolean;
   readonly sticker: {
     readonly fromRot: number;
     readonly fromScale: number;
@@ -77,12 +81,18 @@ export function computeSkyTransitionSpec(
   options: {
     durationS?: number;
     viewportHeight?: number;
+    withSticker?: boolean;
     stickerInitial?: { rot?: number; scale?: number };
   } = {},
 ): SkyTransitionSpec {
   const isRise = direction === "rise";
-  const durationS =
-    options.durationS ?? (isRise ? SKY_TRANSITION_DURATIONS.introRiseS : SKY_TRANSITION_DURATIONS.descendS);
+  const withSticker = !isRise && Boolean(options.withSticker);
+  const defaultDurationS = isRise
+    ? SKY_TRANSITION_DURATIONS.introRiseS
+    : withSticker
+      ? SKY_TRANSITION_DURATIONS.descendWithStickerS
+      : SKY_TRANSITION_DURATIONS.descendS;
+  const durationS = options.durationS ?? defaultDurationS;
   const vh = options.viewportHeight ?? 720;
 
   return {
@@ -91,7 +101,7 @@ export function computeSkyTransitionSpec(
       fromYPercent: isRise ? CAMERA_WORLD_Y_PERCENT : CAMERA_SKY_Y_PERCENT,
       toYPercent: isRise ? CAMERA_SKY_Y_PERCENT : CAMERA_WORLD_Y_PERCENT,
       durationS,
-      ease: "power2.inOut",
+      ease: isRise ? "power3.inOut" : withSticker ? "power3.out" : "power2.inOut",
     },
     nearClouds: {
       fromY: isRise ? -220 : 260,
@@ -99,6 +109,7 @@ export function computeSkyTransitionSpec(
       durationS,
       ease: "power1.inOut",
     },
+    skipNearClouds: false,
     sticker: isRise
       ? null
       : {

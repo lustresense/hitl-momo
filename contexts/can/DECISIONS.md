@@ -52,6 +52,7 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 
 | Area | Keputusan aktif | Status |
 |---|---|---|
+| Keamanan bypass rute `/level1..3` (DEV ONLY — PRE-BETA GATE) | Bypass rute langsung `/level1`, `/level2`, `/level3`, dan `/canvas1..3` dimatikan sementara selama fase dev/alpha lewat `DEV_LEVEL_ROUTE_BYPASS` (`frontend/implementation/src/app/level-progress.ts` & `src/app/hooks/useAppState.ts`) agar QA mudah menguji tiap stage. **WAJIB dinyalakan kembali** (ubah default `DEV_LEVEL_ROUTE_BYPASS` ke `false` atau hapus bypass) sebelum naik ke beta / production agar siswa tidak bisa melewati progresi level (`D-20261227-01`). | Aktif sementara (WAJIB nyalakan guard sebelum Beta/Production) |
 | Identitas siswa di game | Nama panggilan diketik di DreamLoader; tanpa STT, penggaris nomor absen, atau sesi kenalan ulang melalui mikrofon (D-20261126-01, -03). Backend dapat memberi nomor internal tanpa input siswa. | Aktif |
 | Tampilan dan gestur yang berlaku | **Style 2.0** (`[data-ui="style-2"]`): cubit sebagai gestur utama; pilihan melalui zona tangan, kursor di kanvas, kendali Thinman dengan cubit-geser (`D-20261126-01`, `-05`, `D-20261224-01`). Tiga tingkat interaksi dan ring sesuai `D-20261126-06`. Webcam fisik `NOT_TESTED`. | Aktif |
 | Tiga tingkat interaksi | (1) langsung cubit-tahan; (2) arahkan tangan ke zona pilihan, lalu cubit-tahan; (3) arahkan kursor dan tahan pada target ring. Ikon/petunjuk dan mekanisme ring mengikuti tingkat; tools kanvas tidak diubah. | Aktif (desain; revisi implementasi belum terbukti) |
@@ -93,6 +94,20 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 | Ringkasan level | Pop-up di dalam dunia game dengan Momo yang merayakan, bukan layar penuh (D-20261105-04). | Aktif |
 | Jumlah level | Hanya Level 1–3; Level 4 dihapus (D-20261110-01). | Aktif |
 | Label asal prediksi | Kalimat biasa dan jujur: "Mode demo: tebakan masih simulasi" / "Demo: tebakan simulasi" (D-20261105-07). | Aktif |
+
+### D-20261227-01 — Aktif Sementara (PRE-BETA SECURITY GATE)
+
+- **Keputusan:** Guard bypass rute langsung `/level1`, `/level2`, `/level3`, dan `/canvas1..3` dimatikan sementara selama fase pengembangan (dev/alpha) agar QA dapat langsung membuka setiap stage lewat URL tanpa menyelesaikan level sebelumnya.
+- **Lokasi kode:**
+  - `frontend/implementation/src/app/level-progress.ts` (`export const DEV_LEVEL_ROUTE_BYPASS = process.env.NEXT_PUBLIC_DEV_LEVEL_BYPASS !== "0";`)
+  - `frontend/implementation/src/app/hooks/useAppState.ts` (`resolveR83Route(pathname, DEV_LEVEL_ROUTE_BYPASS ? () => true : isLevelUnlocked)`)
+  - `frontend/implementation/src/app/hooks/useLevelSession.ts` (`!DEV_LEVEL_ROUTE_BYPASS && !isLevelUnlocked(level.stage)`)
+- **Catatan penting:** Guard unit test `resolveR83Route` dan status gembok pita di `/levels` (`isLevelUnlocked`) tetap utuh; yang dilonggarkan hanya pemeriksaan rute di shell runtime selama dev.
+- **Syarat wajib sebelum naik ke Beta / Production:**
+  1. Ubah default `DEV_LEVEL_ROUTE_BYPASS` menjadi `false` (atau hapus cabang bypass) dan/atau set `NEXT_PUBLIC_DEV_LEVEL_BYPASS=0` pada pipeline build production.
+  2. Verifikasi manual di browser bersih bahwa membuka `/level2` dan `/level3` secara langsung saat level sebelumnya belum selesai otomatis ter-redirect ke `/levels` dengan notifikasi level terkunci.
+- **Bukti:** instruksi eksplisit Owner 2026-12-27 (`"security buat bypass ke /level1 /level2 /level3 matiin dong sementara. masukin decisions.md kalo mau production ini harus dinyalain"`).
+- **Dampak:** kode (`frontend/implementation/src/app/`), memori permanen (`contexts/can/PROJECT_MEMORY.md`), dan gate rilis beta/production.
 
 ## Yang Sengaja Tidak Difinalkan
 

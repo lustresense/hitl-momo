@@ -44,7 +44,7 @@ export function getEndingDisplay(
         bubbleText: ENDING_COPY.payung.landedLines[lineIdx],
         bubbleVisible: true,
         momoExpression: "Senang",
-        hintText: ENDING_COPY.payung.hint,
+        hintText: "Klik tombol Lanjut untuk melanjutkan",
         hintTopRight: false,
       };
     }

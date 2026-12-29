@@ -111,9 +111,9 @@ export function createSmokeEngine(
       vx = -(w * (0.018 + Math.random() * 0.006));
       vy = -(h * (0.165 + Math.random() * 0.025));
       windTarget = -(w * (0.021 + Math.random() * 0.006));
-      baseR = w * 0.016 + Math.random() * (w * 0.007);
-      growRate = w * 0.0075 + Math.random() * (w * 0.0045);
-      peakAlpha = 0.23 + Math.random() * 0.1;
+      baseR = w * 0.032 + Math.random() * (w * 0.012);
+      growRate = w * 0.022 + Math.random() * (w * 0.01);
+      peakAlpha = 0.14 + Math.random() * 0.08;
     } else {
       ox = w * 0.5325 + (Math.random() - 0.5) * 4;
       oy = h * 0.464;

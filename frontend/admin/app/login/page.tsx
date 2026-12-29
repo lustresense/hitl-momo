@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ErrorBox } from "@/components/ui";
 import { homeFor, useAuth } from "@/lib/auth";
 
@@ -34,10 +35,12 @@ export default function LoginPage() {
           }
         }}
       >
-        <div>
-          <span className="brand-mark" aria-hidden="true" />
-          <h1>Masuk Dashboard</h1>
-          <p className="muted" style={{ margin: 0 }}>Sketchbook Universe — Admin & Guru</p>
+        <div className="login-brand">
+          <BrandLogo size={52} />
+          <div>
+            <h1>Masuk Dashboard</h1>
+            <p className="muted" style={{ margin: 0 }}>Sketchbook Universe — Admin & Guru</p>
+          </div>
         </div>
         <ErrorBox error={error} />
         <label className="field">

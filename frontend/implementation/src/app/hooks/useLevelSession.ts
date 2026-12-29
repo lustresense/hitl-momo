@@ -11,7 +11,7 @@ import { createEventSink } from "@/src/events";
 import { createPredictionProvider, env } from "@/src/config/env";
 import { MockPredictionProvider } from "@/src/prediction/mock-prediction-provider";
 import { CreationStore, type WorldCreation } from "@/src/game/creation-store";
-import { isLevelUnlocked } from "../level-progress";
+import { DEV_LEVEL_ROUTE_BYPASS, isLevelUnlocked } from "../level-progress";
 import { FlowController } from "../state-machine";
 import type { PredictionProvider } from "@/src/prediction/prediction-provider";
 import type { RouteState } from "./useRouteState";
@@ -129,7 +129,7 @@ export function useLevelSession(
    */
   const enterLevel = useCallback(
     (level: LevelDefinition, options?: { skipIntro?: boolean }) => {
-      if (typeof window !== "undefined" && !isLevelUnlocked(level.stage)) {
+      if (typeof window !== "undefined" && !DEV_LEVEL_ROUTE_BYPASS && !isLevelUnlocked(level.stage)) {
         redirectToLockedNotice();
         return;
       }

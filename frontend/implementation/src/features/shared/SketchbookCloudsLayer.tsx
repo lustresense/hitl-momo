@@ -61,6 +61,10 @@ export function SketchbookCloudsLayer({
     const root = rootRef.current;
     if (!root || typeof window === "undefined") return;
 
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     const setupClouds = (force = false) => {
       const rect = root.getBoundingClientRect();
       const w = Math.max(800, rect.width || 1000);
@@ -77,6 +81,10 @@ export function SketchbookCloudsLayer({
         if (!el) return;
         const xFrom = w * 1.12;
         const xTo = -w * 0.24;
+        if (reducedMotion) {
+          gsap.set(el, { x: xFrom + (xTo - xFrom) * spec.startProg, y: 0 });
+          return;
+        }
         const drift = gsap.fromTo(
           el,
           { x: xFrom },

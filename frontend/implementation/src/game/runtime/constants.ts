@@ -14,6 +14,6 @@ export const JUMP_FORCE = 520;
 export const PLAYER_WIDTH = 24;
 export const PLAYER_HEIGHT = 40;
 
-/** Falling object tween: start y, duration and the pending object's resting "fall start" y in the integrated scene. */
-export const FALL_START_Y = 5;
+/** Falling object tween: start y above viewport sky, duration and the pending object's resting "fall start" y in the integrated scene. */
+export const FALL_START_Y = -120;
 export const FALL_DURATION = 0.85;

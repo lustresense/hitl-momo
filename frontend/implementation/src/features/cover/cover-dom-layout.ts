@@ -6,6 +6,7 @@ import {
   computeCoverLayout,
   computeGatePlacement,
   computeNameParkingPose,
+  INTRO_MOMO_SCALE,
   type CoverLayout,
 } from "./cover-layout";
 import type { CoverPhase } from "./cover-machine";
@@ -15,8 +16,8 @@ export interface CoverTimelineRefs {
   readonly hero: RefObject<HTMLDivElement>;
   readonly logoSlot: RefObject<HTMLDivElement>;
   readonly doodles: RefObject<HTMLDivElement>;
-  readonly doodleBook: RefObject<SVGSVGElement>;
-  readonly doodlePencil: RefObject<SVGSVGElement>;
+  readonly doodleBook: RefObject<HTMLDivElement>;
+  readonly doodlePencil: RefObject<HTMLDivElement>;
   readonly momo: RefObject<HTMLDivElement>;
   readonly shadow: RefObject<HTMLDivElement>;
   readonly camera: RefObject<HTMLDivElement>;
@@ -24,6 +25,8 @@ export interface CoverTimelineRefs {
   readonly shade: RefObject<HTMLDivElement>;
   readonly spot: RefObject<HTMLDivElement>;
   readonly bubble: RefObject<HTMLDivElement>;
+  readonly introDock: RefObject<HTMLDivElement>;
+  readonly boopBurst: RefObject<HTMLDivElement>;
   readonly confirm: RefObject<HTMLDivElement>;
   readonly bookCurl: RefObject<BookCurlHandle>;
   readonly rulerPage: RefObject<HTMLDivElement>;
@@ -34,8 +37,8 @@ export function useCoverTimelineRefs(): CoverTimelineRefs {
   const hero = useRef<HTMLDivElement>(null);
   const logoSlot = useRef<HTMLDivElement>(null);
   const doodles = useRef<HTMLDivElement>(null);
-  const doodleBook = useRef<SVGSVGElement>(null);
-  const doodlePencil = useRef<SVGSVGElement>(null);
+  const doodleBook = useRef<HTMLDivElement>(null);
+  const doodlePencil = useRef<HTMLDivElement>(null);
   const momo = useRef<HTMLDivElement>(null);
   const shadow = useRef<HTMLDivElement>(null);
   const camera = useRef<HTMLDivElement>(null);
@@ -43,12 +46,14 @@ export function useCoverTimelineRefs(): CoverTimelineRefs {
   const shade = useRef<HTMLDivElement>(null);
   const spot = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
+  const introDock = useRef<HTMLDivElement>(null);
+  const boopBurst = useRef<HTMLDivElement>(null);
   const confirm = useRef<HTMLDivElement>(null);
   const bookCurl = useRef<BookCurlHandle>(null);
   const rulerPage = useRef<HTMLDivElement>(null);
   const bundle = useRef<CoverTimelineRefs>({
     root, hero, logoSlot, doodles, doodleBook, doodlePencil, momo, shadow, camera,
-    gate, shade, spot, bubble, confirm, bookCurl, rulerPage,
+    gate, shade, spot, bubble, introDock, boopBurst, confirm, bookCurl, rulerPage,
   });
   return bundle.current;
 }
@@ -87,6 +92,26 @@ export function applySpotlightState(
   }
 }
 
+export function computePreWakePerch(layout: CoverLayout): {
+  momoCX: number;
+  momoCY: number;
+  momoTop: number;
+  momoVisH: number;
+  momoScale: number;
+  camTop: number;
+  camBottom: number;
+} {
+  return {
+    momoCX: layout.mCX,
+    momoCY: layout.mCY,
+    momoTop: layout.mY,
+    momoVisH: layout.mH,
+    momoScale: 1,
+    camTop: layout.smallY,
+    camBottom: layout.smallY + layout.smallH,
+  };
+}
+
 /** Mengatur tampilan awal/resize elemen sampul berdasarkan viewport. */
 export function applyCoverDomLayout(
   refs: CoverTimelineRefs,
@@ -95,42 +120,57 @@ export function applyCoverDomLayout(
 ): void {
   const { w, h } = layout;
   const preWake = ph === "sleep" || ph === "gate" || ph === "camera-on";
+  const perch = computePreWakePerch(layout);
   const cam = refs.camera.current;
   if (cam) {
-    if (preWake) gsap.set(cam, { left: layout.cX, top: layout.smallY, width: layout.cardW, height: layout.smallH });
+    if (preWake) gsap.set(cam, { left: layout.cX, top: perch.camTop, width: layout.cardW, height: layout.smallH });
     else if (ph !== "wake") gsap.set(cam, { left: layout.pipX, top: layout.pipY, width: layout.pipW, height: layout.pipH });
   }
   if (refs.shadow.current) {
     refs.shadow.current.style.left = `${layout.mCX - 60}px`;
-    refs.shadow.current.style.top = `${layout.smallY - 6}px`;
+    refs.shadow.current.style.top = `${perch.camTop - 6}px`;
   }
   if (refs.spot.current) {
     refs.spot.current.style.left = `${Math.round(layout.midCX)}px`;
     refs.spot.current.style.top = `${Math.round(layout.midCY)}px`;
   }
   if (refs.bubble.current) {
-    refs.bubble.current.style.left = `${layout.dialogLeft}px`;
-    refs.bubble.current.style.top = `${layout.dialogTop}px`;
+    const insideDock = Boolean(refs.bubble.current.closest("#intro-chat-dock, .intro-chat-dock"));
+    if (insideDock) {
+      refs.bubble.current.style.left = "";
+      refs.bubble.current.style.top = "";
+    } else {
+      refs.bubble.current.style.left = `${layout.dialogLeft}px`;
+      refs.bubble.current.style.top = `${layout.dialogTop}px`;
+    }
     refs.bubble.current.style.setProperty("--tail-x", layout.mobile ? "45%" : "24%");
     refs.bubble.current.style.setProperty("--tail-y", "42%");
   }
   if (refs.confirm.current) {
-    const bubbleEl = refs.bubble.current;
-    const bubbleW = bubbleEl?.offsetWidth || Math.min(340, w - 32);
-    const bubbleH = bubbleEl?.offsetHeight ?? 0;
-    const maxTop = h - (layout.mobile ? 110 : 124);
-    const desiredTop = bubbleH > 0
-      ? Math.round(layout.dialogTop + bubbleH + 20)
-      : layout.dialogTop + (layout.mobile ? 151 : 175);
-    refs.confirm.current.style.left = `${Math.round(layout.dialogLeft + bubbleW / 2 - 62)}px`;
-    refs.confirm.current.style.top = `${Math.min(maxTop, desiredTop)}px`;
+    const confirmInsideDock = Boolean(refs.confirm.current.closest("#intro-chat-dock, .intro-chat-dock"));
+    if (confirmInsideDock) {
+      refs.confirm.current.style.left = "";
+      refs.confirm.current.style.top = "";
+    } else {
+      const bubbleEl = refs.bubble.current;
+      const bubbleW = bubbleEl?.offsetWidth || Math.min(340, w - 32);
+      const bubbleH = bubbleEl?.offsetHeight ?? 0;
+      const maxTop = h - (layout.mobile ? 110 : 124);
+      const desiredTop = bubbleH > 0
+        ? Math.round(layout.dialogTop + bubbleH + 20)
+        : layout.dialogTop + (layout.mobile ? 151 : 175);
+      refs.confirm.current.style.left = `${Math.round(layout.dialogLeft + bubbleW / 2 - 62)}px`;
+      refs.confirm.current.style.top = `${Math.min(maxTop, desiredTop)}px`;
+    }
   }
   if (preWake && refs.momo.current) {
     refs.momo.current.style.zIndex = "3";
-    setMomoCenterPose(refs.momo.current, layout.mCX, layout.mCY, 1, 3, layout);
+    setMomoCenterPose(refs.momo.current, perch.momoCX, perch.momoCY, perch.momoScale, 3, layout);
   } else if ((ph === "intro" || ph === "ayo") && refs.momo.current) {
-    refs.momo.current.style.zIndex = "8";
-    setMomoCenterPose(refs.momo.current, layout.midCX, layout.midCY, layout.finalScale, 0, layout);
+    refs.momo.current.style.zIndex = "35";
+    const centerCX = w * 0.5;
+    const centerCY = h * 0.355;
+    setMomoCenterPose(refs.momo.current, centerCX, centerCY, INTRO_MOMO_SCALE, 0, layout);
   } else if (ph === "handoff" && refs.momo.current) {
     refs.momo.current.style.zIndex = "38";
     const park = computeNameParkingPose(layout);
@@ -142,33 +182,45 @@ export function applyCoverDomLayout(
     heroEl.classList.remove("tight-k", "tight-all");
     const slotRect = refs.logoSlot.current?.getBoundingClientRect();
     if (layout.FL && cam) {
-      const camBottom = preWake && cam.getBoundingClientRect().height > 0 ? cam.getBoundingClientRect().bottom : layout.cardBottom;
-      const top0 = Math.round(camBottom + clampCover(h * 0.05, 24, 56));
+      const camBottom = (preWake && cam.getBoundingClientRect().height > 0 ? cam.getBoundingClientRect().bottom : perch.camBottom) + 9;
       const logoTop = slotRect && slotRect.height > 0 ? slotRect.top : h - 122;
-      const limit = logoTop - clampCover(h * 0.025, 12, 28);
-      let fs = clampCover(w * 0.105, 40, 280);
-      for (let i = 0; i < 44; i++) {
-        heroEl.style.setProperty("--fs", `${fs}px`);
-        heroEl.style.top = `${top0}px`;
-        if (heroEl.offsetHeight <= 0 || top0 + heroEl.offsetHeight <= limit || fs <= 40) break;
-        fs = Math.max(40, fs * 0.97);
-      }
-      const dd = refs.doodles.current;
-      const uSpan = heroEl.querySelector("h1.h2 span");
-      if (dd && uSpan) {
-        const cr = dd.getBoundingClientRect();
-        const ur = uSpan.getBoundingClientRect();
-        if (ur.width > 0 && cr.width > 0) {
-          const mid = ur.top + ur.height / 2;
-          if (refs.doodleBook.current) {
-            refs.doodleBook.current.style.left = `${Math.max(10, ur.left - 108) - cr.left}px`;
-            refs.doodleBook.current.style.top = `${mid - 43 - cr.top}px`;
-          }
-          if (refs.doodlePencil.current) {
-            refs.doodlePencil.current.style.left = `${Math.min(w - 114, ur.right + 12) - cr.left}px`;
-            refs.doodlePencil.current.style.top = `${mid - 28 - cr.top}px`;
-          }
+      const totalSpan = Math.max(120, logoTop - camBottom);
+      const targetGap = clampCover(totalSpan * 0.145, 32, 68);
+      const maxHeroH = Math.max(84, totalSpan - targetGap * 2);
+      const maxHeroW = Math.max(300, w * 0.84);
+      const l1El = heroEl.querySelector<HTMLElement>(".l1");
+      const l2El = heroEl.querySelector<HTMLElement>(".title-line-2");
+      const measureContentW = (): number => {
+        let maxW = l2El?.getBoundingClientRect().width ?? 0;
+        if (l1El && typeof document !== "undefined" && typeof document.createRange === "function") {
+          const range = document.createRange();
+          range.selectNodeContents(l1El);
+          const rect = typeof range.getBoundingClientRect === "function"
+            ? range.getBoundingClientRect()
+            : l1El.getBoundingClientRect();
+          maxW = Math.max(maxW, rect.width);
         }
+        return maxW;
+      };
+      let fs = clampCover(Math.min(w * 0.125, maxHeroH * 0.62), 48, 180);
+      for (let i = 0; i < 48; i++) {
+        heroEl.style.setProperty("--fs", `${fs.toFixed(1)}px`);
+        const fitsH = heroEl.offsetHeight <= 0 || heroEl.offsetHeight <= maxHeroH;
+        const cw = measureContentW();
+        const fitsW = cw <= 0 || cw <= maxHeroW;
+        if ((fitsH && fitsW) || fs <= 48) break;
+        fs = Math.max(48, fs * 0.97);
+      }
+      // Vertically center optical bounds of the two wordmark lines between #camera (incl. shadow) and .logo-slot
+      heroEl.style.top = `${Math.round(camBottom + (totalSpan - heroEl.offsetHeight) / 2)}px`;
+      const l1Rect = l1El?.getBoundingClientRect();
+      const l2SpanRect = heroEl.querySelector<HTMLElement>(".l2")?.getBoundingClientRect();
+      if (l1Rect && l2SpanRect && l1Rect.height > 0 && l2SpanRect.height > 0) {
+        const opticalTopGap = l1Rect.top - camBottom;
+        const opticalBotGap = logoTop - l2SpanRect.bottom;
+        const shift = (opticalBotGap - opticalTopGap) / 2;
+        const currentTop = parseFloat(heroEl.style.top) || 0;
+        heroEl.style.top = `${Math.round(currentTop + shift)}px`;
       }
     } else if (preWake && refs.momo.current) {
       const mRect = refs.momo.current.getBoundingClientRect();
@@ -186,18 +238,55 @@ export function applyCoverDomLayout(
     }
   }
 
-  const gateEl = refs.gate.current;
-  if (gateEl && preWake) {
-    const gh = gateEl.offsetHeight || 240;
-    const heroBottom = heroEl?.getBoundingClientRect().bottom || 120;
-    const gp = computeGatePlacement(layout, gh, heroBottom);
-    gateEl.dataset.side = gp.side;
-    gateEl.style.width = `${gp.width}px`;
-    gateEl.style.left = `${gp.left}px`;
-    gateEl.style.top = `${gp.top}px`;
-    if (gp.tailY !== undefined) gateEl.style.setProperty("--tail-y", `${gp.tailY}px`);
-    if (gp.tailX !== undefined) gateEl.style.setProperty("--tail-x", `${gp.tailX}%`);
-    heroEl?.classList.toggle("tight-k", gp.tightK);
-    heroEl?.classList.toggle("tight-all", gp.tightAll);
+  if (preWake || ph === "wake") {
+    applyGateDomLayout(refs, layout);
   }
+}
+
+/** Mengatur ukuran & posisi `#gate` tepat di sebelah kiri Momo (1:1 v18.4:269-319). */
+export function applyGateDomLayout(
+  refs: CoverTimelineRefs,
+  layout: CoverLayout,
+): void {
+  const gateEl = refs.gate.current;
+  if (!gateEl) return;
+  const heroEl = refs.hero.current;
+  const { h } = layout;
+  const perch = computePreWakePerch(layout);
+  const bubbleOnly = gateEl.classList.contains("is-bubble-only");
+
+  if (bubbleOnly) {
+    gateEl.style.width = "";
+  }
+  const gh = gateEl.offsetHeight || (bubbleOnly ? 72 : 190);
+  const heroBottom = heroEl?.getBoundingClientRect().bottom || 120;
+  const gp = computeGatePlacement(layout, gh, heroBottom);
+
+  let gw = Math.min(352, gp.width);
+  if (bubbleOnly) {
+    gw = gateEl.offsetWidth || Math.min(334, gp.width);
+  } else {
+    gateEl.style.width = `${gw}px`;
+  }
+
+  const headY = perch.momoTop + perch.momoVisH * 0.28;
+  const gateLeft = gp.side === "left"
+    ? Math.round(Math.max(12, layout.cX - 18 - gw))
+    : Math.round((layout.w - gw) / 2);
+  const gateTop = gp.side === "left" && layout.FL
+    ? bubbleOnly
+      ? Math.round(clampCover(headY - gh / 2, 16, h - gh - 16))
+      : Math.round(clampCover(headY - 40, 16, h - gh - 16))
+    : gp.top;
+  const tailY = gp.side === "left" && layout.FL
+    ? Math.round(clampCover(headY - gateTop, 24, Math.max(25, gh - 24)))
+    : gp.tailY;
+
+  gateEl.dataset.side = gp.side;
+  gateEl.style.left = `${gateLeft}px`;
+  gateEl.style.top = `${gateTop}px`;
+  if (tailY !== undefined) gateEl.style.setProperty("--tail-y", `${tailY}px`);
+  if (gp.tailX !== undefined) gateEl.style.setProperty("--tail-x", `${gp.tailX}%`);
+  heroEl?.classList.toggle("tight-k", gp.tightK);
+  heroEl?.classList.toggle("tight-all", gp.tightAll);
 }

@@ -2,6 +2,7 @@ export * from "./PaperOverlay";
 export * from "./ScreenFrame";
 export * from "./MomoStage";
 export * from "./SpeechBubble";
+export * from "./BubbleDialogueFooter";
 export * from "./SkipBar";
 export * from "./bubble-placement";
 export * from "./HandReacquireAlert";

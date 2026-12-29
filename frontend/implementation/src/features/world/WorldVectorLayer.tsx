@@ -24,7 +24,7 @@ const THINMAN_WORLD_H = 44;
 
 const FACING_CLASSES = ["facing-front", "facing-left", "facing-right"] as const;
 
-function mapFrameToAction(
+export function mapFrameToAction(
   frameId: CharacterKeyframeFrameId,
   prevAction: ThinmanAction | null,
 ): ThinmanAction {
@@ -37,9 +37,9 @@ function mapFrameToAction(
       return "fall";
     case "LAND":
       // Keep walking momentum across brief landing frames instead of snapping rigid
-      return prevAction === "walk" ? "walk" : "idle";
+      return prevAction === "walk" || prevAction === "jump" ? "walk" : "idle";
     case "WIN":
-      return "wave";
+      return "idle";
     default:
       return "idle";
   }
@@ -181,6 +181,7 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
     const lastActionRef = useRef<ThinmanAction | null>(null);
     const lastFacingRef = useRef<ThinmanDirection | null>(null);
     const idleHoldSinceRef = useRef<number>(0);
+    const airHoldSinceRef = useRef<number>(0);
     const lastVersionRef = useRef(-1);
     const lastPendingVisibleRef = useRef<boolean | null>(null);
     const lastStateRef = useRef<WorldVisualSyncState | null>(null);
@@ -192,13 +193,15 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
       committed: [],
     });
 
+    const isAlive = thinmanVariant === "alive";
+
     // Mount smooth GSAP ThinmanController once on the ThinmanRig element
     useEffect(() => {
       const rigEl = thinmanInnerRef.current?.querySelector<HTMLElement>(".character-thinman") ?? null;
       thinmanRigElRef.current = rigEl;
       lastRigScaleRef.current = "";
       if (!rigEl) return;
-      const ctrl = createThinmanController(rigEl);
+      const ctrl = createThinmanController(rigEl, { alive: isAlive });
       thinmanCtrlRef.current = ctrl;
       const initialAction = lastActionRef.current ?? "idle";
       const initialDir = lastFacingRef.current ?? "right";
@@ -209,7 +212,7 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
         ctrl.destroy();
         if (thinmanCtrlRef.current === ctrl) thinmanCtrlRef.current = null;
       };
-    }, [thinmanVariant]);
+    }, [isAlive, thinmanVariant]);
 
     const applyLiveTransforms = (state: WorldVisualSyncState) => {
       const { w: hostW, h: hostH } = hostSizeRef.current;
@@ -245,9 +248,20 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
           const rawAction: ThinmanAction =
             state.phase !== "gameplay" ? "idle" : mapFrameToAction(p.frameId, lastActionRef.current);
           let nextAction = rawAction;
+          const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+          // ~80ms airborne hysteresis when moving walk -> jump across stepped hand-drawn colliders
+          if (lastActionRef.current === "walk" && rawAction === "jump") {
+            if (airHoldSinceRef.current === 0) {
+              airHoldSinceRef.current = now;
+              nextAction = "walk";
+            } else if (now - airHoldSinceRef.current < 80) {
+              nextAction = "walk";
+            }
+          } else {
+            airHoldSinceRef.current = 0;
+          }
           // 110ms hysteresis when dropping from walk -> idle so tiny physics bumps don't snap legs straight
           if (lastActionRef.current === "walk" && rawAction === "idle") {
-            const now = typeof performance !== "undefined" ? performance.now() : Date.now();
             if (idleHoldSinceRef.current === 0) {
               idleHoldSinceRef.current = now;
               nextAction = "walk";
@@ -257,12 +271,16 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
           } else {
             idleHoldSinceRef.current = 0;
           }
-          if (lastActionRef.current !== nextAction || lastFacingRef.current !== nextDir) {
+          const facingChanged = lastFacingRef.current !== nextDir;
+          if (lastActionRef.current !== nextAction || facingChanged) {
             lastActionRef.current = nextAction;
             lastFacingRef.current = nextDir;
             rigEl.classList.remove(...FACING_CLASSES);
             rigEl.classList.add(`facing-${nextDir}`);
             thinmanCtrlRef.current?.play(nextAction, nextDir);
+          } else if (!rigEl.classList.contains(`facing-${nextDir}`)) {
+            rigEl.classList.remove(...FACING_CLASSES);
+            rigEl.classList.add(`facing-${nextDir}`);
           }
         }
       }
@@ -368,7 +386,9 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
           className="r83-vec-creation is-pending"
           style={{ opacity: structure.pendingVisible ? 1 : 0 }}
         >
-          {pendingVisual ? <CreationVectorGraphic data={pendingVisual} showLabel /> : null}
+          <div className="r83-vec-creation__fx" data-testid="r83-pending-fx">
+            {pendingVisual ? <CreationVectorGraphic data={pendingVisual} showLabel /> : null}
+          </div>
         </div>
 
         <div
@@ -378,7 +398,7 @@ export const WorldVectorLayer = forwardRef<WorldVectorLayerHandle, WorldVectorLa
           style={{ opacity: 0 }}
         >
           <div ref={thinmanInnerRef} className="r83-vec-thinman__inner">
-            <ThinmanRig variant={thinmanVariant} facing="right" />
+            <ThinmanRig variant={thinmanVariant} alive={isAlive} facing={lastFacingRef.current ?? "right"} />
           </div>
         </div>
       </div>

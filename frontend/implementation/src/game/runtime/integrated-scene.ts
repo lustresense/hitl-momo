@@ -78,7 +78,8 @@ class IntegratedScene {
   private readonly character: CharacterSpriteLayer;
   private readonly jumpAssist = new JumpAssist();
   private readonly drawCreation: (item: WorldCreation, committed: boolean) => SceneObject;
-  private readonly fall: ReturnType<KAPLAYCtx["tween"]>;
+  private fall: ReturnType<KAPLAYCtx["tween"]> | null = null;
+  private fallStartTimer: ReturnType<KAPLAYCtx["wait"]> | null = null;
   /** Committed creations (data) and their rendered art. */
   private readonly creations: Map<string, WorldCreation>;
   private readonly rendered = new Map<string, SceneObject>();
@@ -155,20 +156,24 @@ class IntegratedScene {
     }
     this.pendingArt = this.drawCreation({ ...this.pending, y: FALL_START_Y }, false);
 
-    this.fall = k.tween(
-      FALL_START_Y,
-      this.pending.y,
-      FALL_DURATION,
-      (y) => {
-        if (!this.destroyed && this.phase === "falling") {
-          this.pendingArt.pos.y = y;
-          this.emitVisualSync();
-        }
-      },
-      k.easings.easeOutCubic,
-    );
-    this.fall.onEnd(() => {
-      if (!this.destroyed) this.enterPlace();
+    // Sync drop start slightly after mount (~0.55s) so camera descent reveals the raw sketch plummeting from sky.
+    this.fallStartTimer = k.wait(0.55, () => {
+      if (this.destroyed || this.phase !== "falling") return;
+      this.fall = k.tween(
+        FALL_START_Y,
+        this.pending.y,
+        FALL_DURATION,
+        (y) => {
+          if (!this.destroyed && this.phase === "falling") {
+            this.pendingArt.pos.y = y;
+            this.emitVisualSync();
+          }
+        },
+        k.easings.easeInQuad,
+      );
+      this.fall.onEnd(() => {
+        if (!this.destroyed) this.enterPlace();
+      });
     });
 
     this.registerCollisions();
@@ -243,7 +248,8 @@ class IntegratedScene {
     this.destroyed = true;
     this.resetStuckMonitor();
     this.characterBridge.dispose();
-    this.fall.cancel();
+    this.fallStartTimer?.cancel();
+    this.fall?.cancel();
     releaseEngine(this.k);
   }
 

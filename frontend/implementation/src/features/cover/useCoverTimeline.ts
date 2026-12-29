@@ -3,15 +3,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { MomoExpression } from "@/src/components/momo/momo-engine";
-import { COVER_INTRO_COPY } from "@/src/domain/copy/cover";
 import {
   applyCoverDomLayout,
+  applyGateDomLayout,
   applySpotlightState,
+  computePreWakePerch,
   setMomoCenterPose,
   useCoverTimelineRefs,
   type CoverTimelineRefs,
 } from "./cover-dom-layout";
-import { computeCoverLayout, computeNameParkingPose } from "./cover-layout";
+import { computeCoverLayout, computeNameParkingPose, INTRO_MOMO_SCALE } from "./cover-layout";
 import type { CoverAction, CoverCameraStatus, CoverPhase, GateNudge, GateState } from "./cover-machine";
 import {
   runBookCurlPhaseTimeline,
@@ -25,15 +26,22 @@ export type { CoverTimelineRefs };
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+const smooth01 = (t: number): number => {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+};
+
 export interface UseCoverTimelineOptions {
   readonly phase: CoverPhase;
   readonly gateState?: GateState;
+  readonly gateContentKey?: string;
   readonly cameraStatus?: CoverCameraStatus;
   readonly fallbackMode?: boolean;
   readonly introLineIndex: number;
   readonly gateNudge: GateNudge;
   readonly dispatch: (action: CoverAction) => void;
   readonly onMomoMood: (mood: MomoExpression, opts?: { flap?: boolean; wave?: boolean }) => void;
+  readonly onWakeBubble?: (text: string | null) => void;
 }
 
 export interface CoverTimelineState {
@@ -45,34 +53,36 @@ export interface CoverTimelineState {
   readonly bookRevealed: boolean;
 }
 
-const prefersReducedMotion = (): boolean =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prefersReducedMotion = (): boolean => false;
 
 /**
- * Hook animasi GSAP & layout sampul r8.3 (`useIsoLayoutEffect` + `ctx.revert()`,
+ * Hook animasi GSAP & layout sampul `v18.4` 1:1 (`useIsoLayoutEffect` + `ctx.revert()`,
  * idempoten di StrictMode, 0 state React per frame).
  */
 export function useCoverTimeline({
   phase,
   gateState,
+  gateContentKey,
   cameraStatus = "idle",
   fallbackMode = false,
   introLineIndex,
   gateNudge,
   dispatch,
   onMomoMood,
+  onWakeBubble,
 }: UseCoverTimelineOptions): CoverTimelineState {
   const refs = useCoverTimelineRefs();
   const [viewportWidth, setViewportWidth] = useState(1024);
-  const [pipMode, setPipMode] = useState(() => phase !== "sleep" && phase !== "gate" && phase !== "camera-on" && phase !== "wake");
+  const [pipMode, setPipMode] = useState(
+    () => phase !== "sleep" && phase !== "gate" && phase !== "camera-on" && phase !== "wake",
+  );
   const [morphing, setMorphing] = useState(false);
   const [bookRevealed, setBookRevealed] = useState(() => phase === "handoff");
   const [momoHeight, setMomoHeight] = useState(() => computeCoverLayout(1024, 768).mH);
 
   const isRequestLaunching = phase === "camera-on" && cameraStatus === "requesting";
   const phaseRef = useRef(phase);
+  const prevPhaseRef = useRef<CoverPhase | null>(null);
   phaseRef.current = phase;
   const isRequestLaunchingRef = useRef(isRequestLaunching);
   isRequestLaunchingRef.current = isRequestLaunching;
@@ -81,7 +91,11 @@ export function useCoverTimeline({
   dispatchRef.current = dispatch;
   const moodRef = useRef(onMomoMood);
   moodRef.current = onMomoMood;
+  const wakeBubbleRef = useRef(onWakeBubble);
+  wakeBubbleRef.current = onWakeBubble;
   const curlObjRef = useRef({ progress: 0 });
+  const hoverTweenRef = useRef<gsap.core.Tween | null>(null);
+  const glidingFromWakeRef = useRef(false);
 
   useIsoLayoutEffect(() => {
     if (typeof window === "undefined") return;
@@ -93,14 +107,17 @@ export function useCoverTimeline({
       const layout = computeCoverLayout(w, h);
       setViewportWidth(w);
       setMomoHeight(layout.mH);
-      if (!isRequestLaunchingRef.current) {
+      if (!isRequestLaunchingRef.current && phaseRef.current !== "wake") {
         applyCoverDomLayout(refs, phaseRef.current, layout);
+      } else if (phaseRef.current === "wake" || isRequestLaunchingRef.current) {
+        applyGateDomLayout(refs, layout);
       }
       refs.bookCurl.current?.resize();
     };
     syncAll();
     const raf = window.requestAnimationFrame(syncAll);
-    const fonts = typeof document !== "undefined" ? (document as { readonly fonts?: FontFaceSet }).fonts : undefined;
+    const fonts =
+      typeof document !== "undefined" ? (document as { readonly fonts?: FontFaceSet }).fonts : undefined;
     if (fonts?.ready) void fonts.ready.then(syncAll).catch(() => undefined);
     window.addEventListener("resize", syncAll);
     return () => {
@@ -108,14 +125,22 @@ export function useCoverTimeline({
       window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", syncAll);
     };
-  }, [phase, gateState, isRequestLaunching, refs]);
+  }, [phase, gateState, gateContentKey, isRequestLaunching, refs]);
 
   useIsoLayoutEffect(() => {
     if (!gateNudge || prefersReducedMotion() || typeof window === "undefined") return;
     const targets = [refs.gate.current, refs.camera.current].filter(Boolean);
     if (!targets.length) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(targets, { x: 0 }, { keyframes: [{ x: -8 }, { x: 7 }, { x: -5 }, { x: 3 }, { x: 0 }], duration: 0.42, ease: "power1.out" });
+      gsap.fromTo(
+        targets,
+        { x: 0 },
+        {
+          keyframes: [{ x: -8 }, { x: 7 }, { x: -5 }, { x: 3 }, { x: 0 }],
+          duration: 0.42,
+          ease: "power1.out",
+        },
+      );
     }, refs.root);
     return () => ctx.revert();
   }, [gateNudge, refs]);
@@ -125,11 +150,15 @@ export function useCoverTimeline({
     const w = window.innerWidth || 1024;
     const h = window.innerHeight || 768;
     const layout = computeCoverLayout(w, h);
+    const reduced = prefersReducedMotion();
+    const prevPhase = prevPhaseRef.current;
+    prevPhaseRef.current = phase;
 
     const callbacks: CoverPhaseTimelineCallbacks = {
-      reduced: false,
+      reduced,
       dispatch: (action) => dispatchRef.current(action),
       onMomoMood: (mood, opts) => moodRef.current(mood, opts),
+      onWakeBubble: (text) => wakeBubbleRef.current?.(text),
       setPipMode,
       setMorphing,
       setBookRevealed,
@@ -137,17 +166,30 @@ export function useCoverTimeline({
     };
 
     const ctx = gsap.context(() => {
+      if (hoverTweenRef.current) {
+        hoverTweenRef.current.kill();
+        hoverTweenRef.current = null;
+      }
+
       if (phase === "sleep" || phase === "gate" || phase === "camera-on") {
-        setPipMode(false); setMorphing(false); setBookRevealed(false);
+        setPipMode(false);
+        setMorphing(false);
+        setBookRevealed(false);
         curlObjRef.current.progress = 0;
         applySpotlightState(refs, 0, 0, 0);
         if (refs.hero.current) gsap.set(refs.hero.current, { opacity: 1 });
         if (refs.shadow.current) gsap.set(refs.shadow.current, { opacity: 0.12 });
         if (isRequestLaunching) {
           if (requestLaunchAtRef.current === null) requestLaunchAtRef.current = performance.now();
-          runCameraRequestLaunch(refs, layout, (mood, opts) => moodRef.current(mood, opts));
+          runCameraRequestLaunch(
+            refs,
+            layout,
+            (mood, opts) => moodRef.current(mood, opts),
+            (text) => wakeBubbleRef.current?.(text),
+          );
         } else {
           requestLaunchAtRef.current = null;
+          wakeBubbleRef.current?.(null);
         }
         return;
       }
@@ -167,89 +209,182 @@ export function useCoverTimeline({
       }
 
       requestLaunchAtRef.current = null;
+      wakeBubbleRef.current?.(null);
 
       if (phase === "intro") {
-        setPipMode(true); setMorphing(false); setBookRevealed(false);
-        if (refs.shade.current) gsap.to(refs.shade.current, { opacity: 0.92, duration: 1.0 });
-        if (refs.spot.current) gsap.to(refs.spot.current, { opacity: 1, duration: 1.0 });
-        if (refs.bubble.current) {
+        setPipMode(true);
+        setMorphing(false);
+        setBookRevealed(false);
+        if (refs.bubble.current) gsap.set(refs.bubble.current, { opacity: 1, y: 0, scale: 1 });
+        const centerCX = w * 0.5;
+        const centerCY = h * 0.355;
+
+        // Morph camera card smoothly to bottom-left PIP when entering intro from wake
+        if (refs.camera.current && !fallbackMode && prevPhase === "wake" && !reduced) {
+          gsap.to(refs.camera.current, {
+            left: layout.pipX,
+            top: layout.pipY,
+            width: layout.pipW,
+            height: layout.pipH,
+            duration: 0.56,
+            ease: "power3.out",
+          });
+        }
+
+        // Clear inline hero/shadow opacity set during pre-wake so CSS dissolve runs smoothly
+        if (refs.hero.current) gsap.set(refs.hero.current, { clearProps: "opacity,transform" });
+        if (refs.shadow.current) gsap.set(refs.shadow.current, { clearProps: "opacity,transform" });
+        // 1.55s power2.inOut banking kite-arc glide from perch to center focus, waving ONLY after arriving forward
+        if (refs.momo.current) {
+          refs.momo.current.style.zIndex = "35";
+          if (prevPhase === "wake" && !reduced) {
+            glidingFromWakeRef.current = true;
+            const perch = computePreWakePerch(layout);
+            const startX = perch.momoCX;
+            const startY = perch.momoCY;
+            const startScale = perch.momoScale;
+            const arcLift = Math.min(58, Math.max(28, Math.abs(centerCX - startX) * 0.24));
+            const bankDir = centerCX >= startX ? 1 : -1;
+            const flightProxy = { t: 0 };
+            moodRef.current("Senang", { flap: true });
+            gsap.to(flightProxy, {
+              t: 1,
+              duration: 1.55,
+              ease: "power2.inOut",
+              onUpdate: () => {
+                const p = flightProxy.t;
+                const lift = Math.sin(Math.PI * p) * arcLift;
+                const bank = Math.sin(Math.PI * p) * 24 * bankDir;
+                const cx = startX + (centerCX - startX) * p;
+                const cy = startY + (centerCY - startY) * p - lift;
+                const cs = startScale + (INTRO_MOMO_SCALE - startScale) * smooth01(p);
+                setMomoCenterPose(refs.momo.current, cx, cy, cs, bank, layout);
+              },
+              onComplete: () => {
+                glidingFromWakeRef.current = false;
+                moodRef.current("Senang", { wave: true });
+                const hp = { y: centerCY };
+                hoverTweenRef.current = gsap.to(hp, {
+                  y: centerCY - 10,
+                  duration: 2.1,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: "sine.inOut",
+                  onUpdate: () =>
+                    setMomoCenterPose(refs.momo.current, centerCX, hp.y, INTRO_MOMO_SCALE, 0, layout),
+                });
+              },
+            });
+          } else {
+            glidingFromWakeRef.current = false;
+            setMomoCenterPose(refs.momo.current, centerCX, centerCY, INTRO_MOMO_SCALE, 0, layout);
+            if (!reduced) {
+              const hp = { y: centerCY };
+              hoverTweenRef.current = gsap.to(hp, {
+                y: centerCY - 10,
+                duration: 2.1,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut",
+                onUpdate: () =>
+                  setMomoCenterPose(refs.momo.current, centerCX, hp.y, INTRO_MOMO_SCALE, 0, layout),
+              });
+            }
+          }
+        }
+
+        if (refs.introDock.current) {
           gsap.fromTo(
-            refs.bubble.current,
-            { opacity: 0, y: 8, scale: 0.99 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.54 },
+            refs.introDock.current,
+            { opacity: 0, y: 20, scale: 0.97 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: reduced || prevPhase !== "wake" ? 0.34 : 0.65,
+              delay: reduced || prevPhase !== "wake" ? 0 : 1.05,
+              ease: "power3.out",
+            },
           );
         }
         return;
       }
 
       if (phase === "ayo") {
-        setPipMode(true); setMorphing(false); setBookRevealed(false);
-        moodRef.current("Senang");
-        applySpotlightState(refs, 0.92, 1, 1);
+        setPipMode(true);
+        setMorphing(false);
+        setBookRevealed(false);
+        moodRef.current("Senang", { wave: true });
+        const centerCX = w * 0.5;
+        const centerCY = h * 0.355;
+        if (refs.momo.current) {
+          refs.momo.current.style.zIndex = "35";
+          setMomoCenterPose(refs.momo.current, centerCX, centerCY, INTRO_MOMO_SCALE, 0, layout);
+          if (!reduced) {
+            const hp = { y: centerCY };
+            hoverTweenRef.current = gsap.to(hp, {
+              y: centerCY - 10,
+              duration: 2.1,
+              yoyo: true,
+              repeat: -1,
+              ease: "sine.inOut",
+              onUpdate: () =>
+                setMomoCenterPose(refs.momo.current, centerCX, hp.y, INTRO_MOMO_SCALE, 0, layout),
+            });
+          }
+        }
+        const dockTargets = [refs.introDock.current, refs.bubble.current].filter(Boolean);
+        if (dockTargets.length) {
+          gsap.set(dockTargets, { opacity: 1, y: 0, scale: 1 });
+        }
         if (refs.confirm.current) {
           gsap.fromTo(
             refs.confirm.current,
-            { opacity: 0, y: 8, scale: 0.9 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.58, ease: "back.out(1.7)" },
+            { opacity: 0, y: 12, scale: 0.82 },
+            { opacity: 1, y: 0, scale: 1, duration: reduced ? 0.01 : 0.42, ease: "back.out(1.8)" },
           );
         }
         return;
       }
 
-      if (phase === "book-curl") { runBookCurlPhaseTimeline(refs, layout, callbacks); return; }
+      if (phase === "book-curl") {
+        runBookCurlPhaseTimeline(refs, layout, callbacks);
+        return;
+      }
 
       if (phase === "handoff") {
-        setPipMode(true); setMorphing(false); setBookRevealed(true);
+        setPipMode(true);
+        setMorphing(false);
+        setBookRevealed(true);
         if (refs.momo.current) {
           refs.momo.current.style.zIndex = "38";
           const park = computeNameParkingPose(layout);
           setMomoCenterPose(refs.momo.current, park.x, park.y, park.s, 0, layout);
         }
-        refs.bookCurl.current?.resize(); refs.bookCurl.current?.applyProgress(1);
+        refs.bookCurl.current?.resize();
+        refs.bookCurl.current?.applyProgress(1);
       }
     }, refs.root);
-    return () => ctx.revert();
+
+    return () => {
+      if (hoverTweenRef.current) {
+        hoverTweenRef.current.kill();
+        hoverTweenRef.current = null;
+      }
+      ctx.revert();
+    };
   }, [phase, isRequestLaunching, fallbackMode, refs]);
 
+  // Update Momo's mood strictly per manual intro line (NO premature auto-advance!)
   useIsoLayoutEffect(() => {
     if (phase !== "intro" || typeof window === "undefined") return;
-    const line = COVER_INTRO_COPY.lines[introLineIndex];
-    if (!line) return;
-    const durationSec = Math.max(2.0, Math.min(3.6, line.length * 0.056));
-    const layout = computeCoverLayout(window.innerWidth || 1024, window.innerHeight || 768);
-    const hops: readonly number[] =
-      introLineIndex === 0 ? [18] : introLineIndex === 1 ? [28] : introLineIndex === 2 ? [] : [22, 16];
-    const ctx = gsap.context(() => {
-      if (introLineIndex === 0) moodRef.current("Bangga", { flap: true });
-      else if (introLineIndex === 1) {
-        moodRef.current("Terkejut", { flap: true });
-        gsap.delayedCall(0.7, () => moodRef.current("Senang"));
-      } else if (introLineIndex === 2) moodRef.current("Berpikir");
-      else moodRef.current("Semangat", { flap: true });
-
-      if (hops.length > 0 && refs.momo.current) {
-        const hopTl = gsap.timeline();
-        for (const px of hops) {
-          const hopProxy = { p: 0 };
-          hopTl.to(hopProxy, {
-            p: 1,
-            duration: 0.36,
-            ease: "none",
-            onUpdate: () => {
-              const y = layout.midCY - Math.sin(Math.PI * hopProxy.p) * px;
-              setMomoCenterPose(refs.momo.current, layout.midCX, y, layout.finalScale, 0, layout);
-            },
-            onComplete: () => {
-              setMomoCenterPose(refs.momo.current, layout.midCX, layout.midCY, layout.finalScale, 0, layout);
-            },
-          });
-        }
-      }
-
-      gsap.delayedCall(durationSec, () => dispatchRef.current({ type: "INTRO_NEXT" }));
-    }, refs.root);
-    return () => ctx.revert();
-  }, [phase, introLineIndex, refs]);
+    if (introLineIndex === 0) {
+      if (!glidingFromWakeRef.current) moodRef.current("Senang", { wave: true });
+    } else if (introLineIndex === 1) moodRef.current("Berpikir");
+    else if (introLineIndex === 2) moodRef.current("Semangat", { flap: true });
+    else if (introLineIndex === 3) moodRef.current("Senang");
+    else moodRef.current("Senang", { wave: true });
+  }, [phase, introLineIndex]);
 
   return { refs, viewportWidth, pipMode, morphing, momoHeight, bookRevealed };
 }

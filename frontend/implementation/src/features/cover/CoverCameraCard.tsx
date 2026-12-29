@@ -151,7 +151,7 @@ export function CoverCameraCard({
               <button
                 type="button"
                 id="gate-go"
-                className="plang-btn is-cam"
+                className={gateState === 1 ? "plang-btn is-cam is-selected" : "plang-btn is-cam"}
                 data-nui-off="true"
                 data-testid="r83-gate-go"
                 onClick={() => (onPickCamera ? onPickCamera() : onToggleCamera())}
@@ -176,7 +176,6 @@ export function CoverCameraCard({
                 <span>{COVER_GATE_COPY.cameraFallbackButton}</span>
               </button>
             </div>
-            <p className="plang-privacy">{COVER_GATE_COPY.plangPrivacyNote}</p>
           </div>
         ) : null}
         <div className="video-wrap">

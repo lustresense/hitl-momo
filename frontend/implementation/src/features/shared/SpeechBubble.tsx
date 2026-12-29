@@ -30,11 +30,12 @@ export interface SpeechBubbleProps {
   children?: ReactNode;
   className?: string;
   ariaLive?: "polite" | "assertive" | "off";
+  onClick?: () => void;
   onLayout?: (layout: BubbleLayout) => void;
 }
 
 export const SpeechBubble = forwardRef<SpeechBubbleHandle, SpeechBubbleProps>(function SpeechBubble(
-  { text, visible = true, anchor = "corner", momoRef, getMomoRect, getMomoPose, side, maxWidth, extra, children, className, ariaLive = "polite", onLayout },
+  { text, visible = true, anchor = "corner", momoRef, getMomoRect, getMomoPose, side, maxWidth, extra, children, className, ariaLive = "polite", onClick, onLayout },
   ref,
 ) {
   const handAlert = useHandReacquireAlert();
@@ -248,6 +249,7 @@ export const SpeechBubble = forwardRef<SpeechBubbleHandle, SpeechBubbleProps>(fu
       role="status"
       aria-live={ariaLive}
       aria-hidden={!activeVisible || undefined}
+      onClick={onClick}
       data-side={activeSide ?? "left"}
       data-anchor={alertActive ? "top" : anchor}
       data-hand-alert={alertActive ? "true" : undefined}

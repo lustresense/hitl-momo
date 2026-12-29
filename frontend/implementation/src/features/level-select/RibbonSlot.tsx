@@ -35,6 +35,7 @@ export interface RibbonSlotProps {
   readonly dims: ShelfDims;
   readonly restLength: number;
   readonly registerRefs: (stage: number, refs: RibbonDomRefs) => void;
+  readonly onPointerEnter?: (stage: number) => void;
   readonly onPointerDown: (stage: number, event: ReactPointerEvent<HTMLButtonElement>) => void;
   readonly onPointerMove: (stage: number, event: ReactPointerEvent<HTMLButtonElement>) => void;
   readonly onPointerUp: (stage: number, event: ReactPointerEvent<HTMLButtonElement>, cancelled: boolean) => void;
@@ -59,6 +60,7 @@ export function RibbonSlot({
   dims,
   restLength,
   registerRefs,
+  onPointerEnter,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -109,6 +111,7 @@ export function RibbonSlot({
         data-stage={level.stage}
         data-state={state}
         aria-label={ariaLabel}
+        onPointerEnter={() => onPointerEnter?.(level.stage)}
         onPointerDown={(e) => onPointerDown(level.stage, e)}
         onPointerMove={(e) => onPointerMove(level.stage, e)}
         onPointerUp={(e) => onPointerUp(level.stage, e, false)}
@@ -170,6 +173,8 @@ export function RibbonSlot({
           <span className="bm-ring" aria-hidden="true">
             <OwnerIcon name="pull-down" size={20} />
           </span>
+          <span className="bm-face bm-face--back" aria-hidden="true" />
+          <span className="bm-fold-shade" aria-hidden="true" />
           <span className="bm-notches" aria-hidden="true">
             {Array.from({ length: NOTCHES_TO_ARM }, (_, idx) => (
               <i key={idx} />

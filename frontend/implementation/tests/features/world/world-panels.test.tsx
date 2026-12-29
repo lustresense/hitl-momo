@@ -317,10 +317,11 @@ describe("world copy, StageArtwork label prop, and panels (jsdom)", () => {
     expect(screen.getByTestId("r83-win-unlocked").textContent).toBe("Level 2 terbuka");
     expect(screen.queryByTestId("r83-win-continue")).toBeNull();
 
-    // Advance through the win lines + 400 ms ring delay
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(8000);
-    });
+    // Manual advance via Lanjut -> (no auto-pass timer)
+    expect(screen.queryByTestId("r83-win-continue")).toBeNull();
+    while (screen.queryByTestId("r83-win-next")) {
+      fireEvent.click(screen.getByTestId("r83-win-next"));
+    }
     expect(lines.at(-1)).toBe("Level 2 sudah kebuka!");
     const ring = screen.getByTestId("r83-win-continue");
     mockRect(ring, { left: 320, top: 360, width: 96, height: 112 });

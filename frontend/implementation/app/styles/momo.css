@@ -145,6 +145,82 @@
   pointer-events: auto;
 }
 
+[data-ui="style-2"] .r83-bubble.is-clickable-step {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+[data-ui="style-2"] .r83-dialogue-foot {
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1.5px solid rgba(47, 85, 22, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+[data-ui="style-2"] .r83-dialogue-foot.is-final {
+  margin-top: 11px;
+  padding-top: 10px;
+  justify-content: center;
+}
+
+[data-ui="style-2"] .r83-dialogue-dots {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+[data-ui="style-2"] .r83-dialogue-dots i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(47, 85, 22, 0.25);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+[data-ui="style-2"] .r83-dialogue-dots i.is-on {
+  width: 24px;
+  background: #2f5516;
+}
+
+[data-ui="style-2"] .r83-dialogue-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f5516;
+  color: #fffaf0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 7px 17px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(47, 85, 22, 0.28);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+[data-ui="style-2"] .r83-dialogue-next:hover {
+  transform: translateY(-1px);
+  background: #234210;
+}
+
+[data-ui="style-2"] .r83-dialogue-next:focus {
+  outline: none;
+}
+
+[data-ui="style-2"] .r83-dialogue-next:focus-visible {
+  outline: 2.5px solid #2f5516;
+  outline-offset: 2px;
+}
+
+[data-ui="style-2"] .r83-dialogue-next.is-hidden {
+  display: none;
+}
+
 [data-ui="style-2"] .r83-bubble.has-extra {
   pointer-events: auto;
   width: min(clamp(340px, 30vw, 460px), calc(100vw - 24px)) !important;
@@ -212,13 +288,12 @@
 [data-ui="style-2"] .r83-bubble.r83-bubble--rec > .r83-bubble__extra {
   position: relative;
   z-index: 1;
-  margin: -6px 16px 0;
-  padding: 16px 20px 12px;
-  border-radius: 0 0 18px 18px;
-  background: var(--nb-paper);
-  border: 1.5px solid color-mix(in srgb, var(--nb-leaf) 72%, var(--nb-ink) 18%);
-  border-top: 0;
-  box-shadow: 0 4px 12px rgba(29, 29, 27, 0.06);
+  margin: 8px 14px 0;
+  padding: 11px 18px;
+  border-radius: 16px;
+  background: rgba(255, 250, 240, 0.96);
+  border: 2px solid var(--momo-bubble-edge);
+  box-shadow: 0 8px 20px rgba(18, 24, 12, 0.12);
 }
 
 /* ---------- layout.css:15 (thumb/pinch ring directly under Momo's bubble) ---------- */

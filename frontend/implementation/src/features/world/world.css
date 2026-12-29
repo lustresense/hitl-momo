@@ -9,13 +9,15 @@
   flex: none;
 }
 [data-ui="style-2"] .stage[data-l="1"] .world,
+[data-ui="style-2"] .stage[data-l="2"] .world,
 [data-ui="style-2"] .stage[data-l="3"] .world { width: 100vw; }
 @media (min-aspect-ratio: 16 / 9) {
   [data-ui="style-2"] .stage[data-l="1"] .world,
+  [data-ui="style-2"] .stage[data-l="2"] .world,
   [data-ui="style-2"] .stage[data-l="3"] .world { position: absolute; left: 0; bottom: 0; }
 }
 [data-ui="style-2"] .world > svg.art-svg { transform: translateZ(0); contain: layout paint; }
-[data-ui="style-2"] .world .r83-world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 2; }
+[data-ui="style-2"] .world .r83-world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 16; }
 [data-ui="style-2"] .world .cloud-motion,
 [data-ui="style-2"] .world .fog-motion,
 [data-ui="style-2"] .world .mist-motion { transform-box: fill-box; will-change: transform; pointer-events: none; }
@@ -39,7 +41,7 @@
 [data-ui="style-2"] .thinman-art svg { display: block; width: 100%; height: auto; overflow: visible; }
 [data-ui="style-2"] .goalbox { position: absolute; aspect-ratio: 1; border: 3px dashed var(--nb-orange); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }
 [data-ui="style-2"] .hud.tr2 { right: 14px; top: 58px; }
-[data-ui="style-2"] .r83-world-actions { position: absolute; left: auto; right: 14px; top: 102px; z-index: 12; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+[data-ui="style-2"] .r83-world-actions { position: absolute; left: auto; right: 14px; top: 102px; z-index: 29; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 [data-ui="style-2"] .r83-world-actions .nb-btn { min-height: 38px; padding: 6px 12px; font-size: 12.5px; }
 [data-ui="style-2"] .r83-world-actions .nb-btn::after { display: none; }
 [data-ui="style-2"] .r83-world-actions .nb-btn.is-stuck-nudge {
@@ -93,12 +95,19 @@
 [data-ui="style-2"] .level-intro .intro-camera,
 [data-ui="style-2"] .intro-camera { position: absolute; left: 0; top: 0; width: 100%; height: 300%; will-change: transform; }
 [data-ui="style-2"] .intro-camera.r83-world-camera { top: -200%; will-change: auto; }
-[data-ui="style-2"] .intro-camera.r83-world-camera.is-rising { will-change: transform; }
+[data-ui="style-2"] .intro-camera.r83-world-camera.is-rising,
+[data-ui="style-2"] .intro-camera.r83-world-camera.is-descending { will-change: transform; }
 [data-ui="style-2"] .cam-screen { position: relative; width: 100%; height: 33.3333%; overflow: hidden; }
+[data-ui="style-2"] .cam-screen.sky-top,
+[data-ui="style-2"] .cam-screen.band {
+  background-color: var(--nb-paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .20) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
 [data-ui="style-2"] .cam-screen.world-screen .stage { position: absolute; inset: 0; }
 [data-ui="style-2"] .cloud-band { position: absolute; inset: 0; pointer-events: none; }
 [data-ui="style-2"] .sky-cloud { position: absolute; display: block; height: auto; }
-[data-ui="style-2"] .intro-near { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0; will-change: transform, opacity; }
+[data-ui="style-2"] .intro-near { position: fixed; inset: 0; pointer-events: none; z-index: 35; opacity: 0; will-change: transform, opacity; }
 [data-ui="style-2"] .intro-dim {
   position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .5s ease;
 }
@@ -132,7 +141,7 @@
 
 /* ===== sticker, sparks & fallfx (level.css:15, 92-97, 113-114) ===== */
 [data-ui="style-2"] .land-shadow { position: absolute; display: block; aspect-ratio: 7 / 1; border-radius: 50%; background: rgba(26, 26, 26, .55); pointer-events: none; z-index: 0; transform: translate(-50%, -50%); }
-[data-ui="style-2"] .dust { position: absolute; display: block; width: .9%; aspect-ratio: 1; border-radius: 50%; background: #efe6cc; box-shadow: 0 0 0 1.5px rgba(26, 26, 26, .35); pointer-events: none; transform: translate(-50%, -50%); }
+[data-ui="style-2"] .dust { position: absolute; display: block; width: .9%; aspect-ratio: 1; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 0 1.5px rgba(26, 26, 26, .35); pointer-events: none; transform: translate(-50%, -50%); }
 [data-ui="style-2"] .r83-fall-sway { position: absolute; pointer-events: none; border: none; opacity: 0; }
 
 
@@ -141,7 +150,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 16;
   overflow: visible;
   contain: layout style;
 }
@@ -175,6 +184,12 @@
   pointer-events: none;
   z-index: 2;
   will-change: transform;
+}
+[data-ui="style-2"] .r83-vec-creation__fx {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
 }
 [data-ui="style-2"] .r83-vec-creation__fill,
 [data-ui="style-2"] .r83-vec-creation__ink {
@@ -218,19 +233,21 @@
   font-weight: 900;
 }
 
+/* ===== Stage 3 Momo Stacking (smoke z-11 over Momo z-10, behind cutout z-12); bubble stays unified MOMO.md §14 ===== */
+[data-ui="style-2"] .r83-world-root .s2-momo.s2-momo--under-smoke {
+  z-index: 10;
+}
+
 /* ===== Style 2.0 Sketchbook WebP Stage Layer, Clouds & Chimney Smoke ===== */
 [data-ui="style-2"] .sb-stage-layer {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  overflow: hidden;
   pointer-events: none;
-  contain: layout style paint;
 }
 [data-ui="style-2"] .sb-clouds-layer {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 5;
   pointer-events: none;
   overflow: hidden;
 }
@@ -242,6 +259,7 @@
   pointer-events: none;
   user-select: none;
   will-change: transform;
+  filter: drop-shadow(0 4px 8px rgba(64, 48, 30, 0.08));
 }
 [data-ui="style-2"] .sb-smoke-layer {
   position: absolute;
@@ -251,7 +269,7 @@
   contain: layout style paint;
 }
 [data-ui="style-2"] .sb-smoke-layer--stage3 {
-  z-index: 2;
+  z-index: 11;
 }
 [data-ui="style-2"] .sb-smoke-canvas {
   display: block;
@@ -261,7 +279,7 @@
 [data-ui="style-2"] .sb-stage-cutout {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 12;
   width: 100%;
   height: 100%;
   object-fit: cover;

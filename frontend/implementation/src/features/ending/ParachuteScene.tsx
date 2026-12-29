@@ -2,14 +2,18 @@
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import gsap from "gsap";
-import { ENDING_COPY } from "@/src/domain/copy/ending";
 import type { MomoStageHandle } from "@/src/features/shared/MomoStage";
-import { computeEndCameraFit, worldPercentW, worldPercentX, worldPercentY } from "./end-camera";
+import {
+  END_DEFAULT_START_FRAC,
+  computeEndCameraFit,
+  worldPercentW,
+  worldPercentX,
+  worldPercentY,
+} from "./end-camera";
 import { PARACHUTE_START_X, sampleGroundY } from "./end-walker";
 import { createHeroSideRenderer } from "./pond-timeline";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-const clampMs = (len: number) => Math.max(1700, Math.min(3600, len * 55));
 
 export interface ParachuteSceneProps {
   readonly worldRef: RefObject<HTMLDivElement | null>;
@@ -74,7 +78,7 @@ export function ParachuteScene({
     const x0 = PARACHUTE_START_X;
     const gy = sampleGroundY(x0);
     const hero = createHeroSideRenderer(heroEl, artEl);
-    heroEl.classList.remove("alive");
+    heroEl.classList.remove("alive", "is-alive");
     hero.place(x0, gy - 150);
     hero.stand(1);
 
@@ -87,7 +91,7 @@ export function ParachuteScene({
         worldH: worldEl.offsetHeight,
         heroHeightPx: heroEl.getBoundingClientRect().height,
         targetX: x0,
-        targetFrac: 0.3,
+        targetFrac: END_DEFAULT_START_FRAC,
       });
       gsap.set(camEl, { x: fit.tx, y: fit.ty, scale: fit.scale, transformOrigin: "0 0" });
     };
@@ -105,27 +109,29 @@ export function ParachuteScene({
 
       const off = { y: 150, sway: 0 };
       const open = { v: 0 };
-      const motion = { vx: 0, vy: 0, on: false, face: 1 as const };
-      let prevY = off.y;
+      let wasDescending = false;
 
-      const sync = (_t: number, dtm: number) => {
+      const sync = (_t: number, _dtm: number) => {
         if (cancelled) return;
-        const dt = Math.min(0.05, Math.max(0.001, dtm / 1000));
-        const vy = off.y > 0 ? Math.max(-400, Math.min(400, (off.y - prevY) / dt)) : 0;
-        prevY = off.y;
-        motion.on = off.y <= 0.5;
-        motion.vy = off.y > 0.5 ? Math.max(60, -vy) : 0;
-
+        const descending = off.y > 0.5;
         const curX = x0 + off.sway * 6 - 3;
         const curY = gy - off.y;
         hero.place(curX, curY);
-        hero.update(motion, dt);
+        if (descending) {
+          if (!wasDescending) {
+            wasDescending = true;
+            hero.play("parachute");
+          }
+        } else if (wasDescending) {
+          wasDescending = false;
+          hero.stand(1);
+        }
 
         const hr = heroEl.getBoundingClientRect();
         const wr = worldEl.getBoundingClientRect();
         if (wr.width > 0 && wr.height > 0 && hr.height > 0) {
           chuteEl.style.left = `${((hr.left + hr.width / 2 - wr.left) / wr.width) * 100}%`;
-          chuteEl.style.top = `${((hr.top - wr.top + hr.height * 0.14) / wr.height) * 100}%`;
+          chuteEl.style.top = `${((hr.top - wr.top + hr.height * 0.06) / wr.height) * 100}%`;
         } else {
           chuteEl.style.left = `${worldPercentX(curX)}%`;
           chuteEl.style.top = `${worldPercentY(curY - 18)}%`;
@@ -166,10 +172,10 @@ export function ParachuteScene({
         puff.style.left = `${worldPercentX(x0)}%`;
         puff.style.top = `${worldPercentY(gy)}%`;
         dustEl.appendChild(puff);
-        gsap.set(puff, { opacity: 0 });
+        gsap.set(puff, { visibility: "hidden", opacity: 0 });
         tl.fromTo(
           puff,
-          { x: 0, y: 0, opacity: 1, scale: 0.6, immediateRender: false },
+          { x: 0, y: 0, visibility: "visible", opacity: 1, scale: 0.6, immediateRender: false },
           {
             x: (k - 2) * 26,
             y: -12 - Math.random() * 14,
@@ -177,6 +183,9 @@ export function ParachuteScene({
             scale: 1.3,
             duration: 0.7,
             ease: "power2.out",
+            onComplete: () => {
+              gsap.set(puff, { visibility: "hidden" });
+            },
           },
           4.3,
         );
@@ -204,13 +213,6 @@ export function ParachuteScene({
         hero.stand(1);
         callbacksRef.current.onTouchdown();
         callbacksRef.current.onLineStep(1);
-        await sleep(clampMs(ENDING_COPY.payung.landedLines[0].length));
-        if (cancelled) return;
-        callbacksRef.current.onLineStep(2);
-        await sleep(500);
-        if (!cancelled) {
-          callbacksRef.current.onLanded();
-        }
       })();
 
       window.addEventListener("resize", fitCam);
@@ -235,7 +237,7 @@ export function ParachuteScene({
         ref={chuteRef}
         className="chute sb-chute"
         data-testid="r83-ending-chute"
-        style={{ width: `${worldPercentW(42)}%` }}
+        style={{ width: `${worldPercentW(22)}%` }}
         aria-hidden="true"
       >
         <img

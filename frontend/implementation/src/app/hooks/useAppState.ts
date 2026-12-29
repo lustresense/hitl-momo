@@ -11,7 +11,7 @@ import type { CoverCompleteResult } from "@/src/features/cover";
 import { normalizeName } from "@/src/features/cover/normalize-name";
 import { useFlowSnapshot } from "@/src/app/hooks/useFlow";
 import type { DrawingSurface } from "@/src/input";
-import { consumeFreshUnlock, isLevelUnlocked, resetLevelProgress } from "../level-progress";
+import { consumeFreshUnlock, DEV_LEVEL_ROUTE_BYPASS, isLevelUnlocked, resetLevelProgress } from "../level-progress";
 import {
   deriveR83CanvasPhase, deriveR83WorldPhase, getLevelById, listCompletedStages,
   normalizeR83Pathname, readBrowserPathname, resolveR83Route, safeExitFlowToLevelEntry, type R83Route,
@@ -104,7 +104,10 @@ export function useAppState() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const route: R83Route = useMemo(() => resolveR83Route(pathname, isLevelUnlocked), [pathname]);
+  const route: R83Route = useMemo(
+    () => resolveR83Route(pathname, DEV_LEVEL_ROUTE_BYPASS ? () => true : isLevelUnlocked),
+    [pathname],
+  );
 
   useEffect(() => {
     if (route.kind !== "cover" && route.kind !== "load") setRulerConfirmed(false);
@@ -261,7 +264,7 @@ export function useAppState() {
     setCompletedStages(new Set(listCompletedStages()));
     const fresh = consumeFreshUnlock();
     if (fresh !== null) setFreshUnlockStage(fresh);
-    const next = wonFinalRef.current ? "/ending" : "/levels";
+    const next = wonFinalRef.current ? "/final" : "/levels";
     wonFinalRef.current = false;
     navigateTo(next, true);
   }, [exitToLevels, navigateTo]);

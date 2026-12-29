@@ -10,11 +10,12 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { createThinmanController, type ThinmanAction } from "./thinman-controller";
 
 export type ThinmanVariant = "sketch" | "alive";
-export type ThinmanFacing = "front" | "left" | "right";
+export type ThinmanFacing = "front" | "left" | "right" | "back";
 export type ThinmanStaticPose = "stand" | "walkA" | "walkB" | "hop" | "ouch";
 
 export interface ThinmanRigProps {
   variant?: ThinmanVariant;
+  alive?: boolean;
   facing?: ThinmanFacing;
   pose?: ThinmanStaticPose;
   action?: ThinmanAction;
@@ -34,6 +35,7 @@ const POSE_CLASS: Record<ThinmanStaticPose, string> = {
 
 export function ThinmanRig({
   variant = "sketch",
+  alive,
   facing = "front",
   pose = "stand",
   action,
@@ -43,17 +45,18 @@ export function ThinmanRig({
   style,
 }: ThinmanRigProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const isAlive = alive ?? variant === "alive";
 
   useEffect(() => {
     if (!action || !rootRef.current) return;
-    const ctrl = createThinmanController(rootRef.current);
+    const ctrl = createThinmanController(rootRef.current, { alive: isAlive });
     ctrl.play(action, facing);
     return () => ctrl.destroy();
-  }, [action, facing]);
+  }, [action, facing, isAlive]);
 
   const classes = [
     "character-thinman",
-    variant === "alive" ? "is-alive" : "",
+    isAlive ? "is-alive" : "",
     `facing-${facing}`,
     !action ? POSE_CLASS[pose] : "",
     withParachute ? "has-parachute" : "",

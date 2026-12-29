@@ -92,8 +92,8 @@ export interface MomoLevelTone {
 
 const TONES: Record<1 | 2 | 3, MomoLevelTone> = {
   1: { tone: "confident", fog: 0, guessMood: "Semangat" },
-  2: { tone: "doubtful", fog: 0.4, guessMood: "Bingung" },
-  3: { tone: "humble", fog: 0.9, guessMood: "Khawatir" },
+  2: { tone: "doubtful", fog: 0.22, guessMood: "Bingung" },
+  3: { tone: "humble", fog: 0, guessMood: "Khawatir" },
 };
 
 /** Tone and fog for a level stage (1..3). Unknown stages fall back to L1. */

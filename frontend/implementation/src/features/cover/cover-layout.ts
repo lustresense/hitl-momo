@@ -50,6 +50,7 @@ export interface CoverPose {
 }
 
 export const MOMO_ART_WIDTH = 1389;
+export const INTRO_MOMO_SCALE = 1.42;
 
 export function clampCover(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -81,10 +82,10 @@ export function computeCoverLayout(w: number, h: number): CoverLayout {
   const groupLeft = Math.round((safeW - (cardW + 14 + gateMaxW)) / 2);
   const cX = Math.round(FL ? groupLeft + gateMaxW + 14 : (safeW - cardW) / 2);
 
-  const mW = Math.round(mobile ? Math.min(164, safeW * 0.405) : 176);
+  const mW = Math.round(mobile ? Math.min(148, safeW * 0.37) : 156);
   const mH = Math.round((mW * MOMO_ART_HEIGHT) / MOMO_ART_WIDTH);
   const mX = Math.round((FL ? cX + cardW / 2 : safeW / 2) - mW / 2);
-  const mY = Math.round(smallY - mH * 0.515);
+  const mY = Math.round(smallY - mH * 0.545);
   const mCX = mX + mW / 2;
   const mCY = mY + mH / 2;
 

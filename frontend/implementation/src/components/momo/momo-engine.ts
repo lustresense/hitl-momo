@@ -8,7 +8,7 @@ import { J, M } from "./momo-art";
 import { wingTransform } from "./momo-wing";
 
 export const EXPRESSIONS = [
-  "Senang", "Tenang", "Penasaran", "Berpikir", "Kaget", "Sedih",
+  "Senang", "Tenang", "Penasaran", "Berpikir", "Kaget", "Sedih", "SedihBanget",
   "Bingung", "Ngantuk", "Malu", "Semangat", "Kedip", "Khawatir",
   "Ngelindur", "SetengahBangun", "Menguap", "Grumbel", "Datar",
   "MelekDikit", "SenyumMulai", "Bangga", "Terkejut", "Tarik",
@@ -115,6 +115,7 @@ const SPECS: Record<MomoExpression, Spec> = {
   Berpikir: { f: { dx: -30, dy: -26, brA: 1, bLr: 10, bRr: -10, bLy: -6, bRy: -6, mS: 0, mF: 1, mdy: 4, mrot: 8 }, m: { amp: .6, flut: .5, sway: .6, r: -5 }, re: [[0, .8, { r: -4, y: -30 }], [.8, .9, { r: 3, y: 0 }], [1.7, .8, { r: 0 }]] },
   Kaget: { f: { ex: 1.2, ey: 1.28, brA: 1, bLy: -44, bRy: -44, mS: 0, mO: 1, dy: -8 }, m: { amp: .5, fl: -16, flut: .8 }, re: [[0, .08, { y: 90, sy: .93, sx: 1.05 }], [.08, .16, { y: -150, sy: 1.08, sx: .95, k: [140, 90] }, "power3.out"], [.24, .8, { y: 0, sy: 1, sx: 1 }, "elastic.out(1,.5)"]] },
   Sedih: { f: { brA: 1, bLr: -16, bRr: 16, bLy: 6, bRy: 6, mS: 0, mK: 1, tear: 1, ex: .95, ey: .95, dy: 12 }, m: { amp: .6, spd: .7, fl: 16, flut: .6, sway: .5, r: -3 }, re: [[0, 1.2, { y: 60, r: -3 }], [1.2, 1.4, { y: 0, r: 0 }]] },
+  SedihBanget: { f: { el: 0.46, er: 0.46, mS: 0, mK: 1, ms: 1.12, mdy: 16, brA: 1, bLy: -18, bRy: -18, bLr: -20, bRr: 20, dy: 16 }, m: { amp: 0.38, spd: 0.55, fl: 16, flut: 0.5, r: -8 }, re: [[0, 1.2, { y: 60, r: -4 }], [1.2, 1.4, { y: 0, r: 0 }]] },
   Bingung: { f: { brA: 1, bLr: -8, bLy: -6, bRr: 4, bRy: -26, mS: 0, mW: 1, mrot: -8, dx: -24 }, m: {}, re: [[0, .35, { r: -8 }], [.35, .5, { r: 7 }], [.85, .5, { r: -5 }], [1.35, .6, { r: 0 }]] },
   Ngantuk: { f: { el: 0, er: 0, brA: 1, bLy: 30, bRy: 30, mS: 0, mO: 1, os: .3, dy: 6 }, m: { amp: .7, spd: .55, fl: 8, flut: .15, sway: .6 }, re: [[0, 1, { r: 9, y: 50 }, "sine.in"], [1, .16, { r: -3, y: -30 }, "power2.out"], [1.16, .9, { r: 0, y: 0 }]] },
   Malu: { f: { dx: -34, dy: 30, ms: .6, ex: .95, ey: .95 }, m: { amp: .8, r: 5 }, re: [[0, .4, { r: 5, y: 20 }], [.4, .8, { r: 0, y: 0 }]] },
@@ -156,6 +157,7 @@ export class MomoEngine {
   /** On-screen velocity in px/s, pushed down by MomoStage from the pose delta (no layout read). */
   private extVel = { x: 0, y: 0 };
   private gazeOffset: { x: number; y: number } | null = null;
+  private gazeSmooth = { x: 0, y: 0 };
   private rm = reducedMotionFactor();
   /** Amplitude of the asleep motion (breath, float, nod, wing sag): full, or SLEEP_REDUCED with reduced motion. */
   private sk = this.rm < 1 ? SLEEP_REDUCED : 1;
@@ -357,6 +359,12 @@ export class MomoEngine {
       .to(this.P, { bf: 0, duration: 0.25, ease: "sine.out" });
   }
 
+  /** Quick upward wing flick (e.g. Spider-Man kite-string shoot on Survei). */
+  flickWing(side: "left" | "right" = "right"): void {
+    const key = side === "left" ? "wv" : "wvR";
+    gsap.fromTo(this.P, { [key]: 0 }, { [key]: -44, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" });
+  }
+
   private step(dt: number): void {
     if (this.destroyed || !this.host.isConnected) return;
     const { P, F, mo, sp, g } = this;
@@ -370,6 +378,9 @@ export class MomoEngine {
       vxPx = this.extVel.x;
       vx = vxPx * artPerPx;
       vy = this.extVel.y * artPerPx;
+      const decay = Math.pow(0.88, dt * 60);
+      this.extVel.x = Math.abs(this.extVel.x * decay) < 0.5 ? 0 : this.extVel.x * decay;
+      this.extVel.y = Math.abs(this.extVel.y * decay) < 0.5 ? 0 : this.extVel.y * decay;
     }
     this.ph += dt * mo.spd!;
     const T = this.ph, a = this.rm * mo.amp!;
@@ -399,10 +410,13 @@ export class MomoEngine {
     g.fog.setAttribute("opacity", fogNow.opacity.toFixed(3)); tf(g.fogI, fogNow.x, 0, 0, 1, 1, 695, 640);
     tf(g.tA, 0, 0, cl(sp.t1.a, -22, 22), 1, 1, J.j0[0], J.j0[1]); tf(g.tB, 0, 0, cl(sp.t2.a, -22, 22), 1, 1, J.j1[0], J.j1[1]); tf(g.tC, 0, 0, cl(sp.t3.a, -22, 22), 1, 1, J.j2[0], J.j2[1]);
     tf(g.bow, 0, 0, cl(sp.bow.a, -25, 25), 1, 1, 690, 1350);
-    // face: eye travel is clamped so the pupils never leave the outline
+    // face: eye travel is smoothly lerped & clamped so the pupils never leave the outline
     const gx = this.gazeOffset ? this.gazeOffset.x : F.dx!;
     const gy = this.gazeOffset ? this.gazeOffset.y : F.dy!;
-    const dx = cl(gx, -44, 44), dy = cl(gy, -40, 40), ex = cl((F.ex! + F.ey!) / 2, 0.6, 1.3), b = this.bl, by = Math.min(dy, 0) * 0.6, oL = cl(F.el! * b, 0, 1), oR = cl(F.er! * b, 0, 1);
+    const gl = Math.min(1, dt * 11);
+    this.gazeSmooth.x += (cl(gx, -44, 44) - this.gazeSmooth.x) * gl;
+    this.gazeSmooth.y += (cl(gy, -40, 40) - this.gazeSmooth.y) * gl;
+    const dx = this.gazeSmooth.x, dy = this.gazeSmooth.y, ex = cl((F.ex! + F.ey!) / 2, 0.6, 1.3), b = this.bl, by = Math.min(dy, 0) * 0.6, oL = cl(F.el! * b, 0, 1), oR = cl(F.er! * b, 0, 1);
     tf(g.eL, dx, dy, 0, ex, ex, 522, 565); tf(g.eR, dx, dy, 0, ex, ex, 867, 565);
     for (const [l, cc, o] of [[g.lidL, g.cL, oL], [g.lidR, g.cR, oR]] as Array<[SVGElement, SVGElement, number]>) {
       l.setAttribute("y", String(626 - 120 * o)); l.setAttribute("height", String(Math.max(0.01, 120 * o))); cc.setAttribute("opacity", String(cl((0.35 - o) / 0.2, 0, 1)));

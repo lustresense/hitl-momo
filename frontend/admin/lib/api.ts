@@ -242,3 +242,73 @@ export const DECISION_HINT: Record<Decision, string> = {
   correct: "Memilih tebakan #2 atau #3",
   override: "Menolak semua tebakan, memberi label sendiri",
 };
+
+export interface SurveiSummary {
+  avg_usability: number | null;
+  avg_player_experience: number | null;
+  avg_overall: number | null;
+  by_grade: Record<string, number>;
+  by_cover_mode: Record<string, number>;
+}
+
+export interface SurveiItem {
+  id: number;
+  created_at: string;
+  respondent_name: string;
+  school_id: number | null;
+  school_name: string;
+  grade: string;
+  game_frequency: string;
+  cover_mode: string;
+  progress_reached: string;
+  answers: Record<string, number | string | string[]>;
+}
+
+export interface SurveiResponsesPayload {
+  total: number;
+  schools: string[];
+  items: SurveiItem[];
+  summary: SurveiSummary;
+}
+
+export interface SurveiFilterParams {
+  school_id?: number;
+  school_name?: string;
+  grade?: string;
+  cover_mode?: string;
+}
+
+function buildSurveiQuery(params: SurveiFilterParams = {}): string {
+  const q = new URLSearchParams();
+  if (params.school_id !== undefined) q.set("school_id", String(params.school_id));
+  if (params.school_name) q.set("school_name", params.school_name);
+  if (params.grade) q.set("grade", params.grade);
+  if (params.cover_mode) q.set("cover_mode", params.cover_mode);
+  const qs = q.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export function getSurveiResponses(params: SurveiFilterParams = {}): Promise<SurveiResponsesPayload> {
+  return request<SurveiResponsesPayload>("GET", `/api/survei/admin/responses${buildSurveiQuery(params)}`);
+}
+
+/** Downloads filtered MEEGA+ survey responses as CSV via a temporary blob URL. */
+export async function downloadSurveiCsv(params: SurveiFilterParams = {}): Promise<void> {
+  const res = await fetch(`${API_URL}/api/survei/admin/export.csv${buildSurveiQuery(params)}`, {
+    headers: { authorization: `Bearer ${getToken() ?? ""}` },
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ApiError(res.status, typeof data?.detail === "string" ? data.detail : `Export gagal (${res.status}).`);
+  }
+  const disposition = res.headers.get("content-disposition") ?? "";
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "data-survei-sketchbook.csv";
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

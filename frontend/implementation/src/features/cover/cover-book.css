@@ -24,13 +24,12 @@
   background-size: 200px 200px, 22px 22px;
   clip-path: url(#front-unpeeled-clip);
 }
-[data-ui="style-2"] #book-front-cover::after {
-  content: "";
+[data-ui="style-2"] #book-front-cover .cover-scenery-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
+  opacity: 1 !important;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  background-image: var(--su-paper-texture), radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .18) 1.1px, transparent 1.5px);
-  background-size: 200px 200px, 22px 22px;
-  opacity: .55;
 }

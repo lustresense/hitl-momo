@@ -9,7 +9,7 @@ import {
 } from "react";
 import { COVER_HERO_COPY } from "@/src/domain/copy/cover";
 import { computeCurlFrame } from "./book-curl-math";
-import { CoverSpiralBinding } from "./CoverDecorations";
+import { CoverSceneryBackdrop, CoverSpiralBinding } from "./CoverDecorations";
 import "./cover-book.css";
 
 export interface BookCurlHandle {
@@ -22,6 +22,7 @@ export interface BookCurlTransitionProps {
   readonly viewportWidth: number;
   readonly rulerPageRef: RefObject<HTMLDivElement>;
   readonly bookFrontCoverRef: RefObject<HTMLDivElement>;
+  readonly transparentUnderlay?: boolean;
 }
 
 /**
@@ -36,6 +37,7 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
       viewportWidth,
       rulerPageRef,
       bookFrontCoverRef,
+      transparentUnderlay = false,
     },
     ref,
   ) {
@@ -127,12 +129,16 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
           id="ruler-page"
           data-testid="r83-inside-page"
           aria-hidden="true"
-          style={{
-            backgroundColor: "var(--nb-paper)",
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .20) 1.1px, transparent 1.5px)",
-            backgroundSize: "22px 22px",
-          }}
+          style={
+            transparentUnderlay
+              ? { background: "transparent" }
+              : {
+                  backgroundColor: "var(--nb-paper)",
+                  backgroundImage:
+                    "radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .20) 1.1px, transparent 1.5px)",
+                  backgroundSize: "22px 22px",
+                }
+          }
         />
 
         <div
@@ -141,6 +147,7 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
           data-testid="r83-book-front-cover"
           aria-hidden="true"
         >
+          <CoverSceneryBackdrop />
           <CoverSpiralBinding id="cover-binding-clone" viewportWidth={viewportWidth} />
         </div>
 
@@ -165,17 +172,6 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
               <stop offset="30%" stopColor="#000" stopOpacity="0.08" />
               <stop offset="100%" stopColor="#000" stopOpacity="0" />
             </linearGradient>
-            <filter id="flap-drop-shadow" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur in="SourceAlpha" stdDeviation="18" />
-              <feOffset dx="-12" dy="-12" result="shadowOffset" />
-              <feComponentTransfer>
-                <feFuncA type="linear" slope="0.34" />
-              </feComponentTransfer>
-              <feMerge>
-                <feMergeNode />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
           </defs>
           <g clipPath="url(#card-outer-clip)">
             <g id="front-cover-group" clipPath="url(#front-unpeeled-clip)">
@@ -190,13 +186,14 @@ export const BookCurlTransition = forwardRef<BookCurlHandle, BookCurlTransitionP
                 opacity="0"
               />
             </g>
+            {/* Flat offset shadow (zero feGaussianBlur on moving flap) for locked 60fps curl */}
             <path
               ref={flapShadowPathRef}
               id="flap-shadow-path"
               d=""
-              fill="#000"
+              fill="rgba(24, 28, 18, 0.22)"
+              transform="translate(8, 12)"
               opacity="0"
-              filter="url(#flap-drop-shadow)"
             />
             <path
               ref={curlFlapPathRef}

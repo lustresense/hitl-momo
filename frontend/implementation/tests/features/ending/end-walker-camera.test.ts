@@ -25,8 +25,8 @@ import {
   type EndWalkerState,
 } from "@/src/features/ending/end-walker";
 
-describe("end-camera (21% screen-height zoom)", () => {
-  it("scales world so Thinman height is at least 21% of screen height", () => {
+describe("end-camera (13.5% screen-height framing)", () => {
+  it("scales world so Thinman height is at least 13.5% of screen height", () => {
     const viewportW = 1280;
     const viewportH = 720;
     const worldW = 1280;
@@ -36,7 +36,7 @@ describe("end-camera (21% screen-height zoom)", () => {
 
     const renderedThinmanH = fit.scale * heroHeightPx;
     expect(renderedThinmanH / viewportH).toBeCloseTo(END_THINMAN_HEIGHT_RATIO, 4);
-    expect(fit.scale).toBeCloseTo((0.21 * 720) / heroHeightPx, 4);
+    expect(fit.scale).toBeCloseTo((0.135 * 720) / heroHeightPx, 4);
     expect(fit.ty).toBeLessThanOrEqual(0);
     expect(fit.ty).toBeGreaterThanOrEqual(viewportH - fit.scale * worldH);
   });
@@ -61,7 +61,7 @@ describe("end-camera (21% screen-height zoom)", () => {
     expect(screenPxToUnits(1000, 0, px)).toBeCloseTo(245, 4);
     expect(worldPercentX(245)).toBeCloseTo(50, 4);
     expect(worldPercentY(END_GROUND_Y)).toBeGreaterThan(70);
-    expect(END_GROUND_AT).toBe(0.72);
+    expect(END_GROUND_AT).toBe(0.76);
   });
 });
 

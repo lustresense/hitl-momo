@@ -147,6 +147,7 @@ export function resolveCanvasMomoVisual(params: {
     ctrlState, guessSubMode, returnedToTop3, showFirstRecommendation = false,
   } = params;
   const tone = momoLevelTone(level.stage);
+  const stageFog = level.stage === 2 ? 0.22 : 0;
   if (stamp) {
     const rawBehavior = level.behaviorMap[stamp.label];
     const behavior: "solid" | "neutral" | "danger" =
@@ -155,15 +156,15 @@ export function resolveCanvasMomoVisual(params: {
       behavior === "danger" ? "Kaget" : behavior === "neutral" ? "Bingung" : "Bangga";
     return {
       expression,
-      fog: 0,
+      fog: stageFog,
       text: CANVAS_COPY.sticker.reactionLine(formatObjectLabel(stamp.label), behavior),
     };
   }
   if (phase === "predicting") {
-    return { expression: tone.guessMood, fog: tone.fog, text: CANVAS_COPY.momo.predicting };
+    return { expression: level.stage === 3 ? "Khawatir" : tone.guessMood, fog: stageFog, text: CANVAS_COPY.momo.predicting };
   }
   if (phase === "prediction-error") {
-    return { expression: "Khawatir", fog: 0, text: CANVAS_COPY.guess.errorMomoLine };
+    return { expression: "Khawatir", fog: stageFog, text: CANVAS_COPY.guess.errorMomoLine };
   }
   if (phase === "evaluating" && prediction) {
     const model = buildGuessModel(prediction, level, providerMode);
@@ -173,16 +174,16 @@ export function resolveCanvasMomoVisual(params: {
         : returnedToTop3
           ? CANVAS_COPY.guess.backPrompt
           : `${model.momoLines[0] ?? ""} ${model.momoLines[1] ?? ""}`.trim();
-    return { expression: model.momoMood, fog: model.momoFog, text };
+    return { expression: model.momoMood, fog: stageFog, text };
   }
   if (feedback === "empty-drawing") {
-    return { expression: "Bingung", fog: 0, text: CANVAS_COPY.momo.empty };
+    return { expression: "Bingung", fog: stageFog, text: CANVAS_COPY.momo.empty };
   }
   if (ctrlState.idleReady && ctrlState.hasInk) {
-    return { expression: "Senang", fog: 0, text: CANVAS_COPY.momo.askIdle };
+    return { expression: level.stage === 3 ? "Khawatir" : "Senang", fog: stageFog, text: CANVAS_COPY.momo.askIdle };
   }
   if (showFirstRecommendation) {
-    return { expression: "Senang", fog: 0, text: CANVAS_COPY.momo.recommend(level.stage) };
+    return { expression: level.stage === 3 ? "Khawatir" : "Senang", fog: stageFog, text: CANVAS_COPY.momo.recommend(level.stage) };
   }
-  return { expression: "Tenang", fog: 0, text: CANVAS_COPY.momo.cue };
+  return { expression: level.stage === 3 ? "Khawatir" : "Tenang", fog: stageFog, text: CANVAS_COPY.momo.cue };
 }

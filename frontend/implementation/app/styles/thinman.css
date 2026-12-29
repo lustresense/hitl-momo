@@ -407,19 +407,3 @@
 [data-ui="style-2"] .character-thinman.is-alive .foot {
   background: #232323;
 }
-
-/* Inline wrapper scaling for ThinmanArt compatibility */
-[data-ui="style-2"] .thinman-art {
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  line-height: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-ui="style-2"] .character-thinman,
-  [data-ui="style-2"] .character-thinman * {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}

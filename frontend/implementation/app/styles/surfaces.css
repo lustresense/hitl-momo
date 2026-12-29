@@ -17,7 +17,7 @@
   --lc-sh-sm: 0 1px 2px rgba(55, 31, 13, .10), 0 7px 14px -9px rgba(55, 31, 13, .32);
   --lc-line: color-mix(in srgb, var(--nb-orange-deep) 55%, var(--nb-ink));
   --lc-deep-green: color-mix(in srgb, var(--nb-green-press) 70%, var(--nb-ink));
-  --su-paper-texture: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyMDAnIGhlaWdodD0nMjAwJyB2aWV3Qm94PScwIDAgMjAwIDIwMCc+PGcgZmlsbD0nJTIzNmI1MzM1JyBvcGFjaXR5PScwLjA2Jz48Y2lyY2xlIGN4PScxMjUnIGN5PScxODgnIHI9JzI2Jy8+PGNpcmNsZSBjeD0nMTU3JyBjeT0nNDgnIHI9JzQyJy8+PGNpcmNsZSBjeD0nMTAyJyBjeT0nMTI0JyByPSc0MicvPjxjaXJjbGUgY3g9JzEzMScgY3k9JzU3JyByPSczNycvPjxjaXJjbGUgY3g9Jzc5JyBjeT0nNDAnIHI9JzMyJy8+PGNpcmNsZSBjeD0nMTg1JyBjeT0nMTYwJyByPSczNicvPjxjaXJjbGUgY3g9JzE0NCcgY3k9JzI2JyByPSc0MScvPjxjaXJjbGUgY3g9JzE4NycgY3k9JzE2NScgcj0nMjUnLz48L2c+PGcgZmlsbD0nJTIzMmExODBhJyBvcGFjaXR5PScwLjA5Jz48Y2lyY2xlIGN4PScxMjEuNScgY3k9JzEzLjInIHI9JzEnLz48Y2lyY2xlIGN4PScxMzUuMicgY3k9Jzk2LjcnIHI9JzAuOCcvPjxjaXJjbGUgY3g9JzE5OS4xJyBjeT0nMTE5LjMnIHI9JzAuNCcvPjxjaXJjbGUgY3g9JzYuOCcgY3k9Jzk0LjQnIHI9JzAuNCcvPjxjaXJjbGUgY3g9JzExMC4zJyBjeT0nMzkuNycgcj0nMC43Jy8+PGNpcmNsZSBjeD0nMzguNScgY3k9Jzg2LjcnIHI9JzAuNicvPjxjaXJjbGUgY3g9JzEzOC43JyBjeT0nNjQuOScgcj0nMC44Jy8+PGNpcmNsZSBjeD0nMTEwLjgnIGN5PSc0My43JyByPScwLjUnLz48Y2lyY2xlIGN4PScxNDguNicgY3k9JzUxLjcnIHI9JzAuNycvPjxjaXJjbGUgY3g9JzE5My43JyBjeT0nMTMwLjEnIHI9JzAuNCcvPjxjaXJjbGUgY3g9JzQ0LjknIGN5PScxMzcuOScgcj0nMC41Jy8+PC9nPjwvc3ZnPg==");
+  --su-paper-texture: none;
 }
 
 /* ---------- 1. Tombol ---------- */
@@ -498,6 +498,15 @@
   margin-top: 6px;
 }
 
+[data-ui="style-2"] .fail-ask .row .nb-btn {
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 6px 10px 6px 14px;
+  font-size: 13.5px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 /* ---------- 18. Tekstur kertas autentik & grid dots ---------- */
 [data-ui="style-2"].r83-screen-frame {
   position: relative;
@@ -508,24 +517,18 @@
   overflow: hidden;
 }
 
-/* Cover (sampul): tekstur serat kertas abu-abu autentik + dot grid */
+/* Cover (sampul): kertas krem bersih + dot grid Style 2.0 */
 [data-ui="style-2"][data-variant="cover"],
 [data-ui="style-2"] #stage {
   background-color: var(--nb-paper) !important;
-  background-image: var(--su-paper-texture), radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .18) 1.1px, transparent 1.5px) !important;
-  background-size: 200px 200px, 22px 22px !important;
+  background-image: radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .18) 1.1px, transparent 1.5px) !important;
+  background-size: 22px 22px !important;
 }
 
 [data-ui="style-2"][data-variant="cover"]::after,
 [data-ui="style-2"] #stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  display: block;
-  background-image: var(--su-paper-texture), radial-gradient(circle at 1px 1px, rgba(49, 45, 38, .18) 1.1px, transparent 1.5px);
-  background-size: 200px 200px, 22px 22px;
-  opacity: .55;
+  content: none;
+  display: none;
 }
 
 [data-ui="style-2"] #stage::after {

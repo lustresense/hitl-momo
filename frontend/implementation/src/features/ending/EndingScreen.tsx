@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import gsap from "gsap";
 import type { CenterOfPageProps } from "@/src/features/shared/screen-types";
-import { ENDING_COPY, ENDING_FINISH_LINES } from "@/src/domain/copy/ending";
+import { ENDING_COPY, ENDING_AI_TALK_LINES, ENDING_FINISH_LINES } from "@/src/domain/copy/ending";
+import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { SkipBar } from "@/src/features/shared/SkipBar";
@@ -11,6 +12,7 @@ import { ScreenFrame } from "@/src/features/shared/ScreenFrame";
 import type { EndingTarget } from "@/src/features/shared/bubble-placement";
 import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui";
 import { BackToCoverRing } from "./BackToCoverRing";
+import { BookCloseCurlOverlay, type BookCloseCurlHandle } from "./BookCloseCurlOverlay";
 import { CenterArt } from "./CenterArt";
 import { ParachuteScene } from "./ParachuteScene";
 import { PondScene } from "./PondScene";
@@ -34,8 +36,6 @@ export interface EndingScreenProps extends CenterOfPageProps {
   readonly devTools?: boolean;
 }
 
-const clampMs = (len: number) => Math.max(1700, Math.min(3600, len * 55));
-
 /** Label adegan persis `sandbox-r8.3` (`shared/end/end.js`). */
 const ENDING_SKIP_LABELS: Record<EndingPhase, string> = {
   payung: "Terjun payung",
@@ -54,7 +54,13 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
   );
   const [payungLineStep, setPayungLineStep] = useState<0 | 1 | 2>(0);
   const [pokeShock, setPokeShock] = useState(false);
+  const [momoFlapKey, setMomoFlapKey] = useState(0);
+  const [isClosingBook, setIsClosingBook] = useState(false);
+  const [isCurlActive, setIsCurlActive] = useState(false);
+  const [diveAlive, setDiveAlive] = useState(false);
+  const [diveMood, setDiveMood] = useState<"Kaget" | "Semangat" | null>(null);
 
+  const appRef = useRef<HTMLDivElement | null>(null);
   const worldRef = useRef<HTMLDivElement | null>(null);
   const camRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLDivElement | null>(null);
@@ -62,8 +68,10 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
   const momoRef = useRef<MomoStageHandle | null>(null);
   const bubbleRef = useRef<SpeechBubbleHandle | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
+  const closeCurlRef = useRef<BookCloseCurlHandle | null>(null);
   const pokeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pokeTweenRef = useRef<gsap.core.Tween | null>(null);
+  const closeTlRef = useRef<gsap.core.Timeline | null>(null);
   const chooseSentRef = useRef(false);
 
   useEffect(() => {
@@ -71,17 +79,23 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
   }, [sortedRecaps.length]);
 
   useEffect(() => {
-    if (state.phase !== "akhir" || state.akhirSubPhase !== "speaking") return undefined;
-    const line = ENDING_FINISH_LINES[state.finishLineIndex] ?? "";
-    const delay = state.finishLineIndex >= ENDING_FINISH_LINES.length - 1 ? 400 : clampMs(line.length);
-    const id = setTimeout(() => dispatch({ type: "AKHIR_NEXT_LINE" }), delay);
-    return () => clearTimeout(id);
-  }, [state.phase, state.akhirSubPhase, state.finishLineIndex]);
+    if (state.phase === "payung") {
+      setDiveAlive(false);
+      setDiveMood(null);
+      if (state.payungSubPhase === "falling") setPayungLineStep(0);
+    } else if (state.phase !== "kolam" && diveMood !== null) {
+      setDiveMood(null);
+    }
+  }, [state.phase, state.payungSubPhase, diveMood]);
+
+  // Manual advance only (no auto-pass timer) for Ending `akhir` lines.
 
   useEffect(() => () => {
     if (pokeTimerRef.current) clearTimeout(pokeTimerRef.current);
     pokeTweenRef.current?.kill();
     pokeTweenRef.current = null;
+    closeTlRef.current?.kill();
+    closeTlRef.current = null;
   }, []);
 
   const readEndingTarget = useCallback((): EndingTarget | null => {
@@ -126,7 +140,80 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
     if (chooseSentRef.current) return;
     chooseSentRef.current = true;
     dispatch({ type: "AKHIR_CONFIRMED" });
-    onChoose("finish");
+
+    const reduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      onChoose("finish");
+      return;
+    }
+
+    pokeTweenRef.current?.kill();
+    pokeTweenRef.current = null;
+    setMomoFlapKey((k) => k + 1);
+    setIsClosingBook(true);
+
+    const vw = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
+    const momo = momoRef.current;
+    const momoEl = momo?.element() ?? null;
+    const bubbleEl = appRef.current?.querySelector<HTMLElement>(".r83-bubble") ?? null;
+
+    closeTlRef.current?.kill();
+    const flyTl = gsap.timeline({
+      onComplete: () => {
+        setIsCurlActive(true);
+        closeCurlRef.current?.applyProgress(0);
+        const prog = { p: 0 };
+        const curlTl = gsap.timeline({
+          onComplete: () => {
+            if (momoEl) gsap.set(momoEl, { clearProps: "opacity" });
+            if (bubbleEl) gsap.set(bubbleEl, { clearProps: "opacity,y" });
+            onChoose("finish");
+          },
+        });
+        curlTl.to(prog, {
+          p: 1,
+          duration: 1.28,
+          ease: "power2.inOut",
+          onUpdate: () => closeCurlRef.current?.applyProgress(prog.p),
+        });
+        closeTlRef.current = curlTl;
+      },
+    });
+
+    if (bubbleEl) {
+      flyTl.to(bubbleEl, { opacity: 0, y: -12, duration: 0.28, ease: "power2.in" }, 0);
+    }
+    if (momo) {
+      const p = momo.pose();
+      const proxy = { x: p.x, y: p.y, r: p.r, s: p.s };
+      flyTl.to(
+        proxy,
+        {
+          x: p.x + Math.round(vw * 0.55) + 180,
+          y: p.y - 84,
+          r: 14,
+          s: p.s * 0.94,
+          duration: 0.68,
+          ease: "power2.in",
+          onUpdate: () => {
+            momoRef.current?.setPose({
+              x: proxy.x,
+              y: proxy.y,
+              r: proxy.r,
+              s: proxy.s,
+            });
+          },
+        },
+        0.06,
+      );
+    }
+    if (momoEl) {
+      flyTl.to(momoEl, { opacity: 0, duration: 0.22, ease: "power1.in" }, 0.5);
+    }
+    closeTlRef.current = flyTl;
   }, [onChoose]);
 
   /** "Lewati" (paritas `end.js`): satu adegan per tekanan; di "Akhir" ucapan dulu, baru kembali ke sampul. */
@@ -141,6 +228,12 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
   }, [state.phase, state.akhirSubPhase, state.finishLineIndex, handleConfirmBack]);
 
   const display = getEndingDisplay(state, sortedRecaps, payungLineStep);
+  const effectiveAlive = state.thinmanAlive || diveAlive;
+  const activeMomoExpression = pokeShock
+    ? "Kaget"
+    : isClosingBook
+      ? "Senang"
+      : diveMood ?? display.momoExpression;
   const gazeActive =
     (state.phase === "bicara" && state.bicaraSubPhase !== "walking-to-spot") ||
     state.phase === "rekap" ||
@@ -148,7 +241,7 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
 
   return (
     <ScreenFrame variant="page" testId="r83-ending-screen" ariaLabel={ENDING_COPY.screenTitle}>
-      <div id="app" className="r83-ending-app" data-phase={state.phase} data-testid="r83-ending-app">
+      <div ref={appRef} id="app" className="r83-ending-app" data-phase={state.phase} data-testid="r83-ending-app">
         <div id="scene">
           <div className="sc">
             <div className="stage" data-l="4">
@@ -158,10 +251,10 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
                   <div className="actors">
                     <div
                       ref={heroRef}
-                      className={`tm${state.thinmanAlive ? " alive" : ""}`}
+                      className={`tm${effectiveAlive ? " alive is-alive" : ""}`}
                       style={{ width: `${worldPercentW(13.5)}%` }}
                       data-testid="r83-ending-thinman"
-                      data-alive={state.thinmanAlive ? "true" : "false"}
+                      data-alive={effectiveAlive ? "true" : "false"}
                       aria-label={ENDING_COPY.thinmanAriaLabel}
                     >
                       <div className="tm-art" ref={heroArtRef} />
@@ -189,6 +282,15 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
                         bubbleRef={bubbleRef}
                         hintRef={hintRef}
                         onThinmanPoke={handleThinmanPoke}
+                        onDiveSplash={() => setMomoFlapKey((k) => k + 1)}
+                        onDiveAlive={() => {
+                          setDiveAlive(true);
+                          setDiveMood("Kaget");
+                        }}
+                        onDiveCelebrate={() => {
+                          setDiveMood("Semangat");
+                          setMomoFlapKey((k) => k + 1);
+                        }}
                       />
                     )}
                   </div>
@@ -201,7 +303,8 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
         <MomoStage
           ref={momoRef}
           at={display.momoAnchor}
-          expression={pokeShock ? "Kaget" : display.momoExpression}
+          expression={activeMomoExpression}
+          flapKey={momoFlapKey}
           gazeTarget={gazeActive ? readHeroGazeRect : undefined}
           endingTarget={readEndingTarget}
         />
@@ -212,8 +315,46 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
           visible={display.bubbleVisible}
           anchor={display.momoAnchor}
           momoRef={momoRef}
+          className={
+            (state.phase === "payung" && state.payungSubPhase === "landed") ||
+            (state.phase === "bicara" && state.bicaraSubPhase === "speaking") ||
+            (state.phase === "akhir" && state.akhirSubPhase === "speaking")
+              ? "is-clickable-step"
+              : undefined
+          }
+          onClick={
+            state.phase === "payung" && state.payungSubPhase === "landed"
+              ? () => {
+                  if (payungLineStep >= 2) dispatch({ type: "PAYUNG_DONE" });
+                  else setPayungLineStep(2);
+                }
+              : state.phase === "bicara" && state.bicaraSubPhase === "speaking"
+                ? () => dispatch({ type: "BICARA_NEXT_LINE" })
+                : state.phase === "akhir" && state.akhirSubPhase === "speaking"
+                  ? () => dispatch({ type: "AKHIR_NEXT_LINE" })
+                  : undefined
+          }
         >
-          {state.phase === "rekap" ? (
+          {state.phase === "payung" && state.payungSubPhase === "landed" ? (
+            <BubbleDialogueFooter
+              stepIndex={payungLineStep >= 2 ? 1 : 0}
+              totalSteps={ENDING_COPY.payung.landedLines.length}
+              isFinalStep={false}
+              onNext={() => {
+                if (payungLineStep >= 2) dispatch({ type: "PAYUNG_DONE" });
+                else setPayungLineStep(2);
+              }}
+              testId="r83-ending-payung-next"
+            />
+          ) : state.phase === "bicara" && state.bicaraSubPhase === "speaking" ? (
+            <BubbleDialogueFooter
+              stepIndex={state.talkLineIndex}
+              totalSteps={ENDING_AI_TALK_LINES.length}
+              isFinalStep={false}
+              onNext={() => dispatch({ type: "BICARA_NEXT_LINE" })}
+              testId="r83-ending-talk-next"
+            />
+          ) : state.phase === "rekap" ? (
             <RecapChat
               recaps={sortedRecaps}
               subPhase={state.rekapSubPhase}
@@ -223,6 +364,14 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
               onFlyDone={() => dispatch({ type: "REKAP_FLY_DONE" })}
               onCountsDone={() => dispatch({ type: "REKAP_COUNTS_DONE" })}
               onConfirmNext={() => dispatch({ type: "REKAP_CONFIRMED" })}
+            />
+          ) : state.phase === "akhir" && state.akhirSubPhase === "speaking" ? (
+            <BubbleDialogueFooter
+              stepIndex={state.finishLineIndex}
+              totalSteps={ENDING_FINISH_LINES.length}
+              isFinalStep={false}
+              onNext={() => dispatch({ type: "AKHIR_NEXT_LINE" })}
+              testId="r83-ending-finish-next"
             />
           ) : state.phase === "akhir" && state.akhirSubPhase === "waiting-back" ? (
             <BackToCoverRing onConfirm={handleConfirmBack} disabled={state.completed} />
@@ -240,6 +389,7 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
         </div>
       </div>
       <HandLegend />
+      <BookCloseCurlOverlay ref={closeCurlRef} active={isCurlActive} />
       <SkipBar visible={devTools} align="right" label={ENDING_SKIP_LABELS[state.phase]} onSkip={handleEndingSkip} />
     </ScreenFrame>
   );

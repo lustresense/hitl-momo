@@ -24,12 +24,12 @@ export const COVER_GATE_COPY = {
   gateAriaLabel: "Izin kamera",
   speakerName: "Momo",
   mumbleLines: [
-    "Eh, kayaknya ada orang… kamu pilih dulu modenya, pakai **kamera** atau langsung **pointer**.",
+    "Zzz… pilih dulu modenya, pakai **kamera** atau langsung **pointer** aja ya… zzz",
     "Hmm… kameranya cuma buat baca gerakan tanganmu, nggak direkam kok. Boleh dinyalain?",
-    "Nah, geser saklar **Kamera** di sebelah buat nyalain, ya!",
+    "Nah, kamera lagi dibuka… tunggu sebentar, ya!",
   ] as const,
   flashUnchecked: "Klik tombol **Kamera** dulu, ya.",
-  flashNeedContinue: "Klik **Setuju** dulu biar saklar kameranya kebuka, ya.",
+  flashNeedContinue: "Centang dan klik **Setuju** dulu biar kameranya nyala, ya.",
   noteTitle: "Soal kamera",
   noteBody:
     "Kamera dipakai buat baca gerakan tanganmu. Videonya nggak direkam dan diproses langsung di browser.",
@@ -50,30 +50,37 @@ export const COVER_GATE_COPY = {
   cameraSelectAriaLabel: "Pilih kamera",
   toggleOnLabel: "Nyalakan kamera",
   toggleOffLabel: "Matikan kamera",
-  toggleLockedTitle: "Centang dan pencet Lanjut dulu",
+  toggleLockedTitle: "Centang dan pencet Setuju dulu",
   cameraOffNudge: "Aku belum bisa lihat kamu nih. Coba nyalakan kameranya, ya.",
   cameraDeniedMumble: "Kameranya belum bisa nyala, nggak apa-apa! Kita tetap bisa lanjut pakai pointer.",
   cameraFallbackButton: "Pointer",
   logoAriaLabel: "Sketchbook Universe",
+  wakeKagetCamera: "Waaah!",
+  wakeKagetPointer: "Aduh!",
+  wakeGrumbel: "Hmm… siapa sih…",
+  wakeMelek: "Eh, ada orang…",
 } as const;
 
 /** Pesan error kamera singkat dalam Bahasa Indonesia (sumber tunggal dari src/camera/messages.ts). */
 export const COVER_CAMERA_ERROR_COPY: Readonly<Record<CameraFailureReason, string>> = CAMERA_MESSAGES;
 
-/** proto-html/r83/index.html:793-798, 507 */
+/** v18.4:3425-3431 — 5 baris intro fokus tengah Momo + gelembung pikiran Thinman/Danau Ajaib */
 export const COVER_INTRO_COPY = {
   lines: [
-    "Aku Momo, temanmu di dunia buku gambar ini!",
-    "Di dalam buku ini ada **Thinman** yang terjebak di halaman sobek.",
-    "Gambarmu bisa hidup jadi benda nyata buat bantu dia lewat!",
+    "Halo, aku **Momo**! Aku gambar pertama yang hidup di dunia buku ini.",
+    "Tadi aku nemu **Thinman**, matanya doang yang kedip, kayaknya dia bisa hidup juga!",
+    "Yuk bantu dia nyebrangin halaman yang sobek sampai ke **Danau Ajaib** biar dia hidup kayak aku!",
+    "Gambarmu nanti bisa berubah jadi benda nyata buat bantu dia lewat.",
     "Siap masuk ke bukunya?",
   ] as const,
+  nextLabel: "Lanjut →",
   ayoLabel: "Ayo!",
-  ayoAriaLabel: "Ayo, cubit dan tahan",
+  ayoSubLabel: "Klik atau tahan buat buka buku",
+  ayoAriaLabel: "Ayo, masuk ke buku gambar",
 } as const;
 
 export function formatCoverIntroLine0(studentName?: string): string {
   const trimmed = studentName?.trim() ?? "";
   if (!trimmed) return COVER_INTRO_COPY.lines[0];
-  return `Aku Momo, temanmu di dunia buku gambar ini, **${trimmed}**!`;
+  return `Halo **${trimmed}**, aku **Momo**! Aku gambar pertama yang hidup di dunia buku ini.`;
 }

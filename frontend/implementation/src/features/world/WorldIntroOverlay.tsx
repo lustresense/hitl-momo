@@ -6,6 +6,7 @@ import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { ThinmanArt } from "@/src/components/ui/ThinmanArt";
 import { WORLD_COPY, WORLD_LEVEL_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
 import type { LevelDefinition } from "@/src/domain/levels";
+import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { SkipBar } from "@/src/features/shared/SkipBar";
@@ -140,7 +141,14 @@ function WorldIntroContent({
       <MomoStage
         ref={momoRef}
         at="corner"
-        expression={mapWorldMood(intro.mood)}
+        from={{
+          x: (typeof window !== "undefined" ? window.innerWidth : 1280) + 96,
+          y: (typeof window !== "undefined" ? window.innerHeight : 720) * 0.24,
+          s: 0.78,
+          r: -24,
+        }}
+        expression={stage === 3 ? "Khawatir" : mapWorldMood(intro.mood)}
+        fog={level.stage === 2 ? 0.22 : 0}
         flapKey={intro.flapKey}
         gazeTarget={getThinmanRect}
       />
@@ -151,6 +159,17 @@ function WorldIntroContent({
         visible={intro.bubbleVisible}
         anchor="side"
         momoRef={momoRef}
+        className={[stage === 3 ? "is-smoked" : "", !intro.isFinalStep ? "is-clickable-step" : ""].filter(Boolean).join(" ") || undefined}
+        onClick={!intro.isFinalStep ? intro.advanceStep : undefined}
+        extra={
+          <BubbleDialogueFooter
+            stepIndex={intro.stepIndex}
+            totalSteps={intro.totalSteps}
+            isFinalStep={intro.isFinalStep}
+            onNext={intro.advanceStep}
+            testId="r83-intro-next"
+          />
+        }
       />
 
       {intro.ringVisible ? (
@@ -166,11 +185,17 @@ function WorldIntroContent({
         </div>
       ) : null}
 
-      {intro.phase !== "rise" && intro.phase !== "sky" ? (
-        <div className="r83-hint" role="note" style={{ opacity: 1 }}>
-          {nui && (nui.getStatus().handAttached || nui.getStatus().simOn) ? WORLD_COPY.intro.hint : "Klik tombol untuk lanjut"}
-        </div>
-      ) : null}
+      <div
+        className="r83-hint"
+        role="note"
+        style={{
+          opacity: intro.phase !== "rise" && intro.phase !== "sky" ? 1 : 0,
+          transition: "opacity 0.28s ease",
+          pointerEvents: intro.phase !== "rise" && intro.phase !== "sky" ? "auto" : "none",
+        }}
+      >
+        {nui && (nui.getStatus().handAttached || nui.getStatus().simOn) ? WORLD_COPY.intro.hint : "Klik tombol untuk lanjut"}
+      </div>
 
       <SkipBar
         visible={devTools}

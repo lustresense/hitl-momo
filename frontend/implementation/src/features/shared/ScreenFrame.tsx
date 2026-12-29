@@ -15,6 +15,8 @@ export interface ScreenFrameProps {
   readonly ariaLabel?: string;
   /** Include the shared PaperOverlay singleton (default: true). */
   readonly includePaperOverlay?: boolean;
+  /** Forwarded to PaperOverlay (default: true). Pass false when covered by DreamLoader. */
+  readonly showGrain?: boolean;
   readonly children: ReactNode;
 }
 
@@ -29,6 +31,7 @@ export function ScreenFrame({
   testId = "r83-screen-frame",
   ariaLabel,
   includePaperOverlay = true,
+  showGrain = true,
   children,
 }: ScreenFrameProps) {
   const classes = [
@@ -48,7 +51,7 @@ export function ScreenFrame({
       className={classes}
       aria-label={ariaLabel}
     >
-      {includePaperOverlay ? <PaperOverlay /> : null}
+      {includePaperOverlay ? <PaperOverlay showGrain={showGrain} /> : null}
       {children}
     </div>
   );

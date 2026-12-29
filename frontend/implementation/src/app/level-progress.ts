@@ -5,6 +5,15 @@
  * Rule: stage N+1 opens when stage N was won. Progress is written the instant the win is shown
  * (see SuccessPopup), not from a later effect, so leaving the world can never lose it.
  */
+/**
+ * TEMPORARY DEV/ALPHA BYPASS (D-20261227-01):
+ * Allows direct URL access to `/level1`, `/level2`, `/level3`, and `/canvas1..3` during dev.
+ * PRE-BETA / PRODUCTION SECURITY GATE: MUST be flipped back to `false` (or removed)
+ * before promoting to beta or production so students cannot bypass level progression!
+ */
+export const DEV_LEVEL_ROUTE_BYPASS =
+  process.env.NEXT_PUBLIC_DEV_LEVEL_BYPASS !== "0";
+
 const COMPLETED_STAGES_KEY = "sketchbook.completedStages";
 const UNLOCK_ALL_KEY = "sketchbook.unlockAll";
 

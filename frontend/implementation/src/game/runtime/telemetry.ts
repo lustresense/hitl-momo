@@ -43,6 +43,7 @@ export function writeIntegratedTelemetry(source: IntegratedTelemetrySource): voi
   setDataIfChanged(ds, "grounded", String(Boolean(player.isGrounded?.())));
   setDataIfChanged(ds, "objectX", pendingArt?.pos?.x != null ? String(pendingArt.pos.x) : "0");
   setDataIfChanged(ds, "objectY", pendingArt?.pos?.y != null ? String(pendingArt.pos.y) : "0");
+  setDataIfChanged(ds, "objectTargetY", String(pending.y));
   setDataIfChanged(ds, "objectWidth", String(pending.w));
   setDataIfChanged(ds, "objectHeight", String(pending.h));
   setDataIfChanged(ds, "objectId", pending.id);

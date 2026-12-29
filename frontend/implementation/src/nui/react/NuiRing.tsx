@@ -128,8 +128,32 @@ export const NuiRing = forwardRef<NuiRingHandle, NuiRingProps>(function NuiRing(
   const classes = ["thumb-confirm", disabled ? "is-disabled" : "", className ?? ""].filter(Boolean).join(" ");
   if (!isGestureMode) {
     return (
-      <div ref={rootRef} className={["r83-mouse-confirm-wrap", className ?? ""].filter(Boolean).join(" ")} style={style} onContextMenu={preventContext}>
-        <button type="button" className="nb-btn nb-btn--accent r83-mouse-confirm-btn" data-icon={ctaIcon} disabled={disabled} aria-label={label} data-testid={testId} onClick={(e) => { if (disabled) return; e.stopPropagation(); triggerFire(); }}>{label}</button>
+      <div
+        ref={rootRef}
+        className={["r83-pointer-ring", disabled ? "is-disabled" : "", className ?? ""].filter(Boolean).join(" ")}
+        style={style}
+        onContextMenu={preventContext}
+      >
+        <button
+          type="button"
+          className="r83-pointer-ring__btn"
+          data-nui-off="true"
+          disabled={disabled}
+          aria-label={label}
+          data-testid={testId}
+          onClick={(e) => {
+            if (disabled) return;
+            e.stopPropagation();
+            triggerFire();
+          }}
+        >
+          <svg className="r83-pointer-ring__svg" viewBox="0 0 110 110" aria-hidden="true">
+            <circle className="r83-pointer-ring__track" cx="55" cy="55" r="50" />
+            <circle className="r83-pointer-ring__progress" cx="55" cy="55" r="50" />
+          </svg>
+          <span className="r83-pointer-ring__label">{label}</span>
+        </button>
+        <span className="r83-pointer-ring__sub">Klik buat lanjut</span>
       </div>
     );
   }

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type Dispatch, type RefObject } from "react";
 import gsap from "gsap";
-import { ENDING_AI_TALK_LINES } from "@/src/domain/copy/ending";
 import type { MomoStageHandle } from "@/src/features/shared/MomoStage";
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { UnderstandRing } from "./UnderstandRing";
@@ -21,8 +20,6 @@ import {
 import { createThinmanFrontRig, runPondDiveSequence } from "./pond-timeline";
 import { usePondWalkerLoop } from "./usePondWalkerLoop";
 
-const clampMs = (len: number) => Math.max(1700, Math.min(3600, len * 55));
-
 export interface PondSceneProps {
   readonly state: EndingMachineState;
   readonly dispatch: Dispatch<EndingEvent>;
@@ -34,6 +31,9 @@ export interface PondSceneProps {
   readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
   readonly hintRef: RefObject<HTMLDivElement | null>;
   readonly onThinmanPoke: () => void;
+  readonly onDiveSplash?: () => void;
+  readonly onDiveAlive?: () => void;
+  readonly onDiveCelebrate?: () => void;
 }
 
 /**
@@ -52,12 +52,17 @@ export function PondScene({
   bubbleRef,
   hintRef,
   onThinmanPoke,
+  onDiveSplash,
+  onDiveAlive,
+  onDiveCelebrate,
 }: PondSceneProps) {
   const pondRef = useRef<HTMLDivElement | null>(null);
   const wavesRef = useRef<SVGSVGElement | null>(null);
   const fxRef = useRef<HTMLDivElement | null>(null);
   const dispatchRef = useRef(dispatch);
   dispatchRef.current = dispatch;
+  const diveCallbacksRef = useRef({ onDiveSplash, onDiveAlive, onDiveCelebrate });
+  diveCallbacksRef.current = { onDiveSplash, onDiveAlive, onDiveCelebrate };
 
   const { walkerRef, camStateRef, heroRendererRef, frontRigRef, spotSentRef } =
     usePondWalkerLoop({
@@ -76,10 +81,6 @@ export function PondScene({
   useEffect(() => {
     const svg = wavesRef.current;
     if (!svg || typeof window === "undefined") return;
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
 
     const lines = svg.querySelectorAll(".sb-wave-line");
     const tweens: gsap.core.Tween[] = [];
@@ -129,6 +130,9 @@ export function PondScene({
           camStateRef.current.tgtX = x;
           camStateRef.current.tgtFrac = 0.5;
         },
+        onSplash: () => diveCallbacksRef.current.onDiveSplash?.(),
+        onAlive: () => diveCallbacksRef.current.onDiveAlive?.(),
+        onCelebrate: () => diveCallbacksRef.current.onDiveCelebrate?.(),
       });
       let alive = true;
       void dive.promise.then(() => {
@@ -193,14 +197,13 @@ export function PondScene({
 
     if (state.phase === "bicara" && state.bicaraSubPhase === "speaking") {
       void frontRigRef.current?.nod();
-      const line = ENDING_AI_TALK_LINES[state.talkLineIndex] ?? "";
-      const isLast = state.talkLineIndex >= ENDING_AI_TALK_LINES.length - 1;
-      const delay = clampMs(line.length) + (isLast ? 300 : 0);
-      const id = setTimeout(() => dispatchRef.current({ type: "BICARA_NEXT_LINE" }), delay);
-      return () => clearTimeout(id);
+      // Manual advance via `Lanjut →` footer in EndingScreen (no auto-pass timer).
     }
 
     if (state.phase === "rekap") {
+      if (state.thinmanAlive) {
+        void frontRigRef.current?.scratch();
+      }
       const bRect = bubbleRef.current?.rect();
       const wRect = worldEl.getBoundingClientRect();
       if (wRect.width > 0) {
@@ -218,12 +221,17 @@ export function PondScene({
         };
       }
     }
+
+    if (state.phase === "akhir" && state.thinmanAlive) {
+      void frontRigRef.current?.nod();
+    }
     return undefined;
   }, [
     state.phase,
     state.kolamSubPhase,
     state.bicaraSubPhase,
     state.talkLineIndex,
+    state.thinmanAlive,
     heroRef,
     artRef,
     worldRef,
@@ -269,10 +277,11 @@ export function PondScene({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path className="sb-wave-line" d="M 30 34 Q 88 26 146 34 T 262 34 T 378 34 T 470 34" fill="none" stroke="rgba(255,253,247,0.72)" strokeWidth="2.4" strokeLinecap="round" />
-            <path className="sb-wave-line" d="M 55 68 Q 112 60 170 68 T 286 68 T 402 68 T 480 68" fill="none" stroke="rgba(255,253,247,0.56)" strokeWidth="2.0" strokeLinecap="round" />
-            <path className="sb-wave-line" d="M 20 104 Q 82 96 144 104 T 268 104 T 392 104 T 488 104" fill="none" stroke="rgba(255,253,247,0.44)" strokeWidth="1.8" strokeLinecap="round" />
-            <path className="sb-wave-line" d="M 70 138 Q 128 131 186 138 T 302 138 T 418 138 T 490 138" fill="none" stroke="rgba(255,253,247,0.34)" strokeWidth="1.6" strokeLinecap="round" />
+            <path className="sb-wave-line" d="M-40 22 Q20 15 80 22 T200 22 T320 22 T440 22 T560 22" stroke="rgba(255,253,246,0.72)" strokeWidth="2.4" />
+            <path className="sb-wave-line" d="M-30 54 Q40 48 110 54 T250 54 T390 54 T530 54" stroke="rgba(86,136,162,0.34)" strokeWidth="1.8" />
+            <path className="sb-wave-line" d="M-20 88 Q50 82 120 88 T260 88 T400 88 T540 88" stroke="rgba(255,253,246,0.58)" strokeWidth="2.0" />
+            <path className="sb-wave-line" d="M-40 124 Q35 118 110 124 T260 124 T410 124 T560 124" stroke="rgba(78,124,150,0.28)" strokeWidth="1.7" />
+            <path className="sb-wave-line" d="M-25 156 Q45 150 115 156 T255 156 T395 156 T535 156" stroke="rgba(255,253,246,0.46)" strokeWidth="1.8" />
           </svg>
         </div>
       </div>

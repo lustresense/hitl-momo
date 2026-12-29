@@ -31,9 +31,19 @@ function readBox(canvas: HTMLCanvasElement | null): FallBox | null {
   return { x, y, w, h };
 }
 
+function findRealPendingTarget(host: HTMLElement): HTMLElement | null {
+  const scope = host.parentElement;
+  if (!scope) return null;
+  return (
+    scope.querySelector<HTMLElement>(".r83-vec-creation.is-pending .r83-vec-creation__fx") ??
+    scope.querySelector<HTMLElement>(".r83-vec-creation.is-pending")
+  );
+}
+
 /**
  * Efek visual jatuh murni di atas `.actors` (port `fallfx.js`):
- * ayunan mereda, bayangan membesar di tempat mendarat, squash + pantulan, dan 8 debu.
+ * ayunan mereda, bayangan membesar di tempat mendarat, squash + pantulan, dan 6 debu `#fffaf0`.
+ * Menganimasikan sketch asli `.r83-vec-creation.is-pending .r83-vec-creation__fx` (bukan div kosong).
  * Nol React state per frame; tidak mengubah koordinat fisika KAPLAY.
  */
 export function FallFxOverlay({ phase, canvasRef }: FallFxOverlayProps) {
@@ -53,6 +63,9 @@ export function FallFxOverlay({ phase, canvasRef }: FallFxOverlayProps) {
     const sway = swayRef.current;
     if (!host || !shadow || !sway || typeof window === "undefined") return;
 
+    const realTarget = findRealPendingTarget(host);
+    const reduced = prefersReducedMotion();
+
     if (phase === "falling") {
       startYRef.current = null;
       endYRef.current = null;
@@ -64,7 +77,10 @@ export function FallFxOverlay({ phase, canvasRef }: FallFxOverlayProps) {
         if (box) {
           lastBoxRef.current = box;
           if (startYRef.current === null) startYRef.current = box.y;
-          const endY = Math.max(endYRef.current ?? box.y + 120, box.y);
+          const datasetTargetY = Number(canvasRef.current?.dataset.objectTargetY);
+          const endY = Number.isFinite(datasetTargetY)
+            ? datasetTargetY
+            : Math.max(endYRef.current ?? box.y + 120, box.y);
           endYRef.current = endY;
           const prog = fallProgress(box.y, startYRef.current, endY);
           const layout = computeShadowLayout({ ...box, y: endY }, DEFAULT_WORLD_BOUNDS);
@@ -76,27 +92,30 @@ export function FallFxOverlay({ phase, canvasRef }: FallFxOverlayProps) {
           shadow.style.opacity = String(sh.opacity);
           shadow.style.transform = `translate(-50%, -50%) scale(${sh.scale.toFixed(3)})`;
 
-          sway.style.display = "block";
-          sway.style.left = `${(box.x / DEFAULT_WORLD_BOUNDS.width) * 100}%`;
-          sway.style.top = `${(box.y / DEFAULT_WORLD_BOUNDS.height) * 100}%`;
-          sway.style.width = `${(box.w / DEFAULT_WORLD_BOUNDS.width) * 100}%`;
-          sway.style.height = `${(box.h / DEFAULT_WORLD_BOUNDS.height) * 100}%`;
-          const deg = prefersReducedMotion() ? 0 : computeFallSwayDeg(now - t0, prog);
-          sway.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+          const deg = reduced ? 0 : computeFallSwayDeg(now - t0, prog);
+          const activeTarget = findRealPendingTarget(host);
+          if (activeTarget) {
+            activeTarget.style.transformOrigin = "50% 50%";
+            activeTarget.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+          }
+          sway.style.display = "none";
         }
         raf = window.requestAnimationFrame(tick);
       };
       raf = window.requestAnimationFrame(tick);
       return () => {
         window.cancelAnimationFrame(raf);
+        const activeTarget = findRealPendingTarget(host);
+        if (activeTarget) activeTarget.style.transform = "";
       };
     }
 
     if (prevPhase === "falling" && phase === "placing") {
       const box = readBox(canvasRef.current) ?? lastBoxRef.current;
+      sway.style.display = "none";
       if (!box) {
         shadow.style.display = "none";
-        sway.style.display = "none";
+        if (realTarget) gsap.set(realTarget, { clearProps: "transform" });
         return;
       }
       const spawnedDust: HTMLElement[] = [];
@@ -107,32 +126,35 @@ export function FallFxOverlay({ phase, canvasRef }: FallFxOverlayProps) {
             shadow.style.display = "none";
           },
         });
-        if (!prefersReducedMotion()) {
-          gsap.fromTo(
-            sway,
-            { scaleX: FALL_SQUASH_TWEEN.fromScaleX, scaleY: FALL_SQUASH_TWEEN.fromScaleY },
-            {
-              scaleX: FALL_SQUASH_TWEEN.toScaleX,
-              scaleY: FALL_SQUASH_TWEEN.toScaleY,
-              duration: FALL_SQUASH_TWEEN.duration,
-              ease: FALL_SQUASH_TWEEN.ease,
-              onComplete: () => {
-                sway.style.display = "none";
+        if (!reduced) {
+          if (realTarget) {
+            gsap.set(realTarget, { rotation: 0, transformOrigin: "50% 100%" });
+            gsap.fromTo(
+              realTarget,
+              { scaleX: FALL_SQUASH_TWEEN.fromScaleX, scaleY: FALL_SQUASH_TWEEN.fromScaleY },
+              {
+                scaleX: FALL_SQUASH_TWEEN.toScaleX,
+                scaleY: FALL_SQUASH_TWEEN.toScaleY,
+                duration: FALL_SQUASH_TWEEN.duration,
+                ease: FALL_SQUASH_TWEEN.ease,
               },
-            },
-          );
-          gsap.fromTo(
-            sway,
-            { y: FALL_BOUNCE_TWEEN.fromY },
-            {
-              y: FALL_BOUNCE_TWEEN.toY,
-              duration: FALL_BOUNCE_TWEEN.duration,
-              yoyo: FALL_BOUNCE_TWEEN.yoyo,
-              repeat: FALL_BOUNCE_TWEEN.repeat,
-              ease: FALL_BOUNCE_TWEEN.ease,
-              overwrite: false,
-            },
-          );
+            );
+            gsap.fromTo(
+              realTarget,
+              { y: FALL_BOUNCE_TWEEN.fromY },
+              {
+                y: FALL_BOUNCE_TWEEN.toY,
+                duration: FALL_BOUNCE_TWEEN.duration,
+                yoyo: FALL_BOUNCE_TWEEN.yoyo,
+                repeat: FALL_BOUNCE_TWEEN.repeat,
+                ease: FALL_BOUNCE_TWEEN.ease,
+                overwrite: false,
+                onComplete: () => {
+                  gsap.set(realTarget, { clearProps: "transform" });
+                },
+              },
+            );
+          }
           for (const spec of createDustSpecs(box, DEFAULT_WORLD_BOUNDS)) {
             const dot = document.createElement("i");
             dot.className = "dust";
@@ -151,19 +173,21 @@ export function FallFxOverlay({ phase, canvasRef }: FallFxOverlayProps) {
               onComplete: () => dot.remove(),
             });
           }
-        } else {
-          sway.style.display = "none";
+        } else if (realTarget) {
+          gsap.set(realTarget, { clearProps: "transform" });
         }
       }, host);
 
       return () => {
         ctx.revert();
+        if (realTarget) gsap.set(realTarget, { clearProps: "transform" });
         for (const dot of spawnedDust) dot.remove();
       };
     }
 
     shadow.style.display = "none";
     sway.style.display = "none";
+    if (realTarget) realTarget.style.transform = "";
   }, [phase, canvasRef]);
 
   return (

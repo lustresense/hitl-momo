@@ -6,6 +6,8 @@ import { PageEdgeWalkers } from "@/src/features/level-select/PageEdgeWalkers";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { LEVEL_SELECT_COPY } from "@/src/domain/copy/levels";
 import { LEVELS, type LevelDefinition } from "@/src/domain/levels";
+import { normalizeWorldStage } from "@/src/domain/copy/world";
+import { SketchbookStageLayer } from "@/src/features/world/SketchbookStageLayer";
 import { MomoStage, SpeechBubble, ScreenFrame, type MomoStageHandle } from "@/src/features/shared";
 import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui";
 import { RibbonSlot } from "./RibbonSlot";
@@ -23,6 +25,8 @@ export interface LevelSelectScreenProps extends LevelEntryScreenProps {
   readonly freshUnlockStage?: number | null;
   /** Pintu opsional menuju `/onboarding/card` (Latihan Gestur). */
   readonly onOpenTutorial?: () => void;
+  /** True saat masuk dari sampul: Momo terbang masuk dari kanan ke kiri setelah buku terbuka. */
+  readonly enterFromRight?: boolean;
 }
 
 function computeSpiralRingCount(vw: number): number {
@@ -39,6 +43,7 @@ function LevelSelectInner({
   levels = LEVELS,
   freshUnlockStage,
   onOpenTutorial,
+  enterFromRight = false,
 }: LevelSelectScreenProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [spiralRingCount, setSpiralRingCount] = useState(20);
@@ -51,6 +56,8 @@ function LevelSelectInner({
   const statusChipRef = useRef<HTMLSpanElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
   const momoRef = useRef<MomoStageHandle | null>(null);
+  const innerLayerRef = useRef<HTMLElement | null>(null);
+  const [previewStage, setPreviewStage] = useState<1 | 2 | 3>(1);
 
   const shelf = useRibbonShelf({
     rootRef,
@@ -63,8 +70,14 @@ function LevelSelectInner({
     freshUnlockStage,
     studentName,
     entryHold,
+    enterFromRight,
     onSelectLevel,
   });
+
+  useEffect(() => {
+    const next = shelf.resolvedSlots.find((s) => s.isNext)?.level.stage ?? shelf.resolvedSlots[0]?.level.stage ?? 1;
+    setPreviewStage(normalizeWorldStage(next));
+  }, [shelf.resolvedSlots]);
 
   return (
     <ScreenFrame
@@ -79,6 +92,21 @@ function LevelSelectInner({
         data-entry-hold={entryHold ? "" : undefined}
       >
         <div className="bm-logo-slot" aria-hidden="true" />
+        <section
+          ref={innerLayerRef}
+          className="level-inner-layer"
+          aria-hidden="true"
+          data-preview-stage={previewStage}
+          style={{ clipPath: "inset(100%)" }}
+        >
+          <div className="bm-binding bm-binding--inner" aria-hidden="true">
+            {Array.from({ length: spiralRingCount }, (_, idx) => (
+              <i key={idx} />
+            ))}
+          </div>
+          <SketchbookStageLayer stage={previewStage} paused />
+        </section>
+        <div className="levels-front-wrap">
         <div className="bm-binding" aria-hidden="true">
           {Array.from({ length: spiralRingCount }, (_, idx) => (
             <i key={idx} />
@@ -102,7 +130,14 @@ function LevelSelectInner({
               dims={shelf.dims}
               restLength={slot.restLength}
               registerRefs={shelf.registerRefs}
-              onPointerDown={shelf.onPointerDown}
+              onPointerEnter={(stage) => {
+                setPreviewStage(normalizeWorldStage(stage));
+                shelf.onPointerEnter(stage);
+              }}
+              onPointerDown={(stage, event) => {
+                setPreviewStage(normalizeWorldStage(stage));
+                shelf.onPointerDown(stage, event);
+              }}
               onPointerMove={shelf.onPointerMove}
               onPointerUp={shelf.onPointerUp}
               onClick={shelf.onClick}
@@ -128,10 +163,74 @@ function LevelSelectInner({
           </div>
         </div>
         </div>
+        </div>
         <div className="bm-turn-shade" aria-hidden="true" />
+        <div className="bm-burst-layer" aria-hidden="true" />
+        <svg
+          className="bm-curl-overlay"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id="lc-rib-or" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f39a64" />
+              <stop offset="52%" stopColor="#ef7a37" />
+              <stop offset="100%" stopColor="#e0672a" />
+            </linearGradient>
+            <linearGradient id="lc-rib-gr" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#93cc63" />
+              <stop offset="52%" stopColor="#7fbf4a" />
+              <stop offset="100%" stopColor="#6aab38" />
+            </linearGradient>
+            <linearGradient id="lc-rib-lk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ddd8cb" />
+              <stop offset="52%" stopColor="#cfc9bb" />
+              <stop offset="100%" stopColor="#bdb6a5" />
+            </linearGradient>
+            <linearGradient id="bm-curl-back-grad" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#ded9cc" />
+              <stop offset="12%" stopColor="#ebe6da" />
+              <stop offset="26%" stopColor="#fffaf0" />
+              <stop offset="48%" stopColor="#f7f5ea" />
+              <stop offset="78%" stopColor="#eee9da" />
+              <stop offset="100%" stopColor="#dfdbce" />
+            </linearGradient>
+            <linearGradient id="bm-curl-bend-grad" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="rgba(49, 45, 38, 0.32)" />
+              <stop offset="40%" stopColor="rgba(49, 45, 38, 0.08)" />
+              <stop offset="100%" stopColor="rgba(49, 45, 38, 0)" />
+            </linearGradient>
+            <filter id="bm-curl-soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+          <path className="bm-curl-bend" fill="url(#bm-curl-bend-grad)" opacity="0" />
+          <path className="bm-curl-shadow" fill="rgba(49, 45, 38, 0.14)" filter="url(#bm-curl-soft-shadow)" transform="translate(-8 -8)" opacity="0" />
+          <path className="bm-curl-flap" fill="url(#bm-curl-back-grad)" opacity="0" />
+        </svg>
 
         {finished && !entryHold ? <PageEdgeWalkers /> : null}
-        <MomoStage ref={momoRef} at="corner" expression={shelf.momoExpression} flapKey={shelf.momoFlapKey} pointKey={shelf.momoPointKey} pointSide={shelf.momoPointSide} gazeTarget={shelf.gazeTarget} hidden={entryHold} />
+        <MomoStage
+          ref={momoRef}
+          at="corner"
+          from={
+            enterFromRight && !entryHold
+              ? {
+                  x: (typeof window !== "undefined" ? window.innerWidth : 1280) + 96,
+                  y: (typeof window !== "undefined" ? window.innerHeight : 720) * 0.44,
+                  s: 0.72,
+                  r: -26,
+                }
+              : undefined
+          }
+          expression={shelf.momoExpression}
+          flapKey={shelf.momoFlapKey}
+          waveKey={shelf.momoWaveKey}
+          pointKey={shelf.momoPointKey}
+          pointSide={shelf.momoPointSide}
+          gazeTarget={shelf.gazeTarget}
+          hidden={entryHold}
+        />
         <SpeechBubble
           momoRef={momoRef}
           anchor="strip"

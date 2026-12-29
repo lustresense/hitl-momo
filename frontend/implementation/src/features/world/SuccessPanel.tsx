@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { WORLD_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
+import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { getStageGeometry } from "@/src/game/stage-geometry";
 import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
@@ -10,26 +11,30 @@ import { NuiRing } from "@/src/nui";
 import { DEFAULT_WORLD_BOUNDS } from "./placement-controller";
 import { prefersReducedMotion, useIsoLayoutEffect, usePinnedRingPosition } from "./world-ui-helpers";
 
+export interface SuccessFooterState {
+  readonly stepIndex: number;
+  readonly totalSteps: number;
+  readonly isFinalStep: boolean;
+  readonly onNext: () => void;
+}
+
 export interface SuccessPanelProps {
   readonly stage: number;
   readonly characterDisplayName?: string | null;
   readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
   readonly onWin?: () => void;
   readonly onLineChange: (line: string) => void;
+  readonly onFooterStateChange?: (footer: SuccessFooterState | null) => void;
   readonly onContinue: () => void;
 }
 
 const CONFETTI_COLORS = ["#ef7a37", "#f0d487", "#c8d9a4", "#4a8c1f", "#111"] as const;
 const CONFETTI_COUNT = 30;
-const RING_DELAY_MS = 400;
 const WIN_RING_HOLD_MS = HOLD_MS_DEFAULT;
 
-const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
-
 /**
- * Panel menang r8.3 (port `play.js:90-110`):
- * konfeti di papan petunjuk, chip "Level N+1 terbuka" / "Pusat Halaman terbuka",
- * baris ringkasan berurutan + jeda 400 ms -> ring "Lanjut" (1000 ms).
+ * Panel menang r8.3: konfeti + chip "Level N+1 terbuka",
+ * navigasi manual `Lanjut →` per baris (tanpa auto-pass), lalu ring oranye "Lanjut".
  */
 export function SuccessPanel({
   stage,
@@ -37,6 +42,7 @@ export function SuccessPanel({
   bubbleRef,
   onWin,
   onLineChange,
+  onFooterStateChange,
   onContinue,
 }: SuccessPanelProps) {
   const s = normalizeWorldStage(stage);
@@ -46,7 +52,9 @@ export function SuccessPanel({
     [s, characterDisplayName],
   );
 
-  const [ringVisible, setRingVisible] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
+  const isFinalStep = stepIndex >= Math.max(0, lines.length - 1);
+  const ringVisible = isFinalStep;
   const actorsRef = useRef<HTMLDivElement | null>(null);
   const ringHostRef = useRef<HTMLDivElement | null>(null);
   const wonRef = useRef(false);
@@ -55,6 +63,8 @@ export function SuccessPanel({
   onLineRef.current = onLineChange;
   const onContinueRef = useRef(onContinue);
   onContinueRef.current = onContinue;
+  const onFooterRef = useRef(onFooterStateChange);
+  onFooterRef.current = onFooterStateChange;
 
   useEffect(() => {
     if (wonRef.current) return;
@@ -62,34 +72,26 @@ export function SuccessPanel({
     onWin?.();
   }, [onWin]);
 
+  const advanceStep = useCallback(() => {
+    setStepIndex((prev) => Math.min(Math.max(0, lines.length - 1), prev + 1));
+  }, [lines.length]);
+
   useEffect(() => {
-    let cancelled = false;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const wait = (ms: number) =>
-      new Promise<void>((resolve) => {
-        const id = setTimeout(resolve, ms);
-        timers.push(id);
-      });
+    const line = lines[stepIndex] ?? lines[0] ?? "";
+    onLineRef.current(line);
+    onFooterRef.current?.({
+      stepIndex,
+      totalSteps: Math.max(1, lines.length),
+      isFinalStep,
+      onNext: advanceStep,
+    });
+  }, [stepIndex, lines, isFinalStep, advanceStep]);
 
-    const runLines = async () => {
-      for (let i = 0; i < lines.length; i++) {
-        if (cancelled) return;
-        const text = lines[i]!;
-        onLineRef.current(text);
-        if (i < lines.length - 1) {
-          await wait(clamp(text.length * 55, 1700, 3600));
-        }
-      }
-      await wait(RING_DELAY_MS);
-      if (!cancelled) setRingVisible(true);
-    };
-
-    void runLines();
+  useEffect(() => {
     return () => {
-      cancelled = true;
-      for (const id of timers) clearTimeout(id);
+      onFooterRef.current?.(null);
     };
-  }, [lines]);
+  }, []);
 
   useIsoLayoutEffect(() => {
     const actors = actorsRef.current;
@@ -153,6 +155,15 @@ export function SuccessPanel({
           {WORLD_COPY.win.unlockedChip(s)}
         </span>
       </div>
+      {!onFooterStateChange && lines.length > 1 ? (
+        <BubbleDialogueFooter
+          stepIndex={stepIndex}
+          totalSteps={lines.length}
+          isFinalStep={isFinalStep}
+          onNext={advanceStep}
+          testId="r83-win-next"
+        />
+      ) : null}
       {ringVisible ? (
         <div ref={ringHostRef} className="r83-ring-pinned">
           <NuiRing

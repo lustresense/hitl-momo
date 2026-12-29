@@ -17,14 +17,15 @@
   background: var(--nb-orange);
   border: 3px solid transparent;
   border-radius: 18px;
-  box-shadow: 0 9px 18px -6px color-mix(in srgb, var(--nb-orange-deep) 45%, transparent), var(--lc-sh);
+  box-shadow: 0 9px 1px -1px var(--nb-orange-deep), var(--lc-sh);
   transform-origin: 50% 80%;
-  will-change: top, left, width, height, transform;
+  will-change: top, left, width, height, transform, opacity;
+  transition: opacity 0.82s cubic-bezier(0.4, 0, 0.2, 1), transform 0.82s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Mode Plang Pilihan (Kamera vs Pointer) di papan oranye yang ditiduri Momo */
 [data-ui="style-2"].r83-cover-root #camera.is-plang-mode {
-  padding: 10px 12px;
+  padding: 12px;
   gap: 0;
   justify-content: center;
 }
@@ -53,7 +54,7 @@
 [data-ui="style-2"].r83-cover-root .plang-btn {
   appearance: none;
   border: 0;
-  min-height: 66px;
+  min-height: 78px;
   padding: 8px 6px;
   border-radius: 14px;
   background: var(--nb-paper);
@@ -84,6 +85,9 @@
 [data-ui="style-2"].r83-cover-root .plang-btn.is-cam {
   background: #fff4ea;
 }
+[data-ui="style-2"].r83-cover-root .plang-btn.is-cam.is-selected {
+  border: 2.5px solid var(--lc-deep-green);
+}
 [data-ui="style-2"].r83-cover-root .plang-btn.is-mouse {
   background: var(--nb-leaf-soft);
 }
@@ -104,7 +108,7 @@
   text-align: center;
   font-size: 10.5px;
   font-weight: 800;
-  color: rgba(46, 13, 6, 0.85);
+  color: var(--nb-ink);
 }
 
 [data-ui="style-2"].r83-cover-root #camera .video-wrap,

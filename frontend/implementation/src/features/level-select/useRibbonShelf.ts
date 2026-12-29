@@ -10,12 +10,12 @@ import { collectScreenObstacles, resolveSafeMomoSpot, type BubbleSide, type Momo
 import { isChromeElement, useNui } from "@/src/nui";
 import type { RibbonDomRefs } from "./RibbonSlot";
 import {
-  RIBBON_SHADOW_PX, SPRING_LOCKED_DURATION_S, SPRING_REBOUND_DURATION_S, STATUS_FLASH_MS, UNLOCK_DELAY_MS,
+  NOTCHES_TO_ARM, PULL_MAX, RIBBON_SHADOW_PX, SPRING_LOCKED_DURATION_S, SPRING_REBOUND_DURATION_S, STATUS_FLASH_MS, UNLOCK_DELAY_MS,
   createRibbonPullController, outerRibbonPath, ribbonRestLength, selectNearestRibbon, shelfLayout, stitchRibbonPath,
   type RibbonActivateResult, type RibbonPullMoveResult, type RibbonPullReleaseResult,
   type RibbonRectLike, type RibbonSlotMeta, type ShelfDims,
 } from "./ribbon-pull";
-import { prefersReducedMotion, useIsoLayoutEffect, useRibbonAnimations } from "./useRibbonAnimations";
+import { applyBookCurl, prefersReducedMotion, playTick, useIsoLayoutEffect, useRibbonAnimations } from "./useRibbonAnimations";
 
 const viewportSize = () => (typeof window === "undefined" ? { w: 1280, h: 720 } : { w: window.innerWidth, h: window.innerHeight });
 
@@ -39,33 +39,46 @@ export interface UseRibbonShelfOptions {
   readonly freshUnlockStage?: number | null;
   readonly studentName?: string;
   readonly entryHold: boolean;
+  readonly enterFromRight?: boolean;
   readonly onSelectLevel: (level: LevelDefinition) => void;
 }
 
 export function useRibbonShelf(opts: UseRibbonShelfOptions) {
-  const { rootRef, statusChipRef, hintRef, momoRef, levels, isLevelUnlocked, completedStages, freshUnlockStage, studentName, entryHold, onSelectLevel } = opts;
+  const { rootRef, statusChipRef, hintRef, momoRef, levels, isLevelUnlocked, completedStages, freshUnlockStage, studentName, entryHold, enterFromRight = false, onSelectLevel } = opts;
   const nui = useNui();
   const [dims, setDims] = useState<ShelfDims>(() => { const v = viewportSize(); return shelfLayout(levels.length, v.w, v.h); });
   const [freshStage] = useState<number | null>(() => (freshUnlockStage !== undefined ? freshUnlockStage : consumeFreshUnlock()));
   const [revealed, setRevealed] = useState<boolean>(() => freshStage === null);
   const [statusMessage, setStatusMessage] = useState("");
-  const [bubbleVisible, setBubbleVisible] = useState(!entryHold);
+  const [bubbleOverride, setBubbleOverride] = useState<string | null>(null);
+  const [bubbleVisible, setBubbleVisible] = useState(!entryHold && !enterFromRight);
   const [momoExpression, setMomoExpression] = useState<MomoExpression>("Senang");
 
   const refsByStage = useRef(new Map<number, RibbonDomRefs>());
   const lenMapRef = useRef(new Map<number, { length: number }>());
   const pendingLengths = useRef(new Map<number, number>());
   const rafPaintId = useRef<number>(0);
+  const rafFeedbackId = useRef<number>(0);
+  const pendingFeedbackRef = useRef<{
+    status?: string;
+    bubble?: string | null;
+    expression?: MomoExpression;
+    flap?: boolean;
+  }>({});
   const statusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const momoMoodTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const momoWaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const momoFlyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const litStageRef = useRef<number | null>(null);
   const lastMomoSideRef = useRef<BubbleSide>("left");
   const momoPlacedRef = useRef(false);
+  const enteredFromRightDoneRef = useRef(!enterFromRight);
   const dragModeRef = useRef<"none" | "nui" | "dom">("none");
   const [momoBubbleSide, setMomoBubbleSide] = useState<BubbleSide | undefined>(undefined);
   const [momoPointKey, setMomoPointKey] = useState(0);
   const [momoPointSide, setMomoPointSide] = useState<"left" | "right">("right");
   const [momoFlapKey, setMomoFlapKey] = useState(0);
+  const [momoWaveKey, setMomoWaveKey] = useState(0);
 
   const resolvedSlots = useMemo<ResolvedRibbonSlot[]>(() => {
     const base = levels.map((level) => {
@@ -83,7 +96,31 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   const slotMetas = useMemo<RibbonSlotMeta[]>(() => resolvedSlots.map((s) => ({ stage: s.level.stage, locked: s.locked, restLength: s.restLength })), [resolvedSlots]);
   const allDone = resolvedSlots.length > 0 && resolvedSlots.every((s) => s.state === "done");
   const nextStage = resolvedSlots.find((s) => s.isNext)?.level.stage ?? null;
-  const bubbleText = useMemo(() => formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentName }), [freshStage, allDone, nextStage, studentName]);
+  const defaultBubbleText = useMemo(() => formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentName }), [freshStage, allDone, nextStage, studentName]);
+  const bubbleText = bubbleOverride ?? defaultBubbleText;
+
+  const scheduleFeedback = useCallback((patch: {
+    status?: string;
+    bubble?: string | null;
+    expression?: MomoExpression;
+    flap?: boolean;
+  }) => {
+    pendingFeedbackRef.current = {
+      ...pendingFeedbackRef.current,
+      ...patch,
+      flap: Boolean(pendingFeedbackRef.current.flap || patch.flap),
+    };
+    if (rafFeedbackId.current || typeof window === "undefined") return;
+    rafFeedbackId.current = window.requestAnimationFrame(() => {
+      rafFeedbackId.current = 0;
+      const next = pendingFeedbackRef.current;
+      pendingFeedbackRef.current = {};
+      if (next.status !== undefined) setStatusMessage(next.status);
+      if (next.bubble !== undefined) setBubbleOverride(next.bubble);
+      if (next.expression !== undefined) setMomoExpression(next.expression);
+      if (next.flap) setMomoFlapKey((k) => k + 1);
+    });
+  }, []);
 
   const pullCtrlRef = useRef<ReturnType<typeof createRibbonPullController> | null>(null);
   if (!pullCtrlRef.current) pullCtrlRef.current = createRibbonPullController(slotMetas, nextStage ?? resolvedSlots[0]?.level.stage ?? null);
@@ -125,9 +162,12 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   }, [paintRibbon]);
 
   const hideBubble = useCallback(() => setBubbleVisible(false), []);
+  const handleLaunchMomo = useCallback(() => {
+    setMomoFlapKey((k) => k + 1);
+  }, []);
   const anims = useRibbonAnimations({
     rootRef, statusChipRef, hintRef, refsByStage, lenMapRef, shelfHeight: dims.h,
-    entryHold, freshStage, revealed, statusMessage, paintRibbon, hideBubble, onSelectLevel,
+    entryHold, freshStage, revealed, statusMessage, paintRibbon, hideBubble, onLaunchMomo: handleLaunchMomo, onSelectLevel,
   });
 
   const flyBesideStage = useCallback((stage: number, immediate = false) => {
@@ -158,7 +198,26 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
       const curPose = momoRef.current?.pose();
       const firstPlace = !momoPlacedRef.current;
       const dist = curPose ? Math.hypot(spot.x - curPose.x, spot.y - curPose.y) : Infinity;
-      if (firstPlace || spot.bubbleSide !== lastMomoSideRef.current || dist > 28) {
+      if (firstPlace && enterFromRight && !enteredFromRightDoneRef.current) {
+        enteredFromRightDoneRef.current = true;
+        momoPlacedRef.current = true;
+        lastMomoSideRef.current = spot.bubbleSide;
+        setMomoBubbleSide(spot.bubbleSide);
+        setMomoPointSide(spot.pointSide);
+        setMomoFlapKey((k) => k + 1);
+        void momoRef.current?.moveAlong(
+          [
+            { t: 0, x: vw + 96, y: vh * 0.44, s: 0.72, r: -26 },
+            { t: 0.5, x: (vw + spot.x) * 0.52, y: Math.max(spot.y + 42, vh * 0.48), s: (0.72 + spot.s) * 0.5, r: -18 },
+            { t: 1, x: spot.x, y: spot.y, s: spot.s, r: 0 },
+          ],
+          1100,
+        ).then(() => {
+          momoRef.current?.squash();
+          setMomoWaveKey((k) => k + 1);
+          setBubbleVisible(true);
+        });
+      } else if (firstPlace || spot.bubbleSide !== lastMomoSideRef.current || dist > 28) {
         lastMomoSideRef.current = spot.bubbleSide;
         setMomoBubbleSide(spot.bubbleSide);
         setMomoPointSide(spot.pointSide);
@@ -174,7 +233,7 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     };
     if (immediate) run();
     else momoFlyTimer.current = setTimeout(run, 450);
-  }, [momoRef]);
+  }, [momoRef, enterFromRight]);
 
   const applyLitDom = useCallback((litStage: number | null) => {
     for (const [st, refs] of refsByStage.current) refs.btn?.classList.toggle("nui-lit", st === litStage);
@@ -187,9 +246,15 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   }, [entryHold, revealed, flyBesideStage]);
 
   const flashLocked = useCallback((stage: number, msg: string) => {
-    setStatusMessage(msg); setMomoExpression("Berpikir");
+    setStatusMessage(msg);
+    setMomoExpression("Kaget");
+    if (momoMoodTimer.current) clearTimeout(momoMoodTimer.current);
+    momoMoodTimer.current = setTimeout(() => {
+      setMomoExpression("Senang");
+      momoMoodTimer.current = null;
+    }, 750);
     if (statusTimer.current) clearTimeout(statusTimer.current);
-    statusTimer.current = setTimeout(() => { setStatusMessage(""); setMomoExpression("Senang"); statusTimer.current = null; }, STATUS_FLASH_MS);
+    statusTimer.current = setTimeout(() => { setStatusMessage(""); statusTimer.current = null; }, STATUS_FLASH_MS);
     anims.shakeLockedRibbon(stage);
   }, [anims]);
 
@@ -203,37 +268,84 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   const applyPullMove = useCallback((res: RibbonPullMoveResult | null) => {
     if (!res) return;
     const btn = refsByStage.current.get(res.stage)?.btn;
+    const sheet = rootRef.current?.querySelector<HTMLElement>(".bm-sheet") ?? null;
     if (btn) {
       btn.dataset.pullProgress = res.progress.toFixed(3);
       if (!res.locked) {
         btn.dataset.notch = String(res.notch);
         btn.classList.toggle("is-armed", res.armed);
-        if (res.notchIncreased && !prefersReducedMotion()) {
-          anims.trackTween(gsap.fromTo(btn, { scaleX: 1.045 }, { scaleX: 1, duration: 0.22, ease: "back.out(3)", transformOrigin: "50% 0%" }));
+        const tensionRatio = Math.min(1, res.pull / PULL_MAX);
+        gsap.set(btn, { rotateX: -5.5 * tensionRatio, transformOrigin: "50% 0%" });
+        if (sheet) {
+          gsap.set(sheet, { y: tensionRatio * 6, scale: 1 - tensionRatio * 0.008, transformOrigin: "50% 0%" });
+        }
+        applyBookCurl(rootRef.current, tensionRatio * 0.065);
+        if (res.notchIncreased) {
+          playTick(res.notch);
+          if (!prefersReducedMotion()) {
+            anims.trackTween(gsap.fromTo(btn, { scaleX: 1.045 }, { scaleX: 1, duration: 0.22, ease: "back.out(3)", transformOrigin: "50% 0%" }));
+          }
+          if (res.notch < NOTCHES_TO_ARM) {
+            scheduleFeedback({ status: `Takik ${res.notch} dari ${NOTCHES_TO_ARM} — halaman ikut ketarik!` });
+          }
+        }
+        if (res.armedChanged) {
+          if (res.armed) {
+            scheduleFeedback({
+              expression: "Senang",
+              flap: true,
+              status: "Siap! Lepas sekarang biar pita & buku mental kebuka bareng",
+              bubble: "Siap! **Lepas sekarang** biar pita sama halamannya mental kebuka bareng!",
+            });
+          } else {
+            scheduleFeedback({
+              bubble: `Terus tarik **Level ${res.stage}** ke bawah sampai 4 takik!`,
+            });
+          }
         }
       }
     }
     schedulePaint(res.stage, res.length);
-  }, [anims, schedulePaint]);
+  }, [anims, rootRef, scheduleFeedback, schedulePaint]);
 
   const applyPullRelease = useCallback((rel: RibbonPullReleaseResult) => {
     if (rel.action === "none") return;
     const btn = refsByStage.current.get(rel.stage)?.btn, lenObj = lenMapRef.current.get(rel.stage);
+    const sheet = rootRef.current?.querySelector<HTMLElement>(".bm-sheet") ?? null;
     const slot = resolvedSlots.find((s) => s.level.stage === rel.stage);
     if (btn) { btn.classList.remove("is-pulling", "is-armed"); delete btn.dataset.notch; delete btn.dataset.pullProgress; }
     if (rafPaintId.current && typeof window !== "undefined") { window.cancelAnimationFrame(rafPaintId.current); rafPaintId.current = 0; }
+    if (rafFeedbackId.current && typeof window !== "undefined") { window.cancelAnimationFrame(rafFeedbackId.current); rafFeedbackId.current = 0; }
+    pendingFeedbackRef.current = {};
     pendingLengths.current.delete(rel.stage);
     if (rel.action === "launch" && slot) { paintRibbon(rel.stage, rel.fromLength); anims.launchRibbon(slot.level, rel.restLength); return; }
+    if (btn) {
+      anims.trackTween(gsap.to(btn, { rotateX: 0, duration: 0.55, ease: "elastic.out(1, 0.44)", clearProps: "transform" }));
+    }
+    if (sheet) {
+      anims.trackTween(gsap.to(sheet, { y: 0, scale: 1, duration: 0.55, ease: "elastic.out(1, 0.44)", clearProps: "transform" }));
+    }
+    if (rel.action === "rebound") {
+      const peekReset = { p: Math.min(0.065, (Math.max(0, rel.fromLength - rel.restLength) / PULL_MAX) * 0.065) };
+      anims.trackTween(gsap.to(peekReset, {
+        p: 0,
+        duration: 0.42,
+        ease: "power2.out",
+        onUpdate: () => applyBookCurl(rootRef.current, peekReset.p),
+        onComplete: () => applyBookCurl(rootRef.current, 0),
+      }));
+      setBubbleOverride(null);
+    }
     if (lenObj && !prefersReducedMotion()) {
       lenObj.length = rel.fromLength;
       const isLocked = rel.action === "rebound-locked";
-      anims.trackTween(gsap.to(lenObj, { length: rel.restLength, duration: isLocked ? SPRING_LOCKED_DURATION_S : SPRING_REBOUND_DURATION_S, ease: isLocked ? "elastic.out(1, 0.5)" : "elastic.out(1, 0.4)", onUpdate: () => paintRibbon(rel.stage, lenObj.length) }));
+      anims.trackTween(gsap.to(lenObj, { length: rel.restLength, duration: isLocked ? SPRING_LOCKED_DURATION_S : SPRING_REBOUND_DURATION_S, ease: isLocked ? "elastic.out(1, 0.5)" : "elastic.out(1, 0.44)", onUpdate: () => paintRibbon(rel.stage, lenObj.length) }));
     } else paintRibbon(rel.stage, rel.restLength);
     if (rel.action === "rebound-locked" && rel.tugged) flashLocked(rel.stage, rel.message);
     if (rel.action === "rebound" && rel.fromLength - rel.restLength > 6) {
       flashPullHint(rel.stage, rel.restLength, LEVEL_SELECT_COPY.pullMoreHint, false);
     }
-  }, [resolvedSlots, anims, flashLocked, flashPullHint, paintRibbon]);
+  }, [resolvedSlots, anims, flashLocked, flashPullHint, paintRibbon, rootRef]);
 
   const handleActivateResult = useCallback((res: RibbonActivateResult) => {
     if (res.action === "launch") { const slot = resolvedSlots.find((s) => s.level.stage === res.stage); if (slot) anims.autoPullRibbon(slot.level, slot.restLength); }
@@ -261,7 +373,10 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [levels.length, pullCtrl]);
-  useEffect(() => { setBubbleVisible(!entryHold); if (entryHold) pullCtrl.resetLaunch(); }, [entryHold, pullCtrl]);
+  useEffect(() => {
+    setBubbleVisible(!entryHold && (!enterFromRight || enteredFromRightDoneRef.current));
+    if (entryHold) pullCtrl.resetLaunch();
+  }, [entryHold, enterFromRight, pullCtrl]);
   useEffect(() => {
     if (entryHold || !revealed || typeof window === "undefined") return;
     const id = window.requestAnimationFrame(() => {
@@ -276,8 +391,8 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     return () => { alive = false; if (id) window.clearTimeout(id); };
   }, [entryHold, freshStage, revealed, momoRef, flyBesideStage]);
 
-  const nuiCbRef = useRef({ readRects, applyLitDom, applyPullMove, applyPullRelease });
-  nuiCbRef.current = { readRects, applyLitDom, applyPullMove, applyPullRelease };
+  const nuiCbRef = useRef({ readRects, applyLitDom, applyPullMove, applyPullRelease, resolvedSlots, scheduleFeedback });
+  nuiCbRef.current = { readRects, applyLitDom, applyPullMove, applyPullRelease, resolvedSlots, scheduleFeedback };
 
   useEffect(() => {
     if (entryHold) return;
@@ -306,6 +421,17 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
           if (lenObj) gsap.killTweensOf(lenObj);
           nuiCbRef.current.applyLitDom(started);
           refsByStage.current.get(started)?.btn?.classList.add("is-pulling");
+          const slot = nuiCbRef.current.resolvedSlots.find((s) => s.level.stage === started);
+          if (slot?.locked) {
+            nuiCbRef.current.scheduleFeedback({
+              expression: "Kaget",
+              bubble: `Ups, **Level ${started}** masih terkunci. Selesaikan Level ${started - 1} dulu ya!`,
+            });
+          } else {
+            nuiCbRef.current.scheduleFeedback({
+              bubble: `Terus tarik **Level ${started}** ke bawah sampai 4 takik!`,
+            });
+          }
         }
       } else if (sample.pinch && prevPinch && dragModeRef.current === "nui") nuiCbRef.current.applyPullMove(pullCtrl.movePull(sample.y));
       else if (!sample.pinch && prevPinch && dragModeRef.current === "nui") { dragModeRef.current = "none"; nuiCbRef.current.applyPullRelease(pullCtrl.endPull(false)); }
@@ -337,12 +463,54 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [entryHold, pullCtrl, applyLitDom, handleActivateResult]);
 
+  useEffect(() => {
+    if (entryHold || typeof window === "undefined") return;
+    momoWaveTimer.current = setTimeout(() => {
+      setMomoWaveKey((k) => k + 1);
+      momoWaveTimer.current = null;
+    }, 420);
+    return () => {
+      if (momoWaveTimer.current) {
+        clearTimeout(momoWaveTimer.current);
+        momoWaveTimer.current = null;
+      }
+    };
+  }, [entryHold]);
+
+  useEffect(() => {
+    if (entryHold) return;
+    const momoEl = momoRef.current?.element();
+    if (!momoEl) return;
+    const handleMomoClick = () => {
+      if (pullCtrl.getState().launching) return;
+      setMomoWaveKey((k) => k + 1);
+      setBubbleOverride("Halo! Tarik salah satu **pita level** ke bawah biar halamannya kebuka!");
+    };
+    momoEl.addEventListener("click", handleMomoClick);
+    return () => momoEl.removeEventListener("click", handleMomoClick);
+  }, [entryHold, momoRef, pullCtrl]);
+
   useEffect(() => () => {
     if (statusTimer.current) clearTimeout(statusTimer.current);
+    if (momoMoodTimer.current) clearTimeout(momoMoodTimer.current);
+    if (momoWaveTimer.current) clearTimeout(momoWaveTimer.current);
     if (momoFlyTimer.current) clearTimeout(momoFlyTimer.current);
     if (rafPaintId.current && typeof window !== "undefined") window.cancelAnimationFrame(rafPaintId.current);
+    if (rafFeedbackId.current && typeof window !== "undefined") window.cancelAnimationFrame(rafFeedbackId.current);
     pullCtrl.resetLaunch();
   }, [pullCtrl]);
+
+  const onPointerEnter = useCallback((stage: number) => {
+    if (entryHold || dragModeRef.current !== "none" || pullCtrl.getState().launching) return;
+    const slot = resolvedSlots.find((s) => s.level.stage === stage);
+    if (!slot) return;
+    if (!slot.locked) {
+      setMomoPointKey((k) => k + 1);
+      setBubbleOverride(`Mau buka **Level ${stage}**? Tarik pitanya ke bawah!`);
+    } else {
+      setBubbleOverride(`Ups, **Level ${stage}** terkunci. Selesaikan Level ${stage - 1} dulu!`);
+    }
+  }, [entryHold, pullCtrl, resolvedSlots]);
 
   const onPointerDown = useCallback((stage: number, e: ReactPointerEvent<HTMLButtonElement>) => {
     if (entryHold || nui.getStatus().handAttached || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -352,8 +520,15 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     if (lenObj) gsap.killTweensOf(lenObj);
     applyLitDom(stage);
     refsByStage.current.get(stage)?.btn?.classList.add("is-pulling");
+    const slot = resolvedSlots.find((s) => s.level.stage === stage);
+    if (slot?.locked) {
+      setMomoExpression("Kaget");
+      setBubbleOverride(`Ups, **Level ${stage}** masih terkunci. Selesaikan Level ${stage - 1} dulu ya!`);
+    } else {
+      setBubbleOverride(`Terus tarik **Level ${stage}** ke bawah sampai 4 takik!`);
+    }
     try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
-  }, [entryHold, nui, pullCtrl, applyLitDom]);
+  }, [entryHold, nui, pullCtrl, applyLitDom, resolvedSlots]);
 
   const onPointerMove = useCallback((_stage: number, e: ReactPointerEvent<HTMLButtonElement>) => {
     if (dragModeRef.current === "dom" && !nui.getStatus().handAttached) applyPullMove(pullCtrl.movePull(e.clientY, e.pointerId));
@@ -381,5 +556,5 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   }, [entryHold, nui, pullCtrl, resolvedSlots, applyLitDom, handleActivateResult, flashPullHint]);
 
   const gazeTarget = useCallback(() => (litStageRef.current ? refsByStage.current.get(litStageRef.current)?.btn?.getBoundingClientRect() ?? null : null), []);
-  return { dims, resolvedSlots, allDone, bubbleText, bubbleVisible, momoExpression, momoBubbleSide, momoFlapKey, momoPointKey, momoPointSide, gazeTarget, statusMessage, registerRefs, onPointerDown, onPointerMove, onPointerUp, onClick };
+  return { dims, resolvedSlots, allDone, bubbleText, bubbleVisible, momoExpression, momoBubbleSide, momoFlapKey, momoWaveKey, momoPointKey, momoPointSide, gazeTarget, statusMessage, registerRefs, onPointerEnter, onPointerDown, onPointerMove, onPointerUp, onClick };
 }

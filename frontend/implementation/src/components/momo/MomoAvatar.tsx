@@ -32,6 +32,8 @@ export interface MomoAvatarHandle {
   setExternalVelocity(vx: number, vy: number): void;
   /** Host height in px, so the engine never measures layout itself. */
   setHostHeight(h: number): void;
+  /** Quick upward wing flick (e.g. kite-string shoot). */
+  flickWing(side?: "left" | "right"): void;
 }
 
 /** The Owner's animated Momo as a React slot. Purely visual: no input, no decisions, no object creation. */
@@ -78,6 +80,7 @@ export const MomoAvatar = forwardRef<MomoAvatarHandle, MomoAvatarProps>(function
     setGaze: (offset) => engine.current?.setGaze(offset),
     setExternalVelocity: (vx, vy) => engine.current?.setExternalVelocity(vx, vy),
     setHostHeight: (h) => engine.current?.setHostHeight(h),
+    flickWing: (side) => engine.current?.flickWing(side),
   }), []);
 
   useEffect(() => { engine.current?.setHostHeight(height); }, [height]);

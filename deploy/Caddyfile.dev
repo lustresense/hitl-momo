@@ -1,3 +1,8 @@
+# Local dev entry point (http://127.0.0.1:5555):
+#   /stt-lab, /stt-lab/*, /api/stt/* -> STT lab (127.0.0.1:5877)
+#   /api/*, /predict, /health        -> backend FastAPI (127.0.0.1:5800), incl. /api/survei/*
+#   /admin*                          -> admin Next.js (127.0.0.1:5802), incl. /admin/survei
+#   / (fallback)                     -> game static export ($GAME_ROOT), incl. /survei and /survei/
 http://:5555 {
  bind 127.0.0.1
  encode gzip

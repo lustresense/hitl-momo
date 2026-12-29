@@ -169,6 +169,95 @@ html.hand-live [data-ui="style-2"] #gate button:disabled,
   --sk-eraser: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%231d1d1b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M27.3 11.2a4 4 0 0 1 5.7 0l4.8 4.8a4 4 0 0 1 0 5.7L22.5 37a4 4 0 0 1-5.7 0l-4.8-4.8a4 4 0 0 1 0-5.7l15.3-15.3Z'/%3E%3Cpath d='m20 18.5 10.5 10.5'/%3E%3Cpath d='M10 38h7.5'/%3E%3C/svg%3E");
 }
 
+[data-ui="style-2"] .r83-pointer-ring {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__btn {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(180deg, #f39a64 0%, #e86b2c 100%);
+  color: #fffaf0;
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1.15;
+  padding: 0 10px;
+  text-align: center;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px rgba(232, 107, 44, 0.36), inset 0 2px 1px rgba(255, 255, 255, 0.45);
+  transition: transform 0.18s var(--nb-ease-pop);
+  user-select: none;
+  touch-action: none;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__btn:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+
+[data-ui="style-2"] .r83-pointer-ring__btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+[data-ui="style-2"] .r83-pointer-ring__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__btn:focus-visible {
+  outline: 3px solid var(--lc-deep-green);
+  outline-offset: 4px;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__svg {
+  position: absolute;
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__track {
+  fill: none;
+  stroke: rgba(232, 107, 44, 0.25);
+  stroke-width: 5.5;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__progress {
+  fill: none;
+  stroke: var(--lc-deep-green);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 314.16;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__label {
+  position: relative;
+  z-index: 1;
+}
+
+[data-ui="style-2"] .r83-pointer-ring__sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(49, 45, 38, 0.72);
+  background: rgba(255, 250, 240, 0.88);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(49, 45, 38, 0.12);
+  white-space: nowrap;
+}
+
 [data-ui="style-2"] #hand-cursor {
   position: fixed;
   left: 0;

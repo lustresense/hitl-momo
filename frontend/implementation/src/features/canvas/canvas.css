@@ -112,7 +112,19 @@
 [data-ui="style-2"] .g-actions,
 [data-ui="style-2"] .g-other-grid { display: flex; gap: 8px; flex-wrap: wrap; }
 [data-ui="style-2"] .g-actions .nb-btn,
-[data-ui="style-2"] .g-other-grid .nb-btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+[data-ui="style-2"] .g-other-grid .nb-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  border-radius: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+  gap: 7px;
+}
+[data-ui="style-2"] .g-actions .nb-btn::after,
+[data-ui="style-2"] .g-other-grid .nb-btn::after {
+  display: none;
+}
 [data-ui="style-2"] .g-other p { margin: 0 0 6px; font-size: 13px; }
 [data-ui="style-2"] .r83-guess-error__detail { font-size: 14px; }
 
@@ -122,6 +134,22 @@
   position: absolute; left: clamp(52%, calc(50% + 14vw), calc(100vw - 260px)); top: 46%; width: min(44dvh, 34vw, 420px);
   aspect-ratio: 1.25; z-index: 3; pointer-events: none; transform: none;
 }
+[data-ui="style-2"] .r83-sticker-stage .sticker.is-peeled .sheet {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+[data-ui="style-2"] .r83-sticker-stage .sticker.is-peeled .sheet .tape,
+[data-ui="style-2"] .r83-sticker-stage .sticker.is-peeled .sheet .lab {
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="style-2"] .r83-sticker-stage .sticker.is-peeled .sheet .tape,
+  [data-ui="style-2"] .r83-sticker-stage .sticker.is-peeled .sheet .lab {
+    transition-property: opacity;
+  }
+}
 [data-ui="style-2"] .sticker .art { position: absolute; left: 12%; right: 12%; top: 14%; bottom: 24%; }
 [data-ui="style-2"] .sticker .art svg { width: 100%; height: 100%; display: block; }
 [data-ui="style-2"] .sticker .lab {
@@ -129,13 +157,13 @@
   font-family: var(--font-body); font-weight: 800; font-size: clamp(20px, 2.2vw, 30px); letter-spacing: -0.01em;
 }
 [data-ui="style-2"] .stamp-rings { position: fixed; z-index: 47; display: flex; flex-direction: column; gap: 14px; align-items: center; pointer-events: auto; }
-[data-ui="style-2"] .r83-throw-clouds { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; will-change: transform, opacity; }
+[data-ui="style-2"] .r83-throw-clouds { position: fixed; inset: 0; pointer-events: none; z-index: 36; opacity: 0; will-change: transform, opacity; }
 
 /* ---------- Asap tipis Level 3 (kiri bawah -> arah Momo, 80%+ kanvas tetap putih bersih) ---------- */
 [data-ui="style-2"] .sb-smoke-layer--canvas {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 35;
   pointer-events: none;
   overflow: hidden;
 }

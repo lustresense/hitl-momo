@@ -1,7 +1,10 @@
 # One entry point for everything:
-#   /            -> game (static export, built into this image)
-#   /admin       -> admin dashboard (Next.js)
-#   /api, /predict, /health -> backend (FastAPI)
+#   /                        -> game (static export, built into this image)
+#   /survei, /survei/        -> public survey page (static export, /srv/game/survei.html or /srv/game/survei/index.html)
+#   /admin                   -> admin dashboard (Next.js)
+#   /admin/survei            -> admin survey dashboard (Next.js, matched by /admin*)
+#   /api, /predict, /health  -> backend (FastAPI)
+#   /api/survei/*            -> backend survey endpoints (FastAPI, matched by /api/*)
 #
 # SITE_ADDRESS (from .env):
 #   - a domain like "momominum.tech"  -> automatic HTTPS (Let's Encrypt)

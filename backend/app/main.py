@@ -11,9 +11,15 @@ from .db import get_db, init_db
 from .difficulty import apply_difficulty, difficulty_enabled, effective_difficulty
 from .inference import load_model, predict_from_drawing, predict_probs
 
+if __package__ == "backend.app":
+    from backend.survei import init_survei_db, router as survei_router
+else:
+    from survei import init_survei_db, router as survei_router
+
 app = FastAPI(title="Momo Backend", version="0.40.21-alpha")
 app.include_router(dashboard.router)
 app.include_router(classroom.router)
+app.include_router(survei_router)
 
 # Browser origins allowed to call the API. Same-origin (Caddy) needs none; dev and
 # split deployments set CORS_ORIGINS (comma-separated). Auth is a Bearer header, not cookies,
@@ -37,6 +43,7 @@ app.add_middleware(
 @app.on_event("startup")
 def startup_event():
     init_db()
+    init_survei_db()
     # Warmup model during backend startup
     load_model()
 

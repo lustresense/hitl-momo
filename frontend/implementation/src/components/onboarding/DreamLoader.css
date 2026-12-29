@@ -168,7 +168,7 @@
   width: 320px;
   height: 48px;
   border: 3px solid transparent;
-  border-radius: 999px;
+  border-radius: 24px;
   background-color: var(--paper);
   box-shadow: 0 1px 2px rgba(55, 31, 13, 0.1), 0 12px 24px -12px rgba(55, 31, 13, 0.34);
   pointer-events: none;
@@ -222,9 +222,9 @@
   inset: 0;
   padding: 14px 18px;
   font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.52;
+  color: #213712;
   opacity: 0;
   pointer-events: none;
   text-align: left;
@@ -233,9 +233,10 @@
 
 .dream-bubble-tail {
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 3px solid transparent;
+  width: 18px;
+  height: 18px;
+  background: #cbe4b1;
+  border: 0;
   opacity: 0;
   pointer-events: none;
   box-sizing: border-box;
@@ -272,8 +273,9 @@
   margin: 0;
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
+  background: rgba(255, 250, 240, 0.92);
+  border: 1.5px solid rgba(47, 85, 22, 0.2);
+  color: #213712;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -338,9 +340,10 @@
   width: min(410px, calc(100vw - 32px));
   padding: 16px 20px 18px;
   border-radius: 24px;
-  background: var(--leaf);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(55, 31, 13, 0.1), 0 14px 28px -12px rgba(55, 31, 13, 0.36);
+  background: linear-gradient(180deg, #d3e9bc 0%, #c3dfa6 100%);
+  border: 2.5px solid rgba(47, 85, 22, 0.28);
+  color: #213712;
+  box-shadow: 0 16px 34px rgba(18, 24, 12, 0.22), inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
   text-align: center;
   opacity: 0;
   visibility: hidden;
@@ -371,10 +374,12 @@
 .dream-name-tail {
   position: absolute;
   left: 50%;
-  top: -8px;
+  top: -10px;
   width: 16px;
   height: 16px;
-  background: var(--leaf);
+  background: #d3e9bc;
+  border-left: 2.5px solid rgba(47, 85, 22, 0.28);
+  border-top: 2.5px solid rgba(47, 85, 22, 0.28);
   border-radius: 4px 0 0 0;
   transform: translateX(-50%) rotate(45deg);
   pointer-events: none;
@@ -385,17 +390,25 @@
   font-size: clamp(16px, 1.3vw, 18px);
   font-weight: 700;
   line-height: 1.4;
-  color: var(--ink);
+  color: #213712;
 }
 
-.dream-name-prompt strong,
+.dream-name-prompt strong {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #c9481a;
+  font-weight: 900;
+}
+
 .dream-bubble-copy strong {
   display: inline;
-  padding: 0 5px 1px;
-  border-radius: 7px;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 800;
+  background: none;
+  color: #c9481a;
+  font-weight: 900;
+  padding: 0;
+  border-radius: 0;
 }
 
 .dream-visually-hidden:where(:not(:focus-within, :active)) {
@@ -424,8 +437,9 @@
   margin-bottom: 8px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
+  background: rgba(255, 250, 240, 0.92);
+  border: 1.5px solid rgba(47, 85, 22, 0.2);
+  color: #213712;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -466,10 +480,10 @@
   min-width: 0;
   height: 44px;
   padding: 0 16px;
-  border: 2px solid transparent;
+  border: 2px solid rgba(47, 85, 22, 0.22);
   border-radius: 999px;
   background: var(--paper);
-  color: var(--ink);
+  color: #213712;
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -481,7 +495,7 @@
 }
 
 .dream-name-input::placeholder {
-  color: rgba(46, 13, 6, 0.45);
+  color: rgba(33, 55, 18, 0.48);
   font-weight: 600;
 }
 

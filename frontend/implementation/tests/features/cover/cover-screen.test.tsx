@@ -87,7 +87,6 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
     expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(false);
     expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[0].replaceAll("**", ""));
-    expect(screen.getByText(COVER_GATE_COPY.plangPrivacyNote)).toBeDefined();
 
     // Sleep state: Plang Mode is visible under Momo; bubble asks user to pick mode.
     const camChoiceBtn = screen.getByTestId("r83-gate-go") as HTMLButtonElement;
@@ -96,30 +95,33 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(camChoiceBtn.textContent).toBe(COVER_GATE_COPY.startCameraLabel);
     expect(fallbackBtn.textContent).toBe(COVER_GATE_COPY.cameraFallbackButton);
 
-    // Step 1: clicking Kamera on the Plang puts Momo into sleep-talking consent (gateState=1) with LOCKED toggle.
+    // Step 1: clicking Kamera on the Plang puts Momo into sleep-talking consent (gateState=1) while keeping plang visible with Kamera selected.
     fireEvent.click(camChoiceBtn);
-    expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(true);
+    expect(screen.getByTestId("r83-camera-card").classList.contains("is-plang-mode")).toBe(true);
+    expect(screen.getByTestId("r83-gate-go").classList.contains("is-selected")).toBe(true);
     expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[1].replaceAll("**", ""));
-    expect(screen.getByText(COVER_GATE_COPY.noteBody)).toBeDefined();
+    expect(screen.queryByText(COVER_GATE_COPY.noteBody)).toBeNull();
 
     // Clicking locked toggle nudges user to click Setuju first (never calls getUserMedia early).
     fireEvent.click(screen.getByTestId("r83-camera-toggle"));
     expect(getUserMedia).toHaveBeenCalledTimes(0);
     expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.flashNeedContinue.replaceAll("**", ""));
 
-    // Step 2: clicking Setuju unlocks the camera toggle (gateState=2).
-    fireEvent.click(screen.getByTestId("r83-gate-accept"));
-    expect(screen.getByTestId("r83-camera-card").classList.contains("locked")).toBe(false);
-    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(COVER_GATE_COPY.mumbleLines[2].replaceAll("**", ""));
+    // Step 2: check consent checkbox and click Setuju -> auto-starts camera directly (denied -> Pointer fallback stays available).
+    const checkbox = screen.getByTestId("r83-gate-checkbox") as HTMLInputElement;
+    const acceptBtn = screen.getByTestId("r83-gate-accept") as HTMLButtonElement;
+    expect(acceptBtn.disabled).toBe(true);
+    fireEvent.click(checkbox);
+    expect(checkbox.checked).toBe(true);
+    expect(acceptBtn.disabled).toBe(false);
 
-    // Step 3: clicking the unlocked toggle starts camera -> denied -> Pointer fallback stays available (zero dead-end).
     await act(async () => {
-      fireEvent.click(screen.getByTestId("r83-camera-toggle"));
+      fireEvent.click(acceptBtn);
     });
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("r83-cover-momo").classList.contains("sleeping")).toBe(true);
 
-    // Clicking fallback wakes Momo with full spring wake without camera.
+    // Clicking fallback wakes Momo with grounded pencil boop wake without camera.
     fireEvent.click(screen.getByTestId("r83-camera-fallback-btn"));
     expect(phases).toContain("wake");
     expect(screen.getByTestId("r83-cover-momo").classList.contains("awake")).toBe(true);
@@ -136,11 +138,11 @@ describe("CoverScreen & r8.3 cover parity", () => {
 
     const book = screen.getByTestId("r83-book");
     const momo = screen.getByTestId("r83-cover-momo");
-    // During Momo's 0..1.97s fly-out to the right, #book stays hidden so Momo is never covered
+    // During Momo's 0..1.93s fly-out to the right, #book stays hidden so Momo is never covered
     expect(book.style.display).toBe("none");
-    expect(momo.style.zIndex).toBe("8");
+    expect(momo.style.zIndex).toBe("35");
 
-    // Advance past fly-out (1.97s) into the diagonal peel -> #book reveals & Momo rises to zIndex 38
+    // Advance past fly-out (1.93s) into the diagonal peel -> #book reveals & Momo rises to zIndex 38
     act(() => {
       gsap.updateRoot(gsap.globalTimeline.time() + 2.05);
     });
@@ -186,8 +188,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(insidePage.querySelector("#name-card")).toBeNull();
     expect(insidePage.querySelector(".ruler-heading")).toBeNull();
     expect(screen.queryByTestId("r83-book-inside-bubble")).toBeNull();
-    expect(insidePage.style.backgroundColor).toBe("var(--nb-paper)");
-    expect(insidePage.style.backgroundSize).toBe("22px 22px");
+    expect(insidePage.style.backgroundColor).toBe("transparent");
 
     // Advances to t = 3.70s (curl 1.97 + 1.70 = 3.67s & Momo 2.52 + 1.15 = 3.67s finish, ZERO name step)
     act(() => {
@@ -218,7 +219,7 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(screen.getByTestId("r83-camera-card")).toBeDefined();
   });
 
-  it("keeps #shade, #spot, and #bubble visible across intro -> ayo transition and in initialPhase=ayo", () => {
+  it("advances manually through all 5 intro lines via Lanjut -> to ayo with .is-intro-focus and thought bubbles", () => {
     const phases: CoverPhase[] = [];
     const { container } = render(
       <CoverScreen
@@ -229,33 +230,35 @@ describe("CoverScreen & r8.3 cover parity", () => {
       />,
     );
 
-    const shade = container.querySelector("#shade") as HTMLElement;
-    const spot = container.querySelector("#spot") as HTMLElement;
-    const bubble = container.querySelector("#bubble") as HTMLElement;
-    const confirm = container.querySelector("#confirm") as HTMLElement;
     const stage = container.querySelector("#stage") as HTMLElement;
+    const bubble = container.querySelector("#bubble") as HTMLElement;
+    const nextBtn = screen.getByTestId("r83-intro-next");
+    const thought = screen.getByTestId("r83-intro-thought");
 
-    for (let step = 0; step < 4; step++) {
-      act(() => {
-        gsap.updateRoot(gsap.globalTimeline.time() + 4);
-      });
-    }
+    expect(stage.classList.contains("is-intro-focus")).toBe(true);
+    expect(thought.getAttribute("data-kind")).toBeNull();
+
+    // Line 1 -> Line 2 (Thinman thought bubble)
+    fireEvent.click(nextBtn);
+    expect(thought.getAttribute("data-kind")).toBe("thinman");
+
+    // Line 2 -> Line 3 (Danau Ajaib thought bubble)
+    fireEvent.click(nextBtn);
+    expect(thought.getAttribute("data-kind")).toBe("danau");
+
+    // Line 3 -> Line 4 -> Line 5 -> ayo
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
 
     expect(phases).toContain("ayo");
     expect(stage.getAttribute("data-phase")).toBe("ready");
     expect(stage.getAttribute("data-machine-phase")).toBe("ayo");
-    expect(shade.style.opacity).toBe("0.92");
-    expect(spot.style.opacity).toBe("1");
-    expect(bubble.style.opacity).toBe("1");
     expect(bubble.textContent).toContain(COVER_INTRO_COPY.lines[COVER_INTRO_COPY.lines.length - 1]);
-
-    act(() => {
-      gsap.updateRoot(gsap.globalTimeline.time() + 1);
-    });
-    expect(confirm.style.opacity).toBe("1");
+    expect(screen.getByTestId("r83-ayo-ring")).toBeDefined();
   });
 
-  it("initializes initialPhase=ayo on final intro line with active spotlight halo", () => {
+  it("initializes initialPhase=ayo on final intro line with active .is-intro-focus scrim and Ayo ring", () => {
     const { container } = render(
       <CoverScreen
         hasJoinToken={false}
@@ -263,13 +266,12 @@ describe("CoverScreen & r8.3 cover parity", () => {
         onComplete={vi.fn()}
       />,
     );
-    const shade = container.querySelector("#shade") as HTMLElement;
-    const spot = container.querySelector("#spot") as HTMLElement;
+    const stage = container.querySelector("#stage") as HTMLElement;
     const bubble = container.querySelector("#bubble") as HTMLElement;
-    expect(shade.style.opacity).toBe("0.92");
-    expect(spot.style.opacity).toBe("1");
-    expect(bubble.style.opacity).toBe("1");
+    expect(stage.classList.contains("is-intro-focus")).toBe(true);
+    expect(container.querySelector(".intro-scrim")).not.toBeNull();
     expect(bubble.textContent).toContain(COVER_INTRO_COPY.lines[COVER_INTRO_COPY.lines.length - 1]);
+    expect(screen.getByTestId("r83-ayo-ring")).toBeDefined();
   });
 
   it("suppresses #cam-nudge in camera-fallback flow and shows #cam-nudge when PIP camera is idle", async () => {
@@ -356,15 +358,15 @@ describe("CoverScreen & r8.3 cover parity", () => {
 
     const { container } = render(<CoverScreen hasJoinToken={false} onComplete={vi.fn()} />);
 
-    // Click Kamera on Plang Mode -> accept consent -> click unlocked toggle while getUserMedia is still pending
+    // Click Kamera on Plang Mode -> check consent checkbox -> click Setuju (auto-starts camera while getUserMedia is still pending)
     act(() => {
       fireEvent.click(screen.getByTestId("r83-gate-go"));
     });
     act(() => {
-      fireEvent.click(screen.getByTestId("r83-gate-accept"));
+      fireEvent.click(screen.getByTestId("r83-gate-checkbox"));
     });
     act(() => {
-      fireEvent.click(screen.getByTestId("r83-camera-toggle"));
+      fireEvent.click(screen.getByTestId("r83-gate-accept"));
     });
 
     expect(pendingGum).toHaveBeenCalledTimes(1);

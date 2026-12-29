@@ -66,16 +66,96 @@
   z-index: 2;
 }
 
-[data-ui="style-2"] .stage[data-l="4"] .tm:not(.alive) .ch .fill {
-  fill: #f7f2e7;
+[data-ui="style-2"] .stage[data-l="4"] .tm.is-rising {
+  z-index: 22;
 }
 
-[data-ui="style-2"] .tm.alive .ch .fill {
+[data-ui="style-2"] .stage[data-l="4"] .tm:not(.alive):not(.is-alive) .ch .fill {
+  fill: var(--tm-body-fill, var(--nb-paper));
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .tm.alive .ch .fill,
+[data-ui="style-2"] .stage[data-l="4"] .tm.is-alive .ch .fill {
   fill: var(--nb-paper);
 }
 
-[data-ui="style-2"] .tm.alive .tm-art {
-  filter: drop-shadow(0 3px 6px rgba(34, 34, 32, 0.18)) drop-shadow(0 0 8px rgba(255, 250, 240, 0.55));
+[data-ui="style-2"] .stage[data-l="4"] .tm.alive .ch,
+[data-ui="style-2"] .stage[data-l="4"] .tm.is-alive .ch {
+  stroke: none;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .tm.alive .ch path:not(.fill),
+[data-ui="style-2"] .stage[data-l="4"] .tm.is-alive .ch path:not(.fill) {
+  stroke: #232323;
+}
+
+[data-ui="style-2"] .tm.alive .tm-art,
+[data-ui="style-2"] .tm.is-alive .tm-art {
+  filter: drop-shadow(0 2px 2px rgba(24, 24, 24, 0.28)) drop-shadow(0 8px 10px rgba(24, 24, 24, 0.18));
+}
+
+/* Canonical .character-thinman Sketch -> Alive cutout styling (Ending Danau) */
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman .head {
+  background: radial-gradient(circle at 62% 34%, #fffef9 0%, var(--tm-body-fill, #fffaf0) 60%, var(--tm-body-shade, #efe7d8) 100%);
+  border: var(--tm-stroke-w, 2.5px) solid var(--tm-ink-warm, #2c150d);
+  box-shadow: inset 7px -6px 0 rgba(196, 180, 158, 0.48);
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman .eye::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 1.4px;
+  width: 2.1px;
+  height: 2.1px;
+  border-radius: 50%;
+  background: var(--nb-paper);
+  opacity: 0;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .thinman-rig {
+  filter: drop-shadow(0 2px 2px rgba(24, 24, 24, 0.28)) drop-shadow(0 8px 10px rgba(24, 24, 24, 0.18));
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .head {
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffffff 0%, #f2f1ed 55%, #e3e1db 100%);
+  border: 0;
+  box-shadow: none;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .head::before {
+  content: none;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .eye {
+  width: 6.2px;
+  height: 11px;
+  background: #232323;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .eye::after {
+  opacity: 1;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .torso {
+  border-radius: 46% 46% 44% 44% / 78% 78% 22% 22%;
+  background: linear-gradient(150deg, #ffffff 0%, #f0efea 55%, #e0ded8 100%);
+  border: 0;
+  box-shadow: none;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .torso::before {
+  content: none;
+}
+
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .upper-arm,
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .forearm,
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .hand,
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .thigh,
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .shin,
+[data-ui="style-2"] .stage[data-l="4"] .character-thinman.is-alive .foot {
+  background: #232323;
 }
 
 /* ===== Parasut Sketchbook WebP ===== */
@@ -96,6 +176,7 @@
 }
 
 [data-ui="style-2"] .spark.puff {
+  visibility: hidden;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -109,7 +190,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 19;
   overflow: hidden;
 }
 
@@ -126,14 +207,17 @@
   pointer-events: none;
 }
 
+/* Selaras dengan .sb-lake-front-img (top: 10%) -> 74.5% + 10% = 84.5% */
 [data-ui="style-2"] .sb-lake-waves-wrap {
   position: absolute;
-  left: 53%;
-  top: 85%;
-  width: 47%;
-  height: 15%;
+  left: 60%;
+  right: 0;
+  top: 84.5%;
+  bottom: 0;
   pointer-events: none;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 12%, black 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, black 12%, black 100%);
 }
 
 [data-ui="style-2"] .sb-lake-waves-svg {
@@ -142,12 +226,24 @@
   height: 100%;
 }
 
+[data-ui="style-2"] .sb-wave-line {
+  fill: none;
+  stroke-linecap: round;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="style-2"] .sb-wave-line {
+    will-change: auto;
+  }
+}
+
 /* ===== Kanvas FX Cipratan, Riak, Gelembung, & Cahaya Danau ===== */
 [data-ui="style-2"] .sb-ending-fx {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 4;
+  z-index: 20;
 }
 
 [data-ui="style-2"] .sb-ending-fx-canvas {
@@ -290,4 +386,23 @@
   display: flex;
   justify-content: center;
   margin-top: 10px;
+}
+
+/* ===== 3D Book-Close Curl Overlay (Ending -> Cover) ===== */
+[data-ui="style-2"] .sb-close-svg-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 90;
+  pointer-events: none;
+  display: none;
+}
+
+[data-ui="style-2"] .sb-close-svg-stage.is-active {
+  display: block;
+}
+
+[data-ui="style-2"] .sb-close-cover-backdrop {
+  fill: var(--nb-cream);
 }

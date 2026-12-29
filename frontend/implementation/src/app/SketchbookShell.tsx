@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { devTools, env } from "@/src/config/env";
 import { LEVELS } from "@/src/domain/levels";
-import { CoverScreen } from "@/src/features/cover";
+import { CoverScreen, type CoverPhase } from "@/src/features/cover";
 import { TutorialScreen } from "@/src/features/tutorial";
 import { LevelSelectScreen } from "@/src/features/level-select";
 import { CanvasScreen } from "@/src/features/canvas";
@@ -31,6 +31,8 @@ function R83ActiveView() {
   const isLoadRoute = route.kind === "load";
   const showCover = route.kind === "cover" || isLoadRoute;
   const isPostCover = !showCover && !isLoadRoute;
+  const [coverPhase, setCoverPhase] = useState<CoverPhase>("sleep");
+  const [levelsFromCover, setLevelsFromCover] = useState(false);
   const [warmup, setWarmup] = useState<MonuiWarmupStatus>({ kind: "idle" });
   const [detectorState, setDetectorState] = useState<MonuiDetectorState>("idle");
   const detectorStateRef = useRef(detectorState);
@@ -44,6 +46,12 @@ function R83ActiveView() {
       (el as HTMLElement & { inert: boolean }).inert = isLoadRoute;
     }
   }, [isLoadRoute, showCover]);
+
+  useEffect(() => {
+    if (route.kind !== "levels" && route.kind !== "cover") {
+      setLevelsFromCover(false);
+    }
+  }, [route.kind]);
 
   useEffect(() => {
     const unsub = subscribeMonuiWarmupStatus(setWarmup);
@@ -131,9 +139,29 @@ function R83ActiveView() {
         </div>
       ) : null}
 
+      {showCover && (coverPhase === "book-curl" || coverPhase === "handoff") ? (
+        <div style={{ position: "fixed", inset: 0, zIndex: 1 }}>
+          <LevelSelectScreen
+            entryHold={true}
+            levels={LEVELS}
+            completedStages={s.completedStages}
+            freshUnlockStage={s.freshUnlockStage}
+            studentName={s.studentName || undefined}
+            finished={s.hasFinishedAll}
+            isLevelUnlocked={isLevelUnlocked}
+            onSelectLevel={s.handleSelectLevel}
+            onOpenTutorial={s.handleOpenTutorial}
+          />
+        </div>
+      ) : null}
+
       {showCover ? (
         /* Keep CoverScreen mounted and visually painted underneath DreamLoader so the iris reveals it cleanly. */
-        <div ref={coverWrapRef} style={isLoadRoute ? COVER_HIDDEN_STYLE : undefined} aria-hidden={isLoadRoute ? true : undefined}>
+        <div
+          ref={coverWrapRef}
+          style={{ position: "fixed", inset: 0, zIndex: 20, ...(isLoadRoute ? COVER_HIDDEN_STYLE : {}) }}
+          aria-hidden={isLoadRoute ? true : undefined}
+        >
           <CoverScreen
             hasJoinToken={Boolean(s.classroom.joinToken)}
             initialStudentName={s.studentName || undefined}
@@ -143,7 +171,12 @@ function R83ActiveView() {
             onCameraDeviceChange={s.camera.onCameraDeviceChange}
             devTools={dev && !isLoadRoute}
             hideSkipBar={isLoadRoute}
-            onComplete={s.handleCoverComplete}
+            showGrain={!isLoadRoute}
+            onPhaseChange={setCoverPhase}
+            onComplete={(res) => {
+              setLevelsFromCover(true);
+              s.handleCoverComplete(res);
+            }}
           />
         </div>
       ) : null}
@@ -156,6 +189,7 @@ function R83ActiveView() {
         <>
           <LevelSelectScreen
             entryHold={false}
+            enterFromRight={levelsFromCover}
             levels={LEVELS}
             completedStages={s.completedStages}
             freshUnlockStage={s.freshUnlockStage}

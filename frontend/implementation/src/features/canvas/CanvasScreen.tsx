@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import type { DrawingFlowScreenProps } from "@/src/features/shared/screen-types";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import { getMissionConfigForLevel } from "@/src/domain/mission-config";
@@ -21,6 +22,7 @@ import {
 import { SkipBar } from "@/src/features/shared/SkipBar";
 import { SketchbookSmokeCanvas } from "@/src/features/shared/SketchbookSmokeCanvas";
 import { CanvasCursor, HandLegend } from "@/src/nui/react";
+import { prefersReducedMotion } from "@/src/features/world/world-ui-helpers";
 import { GuessPanel, type GuessSubMode } from "./GuessPanel";
 import { GuessRing } from "./GuessRing";
 import { MissionBulb } from "./MissionBulb";
@@ -38,6 +40,8 @@ const seenRecommendationLevels = new Set<string>();
 export function resetCanvasRecommendationsForTest(): void {
   seenRecommendationLevels.clear();
 }
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const GUESS_HINT =
   "Arahkan tangan ke pilihan · cubit dan tahan = pilih · angka 1 2 3 = pilih cepat";
@@ -110,6 +114,42 @@ export function CanvasScreen({
     }, 800);
     return () => window.clearTimeout(id);
   }, [isCanvasPage, level.levelId, snapshot.cyclesCompleted, drawingRevision]);
+
+  useIsoLayoutEffect(() => {
+    const paper = paperRef.current;
+    if (!paper || typeof window === "undefined" || phase !== "drawing" || stamp) return;
+    if (prefersReducedMotion()) {
+      gsap.set(paper, { opacity: 1, y: 0 });
+      return;
+    }
+    const screenRoot = paper.closest<HTMLElement>('[data-testid="r83-canvas-screen"]');
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        paper,
+        { opacity: 0, y: -28 },
+        { opacity: 1, y: 0, duration: 0.52, ease: "power3.out", clearProps: "transform" },
+      );
+      if (screenRoot) {
+        const ui = screenRoot.querySelectorAll(".draw-tools, .drawing-corner");
+        const hint = screenRoot.querySelector(".r83-hint");
+        if (ui.length) {
+          gsap.fromTo(
+            ui,
+            { opacity: 0, y: -14 },
+            { opacity: 1, y: 0, duration: 0.44, delay: 0.1, stagger: 0.06, ease: "power3.out", clearProps: "transform" },
+          );
+        }
+        if (hint) {
+          gsap.fromTo(
+            hint,
+            { y: 10 },
+            { y: 0, duration: 0.36, delay: 0.14, ease: "power2.out", clearProps: "transform" },
+          );
+        }
+      }
+    }, screenRoot ?? paper);
+    return () => ctx.revert();
+  }, [level.levelId, drawingRevision, phase, stamp]);
 
   const isDrawingLive = isCanvasPage && !missionOpen && !introDrawLocked;
   const { nui, canvasCtrl, ctrlState } = useCanvasBridge({
@@ -393,6 +433,10 @@ export function CanvasScreen({
 
   const showGuessPanel = !stamp && (phase === "predicting" || phase === "evaluating" || phase === "prediction-error");
   const hideForThrow = Boolean(stamp) && stickerThrowing;
+  const bubbleClasses = [
+    showFirstRecommendation ? "r83-bubble--rec" : "",
+    level.stage === 3 ? "is-smoked" : "",
+  ].filter(Boolean).join(" ") || undefined;
   const isGestureMode = Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn));
   const hintText = isGestureMode
     ? (stamp ? STICKER_HINT : phase !== "drawing" ? GUESS_HINT : CANVAS_COPY.hint)
@@ -447,7 +491,7 @@ export function CanvasScreen({
         ref={momoRef}
         at="corner"
         expression={correctionRelief ? correctionRelief.mood : momoVisual.expression}
-        fog={momoVisual.fog}
+        fog={level.stage === 2 ? 0.22 : 0}
         flapKey={momoFlapKey}
         waveKey={momoWaveKey}
         pointKey={momoPointKey}
@@ -466,7 +510,7 @@ export function CanvasScreen({
               : toolGuide.prompt ?? momoVisual.text
         }
         visible={!hideForThrow && !quietWhileDrawing}
-        className={showFirstRecommendation ? "r83-bubble--rec" : undefined}
+        className={bubbleClasses}
       >
         {showGuessPanel ? (
           <GuessPanel
@@ -498,7 +542,10 @@ export function CanvasScreen({
           key={snapshot.attemptId ?? stamp.label}
           stamp={stamp}
           bubbleRef={bubbleRef}
-          onThrowStart={() => setStickerThrowing(true)}
+          onThrowStart={() => {
+            setMomoFlapKey((k) => k + 1);
+            setStickerThrowing(true);
+          }}
         />
       )}
       {!hideForThrow && (

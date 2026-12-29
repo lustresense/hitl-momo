@@ -31,7 +31,8 @@ const NEED_MORE_RING_DELAY_MS = 500;
 const READY_PLAY_RING_DELAY_MS = 450;
 const REPOSITION_RING_DELAY_MS = 350;
 /** Durasi kamera naik ke langit (`pages.js:19-21`: 1,8 s pan + 250 ms jeda langit bersih). */
-export const SKY_RISE_FINISH_MS = Math.round(SKY_TRANSITION_DURATIONS.nextRiseS * 1000) + 250;
+export const SKY_RISE_FINISH_MS =
+  Math.round(SKY_TRANSITION_DURATIONS.nextRiseS * 1000) + SKY_TRANSITION_DURATIONS.skyRisePauseMs;
 const POST_PLACE_RING_HOLD_MS = HOLD_MS_DEFAULT;
 
 /** Menentukan salinan & ekspresi bubble Momo selama gerbang pasca-penempatan (`pages.js:52-58, 71`). */

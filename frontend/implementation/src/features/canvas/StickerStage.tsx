@@ -16,6 +16,7 @@ import {
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { STAMP_THROW_MS, STICKER_RING_MS, THROW_TRAVEL } from "@/src/nui/core/constants";
 import { NuiRing, useFlick, useOptionalNui } from "@/src/nui/react";
+import { prefersReducedMotion } from "@/src/features/world/world-ui-helpers";
 import { formatObjectLabel } from "./guess-model";
 import { StrokePreview } from "./StrokePreview";
 
@@ -148,10 +149,15 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
   useIsoLayoutEffect(() => {
     const st = stickerRef.current;
     if (!st || stage !== "ready" || typeof window === "undefined") return;
+    const reduced = prefersReducedMotion();
     const ctx = gsap.context(() => {
       gsap.set(st, { xPercent: -50, yPercent: -50 });
+      if (reduced) {
+        gsap.set(st, { opacity: 1, scale: 1, rotation: 0 });
+        return;
+      }
       gsap.from(st, { scale: 0.3, rotation: -14, opacity: 0, duration: 0.7, ease: "back.out(1.7)" });
-      gsap.to(st, { rotation: 1.6, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 0.8 });
+      gsap.to(st, { rotation: 1.6, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 0.75 });
     }, st);
     return () => ctx.revert();
   }, [stage]);
@@ -167,13 +173,40 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
     const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
     const ctx = st
       ? gsap.context(() => {
+          const tape = st.querySelector<HTMLElement>(".tape");
+          const lab = st.querySelector<HTMLElement>(".lab");
+          const sheet = st.querySelector<HTMLElement>(".sheet");
           gsap.set(st, { xPercent: -50, yPercent: -50 });
-          gsap.to(st, { x: -Math.round((window.innerWidth || 1280) * 0.22), y: travel, rotation: 8, scale: 0.54, duration: dur, ease: "power2.in", force3D: true });
-          gsap.to(st, { opacity: 0, duration: 0.25, delay: Math.max(0, dur - 0.1) });
+          if (tape) gsap.to(tape, { opacity: 0, y: -18, rotation: -8, duration: 0.22, ease: "power2.out" });
+          if (lab) gsap.to(lab, { opacity: 0, y: 12, duration: 0.22, ease: "power2.out" });
+          if (sheet) {
+            gsap.to(sheet, {
+              backgroundColor: "rgba(255, 250, 240, 0)",
+              borderColor: "rgba(49, 45, 38, 0)",
+              boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
+              duration: 0.22,
+              ease: "power2.out",
+            });
+          }
+          const liftS = 0.15;
+          const dropS = Math.max(0.45, dur - liftS);
+          const tl = gsap.timeline();
+          tl.to(
+            st,
+            { y: -22, rotation: -5, scale: 1.05, duration: liftS, ease: "power2.out", force3D: true },
+            0,
+          );
+          tl.to(
+            st,
+            { y: travel, rotation: 6, scale: 0.58, duration: dropS, ease: "power2.in", force3D: true },
+            liftS,
+          );
+          tl.to(st, { opacity: 0, duration: 0.18, ease: "power1.in" }, Math.max(liftS, dur - 0.18));
           if (clouds) {
-            gsap.set(clouds, { y: vh * 0.95, opacity: 0 });
-            gsap.to(clouds, { y: -vh * 0.95, duration: dur, ease: "power1.inOut" });
-            gsap.to(clouds, { keyframes: [{ opacity: 0.78, duration: dur * 0.2 }, { opacity: 0.78, duration: dur * 0.55 }, { opacity: 0, duration: dur * 0.25 }] });
+            // Sweep clouds upward continuously into WorldScreen descent (do NOT fade back to 0 before handoff)
+            gsap.set(clouds, { y: vh * 1.02, opacity: 0 });
+            gsap.to(clouds, { y: -vh * 0.18, duration: dur, ease: "power2.in" });
+            gsap.to(clouds, { opacity: 0.82, duration: dur * 0.48, delay: 0.08, ease: "power2.out" });
           }
         })
       : null;
@@ -235,8 +268,10 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
     };
 
     placeNow();
+    const reduced = prefersReducedMotion();
     const ctx = gsap.context(() => {
-      gsap.from(rings, { opacity: 0, y: 12, duration: 0.45, delay: 0.5, ease: "back.out(1.7)" });
+      if (reduced) return;
+      gsap.from(rings, { opacity: 0, y: 12, duration: 0.42, delay: 0.45, ease: "back.out(1.7)" });
     }, rings);
 
     const throttle = createPlacementThrottle(BUBBLE_REPLACE_MS);
@@ -268,7 +303,7 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
 
       <div
         ref={stickerRef}
-        className="sticker"
+        className={stage === "throwing" ? "sticker is-peeled" : "sticker"}
         data-testid={testId}
         role="img"
         aria-label={CANVAS_COPY.sticker.alt(displayLabel)}

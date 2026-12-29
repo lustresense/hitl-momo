@@ -98,6 +98,7 @@ export interface ThinmanFrontRig {
   turn(): Promise<void>;
   idle(): void;
   nod(): Promise<void>;
+  scratch(): Promise<void>;
   wave(): Promise<void>;
   react(): Promise<void>;
   look(x?: number): void;
@@ -109,7 +110,17 @@ export function createThinmanFrontRig(heroEl: HTMLElement, artEl: HTMLElement): 
   let R: RigElements | null = null;
   let timelines: gsap.core.Animation[] = [];
   let blinkTimer: ReturnType<typeof setTimeout> | null = null;
+  let aliveReactionTimer: ReturnType<typeof setTimeout> | null = null;
+  let reactionCount = 0;
   let disposed = false;
+
+  const isAlive = (): boolean =>
+    heroEl.classList.contains("alive") || heroEl.classList.contains("is-alive");
+
+  const prefersReducedMotion = (): boolean =>
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const keep = <T extends gsap.core.Animation>(t: T): T => {
     timelines.push(t);
@@ -152,6 +163,21 @@ export function createThinmanFrontRig(heroEl: HTMLElement, artEl: HTMLElement): 
   const idle = (): void => {
     if (!R || !parts || disposed) return;
     const { pL, pR } = parts;
+    const reduced = prefersReducedMotion();
+
+    // Blink always stays active (Sketch & Alive)
+    const blink = () => {
+      blinkTimer = setTimeout(() => {
+        if (disposed || !R?.eyes || !R.eyes.isConnected) return;
+        keep(gsap.timeline().to(R.eyes, { scaleY: 0.08, svgOrigin: PIVOTS.eyes, duration: 0.07, ease: "power1.in" }).to(R.eyes, { scaleY: 1, duration: 0.13, ease: "power1.out" }));
+        blink();
+      }, 2200 + Math.random() * 3400);
+    };
+    blink();
+
+    // Pre-dive Sketch or reduced motion: blink-only, no ambient sway or expressive reactions
+    if (!isAlive() || reduced) return;
+
     keep(
       gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: "sine.inOut" } })
         .to(R.up, { y: -2.4, scaleY: 1.012, svgOrigin: PIVOTS.hip, duration: 1.8 }, 0)
@@ -167,18 +193,40 @@ export function createThinmanFrontRig(heroEl: HTMLElement, artEl: HTMLElement): 
         .to(R.rg, { x: -3, ...w, duration: 1.5 }, "+=2.2").to(R.up, { rotation: 0.8, svgOrigin: PIVOTS.hip, ...w, duration: 1.5 }, "<").to(R.hn, { rotation: -1, svgOrigin: PIVOTS.neck, ...w, duration: 1.5 }, "<.1")
         .to(R.rg, { x: 0, ...w, duration: 1.3 }, "+=2.6").to(R.up, { rotation: 0, svgOrigin: PIVOTS.hip, ...w, duration: 1.3 }, "<").to(R.hn, { rotation: 0, svgOrigin: PIVOTS.neck, ...w, duration: 1.3 }, "<.1"),
     );
-    const blink = () => {
-      blinkTimer = setTimeout(() => {
-        if (disposed || !R?.eyes || !R.eyes.isConnected) return;
-        keep(gsap.timeline().to(R.eyes, { scaleY: 0.08, svgOrigin: PIVOTS.eyes, duration: 0.07, ease: "power1.in" }).to(R.eyes, { scaleY: 1, duration: 0.13, ease: "power1.out" }));
-        blink();
-      }, 2200 + Math.random() * 3400);
+
+    const scheduleAliveReaction = () => {
+      aliveReactionTimer = setTimeout(() => {
+        if (disposed || !isAlive() || !R?.rg?.isConnected) return;
+        const pick = reactionCount % 3;
+        reactionCount += 1;
+        const run = pick === 0 ? nod() : pick === 1 ? scratch() : wave();
+        void run.then(() => {
+          if (!disposed) scheduleAliveReaction();
+        });
+      }, 6200 + Math.random() * 3400);
     };
-    blink();
+    scheduleAliveReaction();
+  };
+
+  const scratch = (): Promise<void> => {
+    if (!R || !parts || disposed || !isAlive() || prefersReducedMotion()) return Promise.resolve();
+    const { pR } = parts;
+    const armR = R.aRo;
+    return new Promise((res) => {
+      const t = gsap.timeline({ onComplete: () => { back(armR); res(); } });
+      t.add(() => front(armR))
+        .to(R?.hn ?? null, { rotation: 5, svgOrigin: PIVOTS.neck, duration: 0.22, ease: "sine.out" })
+        .to(armR, { rotation: -148, svgOrigin: pR, duration: 0.38, ease: "back.out(1.4)" }, "<")
+        .to(armR, { rotation: -138, duration: 0.14, ease: "sine.inOut", yoyo: true, repeat: 3 })
+        .to(R?.hn ?? null, { rotation: 7, duration: 0.14, ease: "sine.inOut", yoyo: true, repeat: 3 }, "<")
+        .to(armR, { rotation: 0, duration: 0.42, ease: "power2.inOut" })
+        .to(R?.hn ?? null, { rotation: 0, duration: 0.36, ease: "sine.out" }, "<");
+      keep(t);
+    });
   };
 
   const nod = (): Promise<void> => {
-    if (!R || !parts || disposed) return Promise.resolve();
+    if (!R || !parts || disposed || !isAlive() || prefersReducedMotion()) return Promise.resolve();
     const { pL, pR } = parts;
     return new Promise((res) => {
       keep(
@@ -196,7 +244,7 @@ export function createThinmanFrontRig(heroEl: HTMLElement, artEl: HTMLElement): 
   };
 
   const wave = (): Promise<void> => {
-    if (!R || !parts || disposed) return Promise.resolve();
+    if (!R || !parts || disposed || !isAlive() || prefersReducedMotion()) return Promise.resolve();
     const { pR } = parts;
     const armR = R.aRo;
     return new Promise((res) => {
@@ -216,7 +264,7 @@ export function createThinmanFrontRig(heroEl: HTMLElement, artEl: HTMLElement): 
   };
 
   const react = (): Promise<void> => {
-    if (!R || !parts || disposed) return Promise.resolve();
+    if (!R || !parts || disposed || !isAlive() || prefersReducedMotion()) return Promise.resolve();
     const { pL, pR } = parts;
     return new Promise((res) => {
       keep(
@@ -242,11 +290,12 @@ export function createThinmanFrontRig(heroEl: HTMLElement, artEl: HTMLElement): 
     timelines.forEach((t) => t.kill());
     timelines = [];
     if (blinkTimer !== null) { clearTimeout(blinkTimer); blinkTimer = null; }
+    if (aliveReactionTimer !== null) { clearTimeout(aliveReactionTimer); aliveReactionTimer = null; }
     gsap.killTweensOf([heroEl, artEl]);
     gsap.set(artEl, { clearProps: "transform" });
     gsap.set(heroEl, { clearProps: "scaleX,scaleY,y" });
     gsap.set(heroEl, { xPercent: -50, yPercent: -100 });
   };
 
-  return { mount, turn, idle, nod, wave, react, look, kill };
+  return { mount, turn, idle, nod, scratch, wave, react, look, kill };
 }

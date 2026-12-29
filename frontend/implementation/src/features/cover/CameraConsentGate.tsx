@@ -1,9 +1,9 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { COVER_GATE_COPY } from "@/src/domain/copy/cover";
 import { parseBubbleSegments } from "@/src/features/shared";
-import type { CoverCameraStatus, GateNudge, GateState } from "./cover-machine";
+import type { CoverCameraStatus, CoverPhase, GateNudge, GateState } from "./cover-machine";
 
 export interface CameraConsentGateProps {
   readonly gateState: GateState;
@@ -11,6 +11,9 @@ export interface CameraConsentGateProps {
   readonly cameraStatus: CoverCameraStatus;
   readonly cameraError: string | null;
   readonly visible: boolean;
+  readonly phase?: CoverPhase;
+  readonly fallbackMode?: boolean;
+  readonly overrideText?: string | null;
   readonly gateRef?: RefObject<HTMLDivElement>;
   readonly onToggleCheck?: (checked: boolean) => void;
   readonly onConfirmGo?: () => void;
@@ -19,10 +22,10 @@ export interface CameraConsentGateProps {
 }
 
 /**
- * Gelembung chat tidur Momo di kiri papan:
+ * Gelembung chat tidur Momo di kiri papan (1:1 v18.4:269-439):
  * - gateState 0 (sleep): gelembung bersih menyuruh pilih mode di papan oranye (Kamera / Pointer).
- * - gateState 1 (ngigau): Momo minta persetujuan izin kamera dulu + tombol Setuju / Kembali.
- * - gateState 2 (setuju): saklar kamera di papan sebelah sudah terbuka dan berdenyut!
+ * - gateState 1 (ngigau): Momo minta persetujuan izin kamera + `#gate-checkbox` + tombol Setuju (auto-start kamera!) / Kembali.
+ * - gateState 2 (setuju): gelembung sinkron saat kamera dibuka / Momo bangun.
  */
 export function CameraConsentGate({
   gateState,
@@ -30,20 +33,39 @@ export function CameraConsentGate({
   cameraStatus,
   cameraError,
   visible,
+  phase,
+  fallbackMode = false,
+  overrideText = null,
   gateRef,
   onToggleCheck,
   onConfirmGo,
+  onStartCamera,
   onFallbackContinue,
 }: CameraConsentGateProps) {
+  const [consentChecked, setConsentChecked] = useState(false);
+  const lastMumbleRef = useRef<string>(COVER_GATE_COPY.mumbleLines[0]);
+
+  useEffect(() => {
+    if (gateState !== 1) setConsentChecked(false);
+  }, [gateState]);
+
   const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
-  const bubbleOnly = gateState === 0 && !cameraFailed;
-  const mumbleText = cameraFailed
-    ? `${cameraError ? `${cameraError} ` : ""}${COVER_GATE_COPY.cameraDeniedMumble}`
-    : gateNudge === "unchecked"
-      ? COVER_GATE_COPY.flashUnchecked
-      : gateNudge === "need-go"
-        ? COVER_GATE_COPY.flashNeedContinue
-        : COVER_GATE_COPY.mumbleLines[gateState];
+  const bubbleOnly = (gateState !== 1 || Boolean(overrideText)) && !cameraFailed;
+  const mumbleText = overrideText
+    ? overrideText
+    : cameraFailed
+      ? `${cameraError ? `${cameraError} ` : ""}${COVER_GATE_COPY.cameraDeniedMumble}`
+      : gateNudge === "unchecked"
+        ? COVER_GATE_COPY.flashUnchecked
+        : gateNudge === "need-go"
+          ? COVER_GATE_COPY.flashNeedContinue
+          : gateState === 2 && (fallbackMode || phase === "wake" || !visible)
+            ? lastMumbleRef.current
+            : COVER_GATE_COPY.mumbleLines[gateState];
+
+  if (visible && mumbleText) {
+    lastMumbleRef.current = mumbleText;
+  }
 
   return (
     <div
@@ -65,46 +87,58 @@ export function CameraConsentGate({
         )}
       </div>
 
-      {gateState === 1 && !cameraFailed ? (
-        <>
-          <div className="gate-note-collapse">
-            <div className="gate-note-collapse__inner">
-              <div className="gate-note">
-                <div className="gate-note__title">{COVER_GATE_COPY.noteTitle}</div>
-                <p>{COVER_GATE_COPY.noteBody}</p>
-              </div>
-            </div>
+      {gateState === 1 && !cameraFailed && !overrideText ? (
+        <div className="gate-body">
+          <label className="gate-check" htmlFor="gate-checkbox">
+            <input
+              type="checkbox"
+              id="gate-checkbox"
+              checked={consentChecked}
+              onChange={(e) => setConsentChecked(e.target.checked)}
+              data-testid="r83-gate-checkbox"
+            />
+            <span className="box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fffaf0" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span>{COVER_GATE_COPY.checkLabel}</span>
+          </label>
+
+          <div className="gate-actions">
+            <button
+              type="button"
+              id="gate-go"
+              className="gate-go"
+              data-nui-off="true"
+              data-testid="r83-gate-accept"
+              disabled={!consentChecked}
+              onClick={() => {
+                if (!consentChecked) return;
+                onConfirmGo?.();
+                onStartCamera?.();
+              }}
+            >
+              {COVER_GATE_COPY.goLabel}
+            </button>
+
+            <button
+              type="button"
+              className="gate-back"
+              data-nui-off="true"
+              data-testid="r83-gate-back"
+              onClick={() => onToggleCheck?.(false)}
+            >
+              {COVER_GATE_COPY.backToModeLabel}
+            </button>
           </div>
-
-          <button
-            type="button"
-            id="gate-go"
-            className="nb-btn primary gate-go"
-            data-icon="check"
-            data-nui-off="true"
-            data-testid="r83-gate-accept"
-            onClick={() => onConfirmGo?.()}
-          >
-            {COVER_GATE_COPY.goLabel}
-          </button>
-
-          <button
-            type="button"
-            className="nb-btn ghost gate-fallback"
-            data-nui-off="true"
-            data-testid="r83-gate-back"
-            onClick={() => onToggleCheck?.(false)}
-          >
-            {COVER_GATE_COPY.backToModeLabel}
-          </button>
-        </>
+        </div>
       ) : null}
 
       {cameraFailed ? (
         <button
           type="button"
-          className="nb-btn gate-fallback"
-          data-icon="pointer"
+          className="gate-go gate-fallback"
           data-nui-off="true"
           data-testid="r83-camera-fallback-btn"
           onClick={onFallbackContinue}

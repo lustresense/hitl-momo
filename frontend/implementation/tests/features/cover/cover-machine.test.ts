@@ -67,6 +67,8 @@ describe("cover-machine", () => {
     state = coverReducer(state, { type: "INTRO_NEXT" });
     expect(state.introLineIndex).toBe(3);
     state = coverReducer(state, { type: "INTRO_NEXT" });
+    expect(state.introLineIndex).toBe(4);
+    state = coverReducer(state, { type: "INTRO_NEXT" });
     expect(state.phase).toBe("ayo");
 
     state = coverReducer(state, { type: "AYO_CONFIRMED" });

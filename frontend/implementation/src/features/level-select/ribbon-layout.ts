@@ -21,9 +21,9 @@ export const NOTCH_ROOM = 14;
 export const LOCKED_LENGTH_RATIO = 0.66;
 export const UNLOCK_DELAY_MS = 750;
 export const STATUS_FLASH_MS = 2400;
-export const SPRING_REBOUND_DURATION_S = 0.9;
-export const SPRING_LOCKED_DURATION_S = 0.5;
-export const ELASTIC_PERIOD_UNLOCKED = 0.4;
+export const SPRING_REBOUND_DURATION_S = 0.85;
+export const SPRING_LOCKED_DURATION_S = 0.45;
+export const ELASTIC_PERIOD_UNLOCKED = 0.44;
 export const ELASTIC_PERIOD_LOCKED = 0.5;
 
 export interface ShelfDims {

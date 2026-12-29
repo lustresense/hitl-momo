@@ -1,7 +1,8 @@
 /**
  * Kamera Penutup r8.3 — port murni proto-html/r83/shared/end/cam.js + pemetaan world.js.
- * Menskalakan dunia agar tinggi Thinman ~21% tinggi layar (THINMAN_H = 0.21),
- * menempatkan garis tanah di ~72% tinggi layar, dan mengikuti posisi X secara halus.
+ * Menskalakan dunia agar tinggi Thinman ~13.5% tinggi layar (THINMAN_H = 0.135),
+ * menempatkan garis tanah di ~76% tinggi layar, sehingga tebing rumput & Danau Ajaib
+ * sama-sama terlihat utuh sejak frame pertama.
  */
 
 export const WORLD_WIDTH_UNITS = 490;
@@ -9,14 +10,14 @@ export const WORLD_HEIGHT_UNITS = 275.6;
 export const WORLD_Y0_UNITS = 24.7;
 
 export const END_GROUND_Y = 250;
-export const END_GROUND_AT = 0.72;
-export const END_THINMAN_HEIGHT_RATIO = 0.21;
+export const END_GROUND_AT = 0.76;
+export const END_THINMAN_HEIGHT_RATIO = 0.135;
 export const END_HERO_FALLBACK_HEIGHT_RATIO = 0.056;
 export const END_CAM_SCALE_COVER_MULT = 1.02;
 export const END_CAM_LERP = 0.12;
 export const END_CAM_STOP_EPS_PX = 0.4;
 export const END_DEFAULT_START_X = 160;
-export const END_DEFAULT_START_FRAC = 0.3;
+export const END_DEFAULT_START_FRAC = 0.34;
 
 export interface EndCameraFitInput {
   readonly viewportW: number;
@@ -60,7 +61,7 @@ export function computeEndCameraTx(
   return clamp(raw, minTx, 0);
 }
 
-/** Port `cam.fit()` (`cam.js:14-20`): pastikan Thinman ~21% tinggi layar & tanah di 72%. */
+/** Port `cam.fit()` (`cam.js:14-20`): pastikan Thinman ~13.5% tinggi layar & tanah di 76%. */
 export function computeEndCameraFit(input: EndCameraFitInput): EndCameraTransform {
   const { viewportW, viewportH, worldW, worldH, heroHeightPx = 0 } = input;
   if (viewportW <= 0 || viewportH <= 0 || worldW <= 0 || worldH <= 0) {

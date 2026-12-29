@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { useEffect } from "react";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LevelRecap } from "@/src/features/ending/ending-types";
 import { ENDING_COPY } from "@/src/domain/copy/ending";
@@ -268,30 +268,41 @@ describe("EndingScreen & BackToCoverRing (r8.3 5 fase penutup)", () => {
     expect(screen.getByTestId("r83-ending-app").getAttribute("data-phase")).toBe("akhir");
     expect(screen.getByText(ENDING_COPY.akhir.lines[0])).toBeDefined();
 
-    // Wait for finish line 0 -> line 1 -> BackToCoverRing
-    act(() => {
-      vi.advanceTimersByTime(3000);
-    });
+    // Manual advance via Lanjut -> (no auto-pass timer)
+    fireEvent.click(screen.getByTestId("r83-ending-finish-next"));
     expect(screen.getByText(ENDING_COPY.akhir.lines[1])).toBeDefined();
 
-    act(() => {
-      vi.advanceTimersByTime(400);
-    });
+    fireEvent.click(screen.getByTestId("r83-ending-finish-next"));
     const backRing = screen.getByTestId("r83-ending-back-to-cover");
     mockElementRect(backRing, { left: 300, top: 300, width: 96, height: 112 });
 
-    await act(async () => {
-      now = 100;
-      ts.push({ t: now, x: 50, y: 50, inFrame: true, pinch: true });
-      for (let i = 0; i < 42; i++) {
-        now += 50;
-        ctrl?.stepNow(now);
-      }
-      ts.push({ t: now, x: 50, y: 50, inFrame: true, pinch: false });
-      await Promise.resolve();
-    });
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    try {
+      await act(async () => {
+        now = 100;
+        ts.push({ t: now, x: 50, y: 50, inFrame: true, pinch: true });
+        for (let i = 0; i < 42; i++) {
+          now += 50;
+          ctrl?.stepNow(now);
+        }
+        ts.push({ t: now, x: 50, y: 50, inFrame: true, pinch: false });
+        await Promise.resolve();
+      });
 
-    expect(onChoose).toHaveBeenCalledTimes(1);
-    expect(onChoose).toHaveBeenCalledWith("finish");
+      expect(onChoose).toHaveBeenCalledTimes(1);
+      expect(onChoose).toHaveBeenCalledWith("finish");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

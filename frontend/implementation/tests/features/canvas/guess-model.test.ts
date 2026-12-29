@@ -89,7 +89,7 @@ describe("guess-model & HITL invariants (§9.1)", () => {
     expect(model.momoLines[0]).toContain("44%");
     expect(model.momoLines[0]).toContain("Papan luncur");
     expect(model.momoLines[0]).toContain("bangku");
-    expect(model.momoFog).toBe(0.4);
+    expect(model.momoFog).toBe(0.22);
   });
 
   it("always labels Mock provenance cleanly without the word 'Demo' (O-13)", () => {

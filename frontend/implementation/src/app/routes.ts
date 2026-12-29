@@ -63,7 +63,7 @@ export function resolveR83Route(
   if (clean === "/levels") {
     return { kind: "levels", notice: null };
   }
-  if (clean === "/ending") {
+  if (clean === "/ending" || clean === "/final") {
     return { kind: "ending" };
   }
   const levelMatch = /^\/level([123])$/.exec(clean);

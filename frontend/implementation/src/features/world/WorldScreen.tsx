@@ -8,6 +8,7 @@ import { SketchbookStageLayer } from "./SketchbookStageLayer";
 import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { WORLD_COPY, formatWorldFailReason, normalizeWorldStage } from "@/src/domain/copy/world";
 import { recordCompletedStage } from "@/src/app/level-progress";
+import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { collectScreenObstacles, padRect, resolveSafeMomoSpot } from "@/src/features/shared/momo-safe-flight";
@@ -22,8 +23,8 @@ import { GameplayHud } from "./GameplayHud";
 import { Placement } from "./Placement";
 import { PostPlaceGate, getPostPlaceBubbleSpec, type PostPlaceMode } from "./PostPlaceGate";
 import { DEFAULT_WORLD_BOUNDS } from "./placement-controller";
-import { CAMERA_WORLD_Y_PERCENT, SKY_TRANSITION_DURATIONS } from "./sky-transition";
-import { SuccessPanel } from "./SuccessPanel";
+import { SKY_TRANSITION_DURATIONS, computeSkyTransitionSpec } from "./sky-transition";
+import { SuccessPanel, type SuccessFooterState } from "./SuccessPanel";
 import { useWorldRuntime } from "./useWorldRuntime";
 import { useWorldSkip } from "./useWorldSkip";
 import { mapWorldMood, prefersReducedMotion, useIsoLayoutEffect } from "./world-ui-helpers";
@@ -71,8 +72,12 @@ function WorldScreenInner({
   });
 
   const [winLine, setWinLine] = useState("");
+  const [winFooter, setWinFooter] = useState<SuccessFooterState | null>(null);
   const [postPlaceMode, setPostPlaceMode] = useState<PostPlaceMode>("none");
+  const [isDescending, setIsDescending] = useState(false);
   const [riseBubbleHidden, setRiseBubbleHidden] = useState(false);
+  const didInitialDescentRef = useRef(false);
+  const descendCtxRef = useRef<gsap.Context | null>(null);
   const prevPhaseRef = useRef(phase);
   const cameFromRepositionRef = useRef(false);
   const risingActionRef = useRef<"createAnother" | "redraw">("createAnother");
@@ -96,8 +101,74 @@ function WorldScreenInner({
   const handleStartRising = useCallback((action: "createAnother" | "redraw" = "createAnother") => {
     risingActionRef.current = action;
     setRiseBubbleHidden(false);
+    setMomoFlapKey((k) => k + 1);
     setPostPlaceMode("rising");
   }, []);
+
+  const descendToWorld = useCallback((withSticker = false) => {
+    const root = rootRef.current;
+    const cam = cameraRef.current;
+    const near = nearRef.current;
+    if (!root || !cam) return;
+    descendCtxRef.current?.revert();
+    if (prefersReducedMotion()) {
+      gsap.set(cam, { clearProps: "transform" });
+      if (near) gsap.set(near, { opacity: 0, clearProps: "transform" });
+      setIsDescending(false);
+      return;
+    }
+    const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
+    const spec = computeSkyTransitionSpec("descend", { viewportHeight: vh, withSticker });
+    const dur = spec.camera.durationS;
+    setIsDescending(true);
+    descendCtxRef.current = gsap.context(() => {
+      gsap.fromTo(
+        cam,
+        { y: vh * 2, force3D: true },
+        {
+          y: 0,
+          duration: dur,
+          ease: spec.camera.ease,
+          force3D: true,
+          onComplete: () => {
+            setIsDescending(false);
+            gsap.set(cam, { clearProps: "transform" });
+          },
+        },
+      );
+      if (near && !spec.skipNearClouds) {
+        if (withSticker) {
+          // Continue upward cloud momentum right from StickerStage throwClouds without flashing to 0
+          gsap.set(near, { y: vh * 0.14, opacity: 0.82 });
+          gsap.to(near, { y: -vh * 1.05, duration: dur, ease: "power2.out" });
+          gsap.to(near, { opacity: 0, duration: dur * 0.72, delay: dur * 0.22, ease: "power2.in" });
+        } else {
+          gsap.set(near, { y: vh * 0.95, opacity: 0 });
+          gsap.to(near, { y: -vh * 0.95, duration: dur, ease: "power1.inOut" });
+          gsap.to(near, {
+            keyframes: [
+              { opacity: 0.78, duration: dur * 0.22 },
+              { opacity: 0.78, duration: dur * 0.5 },
+              { opacity: 0, duration: dur * 0.28 },
+            ],
+          });
+        }
+      }
+    }, root);
+  }, []);
+
+  useEffect(() => () => {
+    descendCtxRef.current?.revert();
+    descendCtxRef.current = null;
+  }, []);
+
+  useIsoLayoutEffect(() => {
+    if (didInitialDescentRef.current) return;
+    didInitialDescentRef.current = true;
+    if (phase === "falling") {
+      descendToWorld(true);
+    }
+  }, [phase, descendToWorld]);
   const handleRiseComplete = useCallback(() => {
     if (risingActionRef.current === "redraw") runtime.redraw();
     else runtime.createAnother();
@@ -141,16 +212,20 @@ function WorldScreenInner({
     }
     const dur = SKY_TRANSITION_DURATIONS.nextRiseS;
     const vh = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
+    if (prefersReducedMotion()) {
+      const hideId = window.setTimeout(() => setRiseBubbleHidden(true), 120);
+      return () => { window.clearTimeout(hideId); };
+    }
     const ctx = gsap.context(() => {
-      gsap.fromTo(cam, { y: 0, force3D: true }, { y: vh * 2, duration: dur, ease: "power2.inOut", force3D: true });
+      gsap.fromTo(cam, { y: 0, force3D: true }, { y: vh * 2, duration: dur, ease: "power3.inOut", force3D: true });
       if (near) {
-        gsap.set(near, { y: -vh * 1.05, opacity: 0 });
-        gsap.to(near, { y: vh * 1.08, duration: dur, ease: "power2.inOut" });
+        gsap.set(near, { y: -vh * 1.1, opacity: 0 });
+        gsap.to(near, { y: vh * 1.1, duration: dur, ease: "power2.inOut" });
         gsap.to(near, {
           keyframes: [
-            { opacity: 1, duration: dur * 0.14 },
-            { opacity: 1, duration: dur * 0.66 },
-            { opacity: 0, duration: dur * 0.2 },
+            { opacity: 0.9, duration: dur * 0.22, ease: "power2.out" },
+            { opacity: 0.85, duration: dur * 0.5, ease: "none" },
+            { opacity: 0, duration: dur * 0.28, ease: "power2.in" },
           ],
         });
       }
@@ -397,7 +472,7 @@ function WorldScreenInner({
     >
       <div
         ref={cameraRef}
-        className={isRising ? "intro-camera r83-world-camera is-rising" : "intro-camera r83-world-camera"}
+        className={isRising ? "intro-camera r83-world-camera is-rising" : isDescending ? "intro-camera r83-world-camera is-descending" : "intro-camera r83-world-camera"}
         data-testid="r83-world-camera"
       >
         <div className="cam-screen sky-top" />
@@ -431,7 +506,7 @@ function WorldScreenInner({
         </div>
       </div>
 
-      <div ref={nearRef} className={isRising ? "intro-near on" : "intro-near"} data-testid="r83-world-near-clouds" aria-hidden="true">
+      <div ref={nearRef} className={isRising || isDescending ? "intro-near on" : "intro-near"} data-testid="r83-world-near-clouds" aria-hidden="true">
         <CloudBand layer="near" />
       </div>
 
@@ -460,6 +535,7 @@ function WorldScreenInner({
           bubbleRef={bubbleRef}
           onWin={() => { recordCompletedStage(level.stage); onWon?.(); }}
           onLineChange={setWinLine}
+          onFooterStateChange={setWinFooter}
           onContinue={runtime.finishWin}
         />
       ) : null}
@@ -473,7 +549,9 @@ function WorldScreenInner({
       <MomoStage
         ref={momoRef}
         at={phase === "falling" ? "side" : "corner"}
-        expression={bubble.mood}
+        expression={stage === 3 && runtime.outcome !== "success" ? "Khawatir" : bubble.mood}
+        fog={level.stage === 2 ? 0.22 : 0}
+        className={stage === 3 ? "s2-momo--under-smoke" : undefined}
         flapKey={momoFlapKey}
         pointKey={momoPointKey}
         pointSide={momoPointSide}
@@ -486,12 +564,29 @@ function WorldScreenInner({
         visible={!riseBubbleHidden}
         anchor={bubble.anchor}
         momoRef={momoRef}
+        className={[
+          stage === 3 ? "is-smoked" : "",
+          runtime.outcome === "success" && winFooter && !winFooter.isFinalStep ? "is-clickable-step" : "",
+        ].filter(Boolean).join(" ") || undefined}
+        onClick={
+          runtime.outcome === "success" && winFooter && !winFooter.isFinalStep
+            ? winFooter.onNext
+            : undefined
+        }
         extra={
           runtime.outcome === "fail" && !isRising ? (
             <FailPanel
               onRetry={runtime.retry}
               onReposition={handleReposition}
               onRedraw={() => handleStartRising("redraw")}
+            />
+          ) : runtime.outcome === "success" && winFooter ? (
+            <BubbleDialogueFooter
+              stepIndex={winFooter.stepIndex}
+              totalSteps={winFooter.totalSteps}
+              isFinalStep={winFooter.isFinalStep}
+              onNext={winFooter.onNext}
+              testId="r83-win-next"
             />
           ) : undefined
         }

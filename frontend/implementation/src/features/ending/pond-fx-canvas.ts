@@ -54,6 +54,10 @@ export interface PondFxCanvasHandle {
   destroy(): void;
 }
 
+export const PROTO_POND_FRAC_X = 0.76;
+export const PROTO_POND_FRAC_Y = 0.752;
+export const LAKE_IMAGE_TOP_OFFSET = 0.1;
+
 /**
  * Canvas 2D FX engine for Ending Danau:
  * gravity water droplets, concentric ripples, underwater bubbles,
@@ -94,6 +98,9 @@ export function createPondFxCanvas(params: {
     }
   };
   resize();
+  if (typeof window !== "undefined") {
+    window.addEventListener("resize", resize);
+  }
 
   const spawnBeamMote = (prewarm = false): Mote => {
     const w = fxCanvas.width;
@@ -383,6 +390,9 @@ export function createPondFxCanvas(params: {
       }
     },
     destroy() {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("resize", resize);
+      }
       fxCanvas.remove();
     },
   };

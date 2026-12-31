@@ -14,8 +14,10 @@ import type { DrawingSurface } from "@/src/input";
 import { consumeFreshUnlock, DEV_LEVEL_ROUTE_BYPASS, isLevelUnlocked, resetLevelProgress } from "../level-progress";
 import {
   deriveR83CanvasPhase, deriveR83WorldPhase, getLevelById, listCompletedStages,
-  normalizeR83Pathname, readBrowserPathname, resolveR83Route, safeExitFlowToLevelEntry, type R83Route,
+  coverControlModeForPath, coverPathForControlMode, normalizeR83Pathname, readBrowserPathname,
+  resolveR83Route, safeExitFlowToLevelEntry, type R83Route,
 } from "../routes";
+import { readSavedControlMode, writeSavedControlMode, type ControlMode } from "@/src/features/shared/control-mode";
 import { useClassroomSession } from "./useClassroomSession";
 import { recapFromFlow, useLevelSession } from "./useLevelSession";
 import { useCameraLifecycle } from "./useCameraLifecycle";
@@ -108,6 +110,14 @@ export function useAppState() {
     () => resolveR83Route(pathname, DEV_LEVEL_ROUTE_BYPASS ? () => true : isLevelUnlocked),
     [pathname],
   );
+  const pathControlMode = coverControlModeForPath(pathname);
+  const [savedControlMode, setSavedControlMode] = useState<ControlMode>(() => readSavedControlMode() ?? "pointer");
+  useEffect(() => {
+    if (!pathControlMode) return;
+    setSavedControlMode(pathControlMode);
+    writeSavedControlMode(pathControlMode);
+  }, [pathControlMode]);
+  const controlMode: ControlMode = pathControlMode ?? (route.kind === "cover" ? "pointer" : savedControlMode);
 
   useEffect(() => {
     if (route.kind !== "cover" && route.kind !== "load") setRulerConfirmed(false);
@@ -176,12 +186,20 @@ export function useAppState() {
   useEffect(() => {
     if (route.kind !== "cover") return;
     const camEngaged = camera.cameraActive || camera.cameraState.status === "requesting" || camera.cameraState.status === "live";
-    if (camEngaged && pathname === "/onboarding") {
+    if (camEngaged && (pathname === "/onboarding" || pathname === "/onboarding/point")) {
       navigateTo("/onboarding/cam", true);
-    } else if (!camEngaged && pathname === "/onboarding/cam" && camera.cameraState.status === "idle") {
-      navigateTo("/onboarding", true);
     }
   }, [route.kind, camera.cameraActive, camera.cameraState.status, pathname, navigateTo]);
+  const handleCoverControlMode = useCallback(
+    (mode: ControlMode) => {
+      writeSavedControlMode(mode);
+      setSavedControlMode(mode);
+      const target = coverPathForControlMode(mode);
+      if (normalizeR83Pathname(window.location.pathname) !== target) navigateTo(target);
+    },
+    [navigateTo],
+  );
+  const handleCoverBackToChoose = useCallback(() => navigateTo("/onboarding"), [navigateTo]);
   const handleRulerConfirm = useCallback((studentNumber: number) => {
     selectedNumberRef.current = studentNumber;
     setRulerConfirmed(true);
@@ -303,7 +321,9 @@ export function useAppState() {
   const recaps: LevelRecap[] = session.getRecaps();
 
   return {
-    route, characterDisplayName, classroom,
+    route, controlMode, coverRouteMode: pathControlMode,
+    handleCoverControlMode, handleCoverBackToChoose,
+    characterDisplayName, classroom,
     joinStatus: deriveJoinStatus(classroom.isJoined, classroom.joinToken, classroom.error),
     rulerConfirmed, camera, studentName, fromName, completedStages, freshUnlockStage,
     hasFinishedAll, routeNotice, introPlaying,

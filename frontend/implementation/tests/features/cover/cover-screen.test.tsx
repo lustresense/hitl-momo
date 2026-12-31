@@ -17,6 +17,7 @@ import {
   formatCoverIntroLine0,
 } from "@/src/domain/copy/cover";
 import { NuiProvider, useNui, type NuiController } from "@/src/nui";
+import { ControlModeProvider } from "@/src/features/shared";
 import { useEffect } from "react";
 
 function NuiProbe({ onReady }: { onReady: (c: NuiController) => void }) {
@@ -338,6 +339,10 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(coverCamCss).toContain(".camera-select-wrap::after");
     expect(coverCss).toContain('[data-ui="style-2"] #bubble .speaker, [data-ui="style-2"] #gate .speaker { display: none !important; }');
     expect(coverCss).toContain("clamp(18px, var(--tail-y, 22px), 46px)");
+    // Cam mode keeps full cover scenery during launch/wake; dissolves only at intro focus.
+    expect(coverCss).not.toContain('#stage.is-cam-mode[data-phase="launch"] .cover-scenery-backdrop');
+    expect(coverCss).not.toContain('#stage.is-cam-mode[data-phase="launch"] .cover-sticker-stage');
+    expect(coverCss).toContain('#stage.is-cam-mode.is-intro-focus .cover-sticker-stage');
     expect(paperCss).toContain("[data-ui=\"style-2\"][data-variant=\"cover\"]::after {\n  z-index: -1;\n}");
     expect(paperCss).toContain('[data-ui="style-2"] #book::before');
     expect(paperCss).toContain("order: 3 !important;");
@@ -393,6 +398,81 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(stage.getAttribute("data-machine-phase")).toBe("wake");
   });
 
+  it("cam mode: live camera wake shows no wake bubble, and camera failure offers Pointer fallback outside the bubble", async () => {
+    const streamDeferred = Promise.withResolvers<MediaStream>();
+    const pendingGum = vi.fn(() => {
+      return streamDeferred.promise;
+    });
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia: pendingGum },
+    });
+
+    const view = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="gate" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    // `/onboarding/cam` gate keeps the consent gate (checkbox / Setuju / Kembali) and has no chooser picker.
+    expect(screen.getByTestId("r83-gate-checkbox")).toBeDefined();
+    expect(screen.getByTestId("r83-gate-accept")).toBeDefined();
+    expect(screen.getByTestId("r83-gate-back")).toBeDefined();
+    expect(screen.queryByTestId("r83-camera-fallback-btn")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("r83-gate-checkbox"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("r83-gate-accept"));
+    });
+    expect(pendingGum).toHaveBeenCalledTimes(1);
+    expect(view.container.querySelector("#stage")?.getAttribute("data-machine-phase")).toBe("camera-on");
+    expect(view.container.querySelector(".gate-fallback")).toBeNull();
+
+    const fakeTrack = { stop: vi.fn(), kind: "video", readyState: "live" } as unknown as MediaStreamTrack;
+    const fakeStream = { getTracks: () => [fakeTrack], getVideoTracks: () => [fakeTrack] } as unknown as MediaStream;
+    await act(async () => {
+      streamDeferred.resolve(fakeStream);
+      await Promise.resolve();
+    });
+    expect(view.container.querySelector("#stage")?.getAttribute("data-phase")).toBe("launch");
+    const gate = view.container.querySelector("#gate") as HTMLElement;
+    expect(gate.classList.contains("show")).toBe(false);
+    expect(screen.getByTestId("r83-gate-mumble").textContent).not.toBe(
+      COVER_GATE_COPY.wakeKagetCamera.replaceAll("**", ""),
+    );
+    expect(view.container.querySelector(".gate-fallback")).toBeNull();
+    expect(screen.queryByTestId("r83-camera-fallback-btn")).toBeNull();
+    cleanup();
+
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: {
+        getUserMedia: vi
+          .fn()
+          .mockRejectedValue(Object.assign(new Error("Permission denied"), { name: "NotAllowedError" })),
+      },
+    });
+    const denied = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="gate" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    fireEvent.click(screen.getByTestId("r83-gate-checkbox"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("r83-gate-accept"));
+    });
+    expect(denied.container.querySelector("#stage")?.getAttribute("data-machine-phase")).toBe("camera-on");
+    const fallback = screen.getByTestId("r83-camera-fallback-btn");
+    expect(fallback.classList.contains("gate-fallback")).toBe(true);
+    expect(fallback.textContent).toBe(COVER_GATE_COPY.cameraFallbackButton);
+    fireEvent.click(fallback);
+    expect(denied.container.querySelector("#stage")?.getAttribute("data-machine-phase")).toBe("wake");
+    expect(screen.getByTestId("r83-gate-mumble").textContent).toBe(
+      COVER_GATE_COPY.wakeKagetPointer.replaceAll("**", ""),
+    );
+    expect(denied.container.querySelector(".gate-fallback")).toBeNull();
+    expect(screen.queryByTestId("r83-camera-fallback-btn")).toBeNull();
+  });
+
   it("shows #skipbar only when devTools=true and skips one sandbox step per press", () => {
     const onCompleteProd = vi.fn();
     render(<CoverScreen hasJoinToken={false} initialPhase="intro" devTools={false} onComplete={onCompleteProd} />);
@@ -428,5 +508,167 @@ describe("CoverScreen & r8.3 cover parity", () => {
     expect(phases.at(-1)).toBe("handoff");
     expect(onCompleteDev).toHaveBeenCalledTimes(1);
     expect(onCompleteDev).toHaveBeenCalledWith({ studentName: "Teman", needsRuler: false, demoName: true });
+  });
+
+  it("renders gesture UI on /onboarding/cam and keeps the web UI on /onboarding/point", () => {
+    const camGate = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="gate" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    expect(camGate.container.querySelector("#stage")?.classList.contains("is-cam-mode")).toBe(true);
+    cleanup();
+
+    const camIntro = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="intro" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    expect(camIntro.container.querySelector("#stage")?.classList.contains("is-cam-mode")).toBe(true);
+    expect(screen.getByTestId("r83-intro-next-ring")).toBeDefined();
+    expect(camIntro.container.querySelector("#intro-next-btn")).toBeNull();
+    const camIntroDots = camIntro.container.querySelector(".intro-dots");
+    expect(camIntroDots).not.toBeNull();
+    expect(camIntroDots!.querySelectorAll("i")).toHaveLength(5);
+    expect(camIntroDots!.querySelectorAll("i")[0]!.classList.contains("is-on")).toBe(true);
+    expect(camIntroDots!.querySelectorAll("i")[1]!.classList.contains("is-on")).toBe(false);
+    const bubble = screen.getByTestId("r83-cover-bubble");
+    const textBefore = bubble.textContent;
+    fireEvent.click(bubble);
+    expect(bubble.textContent).toBe(textBefore);
+    cleanup();
+
+    const camAyo = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="ayo" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    expect(screen.getByTestId("r83-ayo-ring")).toBeDefined();
+    expect(camAyo.container.querySelector(".ayo-ring-btn")).toBeNull();
+    cleanup();
+
+    const pointerIntro = render(
+      <CoverScreen
+        hasJoinToken={false}
+        routeMode="pointer"
+        initialPhase="intro"
+        initialFallbackMode={true}
+        onComplete={vi.fn()}
+      />,
+    );
+    expect(pointerIntro.container.querySelector("#stage")?.classList.contains("is-cam-mode")).toBe(false);
+    expect(pointerIntro.container.querySelector("#intro-next-btn")).not.toBeNull();
+    expect(pointerIntro.container.querySelector(".intro-dots")).not.toBeNull();
+    cleanup();
+
+    const pointerAyo = render(
+      <CoverScreen
+        hasJoinToken={false}
+        routeMode="pointer"
+        initialPhase="ayo"
+        initialFallbackMode={true}
+        onComplete={vi.fn()}
+      />,
+    );
+    expect(pointerAyo.container.querySelector(".ayo-ring-btn")).not.toBeNull();
+  });
+
+  it("cam mode: keeps full cover scenery/stickers during launch (no wake bubble) and dissolves at intro focus", () => {
+    const view = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="wake" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    const stage = view.container.querySelector("#stage") as HTMLElement;
+    expect(stage.getAttribute("data-phase")).toBe("launch");
+    expect(stage.classList.contains("is-cam-mode")).toBe(true);
+    expect(stage.classList.contains("is-intro-focus")).toBe(false);
+    expect(view.container.querySelector(".cover-scenery-backdrop")).not.toBeNull();
+    const stickers = view.container.querySelector(".cover-sticker-stage") as HTMLElement;
+    expect(stickers).not.toBeNull();
+    expect(stickers.classList.contains("is-hidden")).toBe(false);
+    const gate = view.container.querySelector("#gate") as HTMLElement;
+    expect(gate.classList.contains("show")).toBe(false);
+    expect(screen.queryByTestId("r83-gate-mumble")?.textContent ?? "").not.toContain(
+      COVER_GATE_COPY.wakeKagetCamera.replaceAll("**", "").slice(0, 12),
+    );
+    cleanup();
+
+    const intro = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="intro" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    const introStage = intro.container.querySelector("#stage") as HTMLElement;
+    expect(introStage.classList.contains("is-cam-mode")).toBe(true);
+    expect(introStage.classList.contains("is-intro-focus")).toBe(true);
+    expect(intro.container.querySelector(".cover-scenery-backdrop")).not.toBeNull();
+  });
+
+  it("pointer mode: camera card renders as a plain orange block without web controls", () => {
+    const pointer = render(
+      <CoverScreen
+        hasJoinToken={false}
+        routeMode="pointer"
+        initialPhase="wake"
+        initialFallbackMode={true}
+        onComplete={vi.fn()}
+      />,
+    );
+    const card = screen.getByTestId("r83-camera-card");
+    expect(card.classList.contains("is-plain-orange")).toBe(true);
+    expect(card.children.length).toBe(0);
+    expect(card.querySelector("select")).toBeNull();
+    expect(card.querySelector(".toggle-row")).toBeNull();
+    expect(card.querySelector(".camera-select-wrap")).toBeNull();
+    expect(card.querySelector("#cam-action")).toBeNull();
+    expect(screen.queryByTestId("r83-camera-toggle")).toBeNull();
+    expect(screen.queryByTestId("r83-gate-go")).toBeNull();
+    expect(card.style.left).not.toBe("");
+    expect(card.style.top).not.toBe("");
+    cleanup();
+
+    const cam = render(
+      <ControlModeProvider mode="cam">
+        <CoverScreen hasJoinToken={false} routeMode="cam" initialPhase="gate" onComplete={vi.fn()} />
+      </ControlModeProvider>,
+    );
+    expect(screen.getByTestId("r83-camera-toggle")).toBeDefined();
+    expect(screen.getByTestId("r83-camera-card").classList.contains("is-plain-orange")).toBe(false);
+  });
+
+  it("positions the camera card on a direct /onboarding/point mount exactly like clicking Pointer", () => {
+    render(<CoverScreen hasJoinToken={false} onComplete={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("r83-camera-fallback-btn"));
+    const clickCam = screen.getByTestId("r83-camera-card");
+    const clickStyle = {
+      left: clickCam.style.left,
+      top: clickCam.style.top,
+      width: clickCam.style.width,
+      height: clickCam.style.height,
+    };
+    expect(clickStyle.left).not.toBe("");
+    cleanup();
+
+    render(
+      <CoverScreen
+        hasJoinToken={false}
+        routeMode="pointer"
+        initialPhase="wake"
+        initialFallbackMode={true}
+        onComplete={vi.fn()}
+      />,
+    );
+    const directCam = screen.getByTestId("r83-camera-card");
+    expect(directCam.style.left).not.toBe("");
+    expect(directCam.style.top).not.toBe("");
+    expect(directCam.style.left).not.toBe("0px");
+    expect(directCam.style.top).not.toBe("0px");
+    expect({
+      left: directCam.style.left,
+      top: directCam.style.top,
+      width: directCam.style.width,
+      height: directCam.style.height,
+    }).toEqual(clickStyle);
   });
 });

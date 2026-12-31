@@ -181,7 +181,14 @@ export class NuiController {
     this.domTargets.add(rec);
     syncTargetDom(rec);
     return {
-      reset: () => { handle.reset(); el.classList.remove("nui-fired", "is-confirmed"); rec.prevP = -1; syncTargetDom(rec); },
+      reset: () => {
+        handle.reset();
+        el.classList.remove("nui-fired", "is-confirmed");
+        if (rec.firedTimer) { clearTimeout(rec.firedTimer); rec.firedTimer = null; }
+        rec.prevP = -1;
+        rec.prevFiredAt = 0;
+        syncTargetDom(rec);
+      },
       remove: () => {
         this.domTargets.delete(rec); handle.remove();
         if (rec.firedTimer) clearTimeout(rec.firedTimer);

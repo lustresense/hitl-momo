@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "@/src/domain/levels";
 import { LOCKED_LEVEL_NOTICE, expectedLevelPath, resolveAppRoute } from "@/src/app/route-guard";
+import { coverControlModeForPath, resolveR83Route } from "@/src/app/routes";
 
 describe("resolveAppRoute", () => {
   it("opens Bab 1 for a direct /level1 load", () => {
@@ -32,6 +33,17 @@ describe("resolveAppRoute", () => {
 
   it("maps direct camera cover route", () => {
     expect(resolveAppRoute("/onboarding/cam")).toEqual({ kind: "camera" });
+  });
+});
+
+describe("cover control-mode routes", () => {
+  it("resolves the direct pointer cover route to the cover screen", () => {
+    expect(resolveR83Route("/onboarding/point")).toEqual({ kind: "cover" });
+  });
+
+  it("maps each cover path to its control mode", () => {
+    expect(coverControlModeForPath("/onboarding/cam")).toBe("cam");
+    expect(coverControlModeForPath("/onboarding/point")).toBe("pointer");
   });
 });
 

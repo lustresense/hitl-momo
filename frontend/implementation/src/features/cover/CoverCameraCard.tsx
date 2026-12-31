@@ -24,6 +24,8 @@ export interface CoverCameraCardProps {
   readonly fallbackMode?: boolean;
   readonly devTools?: boolean;
   readonly showModePicker?: boolean;
+  /** Mode pointer/web: kartu oranye polos tanpa kontrol web (toggle, select, video). */
+  readonly plainOrange?: boolean;
   readonly stream?: MediaStream | null;
   readonly devices?: readonly CoverCameraDevice[];
   readonly selectedDeviceId?: string;
@@ -51,6 +53,7 @@ export function CoverCameraCard({
   fallbackMode = false,
   devTools = false,
   showModePicker = false,
+  plainOrange = false,
   stream = null,
   devices = [],
   selectedDeviceId = "",
@@ -109,6 +112,40 @@ export function CoverCameraCard({
         {cameraSlot}
         {optionalNui && (pipMode || (nuiActive && !morphing)) ? <PipHand /> : null}
       </div>
+    );
+  }
+
+  if (plainOrange) {
+    return (
+      <>
+        <div
+          ref={cardRef}
+          id="camera"
+          className={[
+            "camera-widget-card",
+            "toggle-card",
+            "is-plain-orange",
+            locked ? "locked" : "",
+            isOn ? "on" : "",
+            morphing ? "morphing" : "",
+            pipMode ? "pip" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          data-testid="r83-camera-card"
+          aria-label={COVER_GATE_COPY.cameraCardAriaLabel}
+          data-nui-off="true"
+        />
+        <div
+          id="cam-nudge"
+          className={showNudge ? "show" : undefined}
+          role="status"
+          aria-live="polite"
+          data-testid="r83-cam-nudge"
+        >
+          {COVER_GATE_COPY.cameraOffNudge}
+        </div>
+      </>
     );
   }
 

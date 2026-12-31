@@ -9,7 +9,7 @@ import { LevelSelectScreen } from "@/src/features/level-select";
 import { CanvasScreen } from "@/src/features/canvas";
 import { WorldIntroOverlay, WorldScreen } from "@/src/features/world";
 import { EndingScreen } from "@/src/features/ending";
-import { HandReacquireAlertProvider, PaperOverlay } from "@/src/features/shared";
+import { ControlModeProvider, HandReacquireAlertProvider, PaperOverlay } from "@/src/features/shared";
 import { SkipBar, SkipButtonVisibilityContext } from "@/src/features/shared/SkipBar";
 import { useSkipButtonVisible } from "@/src/config/skip-button";
 import { DreamLoader } from "@/src/components/onboarding/DreamLoader";
@@ -100,6 +100,7 @@ function R83ActiveView() {
     : null;
 
   return (
+    <ControlModeProvider mode={s.controlMode}>
     <HandReacquireAlertProvider enabled={isPostCover && s.camera.cameraActive}>
       <PaperOverlay showGrain={!isLoadRoute} />
       <CameraDock
@@ -139,10 +140,17 @@ function R83ActiveView() {
         </div>
       ) : null}
 
-      {showCover && (coverPhase === "book-curl" || coverPhase === "handoff") ? (
-        <div style={{ position: "fixed", inset: 0, zIndex: 1 }}>
+      {route.kind === "levels" || (showCover && (coverPhase === "book-curl" || coverPhase === "handoff")) ? (
+        <div
+          style={
+            route.kind === "levels"
+              ? undefined
+              : { position: "fixed", inset: 0, zIndex: 1 }
+          }
+        >
           <LevelSelectScreen
-            entryHold={true}
+            entryHold={route.kind !== "levels"}
+            enterFromRight={route.kind === "levels" && levelsFromCover}
             levels={LEVELS}
             completedStages={s.completedStages}
             freshUnlockStage={s.freshUnlockStage}
@@ -165,6 +173,11 @@ function R83ActiveView() {
           <CoverScreen
             hasJoinToken={Boolean(s.classroom.joinToken)}
             initialStudentName={s.studentName || undefined}
+            routeMode={s.coverRouteMode}
+            initialPhase={s.coverRouteMode === "cam" ? "gate" : s.coverRouteMode === "pointer" ? "wake" : undefined}
+            initialFallbackMode={s.coverRouteMode === "pointer"}
+            onSelectControlMode={s.handleCoverControlMode}
+            onBackToChoose={s.handleCoverBackToChoose}
             cameraState={coverCameraState}
             nuiWarming={nuiWarming}
             onCameraToggle={s.camera.onCameraToggle}
@@ -186,28 +199,14 @@ function R83ActiveView() {
       ) : null}
 
       {route.kind === "levels" ? (
-        <>
-          <LevelSelectScreen
-            entryHold={false}
-            enterFromRight={levelsFromCover}
-            levels={LEVELS}
-            completedStages={s.completedStages}
-            freshUnlockStage={s.freshUnlockStage}
-            studentName={s.studentName || undefined}
-            finished={s.hasFinishedAll}
-            isLevelUnlocked={isLevelUnlocked}
-            onSelectLevel={s.handleSelectLevel}
-            onOpenTutorial={s.handleOpenTutorial}
-          />
-          <SkipBar
-            visible={dev}
-            label="Pilih level"
-            onSkip={() => {
-              const next = LEVELS.find((l) => !s.completedStages.has(l.stage)) ?? LEVELS[0];
-              if (next) s.handleSelectLevel(next);
-            }}
-          />
-        </>
+        <SkipBar
+          visible={dev}
+          label="Pilih level"
+          onSkip={() => {
+            const next = LEVELS.find((l) => !s.completedStages.has(l.stage)) ?? LEVELS[0];
+            if (next) s.handleSelectLevel(next);
+          }}
+        />
       ) : null}
 
       {route.kind === "canvas" && s.activeLevel && s.snapshot ? (
@@ -257,9 +256,9 @@ function R83ActiveView() {
         <EndingScreen recaps={s.recaps} studentName={s.studentName || undefined} devTools={dev} onChoose={s.handleEndingChoose} />
       ) : null}
     </HandReacquireAlertProvider>
+    </ControlModeProvider>
   );
 }
-
 export type InitialShellVariant = "sky" | "page";
 
 export interface SketchbookShellProps {

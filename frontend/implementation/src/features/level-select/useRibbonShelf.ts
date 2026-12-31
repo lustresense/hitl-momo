@@ -19,6 +19,13 @@ import { applyBookCurl, prefersReducedMotion, playTick, useIsoLayoutEffect, useR
 
 const viewportSize = () => (typeof window === "undefined" ? { w: 1280, h: 720 } : { w: window.innerWidth, h: window.innerHeight });
 
+export const MOMO_GUIDE_SCALE = 0.58;
+export const MOMO_FOLLOW_SCALE = 0.58;
+/** Posisi awal Momo saat layar Pilih Level pertama kali muncul: tengah layar sebagai pemandu, bukan pojok. */
+export function initialGuideMomoPose(vw: number, vh: number): { x: number; y: number; s: number; r: number } {
+  return { x: vw * 0.5, y: Math.min(vh * 0.6, vh - 244), s: MOMO_GUIDE_SCALE, r: 0 };
+}
+
 export interface ResolvedRibbonSlot {
   readonly level: LevelDefinition;
   readonly state: RibbonVisualState;
@@ -52,6 +59,8 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   const [statusMessage, setStatusMessage] = useState("");
   const [bubbleOverride, setBubbleOverride] = useState<string | null>(null);
   const [bubbleVisible, setBubbleVisible] = useState(!entryHold && !enterFromRight);
+  const [guideDone, setGuideDone] = useState(false);
+  const guideStartedRef = useRef(false);
   const [momoExpression, setMomoExpression] = useState<MomoExpression>("Senang");
 
   const refsByStage = useRef(new Map<number, RibbonDomRefs>());
@@ -69,10 +78,11 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   const momoMoodTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const momoWaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const momoFlyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const guideSettleTimerRef = useRef<number | null>(null);
   const litStageRef = useRef<number | null>(null);
   const lastMomoSideRef = useRef<BubbleSide>("left");
   const momoPlacedRef = useRef(false);
-  const enteredFromRightDoneRef = useRef(!enterFromRight);
+  const enteredFromRightDoneRef = useRef(false);
   const dragModeRef = useRef<"none" | "nui" | "dom">("none");
   const [momoBubbleSide, setMomoBubbleSide] = useState<BubbleSide | undefined>(undefined);
   const [momoPointKey, setMomoPointKey] = useState(0);
@@ -96,8 +106,17 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   const slotMetas = useMemo<RibbonSlotMeta[]>(() => resolvedSlots.map((s) => ({ stage: s.level.stage, locked: s.locked, restLength: s.restLength })), [resolvedSlots]);
   const allDone = resolvedSlots.length > 0 && resolvedSlots.every((s) => s.state === "done");
   const nextStage = resolvedSlots.find((s) => s.isNext)?.level.stage ?? null;
-  const defaultBubbleText = useMemo(() => formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentName }), [freshStage, allDone, nextStage, studentName]);
-  const bubbleText = bubbleOverride ?? defaultBubbleText;
+  const defaultBubbleText = useMemo(
+    () => formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentName, totalLevels: levels.length }),
+    [freshStage, allDone, nextStage, studentName, levels.length],
+  );
+  const restingBubbleText = useMemo(() => {
+    if (freshStage) return `Level ${freshStage} sudah kebuka! Tarik pitanya ke bawah, ya!`;
+    if (allDone) return LEVEL_SELECT_COPY.momoAllDone;
+    const target = nextStage ?? levels[0]?.stage ?? 1;
+    return `Mau buka **Level ${target}**? Tarik pitanya ke bawah!`;
+  }, [freshStage, allDone, nextStage, levels]);
+  const bubbleText = bubbleOverride ?? (guideDone ? restingBubbleText : defaultBubbleText);
 
   const scheduleFeedback = useCallback((patch: {
     status?: string;
@@ -170,80 +189,89 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     entryHold, freshStage, revealed, statusMessage, paintRibbon, hideBubble, onLaunchMomo: handleLaunchMomo, onSelectLevel,
   });
 
-  const flyBesideStage = useCallback((stage: number, immediate = false) => {
-    if (typeof window === "undefined") return;
-    if (momoFlyTimer.current) { clearTimeout(momoFlyTimer.current); momoFlyTimer.current = null; }
-    const run = () => {
-      const btn = refsByStage.current.get(stage)?.btn;
-      if (!btn || dragModeRef.current !== "none") return;
-      const r = btn.getBoundingClientRect();
-      if (r.width <= 0) return;
-      const vw = window.innerWidth || 1280;
-      const vh = window.innerHeight || 720;
-      const onRightHalf = r.left + r.width / 2 > vw * 0.56;
-      const desiredSide: "left" | "right" = onRightHalf ? "right" : "left";
-      const spot = resolveSafeMomoSpot({
+  const clearGuideSettleTimer = useCallback(() => {
+    clearTimeout(guideSettleTimerRef.current ?? undefined);
+    guideSettleTimerRef.current = null;
+  }, []);
+  const runGuideChoreography = useCallback(() => {
+    if (typeof window === "undefined" || entryHold || pullCtrl.getState().launching) return;
+    if (guideStartedRef.current) return;
+    guideStartedRef.current = true;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    const targetStage = nextStage ?? levels[0]?.stage ?? 1;
+    const start = initialGuideMomoPose(vw, vh);
+    const guideSpot = {
+      x: Math.round(start.x),
+      y: Math.round(start.y),
+      s: start.s,
+      bubbleSide: "left" as BubbleSide,
+      pointSide: "right" as const,
+    };
+    rootRef.current?.setAttribute("data-momo-mode", "guide");
+    rootRef.current?.setAttribute("data-momo-stage", String(targetStage));
+    const finishToLeft = () => {
+      guideSettleTimerRef.current = null;
+      if (pullCtrl.getState().launching) return;
+      const base = momoRef.current?.base() ?? { w: 176, h: 261 };
+      const rest = resolveSafeMomoSpot({
         vp: { w: vw, h: vh },
-        momoBase: momoRef.current?.base() ?? { w: 176, h: 261 },
-        bubbleSize: { w: 260, h: 92 },
+        momoBase: base,
+        bubbleSize: { w: 260, h: 100 },
         desired: {
-          x: desiredSide === "left" ? Math.max(80, vw * 0.09) : Math.min(vw - 80, vw * 0.91),
-          y: Math.max(116, vh * 0.24),
-          scale: 0.56,
-          preferredBubbleSide: desiredSide === "left" ? "left" : "right",
+          x: Math.max(84, vw * 0.09),
+          y: Math.max(120, vh * 0.24),
+          scale: MOMO_FOLLOW_SCALE,
+          preferredBubbleSide: "left",
         },
-        focusPoint: { x: r.left + r.width / 2, y: r.top + r.height * 0.35 },
         obstacles: collectScreenObstacles(),
       });
-      const curPose = momoRef.current?.pose();
-      const firstPlace = !momoPlacedRef.current;
-      const dist = curPose ? Math.hypot(spot.x - curPose.x, spot.y - curPose.y) : Infinity;
-      if (firstPlace && enterFromRight && !enteredFromRightDoneRef.current) {
-        enteredFromRightDoneRef.current = true;
-        momoPlacedRef.current = true;
-        lastMomoSideRef.current = spot.bubbleSide;
-        setMomoBubbleSide(spot.bubbleSide);
-        setMomoPointSide(spot.pointSide);
-        setMomoFlapKey((k) => k + 1);
-        void momoRef.current?.moveAlong(
-          [
-            { t: 0, x: vw + 96, y: vh * 0.44, s: 0.72, r: -26 },
-            { t: 0.5, x: (vw + spot.x) * 0.52, y: Math.max(spot.y + 42, vh * 0.48), s: (0.72 + spot.s) * 0.5, r: -18 },
-            { t: 1, x: spot.x, y: spot.y, s: spot.s, r: 0 },
-          ],
-          1100,
-        ).then(() => {
-          momoRef.current?.squash();
-          setMomoWaveKey((k) => k + 1);
-          setBubbleVisible(true);
-        });
-      } else if (firstPlace || spot.bubbleSide !== lastMomoSideRef.current || dist > 28) {
-        lastMomoSideRef.current = spot.bubbleSide;
-        setMomoBubbleSide(spot.bubbleSide);
-        setMomoPointSide(spot.pointSide);
-        if (!firstPlace) {
-          setMomoPointKey((k) => k + 1);
-          setMomoFlapKey((k) => k + 1);
-        }
-        momoPlacedRef.current = true;
-        void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, firstPlace ? 520 : immediate ? 360 : 620);
-      } else {
-        setMomoBubbleSide(spot.bubbleSide);
-      }
+      setMomoBubbleSide(rest.bubbleSide);
+      setMomoPointSide(rest.pointSide);
+      setMomoFlapKey((k) => k + 1);
+      rootRef.current?.setAttribute("data-momo-mode", "follow");
+      void momoRef.current?.flyToPoint({ x: rest.x, y: rest.y, s: rest.s }, 680).then(() => {
+        if (pullCtrl.getState().launching) return;
+        momoRef.current?.squash();
+        setGuideDone(true);
+        setBubbleVisible(true);
+      });
     };
-    if (immediate) run();
-    else momoFlyTimer.current = setTimeout(run, 450);
-  }, [momoRef, enterFromRight]);
-
+    const arriveCenter = () => {
+      if (pullCtrl.getState().launching) return;
+      setMomoBubbleSide(guideSpot.bubbleSide);
+      setMomoPointSide(guideSpot.pointSide);
+      setMomoWaveKey((k) => k + 1);
+      momoRef.current?.squash();
+      setBubbleVisible(true);
+      clearGuideSettleTimer();
+      guideSettleTimerRef.current = window.setTimeout(finishToLeft, 2800);
+    };
+    setMomoBubbleSide(guideSpot.bubbleSide);
+    setMomoPointSide(guideSpot.pointSide);
+    setBubbleVisible(false);
+    if (enterFromRight && !enteredFromRightDoneRef.current) {
+      enteredFromRightDoneRef.current = true;
+      momoPlacedRef.current = true;
+      setMomoFlapKey((k) => k + 1);
+      void momoRef.current?.moveAlong(
+        [
+          { t: 0, x: vw + 96, y: vh * 0.44, s: 0.72, r: -26 },
+          { t: 0.5, x: (vw + guideSpot.x) * 0.52, y: Math.max(guideSpot.y + 42, vh * 0.48), s: (0.72 + guideSpot.s) * 0.5, r: -18 },
+          { t: 1, x: guideSpot.x, y: guideSpot.y, s: guideSpot.s, r: 0 },
+        ],
+        1100,
+      ).then(arriveCenter);
+    } else {
+      momoPlacedRef.current = true;
+      momoRef.current?.setPose({ x: guideSpot.x, y: guideSpot.y, s: guideSpot.s, r: 0 });
+      arriveCenter();
+    }
+  }, [clearGuideSettleTimer, enterFromRight, entryHold, levels, momoRef, nextStage, pullCtrl, rootRef]);
   const applyLitDom = useCallback((litStage: number | null) => {
     for (const [st, refs] of refsByStage.current) refs.btn?.classList.toggle("nui-lit", st === litStage);
-    if (litStage !== null && litStage !== litStageRef.current && dragModeRef.current === "none" && !entryHold && revealed && momoPlacedRef.current) {
-      litStageRef.current = litStage;
-      flyBesideStage(litStage, false);
-    } else {
-      litStageRef.current = litStage;
-    }
-  }, [entryHold, revealed, flyBesideStage]);
+    litStageRef.current = litStage;
+  }, []);
 
   const flashLocked = useCallback((stage: number, msg: string) => {
     setStatusMessage(msg);
@@ -260,6 +288,7 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
 
   const flashPullHint = useCallback((stage: number, restLength: number, msg: string, nudge = false) => {
     setStatusMessage(msg); setMomoExpression("Semangat");
+    if (momoMoodTimer.current) { clearTimeout(momoMoodTimer.current); momoMoodTimer.current = null; }
     if (statusTimer.current) clearTimeout(statusTimer.current);
     statusTimer.current = setTimeout(() => { setStatusMessage(""); setMomoExpression("Senang"); statusTimer.current = null; }, STATUS_FLASH_MS);
     if (nudge) anims.nudgeUnlockedRibbon(stage, restLength);
@@ -283,10 +312,8 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
         if (res.notchIncreased) {
           playTick(res.notch);
           if (!prefersReducedMotion()) {
+            gsap.killTweensOf(btn, "scaleX");
             anims.trackTween(gsap.fromTo(btn, { scaleX: 1.045 }, { scaleX: 1, duration: 0.22, ease: "back.out(3)", transformOrigin: "50% 0%" }));
-          }
-          if (res.notch < NOTCHES_TO_ARM) {
-            scheduleFeedback({ status: `Takik ${res.notch} dari ${NOTCHES_TO_ARM} — halaman ikut ketarik!` });
           }
         }
         if (res.armedChanged) {
@@ -294,8 +321,7 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
             scheduleFeedback({
               expression: "Senang",
               flap: true,
-              status: "Siap! Lepas sekarang biar pita & buku mental kebuka bareng",
-              bubble: "Siap! **Lepas sekarang** biar pita sama halamannya mental kebuka bareng!",
+              bubble: "Pas! **Lepas sekarang** biar pitanya mental kebuka!",
             });
           } else {
             scheduleFeedback({
@@ -310,14 +336,22 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
 
   const applyPullRelease = useCallback((rel: RibbonPullReleaseResult) => {
     if (rel.action === "none") return;
+    if (momoFlyTimer.current) { clearTimeout(momoFlyTimer.current); momoFlyTimer.current = null; }
     const btn = refsByStage.current.get(rel.stage)?.btn, lenObj = lenMapRef.current.get(rel.stage);
     const sheet = rootRef.current?.querySelector<HTMLElement>(".bm-sheet") ?? null;
     const slot = resolvedSlots.find((s) => s.level.stage === rel.stage);
-    if (btn) { btn.classList.remove("is-pulling", "is-armed"); delete btn.dataset.notch; delete btn.dataset.pullProgress; }
+    if (btn) {
+      btn.classList.remove("is-pulling");
+      if (rel.action !== "launch") btn.classList.remove("is-armed");
+      delete btn.dataset.notch;
+      delete btn.dataset.pullProgress;
+    }
     if (rafPaintId.current && typeof window !== "undefined") { window.cancelAnimationFrame(rafPaintId.current); rafPaintId.current = 0; }
     if (rafFeedbackId.current && typeof window !== "undefined") { window.cancelAnimationFrame(rafFeedbackId.current); rafFeedbackId.current = 0; }
     pendingFeedbackRef.current = {};
     pendingLengths.current.delete(rel.stage);
+    if (btn) gsap.killTweensOf(btn);
+    if (sheet) gsap.killTweensOf(sheet);
     if (rel.action === "launch" && slot) { paintRibbon(rel.stage, rel.fromLength); anims.launchRibbon(slot.level, rel.restLength); return; }
     if (btn) {
       anims.trackTween(gsap.to(btn, { rotateX: 0, duration: 0.55, ease: "elastic.out(1, 0.44)", clearProps: "transform" }));
@@ -375,22 +409,47 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
   }, [levels.length, pullCtrl]);
   useEffect(() => {
     setBubbleVisible(!entryHold && (!enterFromRight || enteredFromRightDoneRef.current));
-    if (entryHold) pullCtrl.resetLaunch();
-  }, [entryHold, enterFromRight, pullCtrl]);
+    if (!entryHold) return;
+    clearGuideSettleTimer();
+    guideStartedRef.current = false;
+    setGuideDone(false);
+    setBubbleVisible(false);
+    if (momoFlyTimer.current) { clearTimeout(momoFlyTimer.current); momoFlyTimer.current = null; }
+    if (dragModeRef.current !== "none") {
+      dragModeRef.current = "none";
+      pullCtrl.endPull(true);
+    }
+    for (const refs of refsByStage.current.values()) {
+      if (!refs.btn) continue;
+      gsap.killTweensOf(refs.btn);
+      refs.btn.classList.remove("is-pulling", "is-armed");
+      delete refs.btn.dataset.notch;
+      delete refs.btn.dataset.pullProgress;
+      gsap.set(refs.btn, { clearProps: "transform" });
+    }
+    const entrySheet = rootRef.current?.querySelector<HTMLElement>(".bm-sheet") ?? null;
+    if (entrySheet) {
+      gsap.killTweensOf(entrySheet);
+      gsap.set(entrySheet, { clearProps: "transform" });
+    }
+    applyBookCurl(rootRef.current, 0);
+    pullCtrl.resetLaunch();
+    momoPlacedRef.current = false;
+    enteredFromRightDoneRef.current = false;
+  }, [clearGuideSettleTimer, entryHold, enterFromRight, pullCtrl, rootRef]);
   useEffect(() => {
     if (entryHold || !revealed || typeof window === "undefined") return;
-    const id = window.requestAnimationFrame(() => {
-      flyBesideStage(litStageRef.current ?? nextStage ?? levels[0]?.stage ?? 1, true);
-    });
+    const id = window.requestAnimationFrame(runGuideChoreography);
     return () => window.cancelAnimationFrame(id);
-  }, [entryHold, revealed, dims.w, dims.h, nextStage, levels, flyBesideStage]);
+  }, [entryHold, revealed, enterFromRight, runGuideChoreography]);
   useEffect(() => {
     if (entryHold || freshStage === null || revealed) return;
     let alive = true, id = 0;
-    void (async () => { flyBesideStage(freshStage, true); if (alive) id = window.setTimeout(() => { if (alive) setRevealed(true); }, UNLOCK_DELAY_MS); })();
+    void (async () => {
+      if (alive) id = window.setTimeout(() => { if (alive) setRevealed(true); }, UNLOCK_DELAY_MS);
+    })();
     return () => { alive = false; if (id) window.clearTimeout(id); };
-  }, [entryHold, freshStage, revealed, momoRef, flyBesideStage]);
-
+  }, [entryHold, freshStage, revealed]);
   const nuiCbRef = useRef({ readRects, applyLitDom, applyPullMove, applyPullRelease, resolvedSlots, scheduleFeedback });
   nuiCbRef.current = { readRects, applyLitDom, applyPullMove, applyPullRelease, resolvedSlots, scheduleFeedback };
 
@@ -416,10 +475,10 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
         const target = pickStage(pt.x, pt.y, isHandSource());
         const started = target !== null && pullCtrl.beginPull(target, sample.y) ? target : null;
         if (started !== null) {
+          nuiCbRef.current.applyLitDom(started);
           dragModeRef.current = "nui";
           const lenObj = lenMapRef.current.get(started);
           if (lenObj) gsap.killTweensOf(lenObj);
-          nuiCbRef.current.applyLitDom(started);
           refsByStage.current.get(started)?.btn?.classList.add("is-pulling");
           const slot = nuiCbRef.current.resolvedSlots.find((s) => s.level.stage === started);
           if (slot?.locked) {
@@ -495,30 +554,32 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
     if (momoMoodTimer.current) clearTimeout(momoMoodTimer.current);
     if (momoWaveTimer.current) clearTimeout(momoWaveTimer.current);
     if (momoFlyTimer.current) clearTimeout(momoFlyTimer.current);
+    clearGuideSettleTimer();
     if (rafPaintId.current && typeof window !== "undefined") window.cancelAnimationFrame(rafPaintId.current);
     if (rafFeedbackId.current && typeof window !== "undefined") window.cancelAnimationFrame(rafFeedbackId.current);
     pullCtrl.resetLaunch();
-  }, [pullCtrl]);
+  }, [clearGuideSettleTimer, pullCtrl]);
 
   const onPointerEnter = useCallback((stage: number) => {
     if (entryHold || dragModeRef.current !== "none" || pullCtrl.getState().launching) return;
     const slot = resolvedSlots.find((s) => s.level.stage === stage);
     if (!slot) return;
+    applyLitDom(stage);
     if (!slot.locked) {
       setMomoPointKey((k) => k + 1);
       setBubbleOverride(`Mau buka **Level ${stage}**? Tarik pitanya ke bawah!`);
     } else {
       setBubbleOverride(`Ups, **Level ${stage}** terkunci. Selesaikan Level ${stage - 1} dulu!`);
     }
-  }, [entryHold, pullCtrl, resolvedSlots]);
+  }, [entryHold, pullCtrl, resolvedSlots, applyLitDom]);
 
   const onPointerDown = useCallback((stage: number, e: ReactPointerEvent<HTMLButtonElement>) => {
     if (entryHold || nui.getStatus().handAttached || (e.pointerType === "mouse" && e.button !== 0)) return;
     if (dragModeRef.current !== "none" || isChromeElement(e.target) || !pullCtrl.beginPull(stage, e.clientY, e.pointerId)) return;
+    applyLitDom(stage);
     dragModeRef.current = "dom";
     const lenObj = lenMapRef.current.get(stage);
     if (lenObj) gsap.killTweensOf(lenObj);
-    applyLitDom(stage);
     refsByStage.current.get(stage)?.btn?.classList.add("is-pulling");
     const slot = resolvedSlots.find((s) => s.level.stage === stage);
     if (slot?.locked) {
@@ -536,8 +597,8 @@ export function useRibbonShelf(opts: UseRibbonShelfOptions) {
 
   const onPointerUp = useCallback((_stage: number, e: ReactPointerEvent<HTMLButtonElement>, cancelled: boolean) => {
     if (dragModeRef.current !== "dom") return;
+    dragModeRef.current = "none";
     const rel = pullCtrl.endPull(cancelled || nui.getStatus().handAttached, e.pointerId);
-    if (rel.action !== "none") dragModeRef.current = "none";
     applyPullRelease(rel);
     try { e.currentTarget.releasePointerCapture?.(e.pointerId); } catch { /* ignore */ }
   }, [nui, pullCtrl, applyPullRelease]);

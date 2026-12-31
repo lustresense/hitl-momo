@@ -24,8 +24,8 @@ describe("sky-transition (pure, no DOM)", () => {
     expect(CAMERA_SKY_Y_PERCENT).toBe(0);
     expect(CAMERA_WORLD_Y_PERCENT).toBe(-66.6667);
     expect(SKY_TRANSITION_DURATIONS.introRiseS).toBe(2.1);
-    expect(SKY_TRANSITION_DURATIONS.nextRiseS).toBe(1.8);
-    expect(SKY_TRANSITION_DURATIONS.descendS).toBe(1.5);
+    expect(SKY_TRANSITION_DURATIONS.nextRiseS).toBe(1.55);
+    expect(SKY_TRANSITION_DURATIONS.descendS).toBe(1.35);
     expect(SKY_TRANSITION_DURATIONS.stickerThrowS).toBe(1.2);
     expect(FAR_CLOUDS).toHaveLength(6);
     expect(NEAR_CLOUDS).toHaveLength(3);
@@ -43,7 +43,7 @@ describe("sky-transition (pure, no DOM)", () => {
     const descend = computeSkyTransitionSpec("descend", { viewportHeight: 1000, stickerInitial: { rot: -5, scale: 0.9 } });
     expect(descend.camera.fromYPercent).toBe(0);
     expect(descend.camera.toYPercent).toBe(-66.6667);
-    expect(descend.camera.durationS).toBe(1.5);
+    expect(descend.camera.durationS).toBe(1.35);
     expect(descend.nearClouds.fromY).toBe(260);
     expect(descend.nearClouds.toY).toBe(-220);
     expect(descend.sticker).toEqual({

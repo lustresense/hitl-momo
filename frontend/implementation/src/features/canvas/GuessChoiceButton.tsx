@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { isGestureUi, useControlMode } from "@/src/features/shared/control-mode";
 import { useNuiTarget, useOptionalNui } from "@/src/nui/react";
 
 export interface GuessChoiceButtonProps {
@@ -81,6 +82,8 @@ function PlainChoiceButton({
 /** Tombol pilihan aturan B di dalam GuessPanel, terhubung ke NuiEngine bila NuiProvider tersedia. */
 export function GuessChoiceButton(props: GuessChoiceButtonProps) {
   const nui = useOptionalNui();
-  const hasNui = Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn));
+  const controlMode = useControlMode();
+  const status = nui?.getStatus();
+  const hasNui = Boolean(nui) && isGestureUi(controlMode, Boolean(status && (status.handAttached || status.simOn)));
   return hasNui ? <NuiChoiceButton {...props} /> : <PlainChoiceButton {...props} />;
 }

@@ -6,6 +6,7 @@ import { DreamLoader } from "@/src/components/onboarding/DreamLoader";
 
 const mocks = vi.hoisted(() => ({
   timelineOnComplete: null as (() => void) | null,
+  lastToOnComplete: null as (() => void) | null,
   legacyListeners: new Set<(s: { kind: string; message?: string; delegate?: string }) => void>(),
   workerListeners: new Set<(s: { kind: string; message?: string }) => void>(),
 }));
@@ -18,7 +19,10 @@ vi.mock("gsap", () => {
     kill: vi.fn(),
   };
   const g = {
-    to: vi.fn().mockReturnValue({ kill: vi.fn(), play: vi.fn() }),
+    to: vi.fn((_t: unknown, vars?: { onComplete?: () => void }) => {
+      if (typeof vars?.onComplete === "function") mocks.lastToOnComplete = vars.onComplete;
+      return { kill: vi.fn(), play: vi.fn() };
+    }),
     fromTo: vi.fn().mockReturnValue({ kill: vi.fn() }),
     set: vi.fn(),
     killTweensOf: vi.fn(),
@@ -55,6 +59,7 @@ vi.mock("@/src/app/hand-worker-warmup", () => ({
 describe("DreamLoader (REV-B03-06 & P0-06)", () => {
   beforeEach(() => {
     mocks.timelineOnComplete = null;
+    mocks.lastToOnComplete = null;
     mocks.legacyListeners.clear();
     mocks.workerListeners.clear();
   });
@@ -112,6 +117,12 @@ describe("DreamLoader (REV-B03-06 & P0-06)", () => {
     fireEvent.click(screen.getByTestId("dream-loader-mouse-fallback"));
 
     expect(screen.getByTestId("dream-loader").getAttribute("data-model-failed")).toBe("false");
+    act(() => {
+      mocks.lastToOnComplete?.();
+    });
+    act(() => {
+      mocks.timelineOnComplete?.();
+    });
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 

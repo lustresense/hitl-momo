@@ -138,6 +138,11 @@
 [data-ui="style-2"] .r83-place-box { position: absolute; left: 0; top: 0; pointer-events: none; box-sizing: border-box; border-radius: 8px; transform-origin: 50% 50%; will-change: transform; }
 [data-ui="style-2"] .r83-ring-pinned { position: fixed; z-index: 47; left: 0; top: 0; }
 [data-ui="style-2"] .r83-place-error { position: fixed; top: 148px; right: 14px; z-index: 50; }
+[data-ui="style-2"] .world .r83-place-actors { z-index: 17; }
+[data-ui="style-2"] .r83-place-hover { position: absolute; box-sizing: border-box; pointer-events: none; outline: 3px dashed var(--nb-orange); outline-offset: 3px; border-radius: 6px; z-index: 2; opacity: 1; transform: scale(1); transition: opacity 120ms ease-out, transform 120ms var(--nb-ease-pop); }
+@keyframes r83-place-hover-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+[data-ui="style-2"] .r83-place-hover { animation: r83-place-hover-in 120ms ease-out; }
+[data-ui="style-2"] .r83-place-hover__label { pointer-events: none; }
 
 /* ===== sticker, sparks & fallfx (level.css:15, 92-97, 113-114) ===== */
 [data-ui="style-2"] .land-shadow { position: absolute; display: block; aspect-ratio: 7 / 1; border-radius: 50%; background: rgba(26, 26, 26, .55); pointer-events: none; z-index: 0; transform: translate(-50%, -50%); }

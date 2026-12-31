@@ -9,8 +9,8 @@ const INK: DrawingInput = { strokes: [[{ x: 0.1, y: 0.5 }, { x: 0.9, y: 0.4 }]],
 /** Top-3 whose display labels are Indonesian text; gameLabel is the level label the label map resolved (or null). */
 const TOP3 = {
   candidates: [
-    { label: "Papan", confidence: 0.6, gameLabel: "papan" },
-    { label: "Batu", confidence: 0.25, gameLabel: "batu" },
+    { label: "Tangga", confidence: 0.6, gameLabel: "tangga" },
+    { label: "Kaktus", confidence: 0.25, gameLabel: "kaktus" },
     { label: "Perahu layar", confidence: 0.15, gameLabel: null },
   ],
 } as unknown as PredictionResult;
@@ -24,17 +24,17 @@ async function evaluatingFlow(): Promise<FlowController> {
 }
 
 describe("behavior comes from the level label, not the display label", () => {
-  it("accept uses the rank 1 gameLabel (display label 'Papan' is not a level key)", async () => {
+  it("accept uses the rank 1 gameLabel (display label 'Tangga' is not a level key)", async () => {
     const flow = await evaluatingFlow();
     flow.decideAccept();
-    expect(flow.decision).toMatchObject({ type: "accept", finalLabel: "Papan" });
+    expect(flow.decision).toMatchObject({ type: "accept", finalLabel: "Tangga" });
     expect(flow.behavior).toBe("solid");
   });
 
   it("correct uses the chosen rank's gameLabel", async () => {
     const flow = await evaluatingFlow();
     flow.decideCorrect(2);
-    expect(flow.decision).toMatchObject({ type: "correct", finalLabel: "Batu" });
+    expect(flow.decision).toMatchObject({ type: "correct", finalLabel: "Kaktus" });
     expect(flow.behavior).toBe("danger");
   });
 
@@ -47,8 +47,8 @@ describe("behavior comes from the level label, not the display label", () => {
 
   it("override takes a level label from the level list directly", async () => {
     const flow = await evaluatingFlow();
-    flow.decideOverride("papan");
-    expect(flow.decision).toMatchObject({ type: "override", finalLabel: "papan" });
+    flow.decideOverride("tangga");
+    expect(flow.decision).toMatchObject({ type: "override", finalLabel: "tangga" });
     expect(flow.behavior).toBe("solid");
   });
 });

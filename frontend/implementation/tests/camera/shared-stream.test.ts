@@ -7,8 +7,22 @@ import {
 } from "../../src/camera/shared-stream";
 
 /** t_466ea100 — the stream hand-off that keeps hand tracking on ONE camera. */
-const streamA = { id: "A" } as unknown as MediaStream;
-const streamB = { id: "B" } as unknown as MediaStream;
+function liveStream(id: string): MediaStream {
+  const track = {
+    kind: "video",
+    readyState: "live",
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+  return {
+    id,
+    active: true,
+    getVideoTracks: () => [track],
+    getTracks: () => [track],
+  } as unknown as MediaStream;
+}
+const streamA = liveStream("A");
+const streamB = liveStream("B");
 
 describe("shared camera stream", () => {
   beforeEach(() => resetSharedStreamForTest());

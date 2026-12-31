@@ -158,7 +158,7 @@ describe("Camera vs Mouse exclusivity & r8.3 DreamLoader gate", () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId("r83-entry-submit"));
     });
-    expect(screen.getByTestId("dream-name-prompt").textContent).toContain("Hai, Rani! Selamat datang, ya!");
+    expect(screen.getByTestId("dream-name-prompt").textContent).toContain("Oh, Rani! Halo Rani, selamat datang!");
     // Nama hanya boleh di sessionStorage tab ini (kunci r83_student_name, hilang saat tab ditutup), tidak pernah di localStorage.
     expect(JSON.stringify({ ...window.localStorage })).not.toContain("Rani");
     unmount();

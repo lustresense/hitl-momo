@@ -97,6 +97,7 @@ export function RecapChat({
     if (subPhase === "flying") {
       const flyHost = flyLayerRef.current;
       const timers: Array<ReturnType<typeof setTimeout>> = [];
+      const flyTweens: gsap.core.Tween[] = [];
       let cancelled = false;
       const ctx = gsap.context(() => {
         recaps.forEach((recap, i) => {
@@ -110,20 +111,22 @@ export function RecapChat({
               fly.removeAttribute("data-testid");
               fly.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:50`;
               flyHost.appendChild(fly);
-              gsap.fromTo(
-                fly,
-                { x: -(r.left + r.width + 60), y: 26 - (i % 3) * 22, rotation: -14, opacity: 1 },
-                {
-                  x: 0,
-                  y: 0,
-                  rotation: 0,
-                  duration: 0.75,
-                  ease: "back.out(1.2)",
-                  onComplete: () => {
-                    fly.remove();
-                    if (!cancelled) cbRef.current.onItemLanded();
+              flyTweens.push(
+                gsap.fromTo(
+                  fly,
+                  { x: -(r.left + r.width + 60), y: 26 - (i % 3) * 22, rotation: -14, opacity: 1 },
+                  {
+                    x: 0,
+                    y: 0,
+                    rotation: 0,
+                    duration: 0.75,
+                    ease: "back.out(1.2)",
+                    onComplete: () => {
+                      fly.remove();
+                      if (!cancelled) cbRef.current.onItemLanded();
+                    },
                   },
-                },
+                ),
               );
             } else {
               cbRef.current.onItemLanded();
@@ -142,6 +145,7 @@ export function RecapChat({
       return () => {
         cancelled = true;
         timers.forEach((t) => clearTimeout(t));
+        for (const tw of flyTweens) tw.kill();
         ctx.revert();
         flyHost?.replaceChildren();
       };

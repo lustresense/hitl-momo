@@ -31,6 +31,7 @@ import { StickerStage } from "./StickerStage";
 import { Toolbar } from "./Toolbar";
 import { useLevel1ToolGuide } from "./useLevel1ToolGuide";
 import { resolveCanvasMomoVisual, useCanvasBridge } from "./useCanvasBridge";
+import { useControlMode, isGestureUi } from "@/src/features/shared/control-mode";
 import "./canvas.css";
 
 /** Level yang sudah pernah menampilkan rekomendasi awal di kanvas pada sesi ini (tidak diulang di gambar ke-2+). */
@@ -152,6 +153,7 @@ export function CanvasScreen({
   }, [level.levelId, drawingRevision, phase, stamp]);
 
   const isDrawingLive = isCanvasPage && !missionOpen && !introDrawLocked;
+  const controlMode = useControlMode();
   const { nui, canvasCtrl, ctrlState } = useCanvasBridge({
     levelId: level.levelId,
     cyclesCompleted: snapshot.cyclesCompleted,
@@ -203,6 +205,7 @@ export function CanvasScreen({
   const brushPointRef = useRef<{ x: number; y: number } | null>(null);
   const lastEvadeAtRef = useRef(0);
   const reliefTimersRef = useRef<number[]>([]);
+  const momoFlightSeqRef = useRef(0);
 
   useEffect(() => () => {
     for (const id of reliefTimersRef.current) window.clearTimeout(id);
@@ -244,7 +247,10 @@ export function CanvasScreen({
       obstacles: collectScreenObstacles(extra),
     });
     setMomoPointSide(spot.pointSide);
-    void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, durMs, 6).then(() => momoRef.current?.squash());
+    const seq = ++momoFlightSeqRef.current;
+    void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, durMs, 6).then(() => {
+      if (seq === momoFlightSeqRef.current) momoRef.current?.squash();
+    });
   }, [canvasCtrl, isGuessingPhase, showFirstRecommendation]);
 
   useEffect(() => {
@@ -437,7 +443,8 @@ export function CanvasScreen({
     showFirstRecommendation ? "r83-bubble--rec" : "",
     level.stage === 3 ? "is-smoked" : "",
   ].filter(Boolean).join(" ") || undefined;
-  const isGestureMode = Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn));
+  const nuiStatus = nui?.getStatus() ?? { handAttached: false, simOn: false };
+  const isGestureMode = isGestureUi(controlMode, nuiStatus.handAttached || nuiStatus.simOn);
   const hintText = isGestureMode
     ? (stamp ? STICKER_HINT : phase !== "drawing" ? GUESS_HINT : CANVAS_COPY.hint)
     : (stamp ? "Klik Lempar untuk menjatuhkan benda · atau klik Gambar lagi" : phase !== "drawing" ? "Klik pilihan jawabanmu · angka 1 2 3 = pilih cepat" : "Klik & geser di kertas untuk menggambar · Z = Mundur · X = Maju");
@@ -490,6 +497,11 @@ export function CanvasScreen({
       <MomoStage
         ref={momoRef}
         at="corner"
+        from={
+          typeof window !== "undefined" && !prefersReducedMotion()
+            ? { x: (window.innerWidth || 1280) + 140, y: (window.innerHeight || 720) * 0.34, s: 0.72, r: -16 }
+            : undefined
+        }
         expression={correctionRelief ? correctionRelief.mood : momoVisual.expression}
         fog={level.stage === 2 ? 0.22 : 0}
         flapKey={momoFlapKey}

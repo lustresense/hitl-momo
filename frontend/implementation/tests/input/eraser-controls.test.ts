@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DrawingSurface } from "@/src/input";
 import { ERASER_RADIUS_MAX_PX, ERASER_RADIUS_MIN_PX, ERASER_RADIUS_PX, ERASER_SIZE_STEP_PX } from "@/src/input/eraser";
-import { fistHand, pinchHand, spreadHand } from "./hand-fixtures";
+import { makeHand, pinchHand, spreadHand } from "./hand-fixtures";
 
 vi.mock("@mediapipe/tasks-vision", () => ({
   FilesetResolver: { forVisionTasks: vi.fn() },
@@ -133,9 +133,9 @@ describe("[ and ] size the eraser while the Hapus tool is on", () => {
 });
 
 describe("the eraser ring shows the reach of the eraser on the canvas", () => {
-  it("while a fist erases, a ring as wide as the current radius is drawn at the knuckles", () => {
+  it("while an open palm erases, a ring as wide as the current radius is drawn at the knuckles", () => {
     const { surface, rec } = makeSurface();
-    for (let i = 0; i < 5; i++) surface.feedHandsForTest([fistHand()], 1000 + i * 33);
+    for (let i = 0; i < 5; i++) surface.feedHandsForTest([palm()], 1000 + i * 33);
     const rings = (rec.calls["arc"] ?? []).filter((a) => a[2] === ERASER_RADIUS_PX);
     expect(rings.length).toBeGreaterThan(0);
     // Knuckle centre of the fixture hand: (188, 210) in canvas px.
@@ -159,10 +159,12 @@ describe("the eraser ring shows the reach of the eraser on the canvas", () => {
 
   it("while the second hand sets the size, the ring carries the size number", () => {
     const { surface, rec } = makeSurface();
-    for (let i = 0; i < 4; i++) surface.feedHandsForTest([fistHand()], 1000 + i * 33);
-    surface.feedHandsForTest([fistHand(), handWithGap(0.3)], 1200);
+    for (let i = 0; i < 4; i++) surface.feedHandsForTest([palm()], 1000 + i * 33);
+    surface.feedHandsForTest([palm(), handWithGap(0.3)], 1200);
     expect((rec.calls["fillText"] ?? []).map((a) => a[0])).toContain(String(ERASER_RADIUS_PX));
   });
 });
 
 const handWithGap = (gap: number) => spreadHand(gap, 0.2);
+/** Five extended fingers: the hand eraser. */
+const palm = () => makeHand({ ratios: [1.5, 1.5, 1.5, 1.5] });

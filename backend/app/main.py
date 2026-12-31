@@ -16,7 +16,7 @@ if __package__ == "backend.app":
 else:
     from survei import init_survei_db, router as survei_router
 
-app = FastAPI(title="Momo Backend", version="0.40.21-alpha")
+app = FastAPI(title="Momo Backend", version="0.41.0-alpha")
 app.include_router(dashboard.router)
 app.include_router(classroom.router)
 app.include_router(survei_router)

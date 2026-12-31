@@ -95,11 +95,19 @@ Aturan: AI tidak boleh mengganti keputusan master hanya karena satu notulensi, j
 | Jumlah level | Hanya Level 1–3; Level 4 dihapus (D-20261110-01). | Aktif |
 | Label asal prediksi | Kalimat biasa dan jujur: "Mode demo: tebakan masih simulasi" / "Demo: tebakan simulasi" (D-20261105-07). | Aktif |
 
+### D-20261231-01 — Aktif
+- **Area:** Mode interaksi cover (cam vs pointer), gestur tier 3, dan koreografi level.
+- **Keputusan:** Cover punya dua mode yang dipilih pengguna dan route berbeda: kamera `/onboarding/cam` (UI gestur kamera) dan pointer `/onboarding/point` (UI tombol pointer ringkas; kartu kamera oranye polos). Animasinya mengikuti mode: pointer memakai tombol biasa kecuali aksi terakhir `Ayo` yang oranye, sedangkan cam memakai ring cubit oranye (ikon putih, kontras AA) untuk interaksi tangan bebas. Jangan mengubah layout drag/pita `/levels`; koreografi buka buku dari cover ke `/levels` dan animasi panggung tetap dipertahankan. Animasi cover/level-select tidak boleh di-skip oleh setelan `prefers-reduced-motion` OS. Di `/levels`, Momo masuk dari kanan, memberi guide di tengah sesuai progres level, lalu diam di kiri; gerakan hover/pull diminimalkan. Semua perpindahan layar/objek harus mulus tanpa cut mendadak.
+- **Lokasi kode:** `frontend/implementation/src/features/cover/`, `src/features/level-select/`, `src/nui/react/NuiRing.tsx`, `src/features/shared/`, `app/styles/nui.css`.
+- **Teknis:** `CHANGELOG.md` root `0.41.0-alpha`.
+- **Bukti:** instruksi eksplisit Owner 2026-12-31 pada sesi revisi cover/levels/canvas (mode cam-pointer, guide Momo, ring vs tombol, kontinuitas animasi).
+- **Dampak:** onboarding cover, level select, NUI ring/tombol, testing animasi.
+
 ### D-20261227-01 — Aktif Sementara (PRE-BETA SECURITY GATE)
 
 - **Keputusan:** Guard bypass rute langsung `/level1`, `/level2`, `/level3`, dan `/canvas1..3` dimatikan sementara selama fase pengembangan (dev/alpha) agar QA dapat langsung membuka setiap stage lewat URL tanpa menyelesaikan level sebelumnya.
 - **Lokasi kode:**
-  - `frontend/implementation/src/app/level-progress.ts` (`export const DEV_LEVEL_ROUTE_BYPASS = process.env.NEXT_PUBLIC_DEV_LEVEL_BYPASS !== "0";`)
+  - `frontend/implementation/src/app/level-progress.ts` (`export const DEV_LEVEL_ROUTE_BYPASS = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_DEV_LEVEL_BYPASS !== "0";`)
   - `frontend/implementation/src/app/hooks/useAppState.ts` (`resolveR83Route(pathname, DEV_LEVEL_ROUTE_BYPASS ? () => true : isLevelUnlocked)`)
   - `frontend/implementation/src/app/hooks/useLevelSession.ts` (`!DEV_LEVEL_ROUTE_BYPASS && !isLevelUnlocked(level.stage)`)
 - **Catatan penting:** Guard unit test `resolveR83Route` dan status gembok pita di `/levels` (`isLevelUnlocked`) tetap utuh; yang dilonggarkan hanya pemeriksaan rute di shell runtime selama dev.

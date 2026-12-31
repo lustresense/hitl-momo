@@ -9,9 +9,10 @@ import { LEVELS, type LevelDefinition } from "@/src/domain/levels";
 import { normalizeWorldStage } from "@/src/domain/copy/world";
 import { SketchbookStageLayer } from "@/src/features/world/SketchbookStageLayer";
 import { MomoStage, SpeechBubble, ScreenFrame, type MomoStageHandle } from "@/src/features/shared";
-import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui";
+import { HOLD_MS_DEFAULT, HandLegend, NuiProvider, NuiRing, useOptionalNui } from "@/src/nui";
 import { RibbonSlot } from "./RibbonSlot";
-import { useRibbonShelf } from "./useRibbonShelf";
+import { initialGuideMomoPose, useRibbonShelf } from "./useRibbonShelf";
+import { useControlMode, isGestureUi } from "@/src/features/shared/control-mode";
 import "./level-select.css";
 
 export interface LevelSelectScreenProps extends LevelEntryScreenProps {
@@ -59,6 +60,9 @@ function LevelSelectInner({
   const innerLayerRef = useRef<HTMLElement | null>(null);
   const [previewStage, setPreviewStage] = useState<1 | 2 | 3>(1);
 
+  const controlMode = useControlMode();
+  const gestureUi = isGestureUi(controlMode);
+
   const shelf = useRibbonShelf({
     rootRef,
     statusChipRef,
@@ -78,6 +82,12 @@ function LevelSelectInner({
     const next = shelf.resolvedSlots.find((s) => s.isNext)?.level.stage ?? shelf.resolvedSlots[0]?.level.stage ?? 1;
     setPreviewStage(normalizeWorldStage(next));
   }, [shelf.resolvedSlots]);
+
+  const vw = typeof window === "undefined" ? 1280 : window.innerWidth || 1280;
+  const vh = typeof window === "undefined" ? 720 : window.innerHeight || 720;
+  const momoFrom = enterFromRight
+    ? { x: vw + 96, y: vh * 0.44, s: 0.72, r: -26 }
+    : initialGuideMomoPose(vw, vh);
 
   return (
     <ScreenFrame
@@ -213,16 +223,7 @@ function LevelSelectInner({
         <MomoStage
           ref={momoRef}
           at="corner"
-          from={
-            enterFromRight && !entryHold
-              ? {
-                  x: (typeof window !== "undefined" ? window.innerWidth : 1280) + 96,
-                  y: (typeof window !== "undefined" ? window.innerHeight : 720) * 0.44,
-                  s: 0.72,
-                  r: -26,
-                }
-              : undefined
-          }
+          from={momoFrom}
           expression={shelf.momoExpression}
           flapKey={shelf.momoFlapKey}
           waveKey={shelf.momoWaveKey}
@@ -242,20 +243,33 @@ function LevelSelectInner({
         />
         {!entryHold ? (
           <div ref={hintRef} className="r83-hint" role="note" data-testid="r83-level-hint">
-            {LEVEL_SELECT_COPY.hint}
+            {gestureUi ? "Tunjuk jari ke pita · cubit & tarik ke bawah buat mulai" : LEVEL_SELECT_COPY.hint}
           </div>
         ) : null}
         {onOpenTutorial && !entryHold ? (
-          <button
-            type="button"
-            className="nb-btn bm-tutorial-btn"
-            data-nui-off="true"
-            data-testid="r83-level-open-tutorial"
-            onClick={onOpenTutorial}
-          >
-            <OwnerIcon name="book" size={16} />
-            Latihan Gestur
-          </button>
+          gestureUi ? (
+            <div className="bm-tutorial-ring">
+              <NuiRing
+                label="Latihan Gestur"
+                holdMs={HOLD_MS_DEFAULT}
+                mode="any"
+                icon="book"
+                onFire={onOpenTutorial}
+                testId="r83-level-open-tutorial-ring"
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="nb-btn bm-tutorial-btn"
+              data-nui-off="true"
+              data-testid="r83-level-open-tutorial"
+              onClick={onOpenTutorial}
+            >
+              <OwnerIcon name="book" size={16} />
+              Latihan Gestur
+            </button>
+          )
         ) : null}
       </div>
       {!entryHold ? <HandLegend /> : null}

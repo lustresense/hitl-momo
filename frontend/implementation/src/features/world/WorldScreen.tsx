@@ -9,6 +9,7 @@ import { CloudBand } from "@/src/components/ui/SkyBackdrop";
 import { WORLD_COPY, formatWorldFailReason, normalizeWorldStage } from "@/src/domain/copy/world";
 import { recordCompletedStage } from "@/src/app/level-progress";
 import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
+import { useControlMode } from "@/src/features/shared/control-mode";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { collectScreenObstacles, padRect, resolveSafeMomoSpot } from "@/src/features/shared/momo-safe-flight";
@@ -73,6 +74,8 @@ function WorldScreenInner({
 
   const [winLine, setWinLine] = useState("");
   const [winFooter, setWinFooter] = useState<SuccessFooterState | null>(null);
+  const controlMode = useControlMode();
+  const camGestureUi = controlMode === "cam";
   const [postPlaceMode, setPostPlaceMode] = useState<PostPlaceMode>("none");
   const [isDescending, setIsDescending] = useState(false);
   const [riseBubbleHidden, setRiseBubbleHidden] = useState(false);
@@ -84,6 +87,7 @@ function WorldScreenInner({
   const lastEscortAtRef = useRef(0);
   const lastPlayerYRef = useRef<number | null>(null);
   const firstDragDemoDoneRef = useRef(false);
+  const momoFlightSeqRef = useRef(0);
   const [momoFlapKey, setMomoFlapKey] = useState(0);
   const [momoPointKey, setMomoPointKey] = useState(0);
   const [momoPointSide, setMomoPointSide] = useState<"left" | "right">("left");
@@ -207,7 +211,6 @@ function WorldScreenInner({
     if (!root || !cam) return;
     if (postPlaceMode !== "rising") {
       setRiseBubbleHidden(false);
-      gsap.set(cam, { clearProps: "transform" });
       return;
     }
     const dur = SKY_TRANSITION_DURATIONS.nextRiseS;
@@ -236,6 +239,7 @@ function WorldScreenInner({
 
   useEffect(() => {
     if (postPlaceMode === "rising") {
+      momoFlightSeqRef.current += 1;
       void momoRef.current?.moveTo("corner", 1700);
       setBubble(getPostPlaceBubbleSpec("rising", 1, level.minDrawings ?? 2, stage, characterDisplayName));
       return;
@@ -266,15 +270,20 @@ function WorldScreenInner({
       });
       setMomoPointSide(spot.pointSide);
       setMomoFlapKey((k) => k + 1);
-      void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, durMs).then(() => momoRef.current?.squash());
+      const seq = ++momoFlightSeqRef.current;
+      void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, durMs).then(() => {
+        if (seq === momoFlightSeqRef.current) momoRef.current?.squash();
+      });
     };
 
     if (runtime.outcome === "fail") {
+      momoFlightSeqRef.current += 1;
       void momoRef.current?.moveTo("mid", 650);
       setBubble({ anchor: "mid", mood: mapWorldMood("Berpikir"), text: formatWorldFailReason(runtime.failReason, characterDisplayName) });
       return;
     }
     if (runtime.outcome === "success") {
+      momoFlightSeqRef.current += 1;
       void momoRef.current?.moveTo("side", 800);
       setBubble({ anchor: "side", mood: mapWorldMood("Bangga"), text: winLine || WORLD_COPY.win.lines(stage, characterDisplayName)[0]! });
       return;
@@ -333,6 +342,7 @@ function WorldScreenInner({
       if (Math.hypot(spot.x - (momoRef.current?.pose().x ?? 0), spot.y - (momoRef.current?.pose().y ?? 0)) > 64) {
         lastEscortAtRef.current = now;
         setMomoPointSide(spot.pointSide);
+        momoFlightSeqRef.current += 1;
         void momoRef.current?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, 750);
       }
     }, 1200);
@@ -375,8 +385,9 @@ function WorldScreenInner({
       const pEnd = toScreen(targetX, targetY);
       setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: "Kamu bisa geser ini ke sini!" });
       setMomoFlapKey((k) => k + 1);
+      const startSeq = ++momoFlightSeqRef.current;
       void momoRef.current?.flyToPoint({ x: pStart.x, y: pStart.y, s: 0.56 }, 520).then(() => {
-        if (cancelled) return;
+        if (cancelled || startSeq !== momoFlightSeqRef.current) return;
         const proxy = { x: ox0, y: oy0 };
         demoTween = gsap.timeline({
           onComplete: () => {
@@ -385,6 +396,7 @@ function WorldScreenInner({
             const vw = window.innerWidth || 1280;
             const vh = window.innerHeight || 720;
             setBubble({ anchor: "corner", mood: mapWorldMood("Semangat"), text: WORLD_COPY.placement.landedBubble });
+            momoFlightSeqRef.current += 1;
             void momoRef.current?.flyToPoint({ x: vw * 0.14, y: vh * 0.18, s: 0.62 }, 620);
           },
         });
@@ -393,7 +405,10 @@ function WorldScreenInner({
           y: targetY,
           duration: 0.9,
           ease: "power2.inOut",
-          onStart: () => { void momoRef.current?.flyToPoint({ x: pEnd.x, y: pEnd.y, s: 0.56 }, 900); },
+          onStart: () => {
+            momoFlightSeqRef.current += 1;
+            void momoRef.current?.flyToPoint({ x: pEnd.x, y: pEnd.y, s: 0.56 }, 900);
+          },
           onUpdate: () => { if (!cancelled) game.setPlacement(proxy.x, proxy.y); },
         });
         demoTween.to({}, { duration: 0.45 });
@@ -498,6 +513,7 @@ function WorldScreenInner({
                 overlayHost={overlayHost}
                 gameRef={runtime.gameRef}
                 bubbleRef={bubbleRef}
+                creations={creations}
                 onExit={onBackToLevels}
                 onRedraw={runtime.redraw}
               />
@@ -566,10 +582,10 @@ function WorldScreenInner({
         momoRef={momoRef}
         className={[
           stage === 3 ? "is-smoked" : "",
-          runtime.outcome === "success" && winFooter && !winFooter.isFinalStep ? "is-clickable-step" : "",
+          runtime.outcome === "success" && winFooter && !winFooter.isFinalStep && !camGestureUi ? "is-clickable-step" : "",
         ].filter(Boolean).join(" ") || undefined}
         onClick={
-          runtime.outcome === "success" && winFooter && !winFooter.isFinalStep
+          runtime.outcome === "success" && winFooter && !winFooter.isFinalStep && !camGestureUi
             ? winFooter.onNext
             : undefined
         }

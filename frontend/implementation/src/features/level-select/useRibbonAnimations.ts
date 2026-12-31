@@ -10,10 +10,6 @@ import { ARM_THRESHOLD_PX, NOTCHES_TO_ARM, NOTCH_PX, PULL_MAX } from "./ribbon-l
 
 export const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/**
- * Always returns `false` to preserve 1:1 `sandbox-r8.3` GSAP choreography parity
- * across level-select ribbon animations (including on Windows devices where OS "Animation Effects" is disabled).
- */
 export const prefersReducedMotion = (): boolean => false;
 
 const PAPER_BURST_TOKENS = [
@@ -266,11 +262,16 @@ export function useRibbonAnimations({
   onSelectLevel,
 }: RibbonAnimationContext) {
   const activeTweens = useRef(new Set<gsap.core.Animation>());
+  const launchTlRef = useRef<gsap.core.Timeline | null>(null);
+  const abortLaunchRef = useRef<(() => void) | null>(null);
 
   const trackTween = useCallback(<T extends gsap.core.Animation>(anim: T, onDone?: () => void): T => {
     activeTweens.current.add(anim);
+    // Preserve the animation's own onComplete (e.g. curl-peek reset) instead of replacing it.
+    const prevOnComplete: (() => void) | undefined = anim.eventCallback("onComplete") ?? undefined;
     anim.eventCallback("onComplete", () => {
       activeTweens.current.delete(anim);
+      prevOnComplete?.();
       onDone?.();
     });
     return anim;
@@ -340,11 +341,22 @@ export function useRibbonAnimations({
     return () => {
       for (const anim of tweens) anim.kill();
       tweens.clear();
+      abortLaunchRef.current?.();
+      launchTlRef.current = null;
     };
   }, []);
 
+  useEffect(() => {
+    if (!entryHold) return;
+    if (launchTlRef.current) {
+      launchTlRef.current.kill();
+      abortLaunchRef.current?.();
+    }
+  }, [entryHold]);
+
   const launchRibbon = useCallback(
     (level: LevelDefinition, restLength: number) => {
+      if (launchTlRef.current) return;
       const refs = refsByStage.current.get(level.stage);
       const lenObj = lenMapRef.current.get(level.stage);
       if (!refs?.btn || !lenObj) {
@@ -352,25 +364,77 @@ export function useRibbonAnimations({
         onSelectLevel(level);
         return;
       }
-      gsap.killTweensOf(lenObj);
+      // Re-render React (mis. flapKey Momo) dapat mengosongkan refs lama; pegang node DOM secara lokal.
+      const btnEl = refs.btn;
+      const slotEl = refs.slot;
       const root = rootRef.current;
       const frontWrap = root?.querySelector<HTMLElement>(".levels-front-wrap") ?? null;
       const sheet = root?.querySelector<HTMLElement>(".bm-sheet") ?? null;
       const shade = root?.querySelector<HTMLElement>(".bm-turn-shade") ?? null;
       const burstLayer = root?.querySelector<HTMLElement>(".bm-burst-layer") ?? null;
       const momoEl = root?.querySelector<HTMLElement>(".s2-momo") ?? null;
-      const ringClip = refs.slot?.querySelector<HTMLElement>(".bm-ring-clip") ?? null;
+      const ringClip = slotEl?.querySelector<HTMLElement>(".bm-ring-clip") ?? null;
 
       const allSlots = root ? Array.from(root.querySelectorAll<HTMLElement>(".bm-slot")) : [];
-      for (const slotEl of allSlots) slotEl.classList.add("is-launching");
-      const pickedIdx = allSlots.findIndex((s) => s.contains(refs.btn));
-      const rect = refs.btn.getBoundingClientRect();
+      for (const item of allSlots) item.classList.add("is-launching");
+      const pickedIdx = allSlots.findIndex((s) => s.contains(btnEl));
+      const rect = btnEl.getBoundingClientRect();
       const burstX = rect.left + rect.width / 2;
       const burstY = rect.top + 24;
       const startPeek = Math.min(0.065, (Math.max(0, lenObj.length - restLength) / PULL_MAX) * 0.065);
       const reduced = isSystemReducedMotion();
 
+      // Hentikan tween yang bertabrakan (drag notch, pegas peek, hint) sebelum timeline peluncuran mulai.
+      gsap.killTweensOf(lenObj);
+      for (const target of [btnEl, sheet, shade, hintRef.current, ringClip, momoEl]) {
+        if (target) gsap.killTweensOf(target);
+      }
+      for (const item of allSlots) {
+        const ribbonEl = item.querySelector<HTMLElement>(".bm-ribbon");
+        if (ribbonEl) gsap.killTweensOf(ribbonEl);
+      }
+      btnEl.classList.remove("is-pulling");
+      btnEl.classList.add("is-armed");
+      delete btnEl.dataset.pullProgress;
+      delete btnEl.dataset.notch;
+      gsap.set(btnEl, { scaleX: 1 });
+
+      // Hentikan flight rAF internal MomoStage agar tidak menimpa tween GSAP peluncuran tiap frame.
+      const momoHandle = momoRef?.current;
+      const livePose = momoHandle?.pose() ?? null;
+      if (momoHandle && livePose) momoHandle.setPose(livePose);
+
+      const abortLaunch = () => {
+        launchTlRef.current = null;
+        abortLaunchRef.current = null;
+        for (const item of allSlots) item.classList.remove("is-launching");
+        if (shade) gsap.set(shade, { clearProps: "opacity" });
+        if (hintRef.current) gsap.set(hintRef.current, { clearProps: "opacity,transform" });
+        if (ringClip) gsap.set(ringClip, { clearProps: "transform" });
+        if (sheet) {
+          sheet.classList.remove("is-turning");
+          gsap.set(sheet, { clearProps: "transform" });
+        }
+        for (const ribbon of root?.querySelectorAll<HTMLElement>(".bm-ribbon") ?? []) {
+          gsap.set(ribbon, { clearProps: "transform" });
+        }
+        btnEl.classList.remove("is-armed", "is-pulling");
+        delete btnEl.dataset.pullProgress;
+        delete btnEl.dataset.notch;
+        if (slotEl) gsap.set(slotEl, { clearProps: "zIndex" });
+        if (burstLayer) {
+          for (const shard of Array.from(burstLayer.children)) gsap.killTweensOf(shard);
+          burstLayer.replaceChildren();
+        }
+        applyBookCurl(root, 0);
+        if (momoEl) gsap.set(momoEl, { opacity: 1 });
+        if (momoHandle && livePose) momoHandle.setPose(livePose);
+        lenObj.length = restLength;
+        paintRibbon(level.stage, restLength);
+      };
+
       const tl = gsap.timeline();
+      launchTlRef.current = tl;
 
       // 1) Brief unified spring anticipation (0.09s): ribbon + book corner dip together.
       tl.to(
@@ -384,7 +448,7 @@ export function useRibbonAnimations({
         0,
       );
       tl.to(
-        refs.btn,
+        btnEl,
         {
           rotateX: -7.5,
           transformOrigin: "50% 0%",
@@ -438,13 +502,13 @@ export function useRibbonAnimations({
         0.1,
       );
 
-      if (refs.slot) {
-        gsap.set(refs.slot, { zIndex: 9 });
+      if (slotEl) {
+        gsap.set(slotEl, { zIndex: 9 });
       }
 
       // Ribbon spring up with the turning page impulse (holds rotateX: 14, y: -12 through curl completion 1.28s).
       tl.to(
-        refs.btn,
+        btnEl,
         {
           rotateX: 28,
           y: -22,
@@ -455,7 +519,7 @@ export function useRibbonAnimations({
         },
         0.1,
       ).to(
-        refs.btn,
+        btnEl,
         {
           rotateX: 14,
           y: -12,
@@ -486,15 +550,15 @@ export function useRibbonAnimations({
       }
 
       // Neighbor ribbons ride the upward snap breeze with staggered delay.
-      allSlots.forEach((slotEl, idx) => {
+      allSlots.forEach((item, idx) => {
         if (idx === pickedIdx) return;
-        const btnEl = slotEl.querySelector<HTMLElement>(".bm-ribbon");
-        if (!btnEl) return;
+        const siblingBtn = item.querySelector<HTMLElement>(".bm-ribbon");
+        if (!siblingBtn) return;
         const distIdx = pickedIdx >= 0 ? Math.abs(idx - pickedIdx) : 1;
         const dir = idx < pickedIdx ? -1 : 1;
         const delay = 0.12 + distIdx * 0.04;
         tl.to(
-          btnEl,
+          siblingBtn,
           {
             rotateX: 14,
             y: -8,
@@ -505,7 +569,7 @@ export function useRibbonAnimations({
           },
           delay,
         ).to(
-          btnEl,
+          siblingBtn,
           {
             rotateX: 0,
             y: 0,
@@ -607,6 +671,8 @@ export function useRibbonAnimations({
           ease: "power2.inOut",
           onUpdate: () => applyBookCurl(root, curlState.p),
           onComplete: () => {
+            launchTlRef.current = null;
+            abortLaunchRef.current = null;
             applyBookCurl(root, 1);
             if (frontWrap) {
               frontWrap.style.visibility = "hidden";
@@ -615,8 +681,10 @@ export function useRibbonAnimations({
               sheet.classList.remove("is-turning");
               gsap.set(sheet, { clearProps: "transform" });
             }
-            for (const slotEl of allSlots) slotEl.classList.remove("is-launching");
-            gsap.set(refs.btn, { clearProps: "transform" });
+            for (const item of allSlots) item.classList.remove("is-launching");
+            btnEl.classList.remove("is-armed");
+            if (slotEl) gsap.set(slotEl, { clearProps: "zIndex" });
+            gsap.set(btnEl, { clearProps: "transform" });
             hideBubble();
             onSelectLevel(level);
           },
@@ -624,6 +692,7 @@ export function useRibbonAnimations({
         0.1,
       );
 
+      abortLaunchRef.current = abortLaunch;
       trackTween(tl);
     },
     [rootRef, hintRef, momoRef, refsByStage, lenMapRef, hideBubble, onLaunchMomo, onSelectLevel, paintRibbon, trackTween],
@@ -642,9 +711,11 @@ export function useRibbonAnimations({
       const sheet = root?.querySelector<HTMLElement>(".bm-sheet") ?? null;
       let prevNotch = 0;
       const targetLen = restLength + ARM_THRESHOLD_PX;
-      if (refs?.btn) {
-        refs.btn.classList.add("is-pulling");
-        gsap.to(refs.btn, {
+      const btnEl = refs?.btn ?? null;
+      if (btnEl) {
+        gsap.killTweensOf(btnEl);
+        btnEl.classList.add("is-pulling");
+        gsap.to(btnEl, {
           rotateX: -5.5,
           transformOrigin: "50% 0%",
           duration: 0.44,
@@ -666,13 +737,13 @@ export function useRibbonAnimations({
           const notch = Math.min(NOTCHES_TO_ARM, Math.floor(pulled / NOTCH_PX));
           if (notch > prevNotch) {
             prevNotch = notch;
-            if (refs?.btn) refs.btn.dataset.notch = String(notch);
+            if (btnEl) btnEl.dataset.notch = String(notch);
             playTick(notch);
           }
         },
       });
       trackTween(tween, () => {
-        refs?.btn?.classList.add("is-armed");
+        btnEl?.classList.add("is-armed");
         launchRibbon(level, restLength);
       });
     },

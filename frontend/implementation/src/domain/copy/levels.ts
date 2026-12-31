@@ -95,10 +95,11 @@ export interface MomoLevelPromptOptions {
   readonly allDone: boolean;
   readonly nextStage?: number | null;
   readonly studentName?: string;
+  readonly totalLevels?: number;
 }
 
 /** Sapaan Momo ringkas pada layar Pilih Level. */
-export function formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentName }: MomoLevelPromptOptions): string {
+export function formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentName, totalLevels }: MomoLevelPromptOptions): string {
   if (freshStage) {
     return `Level ${freshStage} sudah kebuka! Dekatkan tangan ke pitanya, lalu cubit dan tarik ke bawah.`;
   }
@@ -106,8 +107,12 @@ export function formatMomoLevelPrompt({ freshStage, allDone, nextStage, studentN
     return LEVEL_SELECT_COPY.momoAllDone;
   }
   const targetStage = nextStage ?? 1;
+  const total = Math.max(1, totalLevels ?? LEVEL_STAGE_COPY.length);
   const cleaned = studentName?.trim();
-  return cleaned
-    ? `Yuk **${cleaned}**, tarik pita **Level ${targetStage}** ke bawah buat mulai!`
-    : `Tarik pita **Level ${targetStage}** ke bawah buat mulai, yuk!`;
+  const greeting = cleaned ? `Halo ${cleaned}!` : "Halo!";
+  const nextLocked = targetStage < total ? ` Level ${targetStage + 1} bakal kebuka kalau kamu udah selesai Level ${targetStage}.` : "";
+  if (targetStage > 1) {
+    return `${greeting} Di sini ada ${total} level. Kamu sudah selesai Level ${targetStage - 1}. Sekarang kita lanjut dari **Level ${targetStage}**, ya!${nextLocked}`;
+  }
+  return `${greeting} Di sini ada ${total} level. Kamu bisa mulai dari **Level ${targetStage}** dulu, ya!${nextLocked}`;
 }

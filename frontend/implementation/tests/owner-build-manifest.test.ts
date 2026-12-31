@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createManifest } from '../scripts/generate-owner-build-manifest.mjs';
 
 const roots: string[] = [];
@@ -56,7 +57,7 @@ describe('owner build manifest', () => {
 
   it('CLI writes only to an explicit external staging path and refuses public/repo output', () => {
     const repo = fixture();
-    const script = resolve(new URL('../scripts/generate-owner-build-manifest.mjs', import.meta.url).pathname);
+    const script = fileURLToPath(new URL('../scripts/generate-owner-build-manifest.mjs', import.meta.url));
     const stage = join(tmpdir(), `owner-manifest-stage-${process.pid}.json`);
     roots.push(stage);
     execFileSync(process.execPath, [script, repo, stage]);

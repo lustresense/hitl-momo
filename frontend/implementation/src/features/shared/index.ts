@@ -3,6 +3,7 @@ export * from "./ScreenFrame";
 export * from "./MomoStage";
 export * from "./SpeechBubble";
 export * from "./BubbleDialogueFooter";
+export * from "./control-mode";
 export * from "./SkipBar";
 export * from "./bubble-placement";
 export * from "./HandReacquireAlert";

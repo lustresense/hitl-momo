@@ -54,7 +54,7 @@ describe("NUI Mode C hooks (useJoystick, useFlick, useDragRelative)", () => {
     expect(jumps).toEqual(["tap"]);
     expect(drags).toHaveLength(0);
 
-    // 2) Move right +69px (axis = 0.675), then flick upward 60px within 80ms -> joy flick + sticker flick + drag.
+    // 2) Move right +69px (past saturation -> axis 1), then flick upward 60px within 80ms -> joy flick + sticker flick + drag.
     act(() => {
       now = 400;
       ts.push({ t: now, x: 300, y: 300, pinch: true });
@@ -65,7 +65,7 @@ describe("NUI Mode C hooks (useJoystick, useFlick, useDragRelative)", () => {
       now = 540;
       ts.push({ t: now, x: 369, y: 240, pinch: false });
     });
-    expect(axes.some((a) => a > 0.6 && a < 0.75)).toBe(true);
+    expect(axes).toContain(1);
     expect(jumps).toEqual(["tap", "flick"]);
     expect(onFlick).toHaveBeenCalledTimes(1);
     expect(drags.length).toBeGreaterThan(0);

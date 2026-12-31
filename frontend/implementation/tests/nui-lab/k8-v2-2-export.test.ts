@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BENCH_EXPORT_SCHEMA,
@@ -132,10 +133,15 @@ describe("K8 v2.2 Telemetry & Multi-version Reader Compatibility (T25)", () => {
     const re = reanalyzeExport(parsed);
     expect(re.ok).toBe(true);
 
-    // Write synthetic v2.2 export fixture to disk
-    const fixturePath = resolve(__dirname, "../fixtures/synthetic-k8-v2-2-export.json");
-    writeFileSync(fixturePath, text, "utf8");
-    expect(readFileSync(fixturePath, "utf8")).toBe(text);
+    // Prove the export can be written and read back without mutating tracked fixtures.
+    const exportDir = mkdtempSync(join(tmpdir(), "k8-v2-2-export-"));
+    try {
+      const exportPath = join(exportDir, "export.json");
+      writeFileSync(exportPath, text, "utf8");
+      expect(readFileSync(exportPath, "utf8")).toBe(text);
+    } finally {
+      rmSync(exportDir, { recursive: true, force: true });
+    }
   });
 
   it("reader maintains compatibility across v1, v2, v2.1, and v2.2", () => {

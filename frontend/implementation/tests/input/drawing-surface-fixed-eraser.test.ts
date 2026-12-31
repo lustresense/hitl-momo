@@ -45,10 +45,11 @@ function wheel(canvas: HTMLCanvasElement, deltaY: number): Event {
 
 const bracket = (key: "[" | "]") => window.dispatchEvent(new KeyboardEvent("keydown", { key }));
 
-/** A fist erases while the second hand's gap widens: the sizing session the level canvas uses. */
+/** An open palm erases while the second hand's gap widens: the sizing session the level canvas uses. */
+const palm = () => makeHand({ ratios: [1.5, 1.5, 1.5, 1.5] });
 function widenSecondHand(surface: DrawingSurface) {
-  for (let i = 0; i < 5; i++) surface.feedHandsForTest([fist(), spreadHand(0.2, 0.2)], at(i));
-  for (let i = 5; i <= 30; i++) surface.feedHandsForTest([fist(), spreadHand(0.6, 0.2)], at(i));
+  for (let i = 0; i < 5; i++) surface.feedHandsForTest([palm(), spreadHand(0.2, 0.2)], at(i));
+  for (let i = 5; i <= 30; i++) surface.feedHandsForTest([palm(), spreadHand(0.6, 0.2)], at(i));
 }
 
 describe("fixed eraser (tutorial card 3)", () => {
@@ -75,7 +76,7 @@ describe("fixed eraser (tutorial card 3)", () => {
     expect(surface.getEraserRadius()).toBe(ERASER_RADIUS_PX);
   });
 
-  it("a second hand that widens does not resize it while the fist erases", () => {
+  it("a second hand that widens does not resize it while the palm erases", () => {
     const { surface } = makeSurface(true);
     widenSecondHand(surface);
     expect(surface.getEraserRadius()).toBe(ERASER_RADIUS_PX);

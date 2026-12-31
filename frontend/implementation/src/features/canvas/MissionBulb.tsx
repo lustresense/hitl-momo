@@ -6,6 +6,7 @@ import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
 import type { LevelDefinition } from "@/src/domain/levels";
 import { getMissionConfigForLevel } from "@/src/domain/mission-config";
+import { isGestureUi, useControlMode } from "@/src/features/shared/control-mode";
 import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
 import { useNuiStatus, useNuiTarget, useOptionalNui } from "@/src/nui/react";
 import { ObjectRecommendationChips } from "./ObjectRecommendationChips";
@@ -21,7 +22,8 @@ export interface MissionBulbProps {
 
 function NuiMissionButton({ open, onToggle }: { readonly open: boolean; readonly onToggle: () => void }) {
   const nuiStatus = useNuiStatus();
-  const gestureActive = nuiStatus.handAttached || nuiStatus.simOn;
+  const controlMode = useControlMode();
+  const gestureActive = isGestureUi(controlMode, nuiStatus.handAttached || nuiStatus.simOn);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const resetRef = useRef<() => void>(() => undefined);
   const toggleRef = useRef(onToggle);

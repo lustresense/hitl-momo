@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { LegacyGlyph, OwnerIcon } from "@/src/components/ui/owner-icons";
 import { env } from "@/src/config/env";
 import { WORLD_COPY, WORLD_LEVEL_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
+import { useControlMode } from "@/src/features/shared/control-mode";
 import type { GameController } from "@/src/game/game-controller";
 import type { GameOutcome } from "@/src/game/kaplay-runtime";
 import { getStageGeometry } from "@/src/game/stage-geometry";
@@ -23,6 +24,8 @@ export interface GameplayHudProps {
   readonly onReposition: () => void;
   readonly onRedraw: () => void;
 }
+
+const GAMEPLAY_HINT_CAM = "Cubit lalu geser = jalan · cubit cepat = lompat";
 
 const KEY_MAP: Record<string, BridgeKey> = {
   ArrowLeft: "left",
@@ -50,6 +53,8 @@ export function GameplayHud({
   onRedraw,
 }: GameplayHudProps) {
   const s = normalizeWorldStage(stage);
+  const controlMode = useControlMode();
+  const camGestureUi = controlMode === "cam";
   const geometry = getStageGeometry(s);
   const live = active && outcome === null;
 
@@ -173,106 +178,110 @@ export function GameplayHud({
 
       {outcome === null ? (
         <>
-          <div
-            className="r83-world-actions"
-            data-nui-off="true"
-            data-stuck={stuck ? "true" : undefined}
-            data-testid="r83-gameplay-actions"
-          >
-            <button
-              type="button"
-              className="nb-btn"
-              data-testid="r83-world-exit"
-              aria-label={WORLD_COPY.gameplay.exitAriaLabel}
-              onClick={onExit}
-            >
-              {WORLD_COPY.gameplay.exitLabel}
-            </button>
-            <button
-              type="button"
-              className={`nb-btn${stuck ? " primary is-stuck-nudge" : ""}`}
-              data-testid="r83-world-reposition"
-              onClick={onReposition}
-            >
-              {WORLD_COPY.gameplay.repositionLabel}
-            </button>
-            <button
-              type="button"
-              className={`nb-btn${stuck ? " is-stuck-nudge" : ""}`}
-              data-testid="r83-world-redraw"
-              onClick={onRedraw}
-            >
-              {WORLD_COPY.gameplay.redrawLabel}
-            </button>
-          </div>
+          {!camGestureUi ? (
+            <>
+              <div
+                className="r83-world-actions"
+                data-nui-off="true"
+                data-stuck={stuck ? "true" : undefined}
+                data-testid="r83-gameplay-actions"
+              >
+                <button
+                  type="button"
+                  className="nb-btn"
+                  data-testid="r83-world-exit"
+                  aria-label={WORLD_COPY.gameplay.exitAriaLabel}
+                  onClick={onExit}
+                >
+                  {WORLD_COPY.gameplay.exitLabel}
+                </button>
+                <button
+                  type="button"
+                  className={`nb-btn${stuck ? " primary is-stuck-nudge" : ""}`}
+                  data-testid="r83-world-reposition"
+                  onClick={onReposition}
+                >
+                  {WORLD_COPY.gameplay.repositionLabel}
+                </button>
+                <button
+                  type="button"
+                  className={`nb-btn${stuck ? " is-stuck-nudge" : ""}`}
+                  data-testid="r83-world-redraw"
+                  onClick={onRedraw}
+                >
+                  {WORLD_COPY.gameplay.redrawLabel}
+                </button>
+              </div>
 
-          <div
-            className="r83-world-dpad"
-            data-nui-off="true"
-            data-testid="r83-world-dpad"
-            role="group"
-            aria-label="Kontrol gerak karakter"
-          >
-            <button
-              type="button"
-              className={`nb-btn r83-dpad-btn${pressedKey.left ? " is-pressed" : ""}`}
-              data-testid="r83-ctrl-left"
-              aria-label="Jalan ke kiri"
-              aria-pressed={pressedKey.left}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                setControlKey("left", true);
-              }}
-              onPointerUp={() => setControlKey("left", false)}
-              onPointerLeave={() => setControlKey("left", false)}
-              onPointerCancel={() => setControlKey("left", false)}
-              onLostPointerCapture={() => setControlKey("left", false)}
-            >
-              <LegacyGlyph name="left" size={18} />
-              <span>Kiri</span>
-            </button>
-            <button
-              type="button"
-              className={`nb-btn r83-dpad-btn${pressedKey.right ? " is-pressed" : ""}`}
-              data-testid="r83-ctrl-right"
-              aria-label="Jalan ke kanan"
-              aria-pressed={pressedKey.right}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                setControlKey("right", true);
-              }}
-              onPointerUp={() => setControlKey("right", false)}
-              onPointerLeave={() => setControlKey("right", false)}
-              onPointerCancel={() => setControlKey("right", false)}
-              onLostPointerCapture={() => setControlKey("right", false)}
-            >
-              <span>Kanan</span>
-              <LegacyGlyph name="right" size={18} />
-            </button>
-            <button
-              type="button"
-              className={`nb-btn primary r83-dpad-btn r83-dpad-btn--jump${pressedKey.jump ? " is-pressed" : ""}`}
-              data-testid="r83-ctrl-jump"
-              aria-label="Lompat"
-              aria-pressed={pressedKey.jump}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                setControlKey("jump", true);
-              }}
-              onPointerUp={() => setControlKey("jump", false)}
-              onPointerLeave={() => setControlKey("jump", false)}
-              onPointerCancel={() => setControlKey("jump", false)}
-              onLostPointerCapture={() => setControlKey("jump", false)}
-            >
-              <OwnerIcon name="jump" size={18} />
-              <span>Lompat</span>
-            </button>
-          </div>
+              <div
+                className="r83-world-dpad"
+                data-nui-off="true"
+                data-testid="r83-world-dpad"
+                role="group"
+                aria-label="Kontrol gerak karakter"
+              >
+                <button
+                  type="button"
+                  className={`nb-btn r83-dpad-btn${pressedKey.left ? " is-pressed" : ""}`}
+                  data-testid="r83-ctrl-left"
+                  aria-label="Jalan ke kiri"
+                  aria-pressed={pressedKey.left}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    setControlKey("left", true);
+                  }}
+                  onPointerUp={() => setControlKey("left", false)}
+                  onPointerLeave={() => setControlKey("left", false)}
+                  onPointerCancel={() => setControlKey("left", false)}
+                  onLostPointerCapture={() => setControlKey("left", false)}
+                >
+                  <LegacyGlyph name="left" size={18} />
+                  <span>Kiri</span>
+                </button>
+                <button
+                  type="button"
+                  className={`nb-btn r83-dpad-btn${pressedKey.right ? " is-pressed" : ""}`}
+                  data-testid="r83-ctrl-right"
+                  aria-label="Jalan ke kanan"
+                  aria-pressed={pressedKey.right}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    setControlKey("right", true);
+                  }}
+                  onPointerUp={() => setControlKey("right", false)}
+                  onPointerLeave={() => setControlKey("right", false)}
+                  onPointerCancel={() => setControlKey("right", false)}
+                  onLostPointerCapture={() => setControlKey("right", false)}
+                >
+                  <span>Kanan</span>
+                  <LegacyGlyph name="right" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className={`nb-btn primary r83-dpad-btn r83-dpad-btn--jump${pressedKey.jump ? " is-pressed" : ""}`}
+                  data-testid="r83-ctrl-jump"
+                  aria-label="Lompat"
+                  aria-pressed={pressedKey.jump}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    setControlKey("jump", true);
+                  }}
+                  onPointerUp={() => setControlKey("jump", false)}
+                  onPointerLeave={() => setControlKey("jump", false)}
+                  onPointerCancel={() => setControlKey("jump", false)}
+                  onLostPointerCapture={() => setControlKey("jump", false)}
+                >
+                  <OwnerIcon name="jump" size={18} />
+                  <span>Lompat</span>
+                </button>
+              </div>
+            </>
+          ) : null}
 
           <HandLegend testId="r83-world-hand-legend" />
 
           <div className="r83-hint" role="note" style={{ opacity: 1 }}>
-            {WORLD_COPY.gameplay.hint}
+            {camGestureUi ? GAMEPLAY_HINT_CAM : WORLD_COPY.gameplay.hint}
           </div>
         </>
       ) : null}

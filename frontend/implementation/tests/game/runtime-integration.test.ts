@@ -49,6 +49,8 @@ import { vi } from "vitest";
 import { createKaplayGame } from "@/src/game/kaplay-runtime";
 import { LEVELS } from "@/src/domain/levels";
 import { WALK_SPEED } from "@/src/game/runtime/constants";
+import type { WorldCreation } from "@/src/game/creation-store";
+import type { WorldVisualSyncState } from "@/src/game/runtime/types";
 
 const engine = vi.hoisted(() => ({ current: null as any }));
 vi.mock("kaplay", () => ({ default: () => engine.current.k }));
@@ -125,22 +127,31 @@ function physicsHarness() {
     setGravity(n: number) { gravity = n; state.game.gravity = vec2(0, gravity); },
     onUpdate(fn: () => void) { updates.push(fn); },
     onFixedUpdate(fn: () => void) { fixedUpdates.push(fn); },
-    tween: () => ({ onEnd() {}, cancel() {} }), easings: { easeOutCubic: empty },
+    tween: () => ({ onEnd() {}, cancel() {} }), wait: () => ({ cancel() {} }), easings: { easeOutCubic: empty },
   };
   return { k, objects, labels, advanceFixed(n = 1) { for (let i = 0; i < n; i++) { objects.forEach(o => o.tick()); fixedUpdates.forEach(f => f()); } }, advanceRender() { updates.forEach(f => f()); }, advance(n = 1) { for (let i = 0; i < n; i++) { objects.forEach(o => o.tick()); fixedUpdates.forEach(f => f()); updates.forEach(f => f()); } } };
 }
 
-async function startPhysics(integrated = true, stage = 1) {
+async function startPhysics(
+  integrated = true,
+  stage = 1,
+  options: { creations?: WorldCreation[]; vectorOverlay?: boolean } = {},
+) {
   const h = physicsHarness(); engine.current = h;
   const canvas = { dataset: {} as Record<string, string>, getBoundingClientRect: () => ({ width: 800, height: 450 }) };
   const outcome = vi.fn();
+  const reposition = vi.fn();
+  const visuals: WorldVisualSyncState[] = [];
   const handle = await createKaplayGame({
     integrated, canvas: canvas as unknown as HTMLCanvasElement, level: LEVELS[stage - 1]!,
     behavior: "solid", finalLabel: "papan", drawingInput: null,
-    onOutcome: outcome, onFallComplete() {}, onCommitPlacement() {}, onReposition() {},
+    onOutcome: outcome, onFallComplete() {}, onCommitPlacement() {}, onReposition: reposition,
+    ...(options.vectorOverlay ? { vectorOverlay: true } : {}),
+    ...(options.creations ? { creations: options.creations } : {}),
+    onVisualSync: (state) => { visuals.push(state); },
   });
   const player = h.objects.find(o => o.is("player"));
-  return { ...h, canvas, handle, player, outcome };
+  return { ...h, canvas, handle, player, outcome, reposition, visuals };
 }
 
 describe("runtime physics lifecycle", () => {
@@ -291,6 +302,64 @@ describe("integrated world colliders", () => {
       expect(body.pos, p.id).toMatchObject({ x: p.x, y: p.y });
       expect(body.shape, p.id).toMatchObject({ width: p.w, height: p.h });
     }
+    h.handle.destroy();
+  });
+});
+
+describe("integrated reposition selection", () => {
+  it("picks up a committed creation and switches while placing without extra onReposition", async () => {
+    const g = getStageGeometry(1);
+    const other: WorldCreation = {
+      id: "committed-other", label: "papan", behavior: "solid", drawingInput: null,
+      x: 600, y: 40, w: g.object.w, h: g.object.h,
+    };
+    const h = await startPhysics(true, 1, { creations: [other], vectorOverlay: true });
+    h.handle.onFallComplete();
+    expect(h.handle.commitPlacementAt(340, 40)).toBe(true);
+    const firstId = h.canvas.dataset.objectId!;
+    expect(firstId).not.toBe(other.id);
+    expect(h.reposition).not.toHaveBeenCalled();
+
+    expect(h.handle.selectCreation?.(firstId)).toBe(true);
+    expect(h.reposition).toHaveBeenCalledTimes(1);
+    expect(h.canvas.dataset.phase).toBe("placing");
+    expect(h.canvas.dataset.objectId).toBe(firstId);
+    expect(h.canvas.dataset.objectX).toBe("340");
+    expect(h.canvas.dataset.objectY).toBe("40");
+    expect(Number(h.canvas.dataset.objectWidth)).toBeCloseTo(g.object.w);
+    let state = h.visuals.at(-1)!;
+    expect(state.committed.map((item) => item.id)).toEqual([other.id]);
+    expect(state.pending.item.id).toBe(firstId);
+    expect(state.pending.visible).toBe(true);
+    expect(state.pending.x).toBe(340);
+    expect(state.pending.y).toBe(40);
+
+    expect(() => h.handle.selectCreation?.(other.id)).not.toThrow();
+    expect(h.handle.selectCreation?.(other.id)).toBe(true);
+    expect(h.reposition).toHaveBeenCalledTimes(1);
+    expect(h.canvas.dataset.phase).toBe("placing");
+    expect(h.canvas.dataset.objectId).toBe(other.id);
+    expect(h.canvas.dataset.objectX).toBe("600");
+    expect(h.canvas.dataset.objectY).toBe("40");
+    state = h.visuals.at(-1)!;
+    expect(state.committed.map((item) => item.id)).toEqual([firstId]);
+    expect(state.pending.item.id).toBe(other.id);
+    expect(state.pending.visible).toBe(true);
+
+    expect(h.handle.setPlacement(500, 80)).toBe(true);
+    expect(h.canvas.dataset.objectX).toBe("500");
+    expect(h.canvas.dataset.objectY).toBe("80");
+    state = h.visuals.at(-1)!;
+    expect(state.pending.x).toBe(500);
+    expect(state.pending.y).toBe(80);
+    expect(state.pending.visible).toBe(true);
+
+    expect(h.handle.commitPlacementAt(500, 80)).toBe(true);
+    expect(h.canvas.dataset.phase).toBe("gameplay");
+    state = h.visuals.at(-1)!;
+    expect(state.pending.visible).toBe(false);
+    expect(state.committed.map((item) => item.id).sort()).toEqual([firstId, other.id].sort());
+    expect(state.committed.find((item) => item.id === other.id)).toMatchObject({ x: 500, y: 80 });
     h.handle.destroy();
   });
 });

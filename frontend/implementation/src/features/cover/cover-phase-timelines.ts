@@ -36,6 +36,9 @@ export interface CoverPhaseTimelineCallbacks {
   readonly curlObj: { progress: number };
 }
 
+/** Impact frame of the pencil slap (wind 0.28s + gap 0.04s + swing 0.14s). */
+const PENCIL_IMPACT_TIME = 0.46;
+
 /** Kuning star ring burst di titik slap (`v18.4:3097-3103`). */
 export function triggerBurstAt(burstEl: HTMLElement | null, x: number, y: number): void {
   if (!burstEl) return;
@@ -182,54 +185,40 @@ function addCameraLaunchToTimeline(
   tl: gsap.core.Timeline,
   refs: CoverTimelineRefs,
   layout: CoverLayout,
-  perch: ReturnType<typeof computePreWakePerch>,
   momoPose: { x: number; y: number; s: number; r: number },
   syncMomo: () => void,
 ): void {
   const cam = refs.camera.current;
   if (cam) {
-    // FLIP expand camera card cleanly from perch top
     tl.fromTo(
       cam,
-      { left: layout.cX, top: perch.camTop, width: layout.cardW, height: layout.smallH },
+      { left: layout.cX, top: layout.smallY, width: layout.cardW, height: layout.smallH },
       {
         left: layout.cX,
         top: layout.bigY,
         width: layout.cardW,
         height: layout.largeH,
-        duration: 0.52,
-        ease: "back.out(1.25)",
+        duration: 0.7,
+        ease: "power3.out",
       },
       0,
     );
   }
   const launchProxy = { tau: 0 };
-  tl.to(
-    momoPose,
-    {
-      x: perch.momoCX,
-      y: perch.momoCY + 12,
-      s: perch.momoScale * 0.93,
-      r: 0,
-      duration: 0.06,
-      ease: "power2.in",
-      onUpdate: syncMomo,
-    },
-    0,
-  )
+  tl.to(momoPose, { x: layout.mCX, y: layout.mCY + 10, s: 0.93, r: 0, duration: 0.0552, onUpdate: syncMomo }, 0)
     .to(
       launchProxy,
       {
         tau: 1,
-        duration: 0.42,
+        duration: 0.4248,
         ease: "none",
         onUpdate: () => {
-          const tSec = launchProxy.tau * 0.42;
-          momoPose.x = perch.momoCX - 28 * launchProxy.tau;
-          momoPose.y = perch.momoCY + 12 - (2600 * tSec - 0.5 * 4100 * tSec * tSec);
-          momoPose.s = perch.momoScale * (1.14 - 0.08 * smooth01(launchProxy.tau / 0.6));
+          const tSec = launchProxy.tau * 0.4248;
+          momoPose.x = layout.mCX - 36 * launchProxy.tau;
+          momoPose.y = layout.mCY + 10 - (3900 * tSec - 0.5 * 6200 * tSec * tSec);
+          momoPose.s = 1.15 - 0.08 * smooth01(launchProxy.tau / 0.6);
           momoPose.r =
-            -22 * smooth01(launchProxy.tau / 0.45) + 34 * smooth01((launchProxy.tau - 0.45) / 0.55);
+            -24 * smooth01(launchProxy.tau / 0.45) + 38 * smooth01((launchProxy.tau - 0.45) / 0.55);
           syncMomo();
           if (refs.momo.current && cam) {
             const mb = refs.momo.current.getBoundingClientRect().bottom;
@@ -238,7 +227,7 @@ function addCameraLaunchToTimeline(
           }
         },
       },
-      0.06,
+      0.0552,
     )
     .call(
       () => {
@@ -249,21 +238,17 @@ function addCameraLaunchToTimeline(
     );
 }
 
-/** Peluncuran instan Momo saat kamera diminta (`camera-on` + `requesting`), mulai tepat dari `perch`. */
+/** Peluncuran instan kartu kamera ke atas + pantulan Momo begitu toggle diklik (`camera-on` + `requesting`). */
 export function runCameraRequestLaunch(
   refs: CoverTimelineRefs,
   layout: CoverLayout,
   onMomoMood: (mood: MomoExpression, opts?: { flap?: boolean; wave?: boolean }) => void,
-  onWakeBubble?: (text: string | null) => void,
 ): void {
-  const perch = computePreWakePerch(layout);
   onMomoMood("Kaget", { flap: true });
-  onWakeBubble?.(COVER_GATE_COPY.wakeKagetCamera);
-  const momoPose = { x: perch.momoCX, y: perch.momoCY, s: perch.momoScale, r: 3 };
+  const momoPose = { x: layout.mCX, y: layout.mCY, s: 1, r: 3 };
   const syncMomo = () =>
     setMomoCenterPose(refs.momo.current, momoPose.x, momoPose.y, momoPose.s, momoPose.r, layout);
-  syncMomo();
-  addCameraLaunchToTimeline(gsap.timeline(), refs, layout, perch, momoPose, syncMomo);
+  addCameraLaunchToTimeline(gsap.timeline(), refs, layout, momoPose, syncMomo);
 }
 
 /**
@@ -275,7 +260,7 @@ export function runPointerSpringWakeTimeline(
   refs: CoverTimelineRefs,
   layout: CoverLayout,
   cb: CoverPhaseTimelineCallbacks,
-): void {
+): (() => void) | void {
   cb.setPipMode(false);
   cb.setMorphing(false);
   const perch = computePreWakePerch(layout);
@@ -293,13 +278,16 @@ export function runPointerSpringWakeTimeline(
     return;
   }
 
-  const startNaturalWake = () => {
+  const onImpact = () => {
     cb.onMomoMood("Kaget", { flap: true });
     cb.onWakeBubble?.(COVER_GATE_COPY.wakeKagetPointer);
-    const wakeTl = gsap.timeline({ onComplete: () => cb.dispatch({ type: "WAKE_DONE" }) });
+  };
 
-    // Grounded hop (v18.4:2858-2865)
-    wakeTl
+  // Built synchronously so the parent GSAP context owns (and reverts) the whole wake sequence.
+  const wakeTl = gsap.timeline({ onComplete: () => cb.dispatch({ type: "WAKE_DONE" }) });
+
+  // Grounded hop (v18.4:2858-2865)
+  wakeTl
       .to(
         momoPose,
         {
@@ -356,22 +344,40 @@ export function runPointerSpringWakeTimeline(
       .call(() => cb.onMomoMood("SenyumMulai"), undefined, 10.05)
       .call(() => cb.onWakeBubble?.(null), undefined, 10.55)
       .to({}, { duration: 0.01 }, 10.95);
-  };
 
-  launchPencilBoop(
+  const boopTl = launchPencilBoop(
     refs.doodlePencil.current,
     refs.momo.current,
     refs.boopBurst.current,
-    startNaturalWake,
+    onImpact,
     cb.reduced,
   );
+  if (!boopTl) {
+    // Reduced motion / unmeasurable pencil: onImpact already ran; start the wake hop immediately.
+    return;
+  }
+  const master = gsap.timeline();
+  master.add(boopTl, 0);
+  master.add(wakeTl, PENCIL_IMPACT_TIME);
+  const pencilEl = refs.doodlePencil.current;
+  return () => {
+    if (boopTl.progress() >= 1) return;
+    if (pencilEl) {
+      pencilEl.dataset.dx = "0";
+      pencilEl.dataset.dy = "0";
+      pencilEl.style.transform = "";
+      pencilEl.style.zIndex = "";
+    }
+    gsap.killTweensOf(refs.boopBurst.current);
+    if (refs.boopBurst.current) gsap.set(refs.boopBurst.current, { opacity: 0 });
+  };
 }
 
 /**
- * Mode Kamera (`v18.4:2784-2845`):
- * FLIP expand `#camera` + parabolic `launchCameraMomo` mulai tepat dari `perch` (zero jump!)
- * -> synced wake bubbles (`"Waaah!"` -> `"Hmm… siapa sih…"` -> Menguap hide -> MelekDikit -> `"Eh, ada orang…"` -> Senang wave)
- * -> morph camera card to PIP -> `WAKE_DONE`.
+ * Mode Kamera (`v18.4:2784-2845`, selaras `origin/main`):
+ * FLIP expand `#camera` + parabolic `launchCameraMomo` -> Momo melayang tinggi ->
+ * `return` terbang ke `endCX/endCY` -> `morph` kartu kamera ke PIP -> `glide` ke `midCX/midCY` -> `WAKE_DONE`.
+ * Tanpa wake bubble di mode kamera (bubble intro mulai di fase chat).
  */
 export function runWakePhaseTimeline(
   refs: CoverTimelineRefs,
@@ -381,19 +387,16 @@ export function runWakePhaseTimeline(
 ): void {
   cb.setPipMode(false);
   cb.setMorphing(false);
-  const perch = computePreWakePerch(layout);
   cb.onMomoMood("Kaget", startOffsetSec > 0 ? undefined : { flap: true });
-  cb.onWakeBubble?.(COVER_GATE_COPY.wakeKagetCamera);
-  const momoPose = { x: perch.momoCX, y: perch.momoCY, s: perch.momoScale, r: 3 };
+  const momoPose = { x: layout.mCX, y: layout.mCY, s: 1, r: 3 };
   const syncMomo = () =>
     setMomoCenterPose(refs.momo.current, momoPose.x, momoPose.y, momoPose.s, momoPose.r, layout);
-  syncMomo();
   const cam = refs.camera.current;
 
   if (cb.reduced) {
     if (cam) gsap.set(cam, { left: layout.pipX, top: layout.pipY, width: layout.pipW, height: layout.pipH });
     if (refs.momo.current) refs.momo.current.style.zIndex = "35";
-    setMomoCenterPose(refs.momo.current, layout.w * 0.5, layout.h * 0.355, INTRO_MOMO_SCALE, 0, layout);
+    setMomoCenterPose(refs.momo.current, layout.midCX, layout.midCY, layout.finalScale, 0, layout);
     cb.onWakeBubble?.(null);
     cb.setPipMode(true);
     cb.onMomoMood("Senang", { wave: true });
@@ -402,47 +405,79 @@ export function runWakePhaseTimeline(
   }
 
   const tl = gsap.timeline({ onComplete: () => cb.dispatch({ type: "WAKE_DONE" }) });
-  addCameraLaunchToTimeline(tl, refs, layout, perch, momoPose, syncMomo);
+  addCameraLaunchToTimeline(tl, refs, layout, momoPose, syncMomo);
 
-  tl.call(() => cb.onMomoMood("Grumbel"), undefined, 0.48)
+  tl.to({}, { duration: 3.0 }, 0.7)
+    .addLabel("return", 3.7)
+    .call(() => cb.onMomoMood("Grumbel"), undefined, "return")
     .to(
       momoPose,
       {
-        x: perch.momoCX,
-        y: perch.momoCY - 22,
-        s: perch.momoScale,
-        r: 0,
-        duration: 0.72,
-        ease: "power3.out",
+        keyframes: [
+          { x: layout.mCX + layout.w * 0.075, y: -layout.mH * 0.82, s: 1.06, r: 28, duration: 0.125, ease: "sine.inOut" },
+          { x: layout.endCX + layout.w * 0.07, y: layout.h * 0.06, s: layout.finalScale * 1.03, r: 24, duration: 0.187, ease: "sine.inOut" },
+          { x: layout.endCX + 34, y: layout.endCY + 55, s: layout.finalScale * 0.95, r: -18, duration: 0.312, ease: "sine.inOut" },
+          { x: layout.endCX - 12, y: layout.endCY - 22, s: layout.finalScale * 1.025, r: 8, duration: 0.239, ease: "sine.inOut" },
+          { x: layout.endCX, y: layout.endCY, s: layout.finalScale, r: 0, duration: 0.177, ease: "sine.out" },
+        ],
         onUpdate: syncMomo,
       },
-      0.48,
+      "return",
     )
-    .call(
-      () => {
-        cb.onMomoMood("Grumbel");
-        cb.onWakeBubble?.(COVER_GATE_COPY.wakeGrumbel);
+    .call(() => cb.onMomoMood("Datar"))
+    .to({}, { duration: 0.65 })
+    .call(() => cb.onMomoMood("Menguap"))
+    .to({}, { duration: 1.56 })
+    .call(() => cb.onMomoMood("MelekDikit"))
+    .to({}, { duration: 0.24 })
+    .addLabel("morph")
+    .call(() => cb.setMorphing(true), undefined, "morph");
+
+  if (cam) {
+    tl.fromTo(
+      cam,
+      { padding: 14, borderRadius: 18, borderColor: "#111111", backgroundColor: "#ef7a37", boxShadow: "7px 7px 0px #111111" },
+      {
+        left: layout.pipX,
+        top: layout.pipY,
+        width: layout.pipW,
+        height: layout.pipH,
+        padding: 0,
+        borderRadius: 14,
+        borderColor: "#d0622a",
+        backgroundColor: "#1e2126",
+        boxShadow: "4px 4px 0px #111111",
+        duration: 1.55,
+        ease: "power3.out",
+        onComplete: () => {
+          cb.setMorphing(false);
+          cb.setPipMode(true);
+          gsap.set(cam, { clearProps: "padding,borderRadius,borderColor,backgroundColor,boxShadow" });
+        },
       },
-      undefined,
-      1.95,
-    )
-    .call(() => cb.onMomoMood("Datar"), undefined, 3.85)
-    .call(
-      () => {
-        cb.onMomoMood("Menguap");
-        cb.onWakeBubble?.(null);
+      "morph",
+    );
+  }
+
+  tl.addLabel("glide", cam ? "morph+=0.7" : "morph")
+    .call(() => cb.onMomoMood("SenyumMulai"), undefined, "glide")
+    .call(() => cb.onMomoMood("Senang", { wave: true }), undefined, "glide+=0.7")
+    .to(
+      momoPose,
+      {
+        keyframes: [
+          { x: layout.midCX + 8, y: layout.midCY + 20, s: layout.finalScale * 0.98, r: -4, duration: 0.68 },
+          { x: layout.midCX - 3, y: layout.midCY - 7, s: layout.finalScale * 1.01, r: 2, duration: 0.34 },
+          { x: layout.midCX, y: layout.midCY, s: layout.finalScale, r: 0, duration: 0.23 },
+        ],
+        onUpdate: syncMomo,
       },
-      undefined,
-      5.45,
+      "glide",
     )
-    .call(() => cb.onMomoMood("MelekDikit"), undefined, 8.05)
-    .call(() => cb.onWakeBubble?.(COVER_GATE_COPY.wakeMelek), undefined, 8.6)
-    .call(() => cb.onMomoMood("SenyumMulai"), undefined, 10.15)
-    .call(() => cb.onWakeBubble?.(null), undefined, 10.65)
-    .to({}, { duration: 0.01 }, 11.05);
+    .to({}, { duration: 0.3 });
 
   if (startOffsetSec > 0) {
-    tl.seek(Math.min(startOffsetSec, 0.9), false);
+    tl.seek(Math.min(startOffsetSec, 2.5), false);
   }
 }
 
@@ -458,6 +493,7 @@ export function runBookCurlPhaseTimeline(
   cb: CoverPhaseTimelineCallbacks,
 ): void {
   cb.setPipMode(true);
+  cb.setMorphing(false);
   const startCX = layout.w * 0.5;
   const startCY = layout.h * 0.355;
   const momoPose = { x: startCX, y: startCY, s: INTRO_MOMO_SCALE, r: 0 };

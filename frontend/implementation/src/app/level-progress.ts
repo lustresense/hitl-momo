@@ -12,6 +12,7 @@
  * before promoting to beta or production so students cannot bypass level progression!
  */
 export const DEV_LEVEL_ROUTE_BYPASS =
+  process.env.NODE_ENV !== "production" &&
   process.env.NEXT_PUBLIC_DEV_LEVEL_BYPASS !== "0";
 
 const COMPLETED_STAGES_KEY = "sketchbook.completedStages";

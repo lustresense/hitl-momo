@@ -6,6 +6,7 @@ import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
 import { HOLD_MS_DEFAULT, RING_SVG_RADIUS_PX } from "@/src/nui/core/constants";
 import { NuiRing, useNuiStatus, useOptionalNui } from "@/src/nui/react";
+import { useControlMode, isGestureUi } from "@/src/features/shared/control-mode";
 
 export interface TutorialThumbRingProps {
   readonly reading?: boolean;
@@ -26,7 +27,9 @@ function NuiTutorialRingInner({
   readonly onConfirm: () => void;
 }) {
   const status = useNuiStatus();
-  const canClickFallback = !status.simOn && !status.handAttached && status.activeSource !== "hand";
+  const controlMode = useControlMode();
+  const gestureUi = isGestureUi(controlMode, status.simOn || status.handAttached || status.activeSource === "hand");
+  const canClickFallback = !gestureUi;
 
   return (
     <div onClick={canClickFallback ? onConfirm : undefined}>
@@ -53,7 +56,6 @@ export function TutorialThumbRing({
 }: TutorialThumbRingProps) {
   const hasNui = useOptionalNui() !== null;
   const hostRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
     const el = hostRef.current;
     if (!unlocked || !el) return;

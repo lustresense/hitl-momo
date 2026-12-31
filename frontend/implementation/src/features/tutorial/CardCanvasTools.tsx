@@ -11,6 +11,7 @@ import {
 } from "@/src/features/canvas";
 import { resolveToolbarSnap } from "@/src/nui/core";
 import { CanvasCursor, useOptionalNui } from "@/src/nui/react";
+import { useControlMode, isGestureUi } from "@/src/features/shared/control-mode";
 import { TUTORIAL_REQUIRED_TOOLS } from "./tutorial-machine";
 
 export interface CardCanvasToolsProps {
@@ -41,6 +42,7 @@ function isTutorialPaperPoint(x: number, y: number, paper: HTMLElement | null): 
  */
 export function CardCanvasTools({ active, resizeKey, onComplete, onToolEvent }: CardCanvasToolsProps) {
   const nui = useOptionalNui();
+  const controlMode = useControlMode();
   const paperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ghostRef = useRef<HTMLDivElement | null>(null);
@@ -128,7 +130,8 @@ export function CardCanvasTools({ active, resizeKey, onComplete, onToolEvent }: 
       ? controller.attachPointerFallback(canvas, () => {
           if (!nui) return true;
           const st = nui.getStatus();
-          return !st.simOn && !st.handAttached && st.activeSource !== "hand";
+          const gestureUi = isGestureUi(controlMode, st.simOn || st.handAttached || st.activeSource === "hand");
+          return !gestureUi;
         })
       : () => undefined;
     const unsubSample = nui ? nui.subscribeSample((s, chrome) => controller.feedSample(s, chrome)) : () => undefined;

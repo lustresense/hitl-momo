@@ -16,6 +16,7 @@ import {
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { STAMP_THROW_MS, STICKER_RING_MS, THROW_TRAVEL } from "@/src/nui/core/constants";
 import { NuiRing, useFlick, useOptionalNui } from "@/src/nui/react";
+import { useControlMode } from "@/src/features/shared/control-mode";
 import { prefersReducedMotion } from "@/src/features/world/world-ui-helpers";
 import { formatObjectLabel } from "./guess-model";
 import { StrokePreview } from "./StrokePreview";
@@ -47,6 +48,35 @@ function FallbackStickerRings({
   readonly onThrow: () => void;
   readonly onRedraw: () => void;
 }) {
+  const controlMode = useControlMode();
+  if (controlMode !== "cam") {
+    return (
+      <>
+        <button
+          type="button"
+          className="r83-nui-btn r-throw"
+          data-nui-off="true"
+          data-testid="r83-sticker-throw"
+          aria-label={CANVAS_COPY.sticker.throwLabel}
+          onClick={onThrow}
+        >
+          <OwnerIcon name="pull-down" size={20} className="r83-nui-btn__icon" />
+          <span className="r83-nui-btn__label">{CANVAS_COPY.sticker.throwLabel}</span>
+        </button>
+        <button
+          type="button"
+          className="r83-nui-btn r-redraw"
+          data-nui-off="true"
+          data-testid="r83-sticker-redraw"
+          aria-label={CANVAS_COPY.sticker.redrawLabel}
+          onClick={onRedraw}
+        >
+          <OwnerIcon name="retry" size={20} className="r83-nui-btn__icon" />
+          <span className="r83-nui-btn__label">{CANVAS_COPY.sticker.redrawLabel}</span>
+        </button>
+      </>
+    );
+  }
   return (
     <>
       <button
@@ -110,13 +140,25 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
   // not wait on downloading/parsing KAPLAY mid-animation.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let cancelled = false;
     const warm = () => {
+      if (cancelled) return;
       void import("@/src/game/game-controller").catch(() => undefined);
       void import("kaplay").catch(() => undefined);
     };
-    const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-    if (ric) ric(warm);
-    else window.setTimeout(warm, 200);
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+    if (win.requestIdleCallback) idleId = win.requestIdleCallback(warm);
+    else timeoutId = window.setTimeout(warm, 200);
+    return () => {
+      cancelled = true;
+      if (idleId !== null) win.cancelIdleCallback?.(idleId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
   }, []);
 
   const displayLabel = formatObjectLabel(stamp.label);
@@ -303,7 +345,7 @@ export function StickerStage({ stamp, bubbleRef, onThrowStart, testId = "r83-sti
 
       <div
         ref={stickerRef}
-        className={stage === "throwing" ? "sticker is-peeled" : "sticker"}
+        className="sticker"
         data-testid={testId}
         role="img"
         aria-label={CANVAS_COPY.sticker.alt(displayLabel)}

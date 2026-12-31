@@ -33,21 +33,21 @@ describe('stage geometry contract (Style 2.0 Sketchbook WebP 16:9)', () => {
   it('keeps level 1 grass cliffs separate over the central spike pit with signpost goal', () => {
     const g = getStageGeometry(1);
     expect(g.platforms).toHaveLength(2);
-    expectRect(g.platforms[0]!, { x: 0, y: 290, w: 260, h: 160 });
-    expectRect(g.platforms[1]!, { x: 586, y: 282, w: 214, h: 168 });
+    expectRect(g.platforms[0]!, { x: 0, y: 296, w: 260, h: 154 });
+    expectRect(g.platforms[1]!, { x: 586, y: 286, w: 214, h: 164 });
     expect(g.hazards).toHaveLength(1);
     expectRect(g.hazards[0]!, { x: 262, y: 400, w: 322, h: 50 });
-    expectRect(g.goal, { x: 684, y: 242, w: 40, h: 40 });
+    expectRect(g.goal, { x: 684, y: 246, w: 40, h: 40 });
     expect(g.object.w).toBeLessThan(g.platforms[1]!.x - g.platforms[0]!.w);
   });
 
   it('keeps level 2 four ascending stepped pillars and three spike pits cleanly separated', () => {
     const g = getStageGeometry(2);
     const expectedPlatforms: Record<string, Rect> = {
-      'pillar-1': { x: 0, y: 282, w: 208, h: 168 },
-      'pillar-2': { x: 270, y: 248, w: 100, h: 202 },
-      'pillar-3': { x: 432, y: 207, w: 102, h: 243 },
-      'pillar-4': { x: 592, y: 175, w: 208, h: 275 },
+      'pillar-1': { x: 0, y: 286, w: 193, h: 164 },
+      'pillar-2': { x: 285, y: 250, w: 85, h: 200 },
+      'pillar-3': { x: 432, y: 209, w: 83, h: 241 },
+      'pillar-4': { x: 611, y: 175, w: 189, h: 275 },
     };
     expect(g.platforms).toHaveLength(4);
     for (const [id, r] of Object.entries(expectedPlatforms)) {
@@ -65,7 +65,7 @@ describe('stage geometry contract (Style 2.0 Sketchbook WebP 16:9)', () => {
   it('keeps level 3 cliff, chimney building, wooden Terjun Payung balcony, right tower, and two spike pits', () => {
     const g = getStageGeometry(3);
     const expectedPlatforms: Record<string, Rect> = {
-      'left-cliff': { x: 0, y: 369, w: 162, h: 81 },
+      'left-cliff': { x: 0, y: 373, w: 162, h: 77 },
       'chimney-building': { x: 348, y: 224, w: 94, h: 226 },
       'balcony-ledge': { x: 560, y: 126, w: 98, h: 14 },
       'right-tower': { x: 628, y: 118, w: 110, h: 332 },

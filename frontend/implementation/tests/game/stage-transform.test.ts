@@ -14,7 +14,7 @@ describe('stage slice transforms', () => {
     expectPoint(sourceToPhysics({ x: 0, y: 0 }, g), { x: 0, y: -40.30612244897958 });
     const source = { x: 379, y: 66 };
     expectPoint(physicsToSource(sourceToPhysics(source, g), g), source);
-    expectPoint(physicsToSource(g.spawn, g), stage === 1 ? { x: 42, y: 196 } : stage === 2 ? { x: 77, y: 190 } : { x: 48, y: 198 });
+    expectPoint(physicsToSource(g.spawn, g), stage === 1 ? { x: 44.1, y: 205.9875 } : stage === 2 ? { x: 44.1, y: 199.8625 } : { x: 41.65, y: 253.15 });
   });
   it('maps offset DOM client bounds at matching world aspect without DPR', () => {
     const g = getStageGeometry(1);

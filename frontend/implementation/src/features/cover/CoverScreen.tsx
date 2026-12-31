@@ -18,9 +18,9 @@ import {
   COVER_INTRO_COPY,
   formatCoverIntroLine0,
 } from "@/src/domain/copy/cover";
-import { parseBubbleSegments, ScreenFrame } from "@/src/features/shared";
+import { parseBubbleSegments, ScreenFrame, useControlMode, type ControlMode } from "@/src/features/shared";
 import { SkipBar } from "@/src/features/shared/SkipBar";
-import { HandLegend, NuiProvider, useOptionalNui } from "@/src/nui";
+import { HOLD_MS_DEFAULT, HandLegend, NuiProvider, NuiRing, useOptionalNui } from "@/src/nui";
 import { AyoRing } from "./AyoRing";
 import { BookCurlTransition } from "./BookCurlTransition";
 import { CameraConsentGate } from "./CameraConsentGate";
@@ -72,6 +72,11 @@ export interface CoverScreenProps {
   readonly cameraSlot?: ReactNode;
   readonly initialPhase?: CoverPhase;
   readonly initialStudentName?: string;
+  readonly initialFallbackMode?: boolean;
+  /** Control mode encoded by `/onboarding/cam` or `/onboarding/point` (null on the chooser `/onboarding`). */
+  readonly routeMode?: ControlMode | null;
+  readonly onSelectControlMode?: (mode: ControlMode) => void;
+  readonly onBackToChoose?: () => void;
   readonly onPhaseChange?: (phase: CoverPhase) => void;
 }
 
@@ -130,13 +135,21 @@ function CoverScreenInner({
   cameraSlot,
   initialPhase = "sleep",
   initialStudentName,
+  initialFallbackMode = false,
+  routeMode = null,
+  onSelectControlMode,
+  onBackToChoose,
   onPhaseChange,
 }: CoverScreenProps) {
+  const contextControlMode = useControlMode();
+  const isCamUi = routeMode === "cam" || (routeMode === null && contextControlMode === "cam");
   const [state, dispatch] = useReducer(
     coverReducer,
-    { hasJoinToken, initialPhase, initialStudentName },
+    { hasJoinToken, initialPhase, initialStudentName, initialFallbackMode },
     (init) => createInitialCoverState(init),
   );
+  // Pointer/web mode: kartu kamera oranye polos tanpa kontrol web (toggle/select/video).
+  const isPointerPlainCard = !isCamUi && (routeMode === "pointer" || state.fallbackMode);
 
   useEffect(() => {
     if (initialStudentName !== undefined) {
@@ -212,6 +225,17 @@ function CoverScreenInner({
   });
   const { refs } = timeline;
 
+  useEffect(() => {
+    return () => {
+      gsap.killTweensOf(refs.boopBurst.current);
+      if (refs.boopBurst.current) gsap.set(refs.boopBurst.current, { opacity: 0 });
+      const momoArt = refs.momo.current?.querySelector<HTMLElement>(".momo-art") ?? null;
+      if (momoArt) {
+        gsap.killTweensOf(momoArt);
+        gsap.set(momoArt, { clearProps: "transform" });
+      }
+    };
+  }, [refs]);
   const cam = useCoverCamera({
     phase: state.phase,
     gateState: state.gateState,
@@ -302,9 +326,9 @@ function CoverScreenInner({
     [momoSleeping, clearBoopTimers, refs.momo, refs.boopBurst, onMomoMood, state.gateState],
   );
 
-  // Keyboard navigation (Space/Enter) for manual intro advance
+  // Keyboard navigation (Space/Enter) for manual intro advance (pointer mode only)
   useEffect(() => {
-    if (state.phase !== "intro") return;
+    if (state.phase !== "intro" || isCamUi) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === " " || e.key === "Enter") {
@@ -314,8 +338,7 @@ function CoverScreenInner({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [state.phase]);
-
+  }, [state.phase, isCamUi]);
   const canDragStickers =
     state.phase === "sleep" ||
     state.phase === "gate" ||
@@ -475,7 +498,7 @@ function CoverScreenInner({
       <div
         ref={refs.root}
         id="stage"
-        className={`camera-prototype-root${isIntroFocus ? " is-intro-focus" : ""}`}
+        className={`camera-prototype-root${isIntroFocus ? " is-intro-focus" : ""}${isCamUi ? " is-cam-mode" : ""}`}
         data-phase={STAGE_PHASE_MAP[state.phase]}
         data-machine-phase={state.phase}
         data-book-revealed={timeline.bookRevealed ? "true" : "false"}
@@ -517,15 +540,19 @@ function CoverScreenInner({
           gateNudge={state.gateNudge}
           cameraStatus={effectiveCameraStatus}
           cameraError={state.cameraError}
-          visible={gateVisible}
+          visible={gateVisible && !isRequestLaunching}
           phase={state.phase}
           fallbackMode={state.fallbackMode}
           overrideText={effectiveGateOverride}
-          onToggleCheck={(checked) => dispatch({ type: "GATE_CHECK", checked })}
+          onToggleCheck={(checked) => {
+            if (!checked && routeMode === "cam") onBackToChoose?.();
+            dispatch({ type: "GATE_CHECK", checked });
+          }}
           onConfirmGo={() => dispatch({ type: "GATE_CONFIRM" })}
           onStartCamera={() => void cam.startCameraDirect()}
           onFallbackContinue={() => {
             void onCameraToggle?.(false);
+            onSelectControlMode?.("pointer");
             dispatch({ type: "CONTINUE_WITHOUT_CAMERA" });
           }}
         />
@@ -540,14 +567,21 @@ function CoverScreenInner({
           nuiActive={isNuiActivePhase(state.phase) && state.phase !== "wake"}
           warming={nuiWarming}
           fallbackMode={state.fallbackMode}
+          plainOrange={isPointerPlainCard}
           devTools={devTools}
           showModePicker={
-            ((state.phase === "sleep" || state.phase === "gate") && !isRequestLaunching) ||
-            state.fallbackMode
+            routeMode === null &&
+            (state.phase === "sleep" || state.phase === "gate") &&
+            !isRequestLaunching &&
+            !state.fallbackMode
           }
-          onPickCamera={() => dispatch({ type: "GATE_CHECK", checked: true })}
+          onPickCamera={() => {
+            dispatch({ type: "GATE_CHECK", checked: true });
+            onSelectControlMode?.("cam");
+          }}
           onPickPointer={() => {
             void onCameraToggle?.(false);
+            onSelectControlMode?.("pointer");
             dispatch({ type: "CONTINUE_WITHOUT_CAMERA" });
           }}
           stream={cam.stream}
@@ -598,7 +632,7 @@ function CoverScreenInner({
         {/* Centered v18.4 Intro Chat Dock (5 lines, 5 dots, manual Lanjut -> + Ayo! ring on line 5) */}
         <div
           ref={refs.introDock}
-          className={`intro-chat-dock${isIntroFocus ? " is-active" : ""}`}
+          className={`intro-chat-dock${isIntroFocus ? " is-active" : ""}${isCamUi ? " is-cam-gesture" : ""}`}
           id="intro-chat-dock"
           aria-live="polite"
         >
@@ -606,47 +640,75 @@ function CoverScreenInner({
             ref={refs.bubble}
             id="bubble"
             className={`intro-bubble${isFinalIntroStep ? " is-final-step" : ""}`}
-            role="button"
-            tabIndex={isIntroFocus ? 0 : -1}
+            role={isCamUi ? undefined : "button"}
+            tabIndex={isCamUi ? undefined : isIntroFocus ? 0 : -1}
             aria-label="Dialog pengantar Momo"
             data-testid="r83-cover-bubble"
-            onClick={() => {
-              if (state.phase === "intro") dispatch({ type: "INTRO_NEXT" });
-            }}
-            onKeyDown={(e) => {
-              if (state.phase === "intro" && (e.key === " " || e.key === "Enter")) {
-                e.preventDefault();
-                dispatch({ type: "INTRO_NEXT" });
-              }
-            }}
+            onClick={
+              isCamUi
+                ? undefined
+                : () => {
+                    if (state.phase === "intro") dispatch({ type: "INTRO_NEXT" });
+                  }
+            }
+            onKeyDown={
+              isCamUi
+                ? undefined
+                : (e) => {
+                    if (state.phase === "intro" && (e.key === " " || e.key === "Enter")) {
+                      e.preventDefault();
+                      dispatch({ type: "INTRO_NEXT" });
+                    }
+                  }
+            }
           >
             <div className="intro-line-text" id="dialog">
               {dialogSegments.map((seg, i) => (seg.bold ? <strong key={i}>{seg.text}</strong> : seg.text))}
             </div>
-            <div className="intro-bubble-foot">
-              <span className="intro-dots" id="intro-dots" aria-hidden="true">
-                {COVER_INTRO_COPY.lines.map((_, idx) => (
-                  <i key={idx} className={idx === state.introLineIndex ? "is-on" : undefined} />
-                ))}
-              </span>
-              <button
-                type="button"
-                id="intro-next-btn"
-                className={`intro-next-btn${isFinalIntroStep ? " is-hidden" : ""}`}
-                data-testid="r83-intro-next"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  dispatch({ type: "INTRO_NEXT" });
-                }}
-              >
-                {COVER_INTRO_COPY.nextLabel}
-              </button>
-            </div>
+            {isCamUi ? (
+              state.phase === "intro" && !isFinalIntroStep ? (
+                <div className="intro-bubble-foot r83-dialogue-foot is-gesture">
+                  <span className="intro-dots" id="intro-dots" aria-hidden="true">
+                    {COVER_INTRO_COPY.lines.map((_, idx) => (
+                      <i key={idx} className={idx === state.introLineIndex ? "is-on" : undefined} />
+                    ))}
+                  </span>
+                  <NuiRing
+                    label={COVER_INTRO_COPY.nextLabel}
+                    holdMs={HOLD_MS_DEFAULT}
+                    mode="any"
+                    autoResetMs={0}
+                    onFire={() => dispatch({ type: "INTRO_NEXT" })}
+                    testId="r83-intro-next-ring"
+                  />
+                </div>
+              ) : null
+            ) : (
+              <div className="intro-bubble-foot">
+                <span className="intro-dots" id="intro-dots" aria-hidden="true">
+                  {COVER_INTRO_COPY.lines.map((_, idx) => (
+                    <i key={idx} className={idx === state.introLineIndex ? "is-on" : undefined} />
+                  ))}
+                </span>
+                <button
+                  type="button"
+                  id="intro-next-btn"
+                  className={`intro-next-btn${isFinalIntroStep ? " is-hidden" : ""}`}
+                  data-testid="r83-intro-next"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dispatch({ type: "INTRO_NEXT" });
+                  }}
+                >
+                  {COVER_INTRO_COPY.nextLabel}
+                </button>
+              </div>
+            )}
           </div>
-
           <AyoRing
             hostRef={refs.confirm}
             visible={isFinalIntroStep}
+            controlMode={isCamUi ? "cam" : "pointer"}
             onConfirm={() => dispatch({ type: "AYO_CONFIRMED" })}
           />
         </div>
@@ -654,7 +716,7 @@ function CoverScreenInner({
         {/* Impact burst ring when pencil/sticker boops Momo */}
         <div ref={refs.boopBurst} className="boop-burst" id="boop-burst" aria-hidden="true" />
 
-        {isNuiActivePhase(state.phase) && !state.fallbackMode ? <HandLegend /> : null}
+        {isNuiActivePhase(state.phase) && (isCamUi || !state.fallbackMode) ? <HandLegend /> : null}
 
         <BookCurlTransition
           ref={refs.bookCurl}

@@ -46,6 +46,7 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 
 | Versi | Tanggal | Tipe | Commit |
 |---|---|---|---|
+| 0.41.0-alpha | 2026-12-31 | Fitur | `(0.41.0-alpha)` |
 | 0.40.21-alpha | 2026-12-24 | Dokumen | `(0.40.21-alpha)` |
 | 0.40.20-alpha | 2026-12-24 | Perbaikan | `(0.40.20-alpha)` |
 | 0.40.19-alpha | 2026-12-24 | Perbaikan | `(0.40.19-alpha)` |
@@ -175,6 +176,23 @@ Versi `-alpha.N` lama dipetakan ke versi baru dari push terakhir grup lama (kolo
 | 0.2.0-alpha | 2026-11-09 | Fitur | `dd46572` |
 | 0.1.1-alpha | 2026-11-09 | Dokumen | `0a2c4ed` (dengan `05b3558`) |
 | 0.1.0-alpha | 2026-11-09 | Fitur | `fe73df3` |
+
+---
+
+## 0.41.0-alpha — 2026-12-31 — Fitur
+
+**Sumber:** Owner 2026-12-31 / batch revisi cam-pointer, gestur, level guide
+
+**Perubahan:**
+- Tambah mode cover cam vs pointer: /onboarding/cam, /onboarding/point, layar mode, gate, dan kartu kamera polos untuk pointer.
+- Lengkapi UI gestur Style 2.0: NuiRing oranye kontras AA, tombol pointer ringkas, dots progres, bubble dialog, dan kontrol kamera.
+- Tambah koreografi guide Momo di /levels, multi-select reposition, hover-drag placement, dan integrasi runtime.
+- Perbaiki invariant solvabilitas Level 2, policy OOV partner, guard bypass rute production, dan fixture test.
+- Hijaukan seluruh legacy test: 219 file / 1843 pass, 1 skip arsip ONNX; typecheck 0.
+
+**Commit:** commit berjudul `(0.41.0-alpha)`
+
+**Bukti:** npx tsc --noEmit exit 0; vitest 219 files pass / 1843 passed, 1 skipped; live Chromium cover cam+pointer, book curl, levels, canvas verified
 
 ---
 

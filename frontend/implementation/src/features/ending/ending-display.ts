@@ -9,6 +9,7 @@ import {
   formatEndingRecapCounts,
 } from "@/src/domain/copy/ending";
 import type { AnchorName } from "@/src/features/shared/bubble-placement";
+import type { ControlMode } from "@/src/features/shared/control-mode";
 import type { EndingMachineState } from "./ending-machine";
 
 export interface EndingDisplayState {
@@ -20,11 +21,15 @@ export interface EndingDisplayState {
   readonly hintTopRight: boolean;
 }
 
+export const ENDING_PAYUNG_LANDED_HINT = "Klik tombol Lanjut untuk melanjutkan";
+export const ENDING_PAYUNG_LANDED_HINT_CAM = "Cubit dan tahan ring untuk melanjutkan";
+
 /** Menghasilkan tampilan Momo, dialog, dan hint untuk fase aktif (murni, tanpa DOM). */
 export function getEndingDisplay(
   state: EndingMachineState,
   recaps: readonly LevelRecap[],
   payungLineStep: 0 | 1 | 2 = 0,
+  controlMode: ControlMode = "pointer",
 ): EndingDisplayState {
   switch (state.phase) {
     case "payung": {
@@ -44,7 +49,7 @@ export function getEndingDisplay(
         bubbleText: ENDING_COPY.payung.landedLines[lineIdx],
         bubbleVisible: true,
         momoExpression: "Senang",
-        hintText: "Klik tombol Lanjut untuk melanjutkan",
+        hintText: controlMode === "cam" ? ENDING_PAYUNG_LANDED_HINT_CAM : ENDING_PAYUNG_LANDED_HINT,
         hintTopRight: false,
       };
     }

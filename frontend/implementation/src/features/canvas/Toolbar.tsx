@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { OwnerIcon } from "@/src/components/ui/owner-icons";
 import { CANVAS_COPY } from "@/src/domain/copy/canvas";
+import { isGestureUi, useControlMode } from "@/src/features/shared/control-mode";
 import { resolveToolbarSnap } from "@/src/nui/core";
 import { TOOLBAR_TOOL_HOLD_MS } from "@/src/nui/core/constants";
 import { useNuiStatus, useNuiTarget, useOptionalNui } from "@/src/nui/react";
@@ -96,7 +97,8 @@ function ToolButtonContent({
 
 function NuiToolButton({ tool, slotIndex, active, used, showTick, disabled, holdMs, onActivate }: ToolButtonInnerProps) {
   const nuiStatus = useNuiStatus();
-  const gestureActive = nuiStatus.handAttached || nuiStatus.simOn;
+  const controlMode = useControlMode();
+  const gestureActive = isGestureUi(controlMode, nuiStatus.handAttached || nuiStatus.simOn);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const resetRef = useRef<() => void>(() => undefined);
 

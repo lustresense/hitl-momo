@@ -215,6 +215,7 @@ export function createRibbonPullController(
       if (pointerId !== undefined && drag.pointerId !== undefined && drag.pointerId !== pointerId) return { action: "none" };
       const finished = drag;
       drag = null;
+      if (cancelled) suppressedStage = null;
       const fromLength = finished.restLength + finished.pull;
       if (finished.locked) {
         return {

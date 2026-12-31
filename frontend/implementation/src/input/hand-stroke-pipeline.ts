@@ -201,7 +201,7 @@ export class HandStrokePipeline {
     const other = visible.find((_, i) => i !== primary);
     let sizingCss: number | null = null;
     // A fixed eraser (tutorial card 3) does not take a size from the second hand, so no size badge either.
-    if (other && this.stable === "fist" && this.options.eraser.isFixed?.() !== true) sizingCss = this.sizeFrom(other);
+    if (other && frame.cursor?.erasing === true && this.options.eraser.isFixed?.() !== true) sizingCss = this.sizeFrom(other);
     else this.sizer.end();
     if (frame.cursor) frame.cursor.sizingCss = sizingCss;
     return this.done(frame, nowMs);

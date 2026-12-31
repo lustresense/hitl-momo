@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import gsap from "gsap";
 import { WORLD_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
 import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
+import { useControlMode } from "@/src/features/shared/control-mode";
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { getStageGeometry } from "@/src/game/stage-geometry";
 import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
@@ -31,6 +32,7 @@ export interface SuccessPanelProps {
 const CONFETTI_COLORS = ["#ef7a37", "#f0d487", "#c8d9a4", "#4a8c1f", "#111"] as const;
 const CONFETTI_COUNT = 30;
 const WIN_RING_HOLD_MS = HOLD_MS_DEFAULT;
+const WIN_HINT_CAM = "Cubit dan tahan di mana aja untuk lanjut";
 
 /**
  * Panel menang r8.3: konfeti + chip "Level N+1 terbuka",
@@ -46,6 +48,7 @@ export function SuccessPanel({
   onContinue,
 }: SuccessPanelProps) {
   const s = normalizeWorldStage(stage);
+  const controlMode = useControlMode();
   const geometry = getStageGeometry(s);
   const lines = useMemo(
     () => WORLD_COPY.win.lines(s, characterDisplayName),
@@ -176,7 +179,7 @@ export function SuccessPanel({
         </div>
       ) : null}
       <div className="r83-hint" role="note" style={{ opacity: 1 }}>
-        {WORLD_COPY.win.hint}
+        {controlMode === "cam" ? WIN_HINT_CAM : WORLD_COPY.win.hint}
       </div>
     </div>
   );

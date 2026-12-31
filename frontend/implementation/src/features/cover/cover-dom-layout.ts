@@ -117,6 +117,7 @@ export function applyCoverDomLayout(
   refs: CoverTimelineRefs,
   ph: CoverPhase,
   layout: CoverLayout = computeCoverLayout(1024, 768),
+  opts: { readonly keepMomoPose?: boolean } = {},
 ): void {
   const { w, h } = layout;
   const preWake = ph === "sleep" || ph === "gate" || ph === "camera-on";
@@ -168,9 +169,11 @@ export function applyCoverDomLayout(
     setMomoCenterPose(refs.momo.current, perch.momoCX, perch.momoCY, perch.momoScale, 3, layout);
   } else if ((ph === "intro" || ph === "ayo") && refs.momo.current) {
     refs.momo.current.style.zIndex = "35";
-    const centerCX = w * 0.5;
-    const centerCY = h * 0.355;
-    setMomoCenterPose(refs.momo.current, centerCX, centerCY, INTRO_MOMO_SCALE, 0, layout);
+    if (!opts.keepMomoPose) {
+      const centerCX = w * 0.5;
+      const centerCY = h * 0.355;
+      setMomoCenterPose(refs.momo.current, centerCX, centerCY, INTRO_MOMO_SCALE, 0, layout);
+    }
   } else if (ph === "handoff" && refs.momo.current) {
     refs.momo.current.style.zIndex = "38";
     const park = computeNameParkingPose(layout);

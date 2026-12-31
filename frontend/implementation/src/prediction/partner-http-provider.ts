@@ -180,7 +180,17 @@ export class PartnerHttpPredictionProvider implements PredictionProvider {
 
   /** Model class -> Top-3 shown to students. Order and confidence are the model's, untouched. */
   private toTop3(raw: PredictionResult["candidates"]): Top3 {
-    if (this.options.diasLabels) return raw.map((c) => ({ ...c, modelLabel: c.label, gameLabel: c.label })) as Top3;
+    if (this.options.diasLabels) {
+      const vocab = this.options.vocabulary;
+      if (this.options.outOfVocabulary === "reject" && vocab && vocab.length > 0) {
+        const known = new Set(vocab.map((entry) => entry.trim().toLowerCase()));
+        const unknown = raw.map((c) => c.label).filter((label) => !known.has(label.trim().toLowerCase()));
+        if (unknown.length > 0) {
+          throw new PredictionError("out-of-vocabulary", `Model mengenali benda di luar daftarnya: ${unknown.join(", ")}.`);
+        }
+      }
+      return raw.map((c) => ({ ...c, modelLabel: c.label, gameLabel: c.label })) as Top3;
+    }
     const unknown: string[] = [];
     const mapped: PredictionCandidate[] = raw.map((c) => {
       const entry = lookupModelLabel(c.label);

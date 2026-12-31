@@ -11,6 +11,8 @@ import { LEVELS } from "@/src/domain/levels";
 import type { DrawingInput } from "@/src/domain/types";
 import { CanvasScreen, Toolbar, overrideCatalogFor, type CanvasToolId } from "@/src/features/canvas";
 import { resetCanvasRecommendationsForTest } from "@/src/features/canvas/CanvasScreen";
+import { GuessRing } from "@/src/features/canvas/GuessRing";
+import { ControlModeProvider, type ControlMode } from "@/src/features/shared/control-mode";
 import type { DrawingSurface } from "@/src/input";
 import { GUESS_IDLE_MS, STAMP_THROW_MS } from "@/src/nui/core/constants";
 import { NuiProvider, TestSource } from "@/src/nui";
@@ -85,7 +87,7 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
 
   function renderCanvasScreen(
     overrides: Partial<DrawingFlowScreenProps> = {},
-    nuiOpts: { testSource?: TestSource } = {},
+    nuiOpts: { testSource?: TestSource; controlMode?: ControlMode; autoSim?: boolean } = {},
   ) {
     const provider = new MockPredictionProvider({
       vocabulary: LEVEL.vocabulary,
@@ -117,10 +119,13 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
       ...overrides,
     };
 
-    const result = render(
-      <NuiProvider testSource={nuiOpts.testSource}>
+    const tree = (
+      <NuiProvider testSource={nuiOpts.testSource} autoSim={nuiOpts.autoSim}>
         <CanvasScreen {...baseProps} />
-      </NuiProvider>,
+      </NuiProvider>
+    );
+    const result = render(
+      nuiOpts.controlMode ? <ControlModeProvider mode={nuiOpts.controlMode}>{tree}</ControlModeProvider> : tree,
     );
 
     return {
@@ -630,5 +635,68 @@ describe("CanvasScreen (P6 Kanvas, 5 Alat, Top-3 HITL, Stiker)", () => {
     const rec2 = screen.getByTestId("r83-canvas-rec-chips");
     expect(rec2.textContent).toContain("Anak tangga");
     expect(rec2.textContent).toContain("Meja");
+  });
+  it("pointer mode sticker stage uses compact web buttons (throw down-arrow, redraw icon), not camera rings", () => {
+    const onThrow = vi.fn();
+    const onRedraw = vi.fn();
+    renderCanvasScreen(
+      {
+        phase: "evaluating",
+        stamp: { label: "tangga", behavior: "solid", drawingInput: INK, onThrow, onRedraw },
+      },
+      { controlMode: "pointer", autoSim: false },
+    );
+    const throwBtn = screen.getByTestId("r83-sticker-throw");
+    const redrawBtn = screen.getByTestId("r83-sticker-redraw");
+    expect(throwBtn.tagName).toBe("BUTTON");
+    expect(throwBtn.classList.contains("r83-nui-btn")).toBe(true);
+    expect(throwBtn.classList.contains("thumb-confirm")).toBe(false);
+    expect(throwBtn.querySelector(".r83-nui-btn__icon svg")).not.toBeNull();
+    expect(throwBtn.textContent).toContain("Lempar");
+    expect(redrawBtn.classList.contains("r83-nui-btn")).toBe(true);
+    expect(redrawBtn.querySelector(".r83-nui-btn__icon svg")).not.toBeNull();
+    expect(redrawBtn.textContent).toContain("Gambar lagi");
+    expect(document.querySelector(".r83-pointer-ring")).toBeNull();
+    expect(document.querySelector(".thumb-confirm")).toBeNull();
+    fireEvent.click(redrawBtn);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(onRedraw).toHaveBeenCalledTimes(1);
+    expect(onThrow).not.toHaveBeenCalled();
+  });
+  it("pointer mode sticker throw button triggers the throw after the peel animation", () => {
+    const onThrow = vi.fn();
+    renderCanvasScreen(
+      {
+        phase: "evaluating",
+        stamp: { label: "jembatan", behavior: "solid", drawingInput: INK, onThrow, onRedraw: vi.fn() },
+      },
+      { controlMode: "pointer", autoSim: false },
+    );
+    fireEvent.click(screen.getByTestId("r83-sticker-throw"));
+    act(() => {
+      vi.advanceTimersByTime(STAMP_THROW_MS + 60);
+    });
+    expect(onThrow).toHaveBeenCalledTimes(1);
+  });
+  it("GuessRing without NuiProvider renders a compact web button in pointer mode", () => {
+    const onSubmit = vi.fn();
+    render(
+      <ControlModeProvider mode="pointer">
+        <GuessRing
+          visible
+          getDrawingRect={() => ({ left: 200, top: 200, right: 400, bottom: 400, width: 200, height: 200 })}
+          onSubmit={onSubmit}
+        />
+      </ControlModeProvider>,
+    );
+    const btn = screen.getByTestId("r83-guess-ring");
+    expect(btn.tagName).toBe("BUTTON");
+    expect(btn.classList.contains("r83-nui-btn")).toBe(true);
+    expect(btn.classList.contains("thumb-confirm")).toBe(false);
+    expect(document.querySelector(".r83-pointer-ring")).toBeNull();
+    fireEvent.click(btn);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });

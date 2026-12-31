@@ -46,6 +46,7 @@ function physicsHarness() {
     setGravity(n: number) { gravity = n; state.game.gravity = vec2(0, gravity); },
     onUpdate(fn: () => void) { updates.push(fn); },
     onFixedUpdate(fn: () => void) { fixedUpdates.push(fn); },
+    wait: () => ({ cancel() {} }),
     tween: () => ({ onEnd() {}, cancel() {} }), easings: { easeOutCubic: empty },
   };
   return { k, objects, labels, advance(n = 1) { for (let i = 0; i < n; i++) { objects.forEach(o => o.tick()); fixedUpdates.forEach(f => f()); updates.forEach(f => f()); } } };

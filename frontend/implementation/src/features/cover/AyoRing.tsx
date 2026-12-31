@@ -3,20 +3,21 @@
 import gsap from "gsap";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { COVER_INTRO_COPY } from "@/src/domain/copy/cover";
-
+import { HOLD_MS_DEFAULT, NuiRing } from "@/src/nui";
+import type { ControlMode } from "@/src/features/shared/control-mode";
 const RING_CIRC = 2 * Math.PI * 50; // ~314.16
-
 export interface AyoRingProps {
   readonly visible: boolean;
   readonly onConfirm: () => void;
   readonly hostRef?: RefObject<HTMLDivElement>;
+  /** Camera mode uses the gesture `NuiRing` (main branch style); pointer keeps the web ring. */
+  readonly controlMode?: ControlMode;
 }
-
 /**
  * Cincin "Ayo!" `v18.4:2327-2340, 3715-3775` — 96px orange gradient ring.
  * Mendukung tekan-tahan (`0.55s`) DAN klik cepat (`0.34s` ring fill), serta Space/Enter.
  */
-export function AyoRing({ visible, onConfirm, hostRef }: AyoRingProps) {
+export function AyoRing({ visible, onConfirm, hostRef, controlMode = "pointer" }: AyoRingProps) {
   const progressRef = useRef<SVGCircleElement>(null);
   const holdTweenRef = useRef<gsap.core.Tween | null>(null);
   const firedRef = useRef(false);
@@ -104,6 +105,28 @@ export function AyoRing({ visible, onConfirm, hostRef }: AyoRingProps) {
     }
   };
 
+  if (controlMode === "cam") {
+    return (
+      <div
+        ref={hostRef}
+        id="confirm"
+        className={visible ? "ayo-confirm is-visible is-gesture" : "ayo-confirm is-gesture"}
+        style={{ display: visible ? "flex" : "none" }}
+        data-testid="r83-ayo-host"
+      >
+        {visible ? (
+          <NuiRing
+            label={COVER_INTRO_COPY.ayoLabel}
+            holdMs={HOLD_MS_DEFAULT}
+            mode="any"
+            icon="gesture-pinch"
+            onFire={onConfirm}
+            testId="r83-ayo-ring"
+          />
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div
       ref={hostRef}
@@ -113,41 +136,20 @@ export function AyoRing({ visible, onConfirm, hostRef }: AyoRingProps) {
       data-testid="r83-ayo-host"
     >
       {visible ? (
-        <>
-          <button
-            type="button"
-            id="ayo-ring-btn"
-            className={`ayo-ring-btn${holding ? " is-holding" : ""}`}
-            aria-label={COVER_INTRO_COPY.ayoAriaLabel}
-            data-testid="r83-ayo-ring"
-            onPointerDown={startHold}
-            onPointerUp={endHoldQuickOrCancel}
-            onPointerCancel={resetRing}
-            onKeyDown={(e) => {
-              if (e.key === " " || e.key === "Enter") {
-                e.preventDefault();
-                fireOnce();
-              }
-            }}
-          >
-            <svg className="ayo-ring-svg" viewBox="0 0 110 110" aria-hidden="true">
-              <circle className="ayo-ring-track" cx="55" cy="55" r="50" />
-              <circle
-                ref={progressRef}
-                className="ayo-ring-progress"
-                id="ayo-ring-progress"
-                cx="55"
-                cy="55"
-                r="50"
-                style={{ strokeDasharray: RING_CIRC, strokeDashoffset: RING_CIRC }}
-              />
-            </svg>
-            <span className="ayo-ring-inner">
-              <span>{COVER_INTRO_COPY.ayoLabel}</span>
-            </span>
-          </button>
-          <span className="ayo-ring-sub">{COVER_INTRO_COPY.ayoSubLabel}</span>
-        </>
+        <button
+          type="button"
+          id="ayo-ring-btn"
+          className={`ayo-ring-btn ayo-pill-btn${holding ? " is-holding" : ""}`}
+          aria-label={COVER_INTRO_COPY.ayoAriaLabel}
+          data-testid="r83-ayo-ring"
+          onPointerDown={startHold}
+          onPointerUp={endHoldQuickOrCancel}
+          onPointerLeave={resetRing}
+          onPointerCancel={resetRing}
+          onClick={fireOnce}
+        >
+          <span className="ayo-ring-inner">{COVER_INTRO_COPY.ayoLabel} →</span>
+        </button>
       ) : null}
     </div>
   );

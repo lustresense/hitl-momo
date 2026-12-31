@@ -1,5 +1,6 @@
 import { formatLockedLevelMessage } from "@/src/domain/copy/levels";
 import { LEVELS, type LevelDefinition } from "@/src/domain/levels";
+import type { ControlMode } from "@/src/features/shared/control-mode";
 import { isLevelUnlocked, isStageCompleted } from "./level-progress";
 
 export type R83Route =
@@ -54,7 +55,13 @@ export function resolveR83Route(
   if (clean === "/" || clean === "/load") {
     return { kind: "load" };
   }
-  if (clean === "/onboarding" || clean === "/onboarding/cam" || clean === "/onboarding/number") {
+  if (
+    clean === "/onboarding" ||
+    clean === "/onboarding/cam" ||
+    clean === "/onboarding/point" ||
+    clean === "/onboarding/pointer" ||
+    clean === "/onboarding/number"
+  ) {
     return { kind: "cover" };
   }
   if (clean === "/onboarding/card") {
@@ -83,6 +90,16 @@ export function resolveR83Route(
   return { kind: "load" };
 }
 
+/** Control mode encoded by the current cover URL (`/onboarding/cam` vs `/onboarding/point`). */
+export function coverControlModeForPath(pathname: string): ControlMode | null {
+  const clean = normalizeR83Pathname(pathname);
+  if (clean === "/onboarding/cam") return "cam";
+  if (clean === "/onboarding/point" || clean === "/onboarding/pointer") return "pointer";
+  return null;
+}
+export function coverPathForControlMode(mode: ControlMode): string {
+  return mode === "cam" ? "/onboarding/cam" : "/onboarding/point";
+}
 export function pathForR83Route(route: R83Route): string {
   switch (route.kind) {
     case "load":

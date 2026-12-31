@@ -31,15 +31,16 @@ describe("level solvability (kinematic model; browser E2E is the authority)", ()
   it("L2: a legal 2-object plan of two flat planks reaches the goal (clear of the spawn body)", () => {
     const g = getStageGeometry(2);
     const { maxW, minH } = g.objectLimits;
-    const plank1 = { x: 145, y: 225, w: maxW, h: minH };
-    const plank2 = { x: 385, y: 120, w: maxW, h: minH };
+    const [p1, p2, p3, p4] = g.platforms as [typeof g.platforms[number], typeof g.platforms[number], typeof g.platforms[number], typeof g.platforms[number]];
+    const plank1 = { x: p1.x + p1.w + (p2.x - (p1.x + p1.w) - maxW) / 2, y: p2.y, w: maxW, h: minH };
+    const plank2 = { x: p3.x + p3.w + (p4.x - (p3.x + p3.w) - maxW) / 2, y: p4.y, w: maxW, h: minH };
     const spawnBody = { x: g.spawn.x - 12, y: g.spawn.y - 40, w: 24, h: 40 };
     const hits = (a: typeof plank1) => a.x < spawnBody.x + spawnBody.w && a.x + a.w > spawnBody.x && a.y < spawnBody.y + spawnBody.h && a.y + a.h > spawnBody.y;
     for (const p of [plank1, plank2]) expect(hits(p), "clear of the spawn body").toBe(false);
     expect(integratedPlacementAllowed(plank1, g, []), "plank 1 placement legal").toBe(true);
     expect(integratedPlacementAllowed(plank2, g, [{ id: "a", label: "balok", behavior: "solid", drawingInput: null, ...plank1 }]), "plank 2 placement legal").toBe(true);
     const w = buildWorld(2, [{ ...plank1, behavior: "solid" }, { ...plank2, behavior: "solid" }]);
-    const r = runPlan(w, [{ launchX: 105, hold: 19 }, { launchX: 174, hold: 31 }, { launchX: 233, hold: 23 }, { launchX: 307, hold: 36 }, { launchX: 406, hold: 37 }, { launchX: 520, hold: 35 }]);
+    const r = runPlan(w, [{ launchX: 115, hold: 30 }, { launchX: 341, hold: 30 }, { launchX: 429, hold: 30 }]);
     expect(r.outcome, r.log.join("\n")).toBe("goal");
   });
   it("L1-L3 are NOT solvable without a placed object (the object matters)", () => {

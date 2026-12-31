@@ -61,20 +61,19 @@ describe("Level 2: footprints of the common drawings", () => {
   });
 });
 
-/** Two objects of the same footprint that solve the level: [first step beside Thinman, bridge from the middle roof to the upper ledge]. */
+/** Two objects of the same footprint that solve the level: one fills the first blocked gap (pillar-1..pillar-2), the other fills the last blocked gap (pillar-3..pillar-4), each at the destination pillar's cap height. */
 const PAIR: Record<Name, [[number, number], [number, number]]> = {
-  flat: [[145, 225], [385, 120]],
-  block: [[148, 236], [390, 120]],
-  square: [[145, 201], [390, 100]],
-  tall: [[145, 211], [390, 100]],
-  spike: [[145, 201], [375, 100]],
-  dot: [[120, 210], [440, 120]],
+  flat: [[198.2, 250], [522.2, 175]],
+  block: [[198.2, 250], [522.2, 175]],
+  square: [[209.6, 250], [533.6, 175]],
+  tall: [[219.4, 250], [543.4, 175]],
+  spike: [[198.75, 250], [522.75, 175]],
+  dot: [[219.4, 250], [543.4, 175]],
 };
-
-/** Spare objects are parked in the strip right of the right-hand building: legal, out of the route (the player wins before it). */
+/** Spare objects are parked in the empty sky strip above the pillars: legal, out of the route (the player wins before it). */
 function parked(name: Name, count: number): Rect[] {
   const { w, h } = FP[name];
-  return Array.from({ length: count }, (_, k) => ({ x: g.world.width - w - 2, y: g.world.height - (k + 1) * (h + 2), w, h }));
+  return Array.from({ length: count }, (_, k) => ({ x: k * (w + 2), y: 0, w, h }));
 }
 function witness(name: Name, n: number): Rect[] {
   const { w, h } = FP[name];

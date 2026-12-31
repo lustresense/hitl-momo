@@ -191,9 +191,9 @@ export function ParachuteScene({
         );
       }
 
-      const landedPromise = new Promise<void>((resolve) => {
-        tl.add(resolve, 4.3);
-      });
+      const landed = Promise.withResolvers<void>();
+      const landedPromise = landed.promise;
+      tl.add(landed.resolve, 4.3);
 
       gsap.ticker.add(sync);
 
@@ -219,6 +219,7 @@ export function ParachuteScene({
       return () => {
         window.removeEventListener("resize", fitCam);
         gsap.ticker.remove(sync);
+        landed.resolve();
       };
     }, worldEl);
 

@@ -50,7 +50,11 @@ export function CameraConsentGate({
   }, [gateState]);
 
   const cameraFailed = cameraStatus === "denied" || cameraStatus === "unavailable";
-  const bubbleOnly = (gateState !== 1 || Boolean(overrideText)) && !cameraFailed;
+  const inGatePhase =
+    phase === undefined || phase === "sleep" || phase === "gate" || phase === "camera-on";
+  // Override bubbles (wake/boop) and post-gate phases are text-only: never show controls there.
+  const bubbleOnly = Boolean(overrideText) || (gateState !== 1 && !cameraFailed);
+  const showCameraFallback = cameraFailed && !overrideText && inGatePhase;
   const mumbleText = overrideText
     ? overrideText
     : cameraFailed
@@ -135,7 +139,7 @@ export function CameraConsentGate({
         </div>
       ) : null}
 
-      {cameraFailed ? (
+      {showCameraFallback ? (
         <button
           type="button"
           className="gate-go gate-fallback"

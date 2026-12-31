@@ -342,9 +342,13 @@ class IntegratedScene {
   }
 
   private rebuildCommittedCache(): void {
-    this.committedList = [...this.creations.values()].map(cloneCreation);
-    this.committedBoxes = this.committedList.map(asBox);
-    this.committedJson = JSON.stringify(this.committedList);
+    const pendingId = this.phase === "placing" ? this.pending?.id : undefined;
+    const items = [...this.creations.values()]
+      .filter((item) => item.id !== pendingId)
+      .map(cloneCreation);
+    this.committedList = items;
+    this.committedBoxes = items.map(asBox);
+    this.committedJson = JSON.stringify(items);
     this.structureVersion += 1;
   }
 
@@ -368,7 +372,7 @@ class IntegratedScene {
         item: this.pending,
         x: artPos ? artPos.x : this.pending.x,
         y: artPos ? artPos.y : this.pending.y,
-        visible: this.phase !== "gameplay" && !this.creations.has(this.pending.id),
+        visible: this.phase !== "gameplay",
       },
       committed: this.committedList,
       structureVersion: this.structureVersion,
@@ -401,25 +405,26 @@ class IntegratedScene {
     if (this.phase === "falling") return false;
     const item = this.creations.get(id);
     if (!item) return false;
-    if (this.phase === "placing") {
-      if (this.pending.id === id) return true;
-      this.pendingArt.destroy();
-      const previous = this.creations.get(this.pending.id);
-      if (previous && !this.rendered.has(previous.id)) {
-        this.rendered.set(previous.id, this.drawCreation(previous, true));
-      }
-    }
+    if (this.phase === "placing" && this.pending.id === id) return true;
+    const fromGameplay = this.phase === "gameplay";
+    const previousId = this.pending.id;
+    const previousCommitted = this.creations.get(previousId);
     this.stopPlayer();
+    this.pendingArt?.destroy();
+    if (this.rendered.get(previousId) === this.pendingArt) this.rendered.delete(previousId);
+    if (previousId !== id && previousCommitted && !this.rendered.has(previousId)) {
+      this.rendered.set(previousId, this.drawCreation(previousCommitted, true));
+    }
     this.rendered.get(id)?.destroy();
     this.rendered.delete(id);
     this.pending = cloneCreation(item);
     this.pendingArt = this.drawCreation(this.pending, false);
     this.phase = "placing";
-    this.structureVersion += 1;
+    this.rebuildCommittedCache();
     this.resetPlayer();
     this.writeTelemetry();
     this.emitVisualSync();
-    this.o.onReposition();
+    if (fromGameplay) this.o.onReposition();
     return true;
   }
 

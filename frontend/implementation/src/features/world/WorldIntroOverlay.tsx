@@ -7,6 +7,7 @@ import { ThinmanArt } from "@/src/components/ui/ThinmanArt";
 import { WORLD_COPY, WORLD_LEVEL_COPY, normalizeWorldStage } from "@/src/domain/copy/world";
 import type { LevelDefinition } from "@/src/domain/levels";
 import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
+import { isGestureUi, useControlMode } from "@/src/features/shared/control-mode";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { SkipBar } from "@/src/features/shared/SkipBar";
@@ -33,6 +34,8 @@ function WorldIntroContent({
   onFinish,
 }: WorldIntroOverlayProps) {
   const nui = useOptionalNui();
+  const controlMode = useControlMode();
+  const gestureUi = isGestureUi(controlMode, Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn)));
   const stage = normalizeWorldStage(level.stage);
   const geometry = getStageGeometry(stage);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -159,8 +162,8 @@ function WorldIntroContent({
         visible={intro.bubbleVisible}
         anchor="side"
         momoRef={momoRef}
-        className={[stage === 3 ? "is-smoked" : "", !intro.isFinalStep ? "is-clickable-step" : ""].filter(Boolean).join(" ") || undefined}
-        onClick={!intro.isFinalStep ? intro.advanceStep : undefined}
+        className={[stage === 3 ? "is-smoked" : "", !intro.isFinalStep && !gestureUi ? "is-clickable-step" : ""].filter(Boolean).join(" ") || undefined}
+        onClick={!intro.isFinalStep && !gestureUi ? intro.advanceStep : undefined}
         extra={
           <BubbleDialogueFooter
             stepIndex={intro.stepIndex}
@@ -194,7 +197,7 @@ function WorldIntroContent({
           pointerEvents: intro.phase !== "rise" && intro.phase !== "sky" ? "auto" : "none",
         }}
       >
-        {nui && (nui.getStatus().handAttached || nui.getStatus().simOn) ? WORLD_COPY.intro.hint : "Klik tombol untuk lanjut"}
+        {gestureUi ? WORLD_COPY.intro.hint : "Klik tombol untuk lanjut"}
       </div>
 
       <SkipBar

@@ -11,8 +11,8 @@
         "behavior": "solid",
         "x": 316,
         "y": 286,
-        "w": 98,
-        "h": 38
+        "w": 97.9591836734694,
+        "h": 37.9
       },
       {
         "label": "papan",
@@ -20,7 +20,7 @@
         "x": 456,
         "y": 282,
         "w": 80.5,
-        "h": 58
+        "h": 58.775510204081634
       }
     ],
     "steps": [
@@ -43,31 +43,31 @@
       {
         "label": "balok",
         "behavior": "solid",
-        "x": 210,
-        "y": 268,
-        "w": 58,
-        "h": 28
+        "x": 198.2,
+        "y": 250,
+        "w": 81.6,
+        "h": 32
       },
       {
         "label": "papan",
         "behavior": "solid",
-        "x": 372,
-        "y": 232,
-        "w": 58,
-        "h": 28
+        "x": 522.75,
+        "y": 175,
+        "w": 80.5,
+        "h": 58.775510204081634
       }
     ],
     "steps": [
       {
-        "launchX": 185,
-        "hold": 20
+        "launchX": 115,
+        "hold": 30
       },
       {
-        "launchX": 346,
-        "hold": 22
+        "launchX": 341,
+        "hold": 30
       },
       {
-        "launchX": 510,
+        "launchX": 429,
         "hold": 30
       }
     ]
@@ -93,20 +93,20 @@
     ],
     "steps": [
       {
-        "launchX": 136,
-        "hold": 30
+        "launchX": 142,
+        "hold": 18
       },
       {
-        "launchX": 284,
-        "hold": 34
+        "launchX": 274,
+        "hold": 22
       },
       {
-        "launchX": 418,
-        "hold": 34
+        "launchX": 381,
+        "hold": 26
       },
       {
-        "launchX": 520,
-        "hold": 34
+        "launchX": 488,
+        "hold": 26
       }
     ]
   }

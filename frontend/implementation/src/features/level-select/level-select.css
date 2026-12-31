@@ -156,7 +156,8 @@
 
 /* The ribbon to pull next: it sways gently. */
 [data-ui="style-2"] .bm-slot.is-next .bm-body { animation: r83-bm-sway 3.4s ease-in-out infinite; }
-[data-ui="style-2"] .bm-ribbon.is-pulling .bm-body, [data-ui="style-2"] .bm-ribbon.is-armed .bm-body, [data-ui="style-2"] .bm-slot.is-launching .bm-body { animation: none; }
+/* Pause (bukan hapus) sway agar pita tidak meloncat ke rotasi 0 saat ditarik/diluncurkan. */
+[data-ui="style-2"] .bm-ribbon.is-pulling .bm-body, [data-ui="style-2"] .bm-ribbon.is-armed .bm-body, [data-ui="style-2"] .bm-slot.is-launching .bm-body { animation-play-state: paused; }
 @keyframes r83-bm-sway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
 
 /* Unlock burst */
@@ -210,4 +211,10 @@
 }
 [data-ui="style-2"] .bm-tutorial-btn::after {
   display: none;
+}
+[data-ui="style-2"] .bm-tutorial-ring {
+  position: fixed;
+  right: 20px;
+  bottom: 16px;
+  z-index: 25;
 }

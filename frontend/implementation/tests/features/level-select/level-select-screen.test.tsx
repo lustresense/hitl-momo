@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LEVELS } from "@/src/domain/levels";
 import { LevelSelectScreen } from "@/src/features/level-select";
+import { ControlModeProvider } from "@/src/features/shared";
 import { ARM_THRESHOLD_PX, NOTCH_PX } from "@/src/features/level-select/ribbon-pull";
 import { NuiProvider, TestSource, type HandDetector, type HandFrame, type HandLandmark, type NuiController, useNui } from "@/src/nui";
 
@@ -71,6 +72,67 @@ describe("LevelSelectScreen (r8.3)", () => {
     cleanup();
     document.body.innerHTML = "";
     document.documentElement.className = "";
+  });
+
+  it("renders a gesture ring for Latihan Gestur in cam mode and the web button in pointer mode", () => {
+    const onOpenTutorial = vi.fn();
+    const cam = render(
+      <ControlModeProvider mode="cam">
+        <LevelSelectScreen
+          entryHold={false}
+          onSelectLevel={vi.fn()}
+          isLevelUnlocked={(stage) => stage === 1}
+          freshUnlockStage={null}
+          onOpenTutorial={onOpenTutorial}
+        />
+      </ControlModeProvider>,
+    );
+    expect(screen.getByTestId("r83-level-open-tutorial-ring")).toBeDefined();
+    expect(screen.queryByTestId("r83-level-open-tutorial")).toBeNull();
+    expect(cam.container.querySelector(".bm-tutorial-btn")).toBeNull();
+    cleanup();
+
+    const pointer = render(
+      <ControlModeProvider mode="pointer">
+        <LevelSelectScreen
+          entryHold={false}
+          onSelectLevel={vi.fn()}
+          isLevelUnlocked={(stage) => stage === 1}
+          freshUnlockStage={null}
+          onOpenTutorial={onOpenTutorial}
+        />
+      </ControlModeProvider>,
+    );
+    const btn = screen.getByTestId("r83-level-open-tutorial");
+    expect(btn.tagName).toBe("BUTTON");
+    expect(btn.textContent).toContain("Latihan Gestur");
+    expect(pointer.container.querySelector(".bm-tutorial-ring")).toBeNull();
+    expect(screen.queryByTestId("r83-level-open-tutorial-ring")).toBeNull();
+    fireEvent.click(btn);
+    expect(onOpenTutorial).toHaveBeenCalledTimes(1);
+  });
+
+  it("places Momo at the center guide spot with Indonesian Momo guide copy on first arrival", () => {
+    const { container } = render(
+      <LevelSelectScreen
+        entryHold={false}
+        onSelectLevel={vi.fn()}
+        isLevelUnlocked={(stage) => stage === 1}
+        freshUnlockStage={null}
+        studentName="Bima"
+      />,
+    );
+
+    const momo = container.querySelector<HTMLElement>(".s2-momo");
+    expect(momo).toBeTruthy();
+    expect(momo?.style.transform).toContain("translate3d(640.00px");
+    expect(momo?.style.transform).toContain("scale(0.5800)");
+
+    const bubble = container.querySelector<HTMLElement>(".r83-bubble__text");
+    expect(bubble?.textContent).toContain("Halo Bima!");
+    expect(bubble?.textContent).toContain("Di sini ada 3 level.");
+    expect(bubble?.textContent).toContain("Level 1");
+    expect(bubble?.textContent).toContain("Level 2 bakal kebuka kalau kamu udah selesai Level 1.");
   });
 
   it("renders 3 ribbons labeled Level 1/2/3 without the word Bab, with Level 1 open and 2-3 locked", () => {
@@ -265,6 +327,108 @@ describe("LevelSelectScreen (r8.3)", () => {
 
     await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1), { timeout: 3000 });
     expect(onSelect).toHaveBeenCalledWith(LEVELS[1]);
+  });
+
+  it("flies in from the right when entering levels from the cover", async () => {
+    const { container } = render(
+      <LevelSelectScreen
+        entryHold={false}
+        enterFromRight={true}
+        onSelectLevel={vi.fn()}
+        isLevelUnlocked={(stage) => stage === 1}
+        freshUnlockStage={null}
+      />,
+    );
+    const root = container.querySelector<HTMLElement>(".level-ribbon-page");
+    await waitFor(() => expect(root?.getAttribute("data-momo-mode")).toBe("guide"));
+    const momo = container.querySelector<HTMLElement>(".s2-momo");
+    const match = /translate3d\((-?[\d.]+)px/.exec(momo?.style.transform ?? "");
+    expect(match).toBeTruthy();
+    expect(Number(match?.[1])).toBeGreaterThan(900);
+    expect(container.querySelector(".r83-bubble")?.classList.contains("is-visible")).toBe(false);
+  });
+
+  it("guides at center, then settles on the left and stays put on hover", async () => {
+    const onSelect = vi.fn();
+    const { container } = render(
+      <LevelSelectScreen
+        entryHold={false}
+        onSelectLevel={onSelect}
+        isLevelUnlocked={(stage) => stage === 1}
+        freshUnlockStage={null}
+      />,
+    );
+
+    const card1 = screen.getByTestId("r83-level-card-1");
+    const card2 = screen.getByTestId("r83-level-card-2");
+    const card3 = screen.getByTestId("r83-level-card-3");
+    mockRect(card1, { left: 100, top: 80, width: 140, height: 270 });
+    mockRect(card2, { left: 320, top: 80, width: 140, height: 270 });
+    mockRect(card3, { left: 540, top: 80, width: 140, height: 270 });
+
+    const root = container.querySelector<HTMLElement>(".level-ribbon-page");
+    expect(root).toBeTruthy();
+    await waitFor(() => expect(root?.getAttribute("data-momo-mode")).toBe("guide"));
+    await waitFor(() => expect(root?.getAttribute("data-momo-mode")).toBe("follow"), { timeout: 20000 });
+    const momo = container.querySelector<HTMLElement>(".s2-momo");
+    await waitFor(
+      () => {
+        const match = /translate3d\((-?[\d.]+)px/.exec(momo?.style.transform ?? "");
+        expect(match).toBeTruthy();
+        expect(Number(match?.[1])).toBeLessThan(300);
+      },
+      { timeout: 4000 },
+    );
+    fireEvent.pointerOver(card2);
+    expect(card2.className).toContain("nui-lit");
+    expect(root?.getAttribute("data-momo-mode")).toBe("follow");
+    expect(root?.getAttribute("data-momo-stage")).toBe("1");
+  }, 30000);
+
+  it("hides the white status chip while pulling even when armed, keeps the green hint pill, and launches once cleanly", async () => {
+    const onSelect = vi.fn();
+    const { container } = render(
+      <LevelSelectScreen
+        entryHold={false}
+        onSelectLevel={onSelect}
+        isLevelUnlocked={(stage) => stage === 1}
+        freshUnlockStage={null}
+      />,
+    );
+
+    const hint = screen.getByTestId("r83-level-hint");
+    expect(hint.className).toContain("r83-hint");
+
+    const card1 = screen.getByTestId("r83-level-card-1");
+    act(() => {
+      card1.dispatchEvent(pointerEvent("pointerdown", 120));
+      card1.dispatchEvent(pointerEvent("pointermove", 120 + NOTCH_PX * 2));
+    });
+    expect(screen.queryByTestId("r83-level-status-chip")).toBeNull();
+    expect(screen.getByTestId("r83-level-status").textContent).not.toContain("Siap! Lepas");
+
+    act(() => {
+      card1.dispatchEvent(pointerEvent("pointermove", 120 + ARM_THRESHOLD_PX + 10));
+    });
+    expect(card1.className).toContain("is-armed");
+    expect(screen.queryByTestId("r83-level-status-chip")).toBeNull();
+    expect(screen.getByTestId("r83-level-status").textContent).not.toContain("Siap! Lepas");
+    expect(container.textContent).not.toContain("pita & buku mental kebuka bareng");
+    expect(screen.getByTestId("r83-level-hint")).toBeTruthy();
+
+    act(() => {
+      card1.dispatchEvent(pointerEvent("pointerup", 120 + ARM_THRESHOLD_PX + 10));
+      card1.dispatchEvent(pointerEvent("pointerup", 120 + ARM_THRESHOLD_PX + 10));
+    });
+
+    await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(onSelect).toHaveBeenCalledWith(LEVELS[0]);
+    for (const card of [card1, screen.getByTestId("r83-level-card-2"), screen.getByTestId("r83-level-card-3")]) {
+      const slot = card.closest(".bm-slot");
+      expect(slot?.className).not.toContain("is-launching");
+      expect(card.className).not.toContain("is-pulling");
+      expect(card.className).not.toContain("is-armed");
+    }
   });
 
   it("supports keyboard ArrowRight/ArrowLeft and Enter to activate unlocked level", async () => {

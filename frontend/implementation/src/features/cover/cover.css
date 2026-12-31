@@ -107,6 +107,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -274,6 +275,35 @@
 [data-ui="style-2"] #stage:not([data-phase="sleep"]):not([data-phase="gate"]):not([data-phase="camera-on"]):not([data-phase="launch"]) #cover-hero {
   opacity: 0;
   transform: translateX(-50%) translateY(-14px);
+}
+/* Mode kamera: scenery + hiasan tetap tampil saat launch/wake, lalu larut bersih saat intro focus. */
+[data-ui="style-2"] #stage.is-cam-mode.is-intro-focus .cover-sticker-stage {
+  opacity: 0;
+}
+/* Saat kamera aktif (launch/wake) judul & wordmark larut seperti main, tapi latar tetap penuh. */
+[data-ui="style-2"] #stage.is-cam-mode[data-phase="launch"] #cover-hero {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-14px);
+  pointer-events: none;
+}
+[data-ui="style-2"] #stage.is-cam-mode[data-phase="launch"] .logo-slot {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px) scale(0.94);
+  pointer-events: none;
+}
+[data-ui="style-2"] #stage.is-cam-mode[data-phase="launch"] .cover-copyright {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
+  pointer-events: none;
+}
+[data-ui="style-2"] #stage.is-cam-mode[data-phase="launch"] #perch-shadow {
+  opacity: 0;
+}
+/* Pointer mode: kartu kamera polos tidak ikut jadi PIP hitam di intro (kamera bukan aktif). */
+[data-ui="style-2"] #stage.is-intro-focus .camera-widget-card.is-plain-orange {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* ---------- Momo, sleep Zzz, shade, spot, bubble, gate, confirm ---------- */
@@ -541,6 +571,25 @@
   justify-content: center;
 }
 
+[data-ui="style-2"] .intro-bubble-foot.is-gesture {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+}
+[data-ui="style-2"] .intro-bubble-foot.is-gesture .intro-dots {
+  grid-column: 1;
+  justify-self: start;
+}
+[data-ui="style-2"] .intro-bubble-foot.is-gesture .thumb-confirm,
+[data-ui="style-2"] .intro-bubble-foot.is-gesture .r83-pointer-ring {
+  grid-column: 2;
+}
+[data-ui="style-2"] .intro-bubble-foot.is-gesture .thumb-confirm__label,
+[data-ui="style-2"] .intro-bubble-foot.is-gesture .r83-pointer-ring__label,
+[data-ui="style-2"] .intro-bubble-foot.is-gesture .r83-pointer-ring__sub {
+  display: none;
+}
 [data-ui="style-2"] .intro-dots {
   display: inline-flex;
   gap: 6px;
@@ -602,18 +651,21 @@
 
 [data-ui="style-2"] .ayo-ring-btn {
   position: relative;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
+  width: auto;
+  min-width: 96px;
+  height: auto;
+  padding: 8px 20px;
+  border-radius: 999px;
   border: 0;
-  background: linear-gradient(180deg, #f39a64 0%, #e86b2c 100%);
-  color: var(--nb-paper);
+  background: var(--nb-orange);
+  color: #fffaf0;
   font: inherit;
-  font-weight: 900;
-  font-size: 17px;
+  font-weight: 800;
+  font-size: 14px;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   box-shadow: 0 10px 24px rgba(232, 107, 44, 0.36), inset 0 2px 1px rgba(255, 255, 255, 0.45);
   transition: transform 0.18s var(--nb-ease-pop);
   user-select: none;

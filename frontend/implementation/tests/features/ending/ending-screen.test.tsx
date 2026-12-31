@@ -3,8 +3,16 @@ import { useEffect } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LevelRecap } from "@/src/features/ending/ending-types";
-import { ENDING_COPY } from "@/src/domain/copy/ending";
-import { BackToCoverRing, EndingScreen } from "@/src/features/ending";
+import { ENDING_COPY, ENDING_FINISH_LINES } from "@/src/domain/copy/ending";
+import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
+import { ControlModeProvider } from "@/src/features/shared/control-mode";
+import {
+  BackToCoverRing,
+  EndingScreen,
+  createInitialEndingState,
+  endingReducer,
+  getEndingDisplay,
+} from "@/src/features/ending";
 import { NuiProvider, TestSource, useNui, type NuiController } from "@/src/nui";
 
 function ControllerProbe({ onReady }: { onReady: (ctrl: NuiController) => void }) {
@@ -250,6 +258,102 @@ describe("EndingScreen & BackToCoverRing (r8.3 5 fase penutup)", () => {
     });
     expect(onChoose).toHaveBeenCalledTimes(1);
     expect(onChoose).toHaveBeenCalledWith("finish");
+  });
+
+  it("cam mode getEndingDisplay selects gesture hint for payung landed while pointer keeps web copy", () => {
+    const landed = endingReducer(createInitialEndingState({ initialPhase: "payung" }), { type: "PAYUNG_TOUCHDOWN" });
+    expect(landed.payungSubPhase).toBe("landed");
+
+    expect(getEndingDisplay(landed, realSessionRecaps, 0, "pointer").hintText).toBe(
+      "Klik tombol Lanjut untuk melanjutkan",
+    );
+    expect(getEndingDisplay(landed, realSessionRecaps, 0).hintText).toBe(
+      "Klik tombol Lanjut untuk melanjutkan",
+    );
+    expect(getEndingDisplay(landed, realSessionRecaps, 0, "cam").hintText).toBe(
+      "Cubit dan tahan ring untuk melanjutkan",
+    );
+  });
+
+  it("cam mode BubbleDialogueFooter used by payung/bicara renders only the gesture ring", () => {
+    let now = 0;
+    const ts = new TestSource(() => now);
+    const onNext = vi.fn();
+    const { container, rerender } = render(
+      <ControlModeProvider mode="cam">
+        <NuiProvider testSource={ts} clock={() => now}>
+          <BubbleDialogueFooter
+            stepIndex={0}
+            totalSteps={2}
+            isFinalStep={false}
+            onNext={onNext}
+            testId="r83-ending-talk-next"
+          />
+        </NuiProvider>
+      </ControlModeProvider>,
+    );
+
+    const ring = screen.getByTestId("r83-ending-talk-next");
+    expect(ring.tagName).not.toBe("BUTTON");
+    expect(ring.getAttribute("role")).toBe("progressbar");
+    expect(container.querySelector(".r83-dialogue-foot.is-gesture")).not.toBeNull();
+    const talkDots = container.querySelector(".r83-dialogue-dots");
+    expect(talkDots).not.toBeNull();
+    expect(talkDots!.querySelectorAll("i")).toHaveLength(2);
+    expect(talkDots!.querySelectorAll("i")[0]!.classList.contains("is-on")).toBe(true);
+    expect(talkDots!.querySelectorAll("i")[1]!.classList.contains("is-on")).toBe(false);
+    expect(container.querySelector(".r83-dialogue-next")).toBeNull();
+    expect(container.querySelector("button")).toBeNull();
+    expect(container.textContent).not.toContain("Lanjut →");
+
+    fireEvent.click(ring);
+    expect(onNext).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <ControlModeProvider mode="cam">
+        <NuiProvider testSource={ts} clock={() => now}>
+          <BubbleDialogueFooter
+            stepIndex={1}
+            totalSteps={2}
+            isFinalStep
+            onNext={onNext}
+            testId="r83-ending-talk-next"
+          />
+        </NuiProvider>
+      </ControlModeProvider>,
+    );
+    expect(screen.queryByTestId("r83-ending-talk-next")).toBeNull();
+    expect(container.querySelector(".r83-dialogue-dots")).toBeNull();
+  });
+
+  it("cam mode EndingScreen akhir renders the gesture footer without web controls and bubble is not clickable", () => {
+    render(
+      <ControlModeProvider mode="cam">
+        <EndingScreen recaps={realSessionRecaps} onChoose={vi.fn()} initialPhase="akhir" />
+      </ControlModeProvider>,
+    );
+
+    const bubble = document.querySelector<HTMLElement>(".r83-bubble");
+    expect(bubble?.classList.contains("is-clickable-step")).toBe(false);
+    const finishDots = document.querySelector(".r83-dialogue-dots");
+    expect(finishDots).not.toBeNull();
+    expect(finishDots!.querySelectorAll("i")).toHaveLength(2);
+    expect(finishDots!.querySelectorAll("i")[0]!.classList.contains("is-on")).toBe(true);
+    expect(document.querySelector(".r83-dialogue-next")).toBeNull();
+    expect(screen.getByTestId("r83-ending-hint").textContent).toBe(ENDING_COPY.akhir.hint);
+
+    const ring = screen.getByTestId("r83-ending-finish-next");
+    expect(ring.tagName).not.toBe("BUTTON");
+    expect(ring.getAttribute("role")).toBe("progressbar");
+    expect(screen.getByText(ENDING_FINISH_LINES[0])).toBeDefined();
+
+    fireEvent.click(bubble!);
+    expect(screen.getByText(ENDING_FINISH_LINES[0])).toBeDefined();
+
+    fireEvent.click(ring);
+    expect(screen.getByText(ENDING_FINISH_LINES[1])).toBeDefined();
+    expect(finishDots!.querySelectorAll("i")[1]!.classList.contains("is-on")).toBe(true);
+    expect(finishDots!.querySelectorAll("i")[0]!.classList.contains("is-on")).toBe(false);
   });
 
   it("EndingScreen in akhir phase shows FINISH_LINES and calls onChoose('finish') via BackToCoverRing", async () => {

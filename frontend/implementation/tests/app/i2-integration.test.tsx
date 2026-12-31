@@ -12,6 +12,7 @@ import * as copy from "@/src/domain/copy";
 import EndingPage from "@/app/ending/page";
 import { LEVELS } from "@/src/domain/levels";
 import { recordCompletedStage } from "@/src/app/level-progress";
+import { ARM_THRESHOLD_PX } from "@/src/features/level-select/ribbon-pull";
 
 function resetBrowserState(path = "/") {
   window.localStorage.clear();
@@ -98,11 +99,11 @@ describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
     expect(assertCamPipScopedUnderR83().style.display).toBe("none");
     cleanup();
 
-    // 2. Tutorial on /onboarding/card (#cam-pip visible and scoped under [data-ui="style-2"])
+    // 2. Tutorial on /onboarding/card (#cam-pip scoped under [data-ui="style-2"]; hidden while camera idle)
     window.history.replaceState(null, "", "/onboarding/card");
     render(<SketchbookApp />);
     expect(screen.getByTestId("r83-tutorial-screen")).toBeTruthy();
-    expect(assertCamPipScopedUnderR83().style.display).not.toBe("none");
+    expect(assertCamPipScopedUnderR83().style.display).toBe("none");
     cleanup();
 
     // 3. Level Select on /levels + locked guard redirect from /level2
@@ -192,7 +193,18 @@ describe("I-2 Integrasi r8.3 (SketchbookApp official shell)", () => {
     render(<SketchbookApp />);
 
     const slot1 = screen.getByTestId("r83-level-card-1");
-    fireEvent.click(slot1);
+    const pointer = (type: string, clientY: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      for (const [k, v] of Object.entries({ clientY, pointerId: 1, pointerType: "mouse", button: 0 })) {
+        Object.defineProperty(event, k, { value: v, configurable: true });
+      }
+      return event;
+    };
+    act(() => {
+      slot1.dispatchEvent(pointer("pointerdown", 120));
+      slot1.dispatchEvent(pointer("pointermove", 120 + ARM_THRESHOLD_PX + 10));
+      slot1.dispatchEvent(pointer("pointerup", 120 + ARM_THRESHOLD_PX + 10));
+    });
     for (let ms = 0; ms < 1400; ms += 50) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(50);

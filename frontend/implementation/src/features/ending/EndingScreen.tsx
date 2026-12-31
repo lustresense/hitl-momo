@@ -5,6 +5,7 @@ import gsap from "gsap";
 import type { CenterOfPageProps } from "@/src/features/shared/screen-types";
 import { ENDING_COPY, ENDING_AI_TALK_LINES, ENDING_FINISH_LINES } from "@/src/domain/copy/ending";
 import { BubbleDialogueFooter } from "@/src/features/shared/BubbleDialogueFooter";
+import { useControlMode } from "@/src/features/shared/control-mode";
 import { MomoStage, type MomoStageHandle } from "@/src/features/shared/MomoStage";
 import { SpeechBubble, type SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { SkipBar } from "@/src/features/shared/SkipBar";
@@ -227,7 +228,9 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
     } else handleConfirmBack();
   }, [state.phase, state.akhirSubPhase, state.finishLineIndex, handleConfirmBack]);
 
-  const display = getEndingDisplay(state, sortedRecaps, payungLineStep);
+  const controlMode = useControlMode();
+  const camGestureUi = controlMode === "cam";
+  const display = getEndingDisplay(state, sortedRecaps, payungLineStep, controlMode);
   const effectiveAlive = state.thinmanAlive || diveAlive;
   const activeMomoExpression = pokeShock
     ? "Kaget"
@@ -316,23 +319,26 @@ function EndingScreenContent({ recaps, onChoose, initialPhase = "payung", devToo
           anchor={display.momoAnchor}
           momoRef={momoRef}
           className={
-            (state.phase === "payung" && state.payungSubPhase === "landed") ||
-            (state.phase === "bicara" && state.bicaraSubPhase === "speaking") ||
-            (state.phase === "akhir" && state.akhirSubPhase === "speaking")
+            !camGestureUi &&
+            ((state.phase === "payung" && state.payungSubPhase === "landed") ||
+              (state.phase === "bicara" && state.bicaraSubPhase === "speaking") ||
+              (state.phase === "akhir" && state.akhirSubPhase === "speaking"))
               ? "is-clickable-step"
               : undefined
           }
           onClick={
-            state.phase === "payung" && state.payungSubPhase === "landed"
-              ? () => {
-                  if (payungLineStep >= 2) dispatch({ type: "PAYUNG_DONE" });
-                  else setPayungLineStep(2);
-                }
-              : state.phase === "bicara" && state.bicaraSubPhase === "speaking"
-                ? () => dispatch({ type: "BICARA_NEXT_LINE" })
-                : state.phase === "akhir" && state.akhirSubPhase === "speaking"
-                  ? () => dispatch({ type: "AKHIR_NEXT_LINE" })
-                  : undefined
+            camGestureUi
+              ? undefined
+              : state.phase === "payung" && state.payungSubPhase === "landed"
+                ? () => {
+                    if (payungLineStep >= 2) dispatch({ type: "PAYUNG_DONE" });
+                    else setPayungLineStep(2);
+                  }
+                : state.phase === "bicara" && state.bicaraSubPhase === "speaking"
+                  ? () => dispatch({ type: "BICARA_NEXT_LINE" })
+                  : state.phase === "akhir" && state.akhirSubPhase === "speaking"
+                    ? () => dispatch({ type: "AKHIR_NEXT_LINE" })
+                    : undefined
           }
         >
           {state.phase === "payung" && state.payungSubPhase === "landed" ? (

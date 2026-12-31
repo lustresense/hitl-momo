@@ -14,6 +14,7 @@ import {
   type Rect,
 } from "@/src/features/shared/bubble-placement";
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
+import { isGestureUi, useControlMode } from "@/src/features/shared/control-mode";
 import { HOLD_MS_DECISION } from "@/src/nui/core/constants";
 import { NuiRing, useOptionalNui, useNuiStatus } from "@/src/nui/react";
 
@@ -28,6 +29,22 @@ export interface GuessRingProps {
 }
 
 function FallbackGuessRingButton({ onSubmit, testId }: { readonly onSubmit: () => void; readonly testId: string }) {
+  const controlMode = useControlMode();
+  if (controlMode !== "cam") {
+    return (
+      <button
+        type="button"
+        className="r83-nui-btn"
+        data-nui-off="true"
+        data-testid={testId}
+        aria-label={CANVAS_COPY.momo.guessRingLabel}
+        onClick={onSubmit}
+      >
+        <OwnerIcon name="star" size={20} className="r83-nui-btn__icon" />
+        <span className="r83-nui-btn__label">{CANVAS_COPY.momo.guessRingLabel}</span>
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -54,7 +71,9 @@ function NuiGuessRingInner({
   readonly testId: string;
 }) {
   const status = useNuiStatus();
-  const canClickFallback = !status.simOn && !status.handAttached && status.activeSource !== "hand";
+  const controlMode = useControlMode();
+  const canClickFallback =
+    !isGestureUi(controlMode, status.simOn || status.handAttached) && status.activeSource !== "hand";
 
   return (
     <div onClick={canClickFallback ? onSubmit : undefined}>

@@ -5,8 +5,10 @@ import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { env } from "@/src/config/env";
 import { WORLD_COPY } from "@/src/domain/copy/world";
+import { useControlMode } from "@/src/features/shared/control-mode";
 import type { GameController } from "@/src/game/game-controller";
-import type { TurnDirection } from "@/src/game/runtime/creations";
+import type { CreationStore } from "@/src/game/creation-store";
+import { footprintOf, type TurnDirection } from "@/src/game/runtime/creations";
 import type { SpeechBubbleHandle } from "@/src/features/shared/SpeechBubble";
 import { NuiRing, useDragRelative, useOptionalNui } from "@/src/nui";
 import {
@@ -22,7 +24,17 @@ import {
 import { elementRect, prefersReducedMotion, useIsoLayoutEffect, usePinnedRingPosition } from "./world-ui-helpers";
 
 const ROTATE_STEP_DEG = 15;
-
+const PLACEMENT_HINT_CAM = "Cubit lalu geser = pindah · tahan diam = Taruh di sini";
+const HOVER_MARGIN_PX = 28;
+interface HoverCandidate {
+  readonly id: string;
+  readonly label: string;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  readonly kind: "pending" | "committed";
+}
 export interface PlacementProps {
   readonly active: boolean;
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -30,6 +42,7 @@ export interface PlacementProps {
   readonly overlayHost?: HTMLElement | null;
   readonly gameRef: RefObject<GameController | null>;
   readonly bubbleRef: RefObject<SpeechBubbleHandle | null>;
+  readonly creations?: CreationStore;
   readonly onExit: () => void;
   readonly onRedraw: () => void;
 }
@@ -72,14 +85,19 @@ function applyBoxDomGpu(
  * Penempatan benda r8.3 (port `place.js`): tarik relatif (ambang 12 px, clamp panggung),
  * diam `PLACE_RING_DELAY_MS` (700 ms) memunculkan ring "Taruh di sini" (1500 ms).
  */
-export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, bubbleRef, onExit, onRedraw }: PlacementProps) {
+export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, bubbleRef, creations, onExit, onRedraw }: PlacementProps) {
   const nui = useOptionalNui();
+  const camGestureUi = useControlMode() === "cam";
   const isPureMouse = !nui?.getStatus().handAttached && !nui?.getStatus().simOn;
   const [ringVisible, setRingVisible] = useState(false);
   const [draggingUi, setDraggingUi] = useState(false);
   const [illegalError, setIllegalError] = useState("");
+  const [hover, setHover] = useState<HoverCandidate | null>(null);
   const illegalErrorRef = useRef("");
-
+  const hoverRef = useRef<HoverCandidate | null>(null);
+  const hoverKeyRef = useRef("");
+  const draggingRef = useRef(false);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const ctrlRef = useRef<PlacementController | null>(null);
   const lastValidRef = useRef<PlacementPoint>({ x: 360, y: 200 });
   const boxRef = useRef<PlacementBox>({ w: 80, h: 20 });
@@ -89,6 +107,7 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
   const visualDegRef = useRef(0);
   const subQuarterDegRef = useRef(0);
   const dragScaleRef = useRef(1);
+  const rotTweenRef = useRef<gsap.core.Tween | null>(null);
 
   const setIllegalOnce = useCallback((msg: string) => {
     if (illegalErrorRef.current !== msg) {
@@ -97,6 +116,65 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
     }
   }, []);
 
+  const clearHover = useCallback(() => {
+    hoverRef.current = null;
+    if (hoverKeyRef.current !== "") {
+      hoverKeyRef.current = "";
+      setHover(null);
+    }
+  }, []);
+  const findHoverCandidate = useCallback((clientX: number, clientY: number): HoverCandidate | null => {
+    const canvas = canvasRef.current;
+    const worldEl = worldRef.current;
+    let rect = worldEl?.getBoundingClientRect() ?? null;
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      const cr = canvas?.getBoundingClientRect() ?? null;
+      rect = cr && cr.width > 0 && cr.height > 0 ? cr : null;
+    }
+    const width = rect ? rect.width : surfaceRef.current.width;
+    const height = rect ? rect.height : surfaceRef.current.height;
+    if (!(width > 0) || !(height > 0)) return null;
+    const left = rect ? rect.left : 0;
+    const top = rect ? rect.top : 0;
+    const sx = width / DEFAULT_WORLD_BOUNDS.width;
+    const sy = height / DEFAULT_WORLD_BOUNDS.height;
+    const pendingId = canvas?.dataset.objectId ?? "";
+    const live = readLiveBox(canvas);
+    let best: HoverCandidate | null = null;
+    let bestDist = Infinity;
+    const consider = (candidate: HoverCandidate) => {
+      const l = left + candidate.x * sx;
+      const t = top + candidate.y * sy;
+      const r = l + candidate.w * sx;
+      const b = t + candidate.h * sy;
+      const dx = clientX < l ? l - clientX : clientX > r ? clientX - r : 0;
+      const dy = clientY < t ? t - clientY : clientY > b ? clientY - b : 0;
+      if (dx > HOVER_MARGIN_PX || dy > HOVER_MARGIN_PX) return;
+      const dist = Math.hypot(dx, dy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = candidate;
+      }
+    };
+    consider({ id: pendingId || "__pending__", label: "", x: live.pos.x, y: live.pos.y, w: live.box.w, h: live.box.h, kind: "pending" });
+    if (creations) {
+      for (const item of creations.snapshot()) {
+        if (item.id === pendingId) continue;
+        const box = footprintOf(item);
+        consider({ id: item.id, label: item.label, x: box.x, y: box.y, w: box.w, h: box.h, kind: "committed" });
+      }
+    }
+    return best;
+  }, [canvasRef, creations, worldRef]);
+  const updateHover = useCallback((clientX: number, clientY: number) => {
+    if (draggingRef.current) return;
+    const next = findHoverCandidate(clientX, clientY);
+    const key = next ? `${next.kind}|${next.id}|${next.x}|${next.y}|${next.w}|${next.h}` : "";
+    if (key === hoverKeyRef.current) return;
+    hoverKeyRef.current = key;
+    hoverRef.current = next;
+    setHover(next);
+  }, [findHoverCandidate]);
   const measureSurface = useCallback(() => {
     const r = worldRef.current?.getBoundingClientRect() ?? canvasRef.current?.getBoundingClientRect();
     if (r && r.width > 0 && r.height > 0) {
@@ -117,6 +195,13 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
       visualDegRef.current = 0;
       subQuarterDegRef.current = 0;
       dragScaleRef.current = 1;
+      draggingRef.current = false;
+      pointerRef.current = null;
+      hoverRef.current = null;
+      hoverKeyRef.current = "";
+      setHover(null);
+      rotTweenRef.current?.kill();
+      rotTweenRef.current = null;
       if (boxElRef.current) {
         gsap.killTweensOf(boxElRef.current);
         boxElRef.current.dataset.rotationDeg = "0";
@@ -170,6 +255,8 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
       window.removeEventListener("resize", onResize);
       unsub();
       ctrl.dispose();
+      rotTweenRef.current?.kill();
+      rotTweenRef.current = null;
       if (ctrlRef.current === ctrl) ctrlRef.current = null;
     };
   }, [active, canvasRef, gameRef, measureSurface, paintBox, setIllegalOnce]);
@@ -205,6 +292,29 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
     ignore: "[data-nui-off],button,a,.thumb-confirm",
     onStart: () => {
       measureSurface();
+      draggingRef.current = true;
+      let target = hoverRef.current;
+      if ((!target || target.kind !== "committed") && pointerRef.current) {
+        const near = findHoverCandidate(pointerRef.current.x, pointerRef.current.y);
+        if (near?.kind === "committed") target = near;
+      }
+      if (target?.kind === "committed") {
+        const pendingId = canvasRef.current?.dataset.objectId ?? "";
+        if (target.id !== pendingId && (gameRef.current?.selectCreation?.(target.id) ?? false)) {
+          const ds = canvasRef.current?.dataset;
+          if (ds && ds.objectId !== target.id) {
+            ds.objectId = target.id;
+            ds.objectX = String(target.x);
+            ds.objectY = String(target.y);
+            ds.objectWidth = String(target.w);
+            ds.objectHeight = String(target.h);
+          }
+          clearHover();
+        }
+      }
+      clearHover();
+      rotTweenRef.current?.kill();
+      rotTweenRef.current = null;
       const live = readLiveBox(canvasRef.current);
       lastValidRef.current = live.pos;
       boxRef.current = live.box;
@@ -222,12 +332,52 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
       dragScaleRef.current = 1;
       paintBox(lastValidRef.current, boxRef.current);
       ctrlRef.current?.endDrag();
+      draggingRef.current = false;
     },
   });
+  useEffect(() => {
+    if (!active || typeof window === "undefined") return;
+    const onPointerMove = (e: Event) => {
+      const me = e as MouseEvent;
+      pointerRef.current = { x: me.clientX, y: me.clientY };
+      updateHover(me.clientX, me.clientY);
+    };
+    const onLeave = () => {
+      pointerRef.current = null;
+      clearHover();
+    };
+    const unsubFrame = nui?.subscribeFrame((frame) => {
+      if (!frame.inFrame) {
+        pointerRef.current = null;
+        clearHover();
+        return;
+      }
+      const prev = pointerRef.current;
+      pointerRef.current = { x: frame.x, y: frame.y };
+      if (prev && prev.x === frame.x && prev.y === frame.y) return;
+      updateHover(frame.x, frame.y);
+    });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("mousemove", onPointerMove, { passive: true });
+    window.addEventListener("blur", onLeave);
+    window.addEventListener("pointerleave", onLeave);
+    document.addEventListener("mouseleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("mousemove", onPointerMove);
+      window.removeEventListener("blur", onLeave);
+      window.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("mouseleave", onLeave);
+      unsubFrame?.();
+      clearHover();
+    };
+  }, [active, clearHover, nui, updateHover]);
 
   const handleRotate = useCallback(
     (dir: TurnDirection, stepDeg: 15 | 90 = 90) => {
       if (!active || ctrlRef.current?.getState().dragging) return;
+      rotTweenRef.current?.kill();
+      rotTweenRef.current = null;
       measureSurface();
       const boxEl = boxElRef.current;
       const nextSub = stepDeg === 90 ? 0 : subQuarterDegRef.current + dir * ROTATE_STEP_DEG;
@@ -251,14 +401,18 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
         if (prefersReducedMotion() || startRot === wrappedSub) {
           paintBox(lastValidRef.current, boxRef.current);
         } else {
-          gsap.to(animObj, {
+          const tween = gsap.to(animObj, {
             rot: wrappedSub,
             duration: 0.2,
             ease: "back.out(2)",
             onUpdate: () => {
               applyBoxDomGpu(boxElRef.current, lastValidRef.current, boxRef.current, surfaceRef.current, dragScaleRef.current, animObj.rot);
             },
+            onComplete: () => {
+              if (rotTweenRef.current === tween) rotTweenRef.current = null;
+            },
           });
+          rotTweenRef.current = tween;
         }
       }
       setIllegalOnce("");
@@ -311,25 +465,46 @@ export function Placement({ active, canvasRef, worldRef, overlayHost, gameRef, b
 
   const overlays = (
     <>
-      <div className="r83-world-actions" data-nui-off="true">
-        <button type="button" className="nb-btn" data-testid="r83-place-exit" aria-label={WORLD_COPY.gameplay.exitAriaLabel} onClick={onExit}>{WORLD_COPY.gameplay.exitLabel}</button>
-        <button type="button" className="nb-btn" data-testid="r83-place-rotate" onClick={() => handleRotate(1)}>{WORLD_COPY.gameplay.rotateLabel}</button>
-        <button type="button" className="nb-btn" data-testid="r83-place-redraw" onClick={onRedraw}>{WORLD_COPY.gameplay.redrawLabel}</button>
-      </div>
+      {!camGestureUi ? (
+        <div className="r83-world-actions" data-nui-off="true">
+          <button type="button" className="nb-btn" data-testid="r83-place-exit" aria-label={WORLD_COPY.gameplay.exitAriaLabel} onClick={onExit}>{WORLD_COPY.gameplay.exitLabel}</button>
+          <button type="button" className="nb-btn" data-testid="r83-place-rotate" onClick={() => handleRotate(1)}>{WORLD_COPY.gameplay.rotateLabel}</button>
+          <button type="button" className="nb-btn" data-testid="r83-place-redraw" onClick={onRedraw}>{WORLD_COPY.gameplay.redrawLabel}</button>
+        </div>
+      ) : null}
       {illegalError ? <div className="k-chip bad r83-place-error" role="status" data-testid="r83-place-error">{illegalError}</div> : null}
       {ringVisible ? (
         <div ref={ringHostRef} className="r83-ring-pinned" data-testid="r83-place-ring-host">
           <NuiRing label={WORLD_COPY.placement.placeRingLabel} ctaIcon="pin" holdMs={PLACE_RING_HOLD_MS} mode="any" testId="r83-place-ring" onFire={handleCommit} />
         </div>
       ) : null}
-      <div className="r83-hint top tr" role="note" data-testid="r83-place-hint" style={{ opacity: 1 }}>{isPureMouse ? "Seret gambar untuk memindah · Putar pakai scroll atau tombol Putar" : WORLD_COPY.placement.hint}</div>
+      <div className="r83-hint top tr" role="note" data-testid="r83-place-hint" style={{ opacity: 1 }}>{camGestureUi ? PLACEMENT_HINT_CAM : isPureMouse ? "Seret gambar untuk memindah · Putar pakai scroll atau tombol Putar" : WORLD_COPY.placement.hint}</div>
     </>
   );
 
+  const pendingId = canvasRef.current?.dataset.objectId ?? "";
+  const hoveredPending = hover?.kind === "pending";
+  const hoveredCommitted = hover && hover.kind === "committed" && !draggingUi && hover.id !== pendingId ? hover : null;
   return (
     <>
-      <div className="actors" aria-hidden="true">
-        <div ref={boxElRef} className={`r83-place-box obj fresh${draggingUi ? " sel" : ""}${illegalError ? " bad" : ""}`} data-testid="r83-placement-box" />
+      <div className="actors r83-place-actors" aria-hidden="true">
+        {hoveredCommitted ? (
+          <div
+            key={`${hoveredCommitted.id}|${hoveredCommitted.x}|${hoveredCommitted.y}|${hoveredCommitted.w}|${hoveredCommitted.h}`}
+            className="r83-place-hover"
+            data-testid="r83-place-hover"
+            data-object-id={hoveredCommitted.id}
+            style={{
+              left: `${(hoveredCommitted.x / DEFAULT_WORLD_BOUNDS.width) * 100}%`,
+              top: `${(hoveredCommitted.y / DEFAULT_WORLD_BOUNDS.height) * 100}%`,
+              width: `${(hoveredCommitted.w / DEFAULT_WORLD_BOUNDS.width) * 100}%`,
+              height: `${(hoveredCommitted.h / DEFAULT_WORLD_BOUNDS.height) * 100}%`,
+            }}
+          >
+            <span className="r83-place-hover__label r83-vec-label" data-testid="r83-place-hover-label">{hoveredCommitted.label}</span>
+          </div>
+        ) : null}
+        <div ref={boxElRef} className={`r83-place-box obj fresh${draggingUi || hoveredPending ? " sel" : ""}${illegalError ? " bad" : ""}`} data-testid="r83-placement-box" />
       </div>
       {overlayHost ? createPortal(overlays, overlayHost) : overlays}
     </>

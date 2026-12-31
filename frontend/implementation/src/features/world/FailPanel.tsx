@@ -3,6 +3,7 @@
 import { useCallback, useRef } from "react";
 import gsap from "gsap";
 import { WORLD_COPY } from "@/src/domain/copy/world";
+import { useControlMode } from "@/src/features/shared/control-mode";
 import { HOLD_MS_DEFAULT } from "@/src/nui/core/constants";
 import { useNuiStatus, useNuiTarget } from "@/src/nui";
 import { prefersReducedMotion, useIsoLayoutEffect } from "./world-ui-helpers";
@@ -26,6 +27,7 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
   const drawRef = useRef<HTMLButtonElement | null>(null);
   const pickedRef = useRef(false);
   const nuiStatus = useNuiStatus();
+  const camGestureUi = useControlMode() === "cam";
 
   const pickOnce = useCallback((fn: () => void) => {
     if (pickedRef.current) return;
@@ -76,6 +78,7 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
   }, []);
 
   const handleFallbackClick = (fn: () => void) => {
+    if (camGestureUi) return;
     if (!nuiStatus.simOn && !nuiStatus.handAttached) pickOnce(fn);
   };
 
@@ -92,7 +95,8 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
           data-a="retry"
           data-icon="retry"
           data-testid="r83-fail-retry"
-          onClick={() => handleFallbackClick(onRetry)}
+          tabIndex={camGestureUi ? -1 : undefined}
+          onClick={camGestureUi ? undefined : () => handleFallbackClick(onRetry)}
         >
           {WORLD_COPY.fail.actions.retry}
         </button>
@@ -103,7 +107,8 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
           data-a="place"
           data-icon="move"
           data-testid="r83-fail-place"
-          onClick={() => handleFallbackClick(onReposition)}
+          tabIndex={camGestureUi ? -1 : undefined}
+          onClick={camGestureUi ? undefined : () => handleFallbackClick(onReposition)}
         >
           {WORLD_COPY.fail.actions.place}
         </button>
@@ -114,7 +119,8 @@ export function FailPanel({ onRetry, onReposition, onRedraw }: FailPanelProps) {
           data-a="draw"
           data-icon="redraw"
           data-testid="r83-fail-draw"
-          onClick={() => handleFallbackClick(onRedraw)}
+          tabIndex={camGestureUi ? -1 : undefined}
+          onClick={camGestureUi ? undefined : () => handleFallbackClick(onRedraw)}
         >
           {WORLD_COPY.fail.actions.draw}
         </button>

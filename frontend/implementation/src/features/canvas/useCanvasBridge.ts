@@ -9,6 +9,7 @@ import { momoLevelTone } from "@/src/domain/momo-script";
 import type { PredictionResult } from "@/src/domain/types";
 import type { DrawingSurface } from "@/src/input";
 import { resolveToolbarSnap } from "@/src/nui/core";
+import { isGestureUi, useControlMode } from "@/src/features/shared/control-mode";
 import { useOptionalNui } from "@/src/nui/react";
 import { CanvasController, type CanvasControllerState } from "./canvas-controller";
 import { buildGuessModel, formatObjectLabel } from "./guess-model";
@@ -59,6 +60,7 @@ export function useCanvasBridge({
   canvasRef,
   surfaceRef,
 }: UseCanvasBridgeOptions) {
+  const controlMode = useControlMode();
   const nui = useOptionalNui();
   const [ctrlState, setCtrlState] = useState<CanvasControllerState>({
     activeTool: "pencil",
@@ -72,11 +74,17 @@ export function useCanvasBridge({
   const canvasCtrl = useMemo(
     () =>
       new CanvasController({
-        isPointOnPaper: (x, y) => isPaperPoint(x, y, paperRef.current, Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn))),
+        isPointOnPaper: (x, y) =>
+          isPaperPoint(
+            x,
+            y,
+            paperRef.current,
+            isGestureUi(controlMode, Boolean(nui && (nui.getStatus().handAttached || nui.getStatus().simOn))),
+          ),
         getNibBridge: () => nui?.getHandSource() ?? null,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [levelId, cyclesCompleted, drawingRevision, nui, paperRef],
+    [levelId, cyclesCompleted, drawingRevision, nui, paperRef, controlMode],
   );
 
   useEffect(() => {

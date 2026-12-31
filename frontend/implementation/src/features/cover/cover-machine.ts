@@ -40,6 +40,7 @@ export interface CreateInitialCoverOptions {
   readonly hasJoinToken: boolean;
   readonly initialPhase?: CoverPhase;
   readonly initialStudentName?: string;
+  readonly initialFallbackMode?: boolean;
 }
 
 export type CoverAction =
@@ -77,10 +78,10 @@ export function createInitialCoverState(options: CreateInitialCoverOptions): Cov
     hasJoinToken: Boolean(options.hasJoinToken),
     gateState: gateStateForPhase(phase),
     gateNudge: null,
-    cameraStatus: phase === "sleep" || phase === "gate" ? "idle" : "live",
+    cameraStatus: options.initialFallbackMode ? "idle" : phase === "sleep" || phase === "gate" ? "idle" : "live",
     cameraError: null,
     fallbackAvailable: false,
-    fallbackMode: false,
+    fallbackMode: Boolean(options.initialFallbackMode),
     introLineIndex: phase === "ayo" ? INTRO_LINE_COUNT - 1 : 0,
     studentName,
   };

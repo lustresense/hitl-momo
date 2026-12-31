@@ -108,8 +108,15 @@ export function useCoverTimeline({
       setViewportWidth(w);
       setMomoHeight(layout.mH);
       if (!isRequestLaunchingRef.current && phaseRef.current !== "wake") {
-        applyCoverDomLayout(refs, phaseRef.current, layout);
+        // intro/ayo own Momo's pose through the glide/hover tween; a layout pass here would snap it.
+        const keepMomoPose = phaseRef.current === "intro" || phaseRef.current === "ayo";
+        applyCoverDomLayout(refs, phaseRef.current, layout, { keepMomoPose });
       } else if (phaseRef.current === "wake" || isRequestLaunchingRef.current) {
+        // Direct `/onboarding/point` mounts in wake+fallback without a prior sleep/gate layout pass;
+        // reuse the pre-wake layout so `#camera`/hero match the click-Pointer flow.
+        if (phaseRef.current === "wake" && !refs.camera.current?.style.left) {
+          applyCoverDomLayout(refs, "sleep", layout);
+        }
         applyGateDomLayout(refs, layout);
       }
       refs.bookCurl.current?.resize();
@@ -165,6 +172,7 @@ export function useCoverTimeline({
       curlObj: curlObjRef.current,
     };
 
+    let phaseCleanup: (() => void) | void = undefined;
     const ctx = gsap.context(() => {
       if (hoverTweenRef.current) {
         hoverTweenRef.current.kill();
@@ -181,12 +189,7 @@ export function useCoverTimeline({
         if (refs.shadow.current) gsap.set(refs.shadow.current, { opacity: 0.12 });
         if (isRequestLaunching) {
           if (requestLaunchAtRef.current === null) requestLaunchAtRef.current = performance.now();
-          runCameraRequestLaunch(
-            refs,
-            layout,
-            (mood, opts) => moodRef.current(mood, opts),
-            (text) => wakeBubbleRef.current?.(text),
-          );
+          runCameraRequestLaunch(refs, layout, (mood, opts) => moodRef.current(mood, opts));
         } else {
           requestLaunchAtRef.current = null;
           wakeBubbleRef.current?.(null);
@@ -197,9 +200,10 @@ export function useCoverTimeline({
       if (phase === "wake") {
         setBookRevealed(false);
         if (fallbackMode) {
-          runPointerSpringWakeTimeline(refs, layout, callbacks);
+          phaseCleanup = runPointerSpringWakeTimeline(refs, layout, callbacks);
           return;
         }
+        wakeBubbleRef.current?.(null);
         const offsetSec =
           requestLaunchAtRef.current !== null
             ? Math.max(0, (performance.now() - requestLaunchAtRef.current) / 1000)
@@ -216,28 +220,19 @@ export function useCoverTimeline({
         setMorphing(false);
         setBookRevealed(false);
         if (refs.bubble.current) gsap.set(refs.bubble.current, { opacity: 1, y: 0, scale: 1 });
-        const centerCX = w * 0.5;
-        const centerCY = h * 0.355;
-
-        // Morph camera card smoothly to bottom-left PIP when entering intro from wake
-        if (refs.camera.current && !fallbackMode && prevPhase === "wake" && !reduced) {
-          gsap.to(refs.camera.current, {
-            left: layout.pipX,
-            top: layout.pipY,
-            width: layout.pipW,
-            height: layout.pipH,
-            duration: 0.56,
-            ease: "power3.out",
-          });
-        }
+        // Mode kamera: wake sudah menetapkan Momo di midCX/midCY/finalScale (selaras `origin/main`).
+        // Mode pointer/fallback: wake berakhir di perch kartu, lalu glide kite-arc ke tengah.
+        const camFlow = !fallbackMode;
+        const centerCX = camFlow ? layout.midCX : w * 0.5;
+        const centerCY = camFlow ? layout.midCY : h * 0.355;
+        const centerScale = camFlow ? layout.finalScale : INTRO_MOMO_SCALE;
 
         // Clear inline hero/shadow opacity set during pre-wake so CSS dissolve runs smoothly
         if (refs.hero.current) gsap.set(refs.hero.current, { clearProps: "opacity,transform" });
         if (refs.shadow.current) gsap.set(refs.shadow.current, { clearProps: "opacity,transform" });
-        // 1.55s power2.inOut banking kite-arc glide from perch to center focus, waving ONLY after arriving forward
         if (refs.momo.current) {
           refs.momo.current.style.zIndex = "35";
-          if (prevPhase === "wake" && !reduced) {
+          if (!camFlow && prevPhase === "wake" && !reduced) {
             glidingFromWakeRef.current = true;
             const perch = computePreWakePerch(layout);
             const startX = perch.momoCX;
@@ -277,7 +272,7 @@ export function useCoverTimeline({
             });
           } else {
             glidingFromWakeRef.current = false;
-            setMomoCenterPose(refs.momo.current, centerCX, centerCY, INTRO_MOMO_SCALE, 0, layout);
+            setMomoCenterPose(refs.momo.current, centerCX, centerCY, centerScale, 0, layout);
             if (!reduced) {
               const hp = { y: centerCY };
               hoverTweenRef.current = gsap.to(hp, {
@@ -287,7 +282,7 @@ export function useCoverTimeline({
                 repeat: -1,
                 ease: "sine.inOut",
                 onUpdate: () =>
-                  setMomoCenterPose(refs.momo.current, centerCX, hp.y, INTRO_MOMO_SCALE, 0, layout),
+                  setMomoCenterPose(refs.momo.current, centerCX, hp.y, centerScale, 0, layout),
               });
             }
           }
@@ -315,11 +310,13 @@ export function useCoverTimeline({
         setMorphing(false);
         setBookRevealed(false);
         moodRef.current("Senang", { wave: true });
-        const centerCX = w * 0.5;
-        const centerCY = h * 0.355;
+        const camFlow = !fallbackMode;
+        const centerCX = camFlow ? layout.midCX : w * 0.5;
+        const centerCY = camFlow ? layout.midCY : h * 0.355;
+        const centerScale = camFlow ? layout.finalScale : INTRO_MOMO_SCALE;
         if (refs.momo.current) {
           refs.momo.current.style.zIndex = "35";
-          setMomoCenterPose(refs.momo.current, centerCX, centerCY, INTRO_MOMO_SCALE, 0, layout);
+          setMomoCenterPose(refs.momo.current, centerCX, centerCY, centerScale, 0, layout);
           if (!reduced) {
             const hp = { y: centerCY };
             hoverTweenRef.current = gsap.to(hp, {
@@ -329,7 +326,7 @@ export function useCoverTimeline({
               repeat: -1,
               ease: "sine.inOut",
               onUpdate: () =>
-                setMomoCenterPose(refs.momo.current, centerCX, hp.y, INTRO_MOMO_SCALE, 0, layout),
+                setMomoCenterPose(refs.momo.current, centerCX, hp.y, centerScale, 0, layout),
             });
           }
         }
@@ -371,7 +368,9 @@ export function useCoverTimeline({
         hoverTweenRef.current.kill();
         hoverTweenRef.current = null;
       }
+      glidingFromWakeRef.current = false;
       ctx.revert();
+      if (typeof phaseCleanup === "function") phaseCleanup();
     };
   }, [phase, isRequestLaunching, fallbackMode, refs]);
 

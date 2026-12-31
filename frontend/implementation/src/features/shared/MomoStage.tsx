@@ -94,6 +94,14 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
   gazeFnRef.current = gazeTarget;
   const hasGaze = Boolean(gazeTarget) && !alertActive;
   const avatarRef = useRef<MomoAvatarHandle>(null);
+  const squashTweenRef = useRef<gsap.core.Timeline | null>(null);
+  useEffect(
+    () => () => {
+      squashTweenRef.current?.kill();
+      squashTweenRef.current = null;
+    },
+    [],
+  );
 
   /**
    * Gaze runs entirely through the avatar handle: Momo's own centre comes from poseRef (no layout read) and the
@@ -201,19 +209,24 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
         }
         return Promise.resolve();
       }
-      return new Promise<void>((resolve) => {
-        flightRef.current = { start: nowMs(), duration, points, resolve };
-        const step = (now: number) => {
-          const active = flightRef.current;
-          if (!active) { rafRef.current = 0; return; }
-          const t = clamp((now - active.start) / active.duration, 0, 1);
-          poseRef.current = samplePath(active.points, t);
-          applyPose();
-          if (t >= 1) { flightRef.current = null; rafRef.current = 0; active.resolve(); return; }
-          rafRef.current = window.requestAnimationFrame(step);
-        };
+      const { promise, resolve } = Promise.withResolvers<void>();
+      flightRef.current = {
+        start: nowMs(),
+        duration,
+        points,
+        resolve,
+      };
+      const step = (now: number) => {
+        const active = flightRef.current;
+        if (!active) { rafRef.current = 0; return; }
+        const t = clamp((now - active.start) / active.duration, 0, 1);
+        poseRef.current = samplePath(active.points, t);
+        applyPose();
+        if (t >= 1) { flightRef.current = null; rafRef.current = 0; active.resolve(); return; }
         rafRef.current = window.requestAnimationFrame(step);
-      });
+      };
+      rafRef.current = window.requestAnimationFrame(step);
+      return promise;
     },
     [applyPose, cancelFlight],
   );
@@ -280,10 +293,14 @@ export const MomoStage = forwardRef<MomoStageHandle, MomoStageProps>(function Mo
       if (alertRef.current) return;
       const inner = hostRef.current?.querySelector(".momo-art");
       if (!inner) return;
+      squashTweenRef.current?.kill();
       gsap.killTweensOf(inner);
-      gsap.timeline()
+      squashTweenRef.current = gsap.timeline()
         .to(inner, { scaleX: 1.03, scaleY: 0.95, duration: 0.28, ease: "sine.inOut" })
-        .to(inner, { scaleX: 1, scaleY: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" });
+        .to(inner, { scaleX: 1, scaleY: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" })
+        .eventCallback("onComplete", () => {
+          squashTweenRef.current = null;
+        });
     },
     rect() {
       const r = hostRef.current?.getBoundingClientRect();

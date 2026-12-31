@@ -10,7 +10,8 @@ vi.mock("@mediapipe/tasks-vision", () => ({
 }));
 
 const at = (i: number) => 1000 + i * 33;
-const fist = (): Landmark[] => makeHand({ ratios: [0.5, 0.5, 0.5, 0.5] });
+/** The five-finger open palm is the hand eraser. */
+const palm = (): Landmark[] => makeHand({ ratios: [1.5, 1.5, 1.5, 1.5] });
 
 /** Canvas 400 x 300 on a layout of `cssWidth` x `cssHeight` CSS px. */
 function makeSurface(cssWidth = 400, cssHeight = 300) {
@@ -30,18 +31,17 @@ function drawVerticalLine(store: DrawingSurface["store"]) {
 }
 
 describe("eraser radius (Hapus): default and settable", () => {
-  it("by default a fist leaves a line 36 px from the knuckles alone", () => {
+  it("by default an open palm leaves a line 36 px from the knuckles alone", () => {
     const { surface, store } = makeSurface();
     drawVerticalLine(store);
-    for (let i = 0; i < 5; i++) surface.feedHandLandmarksForTest(fist(), at(i));
+    for (let i = 0; i < 5; i++) surface.feedHandLandmarksForTest(palm(), at(i));
     expect(store.getStrokes().completed.map((s) => s.length)).toEqual([23]);
   });
-
-  it("setEraserRadius(48) makes the same fist cut that line in place", () => {
+  it("setEraserRadius(48) makes the same palm cut that line in place", () => {
     const { surface, store } = makeSurface();
     surface.setEraserRadius(48);
     drawVerticalLine(store);
-    for (let i = 0; i < 5; i++) surface.feedHandLandmarksForTest(fist(), at(i));
+    for (let i = 0; i < 5; i++) surface.feedHandLandmarksForTest(palm(), at(i));
     // Points within 48 px of (188, 210) are removed: y 180..240 go, the two ends stay.
     expect(store.getStrokes().completed.map((s) => s.length)).toEqual([8, 8]);
   });
@@ -57,7 +57,7 @@ describe("eraser radius (Hapus): default and settable", () => {
     expect(surface.setEraserRadius(Number.NaN)).toBe(high);
   });
 
-  it("the radius is in CSS px: on a 2x backing store a 28 px fist reaches 56 canvas px", () => {
+  it("the radius is in CSS px: on a 2x backing store a 28 px palm reaches 56 canvas px", () => {
     // Bug: the hand eraser used 28 canvas px, half the pointer eraser's reach on a 2x screen.
     const { canvas, surface, store } = makeSurface(200, 150);
     canvas.width = 400;
@@ -65,7 +65,7 @@ describe("eraser radius (Hapus): default and settable", () => {
     store.beginStroke();
     for (let x = 0; x <= 400; x += 10) store.addPoint({ x, y: 170 });
     store.endStroke();
-    for (let i = 0; i < 5; i++) surface.feedHandLandmarksForTest(fist(), at(i));
+    for (let i = 0; i < 5; i++) surface.feedHandLandmarksForTest(palm(), at(i));
     // The line sits 40 canvas px above the knuckle centre: cut between x 150 and 220 only.
     expect(store.getStrokes().completed.map((s) => s.length)).toEqual([15, 18]);
   });

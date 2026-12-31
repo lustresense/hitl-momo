@@ -6,7 +6,8 @@ import { LegacyGlyph, OwnerIcon } from "@/src/components/ui/owner-icons";
 import { TUTORIAL_COPY } from "@/src/domain/copy/tutorial";
 import { CharacterAnimationAdapter } from "@/src/game/character/character-animation-adapter";
 import { clamp } from "@/src/features/shared/bubble-placement";
-import { useJoystick, useOptionalNui } from "@/src/nui/react";
+import { useJoystick, useNuiStatus, useOptionalNui } from "@/src/nui/react";
+import { useControlMode, isGestureUi } from "@/src/features/shared/control-mode";
 import {
   FIGURE_FPS,
   KEY_STEP,
@@ -142,6 +143,10 @@ export function CardWalk({ active, onComplete, onProgress, onJump }: CardWalkPro
     onJump: hop,
   });
 
+  const controlMode = useControlMode();
+  const nuiStatus = useNuiStatus();
+  const gestureUi = isGestureUi(controlMode, nuiStatus.simOn || nuiStatus.handAttached || nuiStatus.activeSource === "hand");
+
   // Hand sweep idle hint
   useEffect(() => {
     const el = handRef.current;
@@ -222,19 +227,13 @@ export function CardWalk({ active, onComplete, onProgress, onJump }: CardWalkPro
       data-testid="r83-tut-walk"
       aria-label={TUTORIAL_COPY.walkSceneAriaLabel(clamp(pctDisplay, 0, 100))}
       onPointerDown={(e) => {
-        const st = nui?.getStatus();
-        if (!active || done || st?.simOn || st?.handAttached || st?.activeSource === "hand") return;
+        if (!active || done || gestureUi) return;
         dragRef.current = { startX: e.clientX, anchorPos: posRef.current };
       }}
       onPointerMove={(e) => {
         const drag = dragRef.current;
         const scene = sceneRef.current;
-        if (!drag || !scene || done) return;
-        const st = nui?.getStatus();
-        if (st?.simOn || st?.handAttached || st?.activeSource === "hand") {
-          dragRef.current = null;
-          return;
-        }
+        if (!drag || !scene || done || gestureUi) return;
         const w = Math.max(120, scene.getBoundingClientRect().width);
         setPosition(drag.anchorPos + ((e.clientX - drag.startX) / w) * 100);
       }}

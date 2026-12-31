@@ -25,11 +25,11 @@ export const STAGE_WORLD = { width: 800, height: 450 } as const;
 
 /**
  * Style 2.0 Sketchbook WebP Stage Geometry (1200x675 16:9 cutouts mapped 1:1 to 800x450 physics world):
- * - Stage 1 (`stage_1_cutout.webp`): left grass cliff (0..260, y=290), central spike pit (262..584, y=400),
- *   right grass cliff (586..800, y=282) with "Lanjut ke Level 2" signpost goal at x=704.
- * - Stage 2 (`stage_2_cutout.webp`): 4 ascending stepped pillars (y=282, 248, 207, 175) separated by 3 spike pits,
- *   ending at "Lanjut ke Level 3" signpost goal at x=706.
- * - Stage 3 (`stage_3_cutout.webp`): left start cliff (0..162, y=369), spike pit 1 (164..346, y=424),
+ * - Stage 1 (`stage_1_cutout.webp`): left grass cliff (0..260, y=296), central spike pit (262..584, y=400),
+ *   right grass cliff (586..800, y=286) with "Lanjut ke Level 2" signpost goal at x=704.
+ * - Stage 2 (`stage_2_cutout.webp`): 4 ascending stepped pillars (y=286, 250, 209, 175) separated by 3 spike pits,
+ *   ending at "Lanjut ke Level 3" signpost goal at x=706. Gaps 1 and 3 are wider than a running jump can clear.
+ * - Stage 3 (`stage_3_cutout.webp`): left start cliff (0..162, y=373), spike pit 1 (164..346, y=424),
  *   middle chimney building (348..442, y=224), spike pit 2 (444..626, y=424),
  *   wooden "Terjun Payung" balcony platform (560..658, y=126) beside the right tower wall (628..738, y=118),
  *   goal at "Terjun Payung" signpost (x=596, y=126).
@@ -62,10 +62,12 @@ export function getStageGeometry(stage: 1 | 2 | 3): StageGeometry {
       g.goal = goalAt(704, 286);
       break;
     case 2:
-      platform('pillar-1', 0, 286, 208, 164);
-      platform('pillar-2', 270, 250, 100, 200);
-      platform('pillar-3', 432, 209, 102, 241);
-      platform('pillar-4', 592, 175, 208, 275);
+      // Gap 1 (193..285) and gap 3 (515..611) are wider than a running jump can clear, so the level
+      // needs minDrawings = 2 steps; gap 2 stays jumpable. Pillar caps and spike pits keep the art bounds.
+      platform('pillar-1', 0, 286, 193, 164);
+      platform('pillar-2', 285, 250, 85, 200);
+      platform('pillar-3', 432, 209, 83, 241);
+      platform('pillar-4', 611, 175, 189, 275);
       hazard('spike-pit-1', 210, 392, 58, 58);
       hazard('spike-pit-2', 372, 392, 58, 58);
       hazard('spike-pit-3', 536, 392, 54, 58);

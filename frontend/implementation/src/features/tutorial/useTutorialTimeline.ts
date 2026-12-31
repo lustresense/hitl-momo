@@ -138,6 +138,7 @@ export function useTutorialTimeline({
   const motionRef = useRef<{ timeline: gsap.core.Timeline | null; finish: () => void } | null>(null);
   const advancedRef = useRef(new Set<CardIndex>());
   const exitingRef = useRef(false);
+  const momoFlightSeqRef = useRef(0);
   const onStartRef = useRef(onStart);
   onStartRef.current = onStart;
 
@@ -176,9 +177,12 @@ export function useTutorialTimeline({
       } else {
         setMomoPointKey((k) => k + 1);
       }
+      const seq = ++momoFlightSeqRef.current;
       void momoRef.current
         ?.flyToPoint({ x: spot.x, y: spot.y, s: spot.s }, opts?.ms ?? 680)
-        .then(() => momoRef.current?.squash());
+        .then(() => {
+          if (seq === momoFlightSeqRef.current) momoRef.current?.squash();
+        });
     },
     [],
   );
@@ -272,6 +276,7 @@ export function useTutorialTimeline({
           setMomoAnchor("mid");
           setBubbleSide("left");
           setMomoFlapKey((k) => k + 1);
+          momoFlightSeqRef.current += 1;
           await (init.fromName
             ? momoRef.current?.moveTo("mid", TUTORIAL_MOMO_INTRO_MS, -7)
             : momoRef.current?.moveTo("mid", 0));
@@ -478,8 +483,8 @@ export function useTutorialTimeline({
         dispatch({ type: "EXIT_DONE" });
         onStartRef.current();
       };
-      buildExitTimeline(domRefsRef.current, shadeRef.current, layoutRef.current, clearOpened, leave);
-      motionRef.current = { timeline: null, finish: leave };
+      const timeline = buildExitTimeline(domRefsRef.current, shadeRef.current, layoutRef.current, clearOpened, leave);
+      motionRef.current = { timeline, finish: leave };
     },
     [cards, flyMomoToTarget, syncOpenedDom],
   );

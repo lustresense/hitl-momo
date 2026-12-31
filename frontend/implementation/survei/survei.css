@@ -316,16 +316,22 @@
   font-size: 13.5px;
   font-weight: 900;
   cursor: pointer;
-  background: var(--nb-orange);
+  background: var(--nb-green);
   color: var(--nb-paper);
-  box-shadow: 0 3px 0 var(--nb-orange-deep);
+  box-shadow: 0 3px 0 var(--nb-green-deep);
   transition: transform 0.15s var(--nb-ease-pop), background 0.15s ease, box-shadow 0.15s ease;
 }
-
 [data-ui="style-2"] .su-intro-next-btn:hover {
-  background: var(--nb-orange-press);
+  background: var(--nb-green-press);
   transform: translateY(-1px);
   box-shadow: var(--lc-sh);
+}
+[data-ui="style-2"] .su-intro-next-btn.is-final {
+  background: var(--nb-orange);
+  box-shadow: 0 3px 0 var(--nb-orange-deep);
+}
+[data-ui="style-2"] .su-intro-next-btn.is-final:hover {
+  background: var(--nb-orange-press);
 }
 
 [data-ui="style-2"] .su-intro-next-btn:active {
@@ -1363,6 +1369,31 @@
   outline-offset: 2px;
 }
 
+[data-ui="style-2"] .su-fp-nav-btn.is-next {
+  background: var(--nb-green);
+  color: var(--nb-paper);
+  box-shadow: 0 4px 0 var(--nb-green-deep);
+  transition:
+    transform 0.2s var(--nb-ease-pop),
+    background 0.25s ease,
+    opacity 0.3s ease,
+    filter 0.3s ease,
+    box-shadow 0.25s ease;
+}
+[data-ui="style-2"] .su-fp-nav-btn.is-next:hover:not(:disabled) {
+  background: var(--nb-green-press);
+  box-shadow: var(--lc-sh);
+}
+[data-ui="style-2"] .su-fp-nav-btn.is-next:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+[data-ui="style-2"] .su-fp-nav-btn.is-next.is-passive {
+  opacity: 0.44;
+  filter: saturate(0.22);
+}
+[data-ui="style-2"] .su-fp-nav-btn.is-next.is-passive:hover:not(:disabled) {
+  opacity: 0.62;
+}
 [data-ui="style-2"] .su-fp-nav-btn.is-primary {
   background: var(--nb-orange);
   color: var(--nb-paper);
@@ -1564,7 +1595,8 @@
   [data-ui="style-2"] .su-opt-mark svg,
   [data-ui="style-2"] .su-likert-circle,
   [data-ui="style-2"] .su-fp-nav-btn,
-  [data-ui="style-2"] .su-fp-nav-btn.is-primary {
+  [data-ui="style-2"] .su-fp-nav-btn.is-primary,
+  [data-ui="style-2"] .su-fp-nav-btn.is-next {
     transition: none;
   }
 

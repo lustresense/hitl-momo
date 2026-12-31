@@ -44,12 +44,12 @@ describe("SpeechBubble content-box width & extra slot placement", () => {
     const bubble = screen.getByRole("status");
     const last = layouts[layouts.length - 1];
     expect(last).toBeDefined();
-    // Horizontal bubble width at 1280px = clamp(1280*0.24, 300, 420) = 307.2 (no 42px theft).
-    expect(last?.width).toBeCloseTo(307.2, 1);
+    // Horizontal bubble width at 1280px = clamp(1280*0.3, 340, 368) = 368 (no 42px theft).
+    expect(last?.width).toBeCloseTo(368, 1);
     expect(last?.side).toBe("right");
-    // Left position respects Momo's left edge minus renderedWidth (307.2 + 42) and BUBBLE_GAP (30).
-    expect(last?.left).toBe(Math.round(momoRight.left - Math.round(307.2 + PAD) - BUBBLE_GAP));
-    expect(bubble.style.width).toBe("307.2px");
+    // Left position respects Momo's left edge minus renderedWidth (368 + 42) and BUBBLE_GAP (30).
+    expect(last?.left).toBe(Math.round(momoRight.left - Math.round(368 + PAD) - BUBBLE_GAP));
+    expect(bubble.style.width).toBe("368px");
   });
 
   it("renders .has-extra and .r83-bubble__extra children safely when extra content is provided", () => {

@@ -52,22 +52,22 @@
   left: 0;
   top: 0;
   box-sizing: content-box;
-  width: min(340px, calc(100vw - 24px));
+  width: min(410px, calc(100vw - 32px));
   font-family: var(--font-body);
-  font-size: clamp(15px, 1.1vw, 18px);
+  font-size: 15.5px;
   will-change: transform;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   --tail-y: 24px;
-  padding: 18px 22px 15px;
+  padding: 16px 20px 15px;
   border: 2.5px solid var(--momo-bubble-edge);
   border-radius: 22px;
   background: var(--momo-bubble-bg);
   color: var(--momo-bubble-ink);
   box-shadow: var(--momo-bubble-shadow);
   font-weight: 700;
-  line-height: 1.52;
+  line-height: 1.5;
 }
 
 [data-ui="style-2"] .r83-bubble[data-side="right"] {
@@ -245,7 +245,7 @@
 
 [data-ui="style-2"] .r83-bubble.has-extra {
   pointer-events: auto;
-  width: min(clamp(340px, 30vw, 460px), calc(100vw - 24px)) !important;
+  width: min(clamp(340px, 30vw, 368px), calc(100vw - 24px)) !important;
 }
 
 [data-ui="style-2"] .r83-bubble__extra {
@@ -274,7 +274,7 @@
 [data-ui="style-2"] .r83-bubble.r83-bubble--rec > .r83-bubble__text {
   position: relative;
   z-index: 2;
-  padding: 15px 22px;
+  padding: 16px 20px 15px;
   border: 2.5px solid var(--momo-bubble-edge);
   border-radius: 22px;
   background: var(--momo-bubble-bg);

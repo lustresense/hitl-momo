@@ -51,7 +51,7 @@ Huruf disimpan sendiri di `/fonts/`, jangan ambil dari CDN.
 | Tombol `.nb-btn` | radius 14px, tinggi minimal 46px, tebal 800, huruf kapital, `--lc-sh-sm` |
 | Tombol `.primary` | latar `--nb-orange` |
 | Tombol `.ghost` | latar `--lc-tone`, tanpa bayangan |
-| Balon Momo | lihat MOMO.md bagian 14 |
+| Balon Momo | lihat MOMO.md bagian 14 (lebar visual `min(410px, calc(100vw - 32px))`, padding `16px 20px 15px`, garis hijau tipis `2.5px` `rgba(47,85,22,.28)`) |
 | Tombol pointer ringkas `.r83-nui-btn` | pil radius 999px, tinggi minimal 44px, latar `--lc-pill`/putih, tebal 800 14px, `--lc-sh-sm`; ikon opsional `--nb-orange-deep` |
 | Ring gestur kamera `.r83-pointer-ring__btn` / `.thumb-confirm__face` | lingkaran 104px, gradasi oranye `#c2410c → #a83808`, ikon dan teks `#fffaf0` (kontras AA), bayangan hangat |
 | Kartu kamera mode pointer | oranye polos tanpa toggle/select/video; mode cam memakai kartu kamera lengkap (toggle, pilih kamera, pratinjau) |

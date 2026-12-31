@@ -2111,7 +2111,7 @@ export function SurveiApp() {
               )}
               <button
                 type="button"
-                className="su-intro-next-btn"
+                className={`su-intro-next-btn${activeDot === dotCount - 1 ? " is-final" : ""}`}
                 onClick={handleBubbleNext}
               >
                 {bubbleBtnLabel}

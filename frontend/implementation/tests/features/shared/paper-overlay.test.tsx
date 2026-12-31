@@ -272,7 +272,7 @@ describe("QA Parity Regressions (BERAT-5, SEDANG-2, SEDANG-3, SEDANG-4)", () => 
       /\[data-ui="style-2"\] \.r83-bubble\.is-visible\s*\{[^}]*opacity:\s*1;[^}]*pointer-events:\s*auto;/,
     );
     expect(momoCss).toMatch(
-      /\[data-ui="style-2"\] \.r83-bubble\.has-extra\s*\{[^}]*pointer-events:\s*auto;[^}]*width:\s*min\(clamp\(340px,\s*30vw,\s*460px\),\s*calc\(100vw - 24px\)\)\s*!important;/,
+      /\[data-ui="style-2"\] \.r83-bubble\.has-extra\s*\{[^}]*pointer-events:\s*auto;[^}]*width:\s*min\(clamp\(340px,\s*30vw,\s*368px\),\s*calc\(100vw - 24px\)\)\s*!important;/,
     );
     expect(momoCss).toMatch(
       /\[data-ui="style-2"\] \.r83-bubble__extra\s*\{[^}]*margin-top:\s*10px;[^}]*font-weight:\s*700;/,

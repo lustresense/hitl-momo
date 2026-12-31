@@ -162,7 +162,7 @@ describe("placeBubble", () => {
     expect(b.side).toBe("left");
     expect(b.left).toBe(Math.round(mr.right + BUBBLE_GAP));
     expect(b.width).toBe(
-      Math.max(150, Math.min(Math.max(300, Math.min(420, 1280 * 0.24)), 1256) - (BUBBLE_GAP - 14)),
+      Math.max(150, Math.min(Math.max(340, Math.min(368, 1280 * 0.3)), 1256) - (BUBBLE_GAP - 14)),
     );
     expect(b.top).toBe(Math.round(mr.top + mr.height * 0.1));
     expect(b.tailY).toBeGreaterThanOrEqual(34);

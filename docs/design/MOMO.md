@@ -237,9 +237,10 @@ Acuannya bubble intro "Halo, aku Momo" dari prototipe v20 (`.intro-bubble`), dis
 | Latar | `linear-gradient(180deg, #d3e9bc, #c3dfa6)` |
 | Garis tepi | `2.5px solid rgba(47,85,22,.28)` |
 | Radius | 22px |
-| Padding | `18px 22px 15px` |
+| Lebar | `min(410px, calc(100vw - 32px))` (visual total; menyempit hanya jika ruang layar terbatas, mis. kartu tutorial) |
+| Padding | `16px 20px 15px` |
 | Bayangan | `0 16px 34px rgba(18,24,12,.28), inset 0 1.5px 0 rgba(255,255,255,.65)` |
-| Teks | Hanken Grotesk 16px, tebal 700, baris 1.52, `#213712`, rata kiri |
+| Teks | Hanken Grotesk 15.5px, tebal 700, baris 1.5, `#213712`, rata kiri |
 | Ekor | kotak 18px diputar 45 derajat, warna dan garis sama dengan badan, menghadap Momo |
 
 ### 14.2 Kata penting

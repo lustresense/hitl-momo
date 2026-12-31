@@ -195,7 +195,7 @@ export function placeBubble(i: BubbleInput): BubbleLayout {
     };
   }
 
-  let bw = Math.min(clamp(W * 0.24, 300, 420), W - 24);
+  let bw = Math.min(clamp(W * 0.3, 340, 368), W - 24);
   const side: "left" | "right" =
     i.sideOverride === "left" || i.sideOverride === "right"
       ? i.sideOverride

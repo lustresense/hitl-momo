@@ -632,7 +632,7 @@ export const SurveiCardForm = forwardRef<
                 key={shakeTick > 0 ? `shake-${shakeTick}` : "next"}
                 ref={nextBtnRef}
                 type="submit"
-                className={`su-fp-nav-btn is-primary${!allRequiredDone ? " is-passive" : ""}${shakeTick > 0 ? " is-shake" : ""}`}
+                className={`su-fp-nav-btn ${isLast ? "is-primary" : "is-next"}${!allRequiredDone ? " is-passive" : ""}${shakeTick > 0 ? " is-shake" : ""}`}
                 disabled={isSubmitting}
               >
                 {isSubmitting

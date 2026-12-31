@@ -154,7 +154,7 @@ export function applyCoverDomLayout(
       refs.confirm.current.style.top = "";
     } else {
       const bubbleEl = refs.bubble.current;
-      const bubbleW = bubbleEl?.offsetWidth || Math.min(340, w - 32);
+      const bubbleW = bubbleEl?.offsetWidth || Math.min(410, w - 32);
       const bubbleH = bubbleEl?.offsetHeight ?? 0;
       const maxTop = h - (layout.mobile ? 110 : 124);
       const desiredTop = bubbleH > 0

@@ -487,7 +487,7 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  width: min(448px, calc(100vw - 32px));
+  width: min(410px, calc(100vw - 32px));
   pointer-events: none;
   opacity: 0;
 }
@@ -505,7 +505,7 @@
   color: var(--nb-ink);
   border: 2.5px solid rgba(47, 85, 22, 0.28);
   border-radius: 22px;
-  padding: 18px 22px 15px;
+  padding: 16px 20px 15px;
   box-shadow: 0 16px 34px rgba(18, 24, 12, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
   text-align: left;
   cursor: pointer;
@@ -531,8 +531,8 @@
 
 [data-ui="style-2"] .intro-line-text {
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.52;
+  font-size: 15.5px;
+  line-height: 1.5;
   font-weight: 700;
   color: #213712;
   min-height: 46px;
@@ -793,13 +793,13 @@
 }
 [data-ui="style-2"] #spot { position: fixed; left: 50%; top: 37%; width: min(620px, 98vw); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 6; opacity: 0; pointer-events: none; background: radial-gradient(circle, rgba(255, 250, 240, .24), rgba(255, 250, 240, .07) 40%, transparent 72%); }
 
-[data-ui="style-2"] #bubble { position: fixed; z-index: 9; width: min(340px, calc(100vw - 32px)); opacity: 0; pointer-events: none; padding: 10px 14px; border: 2.5px solid var(--momo-bubble-edge); border-radius: 22px; background: var(--momo-bubble-bg); color: var(--momo-bubble-ink); box-shadow: var(--momo-bubble-shadow); line-height: 1.52; }
+[data-ui="style-2"] #bubble { position: fixed; z-index: 9; width: min(410px, calc(100vw - 32px)); opacity: 0; pointer-events: none; padding: 16px 20px 15px; border: 2.5px solid var(--momo-bubble-edge); border-radius: 22px; background: var(--momo-bubble-bg); color: var(--momo-bubble-ink); box-shadow: var(--momo-bubble-shadow); line-height: 1.5; }
 /* Canonical MOMO.md §14 / aa0562d unified bubble styling */
 [data-ui="style-2"] #gate {
   position: fixed;
   z-index: 26;
-  width: min(352px, calc(100vw - 28px));
-  padding: 18px 22px 15px;
+  width: min(410px, calc(100vw - 28px));
+  padding: 16px 20px 15px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -810,7 +810,7 @@
   background: var(--momo-bubble-bg);
   color: var(--momo-bubble-ink);
   box-shadow: var(--momo-bubble-shadow);
-  line-height: 1.52;
+  line-height: 1.5;
   text-align: left;
 }
 [data-ui="style-2"] #gate.show {
@@ -832,7 +832,7 @@
   visibility: hidden !important;
 }
 [data-ui="style-2"] #bubble .speaker, [data-ui="style-2"] #gate .speaker { display: none !important; }
-[data-ui="style-2"] #bubble #dialog { font-family: var(--font-body); font-size: 16px; font-weight: 700; line-height: 1.52; }
+[data-ui="style-2"] #bubble #dialog { font-family: var(--font-body); font-size: 15.5px; font-weight: 700; line-height: 1.5; }
 [data-ui="style-2"] #bubble #dialog strong { color: var(--momo-bubble-accent); font-weight: 900; }
 [data-ui="style-2"] #gate.is-bubble-only {
   width: fit-content;
@@ -842,9 +842,9 @@
 }
 [data-ui="style-2"] #gate-mumble {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
-  line-height: 1.52;
+  line-height: 1.5;
   color: var(--momo-bubble-ink);
   min-height: 0;
   margin-bottom: 0;

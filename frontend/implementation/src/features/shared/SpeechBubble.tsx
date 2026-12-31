@@ -73,7 +73,7 @@ export const SpeechBubble = forwardRef<SpeechBubbleHandle, SpeechBubbleProps>(fu
     const vp = { w: window.innerWidth, h: window.innerHeight };
     const isVertical = cfg.side === "up" || cfg.side === "down" || (!cfg.side && cfg.anchor === "bottom");
     if (isVertical) {
-      const bwCap = cfg.maxWidth ? Math.min(cfg.maxWidth, vp.w - 24) : clamp(vp.w * 0.42, 360, 600);
+      const bwCap = cfg.maxWidth ? Math.min(cfg.maxWidth, vp.w - 24) : Math.min(368, vp.w - 24);
       const bw0 = Math.min(bwCap, vp.w - 24);
       el.style.width = `${bw0}px`;
       widthRef.current = bw0;

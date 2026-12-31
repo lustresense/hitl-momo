@@ -12,6 +12,7 @@ Buku sketsa dengan potongan kertas berwarna yang ditempel. Hangat, bersih, ramah
 - Bubble Momo: bergaris hijau tipis, ikuti MOMO.md bagian 14.
 - Momo: tanpa outline sama sekali.
 - Ilustrasi dunia (Thinman, tanah, awan gambar tangan): boleh bergaris, itu gambar di buku. Jangan diseragamkan dengan Momo.
+- **Dua mode interaksi punya bahasa UI sendiri:** mode `pointer` memakai tombol web ringkas (pil putih, ikon opsional, teks biasa; aksi terakhir `Ayo` boleh pil oranye) kecuali aksi inti yang tetap ring; mode `cam` tidak memakai tombol web — aksi gestur memakai ring oranye besar dengan ikon cubit putih. Detail di MOMO.md bagian 15.
 
 ## 2. Warna (`app/styles/tokens.css`)
 
@@ -51,6 +52,9 @@ Huruf disimpan sendiri di `/fonts/`, jangan ambil dari CDN.
 | Tombol `.primary` | latar `--nb-orange` |
 | Tombol `.ghost` | latar `--lc-tone`, tanpa bayangan |
 | Balon Momo | lihat MOMO.md bagian 14 |
+| Tombol pointer ringkas `.r83-nui-btn` | pil radius 999px, tinggi minimal 44px, latar `--lc-pill`/putih, tebal 800 14px, `--lc-sh-sm`; ikon opsional `--nb-orange-deep` |
+| Ring gestur kamera `.r83-pointer-ring__btn` / `.thumb-confirm__face` | lingkaran 104px, gradasi oranye `#c2410c → #a83808`, ikon dan teks `#fffaf0` (kontras AA), bayangan hangat |
+| Kartu kamera mode pointer | oranye polos tanpa toggle/select/video; mode cam memakai kartu kamera lengkap (toggle, pilih kamera, pratinjau) |
 | Stiker (kanvas dan world) | latar putih, radius 18px, `--lc-sh` |
 | Selotip | kuning `rgba(240,212,135,.92)`, `--lc-sh-sm` |
 | Bayangan `--lc-sh` | `0 1px 2px rgba(55,31,13,.10), 0 12px 24px -12px rgba(55,31,13,.34)` |
@@ -63,7 +67,8 @@ Tombol: hover naik 1px, ditekan turun 1px dan mengecil 0,985. Fokus keyboard har
 
 - Pegas halus untuk elemen yang muncul: `--nb-ease-pop` = `cubic-bezier(.34, 1.56, .64, 1)`.
 - Gerakan menjawab aksi pengguna. Jangan menganimasikan semua hal sekaligus.
-- Hormati `prefers-reduced-motion`.
+- Hormati `prefers-reduced-motion` untuk animasi dekoratif. Pengecualian keputusan `D-20261231-01`: koreografi cover (bangun Momo, buka buku) dan `/levels` (masuk kanan, guide, pita) tidak boleh di-skip oleh setelan OS agar alur tidak patah.
+- Kontinuitas antar layar: Momo keluar ke kanan saat cover ditutup, lalu masuk dari kanan di `/levels`, guide di tengah, lalu diam di kiri. Jangan ada cut/teleport atau flash latar; background ikuti ukuran viewport.
 
 Layar yang harus konsisten: cover, loader, onboarding, tutorial, pilih level, canvas, world, ending.
 
@@ -78,7 +83,7 @@ Layar yang harus konsisten: cover, loader, onboarding, tutorial, pilih level, ca
 | Posisi Momo dan balon | `app/styles/momo.css` |
 | Tampilan Momo | `app/styles/momo-character.css` |
 | NUI, Thinman | `app/styles/nui.css`, `thinman.css` |
-| Gaya per layar | di folder fitur masing-masing (`src/features/...`) |
+| Gaya per layar | di folder fitur masing-masing (`src/features/...`; mis. `cover/cover.css`, `level-select/level-select.css`) |
 
 Semua selector diawali `[data-ui="style-2"]`.
 

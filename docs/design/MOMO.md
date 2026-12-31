@@ -20,9 +20,9 @@ Momo adalah teman berbentuk layang-layang yang bicara lewat bubble teks. Di kode
 
 | Layar | Peran Momo |
 |---|---|
-| Cover | tidur, dibangunkan siswa, menawarkan mode kamera atau pointer |
+| Cover | tidur, dibangunkan siswa, menawarkan mode kamera (`/onboarding/cam`) atau pointer (`/onboarding/point`); keluar ke kanan saat buku dibuka |
 | Tutorial | terbang ke objek yang dijelaskan, menunjuk dengan sayap |
-| Pilih level | diam di pojok, menunjuk pita |
+| Pilih level | masuk dari kanan, memberi guide di tengah sesuai progres level, lalu diam di kiri |
 | Canvas | menyampaikan tebakan AI dan menunggu siswa memilih |
 | World | memberi konteks, bereaksi |
 | Ending | pendamping rekap |
@@ -176,7 +176,7 @@ Di React pakai `MomoAvatar` (props `expression`, `sleeping`, `flapKey`, `waveKey
 3. **Setelah sampai** (1,6 sampai 1,8 dtk), baru balon chat muncul dan `wave()`.
 4. Ulangi `wave()` selama chat pertama, berhenti waktu chat kedua tampil.
 
-Jangan pernah dadah saat dia masih menempel di kartu atau tombol. Resep 10.1 sampai 10.3 berasal dari prototipe v20 dan **belum** dipasang di game.
+Jangan pernah dadah saat dia masih menempel di kartu atau tombol. Resep 10.1 sampai 10.3 berasal dari prototipe v20; 10.2 dan 10.3 kini dipakai untuk transisi cover → `/levels` (keluar ke kanan lalu masuk dari kanan).
 
 ### 10.2 Keluar layar ke kanan
 - Durasi 1,8 dtk, `sine.in`, lintasan Bezier.
@@ -251,8 +251,9 @@ Catatan kontras: `#c9481a` di atas hijau ini sekitar 3,3:1, di bawah 4,5:1 (WCAG
 
 ### 14.3 Kaki bubble (hanya kalau dialog bertahap)
 - Pemisah `1.5px solid rgba(47,85,22,.14)`, jarak atas 13px dan 11px.
-- Kiri: titik 8px `rgba(47,85,22,.25)`; titik aktif jadi 24px `#2f5516`.
-- Kanan: tombol "Lanjut →" bentuk pil, latar `#2f5516`, teks `#fffaf0`, 13px tebal 800, padding `7px 17px`, area sentuh minimal 46px (dipakai juga lewat gestur tangan).
+- Kiri: titik 8px `rgba(47,85,22,.25)`; titik aktif jadi 24px `#2f5516` (5 dots di intro cover, 3 dots di dialog tutorial/world/ending sesuai jumlah langkah).
+- Kanan mode `pointer`: tombol "Lanjut →" bentuk pil, latar `#2f5516`, teks `#fffaf0`, 13px tebal 800, padding `7px 17px`, area sentuh minimal 46px.
+- Kanan mode `cam`: `NuiRing` oranye (ring cubit) di samping dots; label teks ring disembunyikan di footer gestur, dots tetap tampil. Langkah terakhir (`isFinalStep`) menyembunyikan footer; aksi akhir di cover memakai ring "Ayo" oranye.
 
 Bubble satu kalimat (cover, komentar) tidak pakai kaki.
 
@@ -261,7 +262,23 @@ Bubble satu kalimat (cover, komentar) tidak pakai kaki.
 - Bubble krem atau gaya sendiri di layar tertentu.
 - Menghapus cara lanjut yang sudah ada (tahan jempol, cubit) saat menambah tombol "Lanjut".
 
-## 15. Dokumen terkait
+## 15. Mode kamera vs pointer (UI interaksi, `D-20261231-01`)
+
+Cover dan onboarding punya dua mode yang dipilih pengguna:
+
+| | Mode `cam` (`/onboarding/cam`) | Mode `pointer` (`/onboarding/point`) |
+|---|---|---|
+| Kartu kamera | lengkap: toggle, pilih kamera, pratinjau | oranye polos tanpa kontrol web |
+| Ring/aksi gestur | `NuiRing` oranye besar (`#c2410c → #a83808`) dengan ikon cubit putih `#fffaf0`; muncul di cover, intro, tutorial, dan dialog world/ending | tombol web ringkas `.r83-nui-btn` (pil putih); aksi terakhir `Ayo` memakai pil oranye |
+| Footer bubble | dots progres + ring cubit (`is-gesture`); tanpa label "Lanjut"/"cubit di sini" | dots progres + tombol "Lanjut →" hijau tua |
+| Gestur tangan aktif | tetap `NuiRing` (cubit-tahan) di mana pun posisinya | tidak dipakai |
+
+Aturan ring kamera:
+- Ring dibagi dua jalur di `NuiRing`: `GestureRing` (kamera/tangan) dan tombol pointer ringkas. Ring kamera tidak memakai tombol web.
+- `autoResetMs={0}` mereset target sinkron setelah `onFire`, jadi cubit-tahan berulang di dialog bertahap tidak terkunci.
+- Ikon ring kamera putih di atas oranye; label teks tidak ditampilkan di footer gestur agar tidak menumpuk dengan dots.
+
+## 16. Dokumen terkait
 
 - Sistem visual Style 2.0: [VISUAL-STYLE.md](VISUAL-STYLE.md)
 - Ringkasan arsitektur frontend: [`ARCHITECTURE_ACTUAL.md`](../../frontend/implementation/docs/execution/ARCHITECTURE_ACTUAL.md)

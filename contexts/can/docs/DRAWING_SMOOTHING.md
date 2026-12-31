@@ -7,7 +7,7 @@ Dokumen ini mencatat arsitektur dan profil smoothing tinta aktif di aplikasi gam
 - **Kamera (`hand` / mid-air):** **3x** (3 pass Taubin zero-delay di renderer + filter kausal responsif)
 - **Pointer (`mouse` / `touch`):** **8x** (8 pass Taubin zero-delay di renderer + filter kausal ringan)
 
-Catatan: perubahan ini belum di-commit di atas `dev-can` (`162bdb9b`). Uji langsung di kamera fisik dan perangkat sentuh masih berstatus **NOT_TESTED**.
+Catatan: perubahan ini di-commit di atas branch kerja Can (`162bdb9b`, kini ter-merge ke `main`). Uji langsung di kamera fisik dan perangkat sentuh masih berstatus **NOT_TESTED**.
 
 ## Kenapa Arsitektur Ini Minim Delay
 

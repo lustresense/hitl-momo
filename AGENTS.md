@@ -10,7 +10,7 @@ Universal entry point for **Can**, **Dias**, and any AI agent or fresh session (
 2. **Assisting Can / student game / UI / Momo / KAPLAY / NUI** (`frontend/implementation/`): open [`contexts/can/AGENTS.md`](contexts/can/AGENTS.md) and read its required docs **in full and in order** before editing.
 3. **Assisting Dias / ML / backend / DB / admin** (`backend/`, `train/`, `weights/`, `frontend/admin/`): open [`contexts/dias/AGENTS.md`](contexts/dias/AGENTS.md) and follow its required reading order. Can's personal SOP (`SOUL.md`) is **not** Dias's policy.
 4. **Shared work** (`contracts/`, `deploy/`, root `VERSION`, `CHANGELOG.md`): open **both** routers plus `contracts/README.md` and `contracts/API_INVENTORY.md`. Do not edit the other person's code or breaking contracts without coordination.
-5. **Active branches:** `main` (stable), `dev-can` (Can active dev), `devclaude-can`, `research-can`. Old session permissions never carry over automatically.
+5. **Active branches:** `main` is the active shared branch for all agents (including Dias; push and merge here). `dev-can` is Can's personal development branch — do not edit, commit, or push to `dev-can` unless Can explicitly asks in that session. Other branches: `devclaude-can`, `research-can`. Old session permissions never carry over automatically.
 
 ## 2. Client-Side vs Server-Side Placement Rules
 

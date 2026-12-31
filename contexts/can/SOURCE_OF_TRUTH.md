@@ -2,7 +2,7 @@
 
 The folder `contexts/` holds the **Can and Dias Context Registry**. Do not rename it casually: all agents route via root [`AGENTS.md`](../../AGENTS.md) to `contexts/can/AGENTS.md` or `contexts/dias/AGENTS.md`. This file maps references and authority; **it is not a second decision ledger**.
 
-Style 2.0 reconciliation: `D-20261126-03` through `-06`, `D-20261217-01`, and `D-20261224-01/-02` govern the active product, visual system, and target architecture. `main` is the stable branch and `dev-can` is Can's active development branch. Report approved design separately from verified implementation.
+Style 2.0 reconciliation: `D-20261126-03` through `-06`, `D-20261217-01`, and `D-20261224-01/-02` govern the active product, visual system, and target architecture. `main` is the active shared branch for all agents (including Dias); `dev-can` is Can's personal development branch and must not be pushed to by other agents. Report approved design separately from verified implementation.
 
 | Need | Source, in priority order |
 |---|---|

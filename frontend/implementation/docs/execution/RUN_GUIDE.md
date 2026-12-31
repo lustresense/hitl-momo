@@ -1,6 +1,6 @@
 # Run Guide — `frontend/implementation/` (Style 2.0)
 
-> Satu-satunya runbook build, test, dan E2E frontend game siswa (`dev-can`, `0.40.19-alpha`).
+> Satu-satunya runbook build, test, dan E2E frontend game siswa (`main`, `0.41.0-alpha`).
 > Untuk setup full-stack dengan backend/admin/Caddy, baca [`SETUP.md`](../../../../SETUP.md).
 > Arsip handoff & verifikasi lama disimpan di [`docs/history/frontend-docs/execution-handoffs/`](../../../../docs/history/frontend-docs/execution-handoffs/).
 

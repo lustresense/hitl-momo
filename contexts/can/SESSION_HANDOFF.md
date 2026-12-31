@@ -1,10 +1,9 @@
-# Session Handoff — Can (`dev-can`)
-
+# Session Handoff — Can
 > Satu checkpoint aktif terbaru untuk estafet antar sesi/agent. Histori lama ada di [`docs/history/can/legacy-memory/2026-12-24-status-memory-archive.md`](../../docs/history/can/legacy-memory/2026-12-24-status-memory-archive.md).
-
-- **Branch aktif:** `dev-can` (branch stabil: `main`; cabang lain: `devclaude-can`, `research-can`).
-- **Versi:** `0.40.19-alpha` (basis sebelum batch: `247252a3`, `0.40.18-alpha`).
-- **Scope selesai:** Konsolidasi arsitektur target dokumentasi, penghapusan `DESIGN.md`, karantina `docs/history/`, pemangkasan router `AGENTS.md`, penataan `contexts/dias/AGENTS.md` (0 ubah arsitektur/kode Dias), kunci `D-20261224-01/-02` & `M-053`, pembersihan sisa gaya lama CSS + `style-2-guard.test.ts`.
+- **Branch aktif bersama:** `main` (sinkron dengan `dev-can` @ `2968676`). `dev-can` = branch kerja pribadi Can — agent lain jangan push ke sana. Cabang lain: `devclaude-can`, `research-can`.
+- **Versi:** `0.41.0-alpha` (sebelumnya `0.40.19-alpha`).
+- **Scope selesai:** Mode cover cam/pointer (`/onboarding/cam`, `/onboarding/point`), UI gestur Style 2.0 (`NuiRing` oranye kontras AA vs tombol pointer ringkas, dots progres, bubble dialog), koreografi Momo `/levels` (masuk kanan → guide tengah → diam kiri), multi-select reposition & hover-drag placement, invariant Level 2, policy OOV partner, guard bypass production (`D-20261231-01`, `D-20261227-01`), 89 legacy test diperbaiki.
+- **Verifikasi terakhir:** `npx tsc --noEmit` exit 0; Vitest **219 file / 1843 pass, 1 skip**; live Chromium cover cam+pointer, book curl, `/levels`, canvas; `python scripts/verify_agent_bootstrap.py` OK; `python scripts/bump_version.py --check` ok `0.41.0-alpha`.
 - **File belum di-commit:** kosong setelah commit/push batch ini (cek `git status`).
 - **Aturan penting untuk sesi berikutnya:**
   1. Mulai dari root [`AGENTS.md`](../../AGENTS.md) → [`contexts/can/AGENTS.md`](AGENTS.md).

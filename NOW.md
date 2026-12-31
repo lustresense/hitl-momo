@@ -1,8 +1,8 @@
 # NOW — Status Integrasi Monorepo (Lintas-Tim)
 
 > Ringkas, newest-first. Histori sebelum 2026-12-24 diarsipkan di [`docs/history/can/legacy-memory/2026-12-24-status-memory-archive.md`](docs/history/can/legacy-memory/2026-12-24-status-memory-archive.md).
-## 2026-12-31 — `dev-can` — Mode cam/pointer, UI gestur, guide level, & suite hijau (`0.41.0-alpha`)
-- **Can (`dev-can`):** tambah route `/onboarding/cam` dan `/onboarding/point`, layar pilih mode, gate/kartu kamera, ring gestur oranye kontras AA vs tombol pointer ringkas, dots progres, bubble dialog; koreografi Momo `/levels` (masuk kanan → guide tengah → diam kiri); multi-select reposition, hover-drag placement, integrasi runtime; perbaiki invariant L2, policy OOV partner, guard bypass production, fixture k8. Semua 89 test legacy lama diperbaiki; `tsc` 0 dan Vitest **219 file / 1843 pass, 1 skip**.
+## 2026-12-31 — `main` (sinkron `dev-can` @ `2968676`) — Mode cam/pointer, UI gestur, guide level, & suite hijau (`0.41.0-alpha`)
+- **Can (`main` = `dev-can`):** tambah route `/onboarding/cam` dan `/onboarding/point`, layar pilih mode, gate/kartu kamera, ring gestur oranye kontras AA vs tombol pointer ringkas, dots progres, bubble dialog; koreografi Momo `/levels` (masuk kanan → guide tengah → diam kiri); multi-select reposition, hover-drag placement, integrasi runtime; perbaiki invariant L2, policy OOV partner, guard bypass production, fixture k8. Semua 89 test legacy lama diperbaiki; `tsc` 0 dan Vitest **219 file / 1843 pass, 1 skip**.
 - **Keputusan:** `D-20261231-01` (mode cover cam/pointer, gestur tier 3, koreografi level, kontinuitas animasi). **Gate:** `D-20261227-01` bypass aktif di dev tetapi otomatis nonaktif di production.
 - **Dias (tidak disentuh):** `backend/`, `frontend/admin/`, `train/`, `weights/`, `contracts/`, `deploy/`, `docs/migration/`. Status sisi Dias: lihat [`contexts/dias/NOW.md`](contexts/dias/NOW.md).
 

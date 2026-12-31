@@ -1,6 +1,6 @@
 # Actual Architecture — `frontend/implementation/` (Style 2.0)
 
-> Sumber kebenaran teknis adalah kode sumber aktual di `dev-can` (`0.40.19-alpha`).
+> Sumber kebenaran teknis adalah kode sumber aktual di `main` (sinkron dengan `dev-can`; `0.41.0-alpha`).
 > Acuan visual & maskot: [`docs/design/VISUAL-STYLE.md`](../../../../docs/design/VISUAL-STYLE.md) dan [`docs/design/MOMO.md`](../../../../docs/design/MOMO.md).
 > Riwayat addendum lama (0.17–0.26) diarsipkan di [`docs/history/frontend-docs/execution-handoffs/`](../../../../docs/history/frontend-docs/execution-handoffs/).
 

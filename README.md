@@ -1,6 +1,6 @@
 # Sketchbook Universe
 
-> Versi aktif: **`0.40.19-alpha`** (branch aktif Can: `dev-can`, branch stabil: `main`).
+> Versi aktif: **`0.41.0-alpha`** (branch aktif: `main`; `dev-can` = branch kerja pribadi Can, jangan dipakai/di-push agent lain).
 
 Game belajar AI untuk siswa SMP kelas 7–9. Siswa menggambar objek, AI menebak (Top-3 + tingkat keyakinan), lalu **siswa yang memutuskan**: terima (`Accept`), koreksi (`Correct`), atau ganti (`Override`). Keputusan itu menentukan perilaku objek di dunia game 2D. Guru memantau keputusan siswa lewat dashboard.
 

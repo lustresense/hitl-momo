@@ -22,7 +22,7 @@ SHA-256 model `ecd1638605ecdd61596bb518d80771af444e2698670a2babf16c109ac71d69bc`
 
 ## Menjalankan lokal dengan port DEV
 
-Dari terminal Linux atau WSL Ubuntu, clone branch `main` (stabil) atau `dev-can` (pengembangan aktif Can), lalu masuk root repo. Prasyarat: Git, Python 3.12 dengan modul venv, Node.js 22 (diuji 22.23.4) beserta npm, dan Caddy 2. Python 3.11 tidak cocok dengan NumPy yang dipatok; Python 3.14 tidak cocok dengan TensorFlow yang dipatok. Pastikan perintah berikut tersedia sebelum lanjut:
+Dari terminal Linux atau WSL Ubuntu, clone branch `main` (branch aktif bersama untuk semua agent), lalu masuk root repo. `dev-can` adalah branch kerja pribadi Can — jangan dipakai/di-push agent lain. Prasyarat: Git, Python 3.12 dengan modul venv, Node.js 22 (diuji 22.23.4) beserta npm, dan Caddy 2. Python 3.11 tidak cocok dengan NumPy yang dipatok; Python 3.14 tidak cocok dengan TensorFlow yang dipatok. Pastikan perintah berikut tersedia sebelum lanjut:
 
 ```bash
 git --version

@@ -1,6 +1,13 @@
 # NOW — Status Integrasi Monorepo (Lintas-Tim)
 
 > Ringkas, newest-first. Histori sebelum 2026-12-24 diarsipkan di [`docs/history/can/legacy-memory/2026-12-24-status-memory-archive.md`](docs/history/can/legacy-memory/2026-12-24-status-memory-archive.md).
+
+## 2027-01-02 — `main` @ `c919f7ff` — Rekonsiliasi `DECISIONS.md` (`D-20270102-01..07`) & Sinkronisasi Snapshot Bersama
+- **Can (`main`):** mengunci `D-20270102-01` s.d. `-03` sebagai **Aktif** (Hybrid `/onboarding` + `/onboarding/point` + `/onboarding/cam`, batas scope Can vs Dias + `/survei` full-stack, alur `/levels`, 3 kategori 20 kelas, `/final`, peran `admin`/`guru`) dan mencatat `-04` s.d. `-07` sebagai **Belum dikunci** di [`contexts/can/DECISIONS.md`](contexts/can/DECISIONS.md).
+- **Dokumen bersama:** `README.md` (blok one-shot `Update terakhir`, peta pemilik, koreksi info Hybrid/tutorial/`neutral`/`/survei`/`/final`), `NOW.md` ini, dan aturan sinkronisasi di [`AGENTS.md`](AGENTS.md).
+- **Catatan riwayat `main` antara `0.41.0-alpha` dan sekarang:** `bd6dc8a1` (2026-12-29) menambah `/final`, `/survei` (MEEGA+ 45 butir), `backend/survei/`, `/admin/survei`, dan Style 2.0 admin; `553d761f` (2026-12-31) merapikan tombol & bubble survei.
+- **Tidak disentuh:** kode aplikasi, `contracts/`, `VERSION`, `CHANGELOG.md`, serta `contexts/dias/NOW.md` (menunggu pembaruan sisi Dias).
+
 ## 2026-12-31 — `main` (sinkron `dev-can` @ `2968676`) — Mode cam/pointer, UI gestur, guide level, & suite hijau (`0.41.0-alpha`)
 - **Can (`main` = `dev-can`):** tambah route `/onboarding/cam` dan `/onboarding/point`, layar pilih mode, gate/kartu kamera, ring gestur oranye kontras AA vs tombol pointer ringkas, dots progres, bubble dialog; koreografi Momo `/levels` (masuk kanan → guide tengah → diam kiri); multi-select reposition, hover-drag placement, integrasi runtime; perbaiki invariant L2, policy OOV partner, guard bypass production, fixture k8. Semua 89 test legacy lama diperbaiki; `tsc` 0 dan Vitest **219 file / 1843 pass, 1 skip**.
 - **Keputusan:** `D-20261231-01` (mode cover cam/pointer, gestur tier 3, koreografi level, kontinuitas animasi). **Gate:** `D-20261227-01` bypass aktif di dev tetapi otomatis nonaktif di production.
@@ -17,3 +24,6 @@
 - Uji perangkat fisik: webcam USB/laptop sekolah & tablet SMP (`NOT_TESTED`).
 - Build image Docker (`docker compose up --build`) belum diuji pada lingkungan ber-daemon Docker.
 - Item kontrak/keamanan Dias: lihat `docs/migration/UNRESOLVED.md`.
+- Sync kode lintas-tim hasil audit `553d761f`: `OutcomeBody.behavior` di `backend/app/classroom.py:218` belum mendukung `"neutral"`; `EXPORT_COLUMNS` di `backend/app/reports.py` belum mengekspor kolom `SUBMISSION_ADDITIONS` & flag swap `difficulty.py`; `SURVEY_ITEMS` di `backend/survei/schema.py` berisi 46 entri (duplikat kode `"PR-04"`).
+- Frontend bug kecil Can (`553d761f`): kebocoran teks `"cubit dan tahan"` pada mode Pointer (`world.ts`, `ending.ts`), overlap `correctionRelief` vs reaksi stiker (`CanvasScreen.tsx:519-520`), dan label AI eksplisit di `FailPanel.tsx` (`D-20270102-07`).
+- Dokumen Dias: `contexts/dias/NOW.md` masih `As of: 2026-11-19` / catatan `0.37.0-alpha` (perlu disegarkan sisi Dias).

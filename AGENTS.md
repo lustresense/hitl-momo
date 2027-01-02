@@ -47,4 +47,5 @@ Universal entry point for **Can**, **Dias**, and any AI agent or fresh session (
   - **Can:** `git config user.name "Farchan Deano Muhammad"` & `git config user.email "230010308+lustresense@users.noreply.github.com"`
   - **Dias:** `git config user.name "MuhammadDias"` & `git config user.email "189782132+MuhammadDias@users.noreply.github.com"`
   - Never add `Co-Authored-By`, `Claude-Session`, or any AI attribution line.
+- **Shared status sync:** Whenever a significant feature, contract, or decision update lands on `main`, update the top `Update terakhir` block in [`README.md`](README.md) (5–6 lines max, snapshot only) and add a newest-first entry in [`NOW.md`](NOW.md) (stating **who**, **what**, and **cross-team impact**) so both Can's and Dias's agents stay aligned. Keep full release history in `CHANGELOG.md`.
 - Never force-push, leak secrets, commit `.env`/`*.sqlite`/student data, or touch the other person's code without approval.

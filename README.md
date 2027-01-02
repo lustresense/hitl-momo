@@ -1,12 +1,24 @@
 # Sketchbook Universe
 
-> Versi aktif: **`0.41.0-alpha`** (branch aktif: `main`; `dev-can` = branch kerja pribadi Can, jangan dipakai/di-push agent lain).
+> **Versi aktif:** `0.41.0-alpha` · **Update terakhir:** `2027-01-02` (`main` @ `c919f7ff` oleh **Can**).
+> - **Branch:** `main` = aktif bersama Can + Dias · `dev-can` = branch kerja pribadi Can (jangan dipakai/di-push agent lain).
+> - **Baru di siklus terakhir:** rekonsiliasi `DECISIONS.md` (`D-20270102-01..07`); `0.41.0-alpha` (mode Hybrid `/onboarding`, `/onboarding/point`, `/onboarding/cam`, UI gestur, koreografi `/levels`); `bd6dc8a1` (`/survei` MEEGA+ 45 butir + `/admin/survei`, `/final`, admin Style 2.0).
+> - **Sync pending lintas-tim:** `OutcomeBody.behavior` `"neutral"` (`backend/app/classroom.py`), `EXPORT_COLUMNS` & flag swap `difficulty.py` (`backend/app/reports.py`), duplikat `"PR-04"` (`backend/survei/schema.py`), dan penyegaran `contexts/dias/NOW.md`.
+> - **Detail cepat:** [`NOW.md`](NOW.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`DECISIONS.md`](contexts/can/DECISIONS.md) · [`contexts/dias/NOW.md`](contexts/dias/NOW.md)
 
 Game belajar AI untuk siswa SMP kelas 7–9. Siswa menggambar objek, AI menebak (Top-3 + tingkat keyakinan), lalu **siswa yang memutuskan**: terima (`Accept`), koreksi (`Correct`), atau ganti (`Override`). Keputusan itu menentukan perilaku objek di dunia game 2D. Guru memantau keputusan siswa lewat dashboard.
 
 - **Client-Side Game Siswa (Can):** `frontend/implementation/` — UI **Style 2.0** (`[data-ui="style-2"]`), Momo outline-free, game engine KAPLAY 3001, MediaPipe WASM lokal.
 - **Server-Side Backend, ML, & Admin (Dias):** `backend/`, `weights/`, `train/`, `frontend/admin/`.
 - **Kontrak & Deploy (Can dan Dias):** `contracts/`, `deploy/`, `docker-compose.yml`.
+
+## Peta Pemilik & Status Aktif
+
+| Area | Folder utama | Pembaruan terakhir yang tercatat | Status / pending | Router agent |
+|---|---|---|---|---|
+| **Can** (Game siswa) | `frontend/implementation/` | `2027-01-02` (`c919f7ff` `DECISIONS.md`), `2026-12-31` (`0.41.0-alpha`) | Mode Hybrid cam/pointer & `/final` jalan; copy Pointer bocor & label AI `FailPanel` belum dirapikan; webcam/tablet fisik `NOT_TESTED` | [`contexts/can/AGENTS.md`](contexts/can/AGENTS.md) |
+| **Dias** (Backend, ML, Admin) | `backend/`, `weights/`, `train/`, `frontend/admin/` | `2026-12-29` (`bd6dc8a1` `backend/survei/` & admin Style 2.0); `contexts/dias/NOW.md` masih `2026-11-19` | `OutcomeBody.behavior` `"neutral"`, `EXPORT_COLUMNS` + flag swap `difficulty.py`, cek duplikat `"PR-04"` di `schema.py` | [`contexts/dias/AGENTS.md`](contexts/dias/AGENTS.md) |
+| **Bersama** | `contracts/`, `deploy/`, `README.md`, `NOW.md`, `VERSION`, `CHANGELOG.md` | `2027-01-02` (snapshot status root) | Sinkronisasi kontrak `"neutral"` & build Docker penuh (`NOT_TESTED`) | [`AGENTS.md`](AGENTS.md) |
 
 Proyek Akhir Sarjana Terapan Teknologi Rekayasa Multimedia, PENS. Tim: **Farchan Deano Muhammad (Can)** dan **Muhammad Dias Al Izzat (Dias)**. Pembimbing: Dr. Tri Budi Santoso, S.T., M.T. dan Dr. Ing. Hestiasari Rante, S.T., M.Sc. Lisensi MIT (`LICENSE.md`).
 
@@ -23,20 +35,20 @@ Proyek Akhir Sarjana Terapan Teknologi Rekayasa Multimedia, PENS. Tim: **Farchan
 1. **Gambar.** Siswa menggambar objek di kanvas.
 2. **AI menebak.** Model menampilkan Top-3 label + confidence lewat gelembung teks Momo.
 3. **Siswa memutuskan.** `Accept`, `Correct`, atau `Override`. (`Redraw` = jalur pemulihan kembali ke kanvas, bukan keputusan keempat.)
-4. **Konsekuensi.** Objek solid menjadi pijakan, bahaya menjadi rintangan di dunia 2D.
+4. **Konsekuensi.** Pada 20 kelas model Dias (`DIAS_BEHAVIOR`): **`solid`** (6 benda) menjadi pijakan, **`danger`** (8 benda) menjadi rintangan, dan **`neutral`** (6 benda) menjadi hiasan tembus. Setelah Level 3, siswa masuk penutup Pusat Halaman (`/final`, alias `/ending`) dan dapat mengisi survei MEEGA+ 45 butir (`/survei`).
 
 | Level | Fokus |
 |---|---|
-| 1 — Trust Build | Hubungan gambar, prediksi, dan konsekuensi |
-| 2 — Ambiguity | Membandingkan Top-3 tebakan dan tingkat keyakinan |
-| 3 — Override | Menolak prediksi AI yang keliru |
+| 1 — Jembatan Pertama | Hubungan gambar, prediksi, dan konsekuensi (termasuk pengenalan alat kanvas) |
+| 2 — Menara Lipatan | Membandingkan Top-3 tebakan dan tingkat keyakinan |
+| 3 — Lorong Kabut Penghapus | Validasi kritis dan menolak prediksi AI yang keliru |
 
 ## Peta Folder Monorepo
 
 ```text
-frontend/implementation/   Game siswa (Can): Next.js 14 static export, Style 2.0, KAPLAY 3001, MediaPipe WASM
-frontend/admin/            Dashboard guru & admin (Dias): Next.js
-backend/                   FastAPI, SQLite, inferensi model (Dias)
+frontend/implementation/   Game siswa (Can): Next.js 14 static export, Style 2.0, KAPLAY 3001, MediaPipe WASM, `/final`, `/survei` (`survei/`)
+frontend/admin/            Dashboard guru & admin (Dias): Next.js, Style 2.0, termasuk `/admin/survei`
+backend/                   FastAPI, SQLite, inferensi model (`app/`) & API survei MEEGA+ (`survei/`) (Dias)
 weights/                   Bobot model Keras & label (Dias)
 train/                     Skrip training manual (Dias)
 contracts/                 Kontrak REST: API_INVENTORY.md, openapi.json, fixtures/
@@ -64,7 +76,7 @@ Proposal/                  PDF proposal PA Can dan Dias
 
 ## Kontrol Interaksi (Style 2.0)
 
-Nama panggilan diketik di `DreamLoader` tanpa STT maupun penggaris (`D-20261126-03`). Momo memandu dengan text bubble; tiga kartu tutorial mendahului permainan.
+Nama panggilan diketik di `DreamLoader` tanpa STT maupun penggaris (`D-20261126-03`). Sistem memakai strategi input **Hybrid** (`D-20261231-01`, `D-20270102-01`): `/onboarding` chooser Plang Mode, **`/onboarding/point`** (alias `/onboarding/pointer`) untuk mode Pointer/Mouse/Sentuh (tombol ringkas; kartu kamera oranye polos), dan **`/onboarding/cam`** untuk mode Kamera MediaPipe NUI opsional. Alur utama langsung masuk `/levels`; tiga kartu tutorial (`/onboarding/card`) tersedia opsional lewat `Latihan Gestur` (`D-20270102-03`).
 
 | Interaksi | Desain |
 |---|---|
